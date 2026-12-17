@@ -1,0 +1,119 @@
+import { expect, test } from "vitest";
+import { askClaude, extractJson, inferPrompt, normalizeInfer, normalizeScan, scanPrompt } from "@/lib/claude";
+import { claudeGuard } from "@/lib/claude-guard";
+import { fitWithin, MAX_BASE64_CHARS, tooLarge } from "@/lib/image";
+import { passcodeOk } from "@/lib/passcode";
+
+test("extractJson finds the value in a bare, fenced or wrapped reply", () => {
+  expect(extractJson('{"a":1}')).toEqual({ a: 1 });
+  expect(extractJson('```json\n{"a":1}\n```')).toEqual({ a: 1 });
+  expect(extractJson('Here it is: {"a":1} Thanks.')).toEqual({ a: 1 });
+  expect(extractJson("no json here")).toBeNull();
+});
+
+test("passcodeOk needs a configured passcode and an exact match", () => {
+  expect(passcodeOk("abc", "abc")).toBe(true);
+  expect(passcodeOk("abd", "abc")).toBe(false);
+  expect(passcodeOk(null, "abc")).toBe(false);
+  expect(passcodeOk("abc", undefined)).toBe(false);
+  expect(passcodeOk("", "")).toBe(false);
+});
+
+test("fitWithin downsizes only when the long side is over the limit", () => {
+  expect(fitWithin(4032, 3024, 1600)).toEqual({ w: 1600, h: 1200 });
+  expect(fitWithin(800, 600, 1600)).toEqual({ w: 800, h: 600 });
+  expect(fitWithin(3024, 4032, 1600)).toEqual({ w: 1200, h: 1600 });
+});
+
+test("tooLarge refuses a photo the server's request limit couldn't carry", () => {
+  expect(tooLarge("A".repeat(1000))).toBe(false);
+  expect(tooLarge("A".repeat(MAX_BASE64_CHARS + 1))).toBe(true);
+});
+
+const ids = ["raw_egg", "grapefruit"];
+
+test("normalizeScan trims a product, keeps only known concepts on a menu, and turns garbage into none", () => {
+  expect(normalizeScan({ kind: "product", name: " Doritos Cool Ranch ", brand: "Doritos", ingredients: "Corn", notes: "" }, ids)).toEqual({
+    kind: "product",
+    name: "Doritos Cool Ranch",
+    brand: "Doritos",
+    ingredients: "Corn",
+    notes: "",
+  });
+  expect(
+    normalizeScan(
+      { kind: "menu", items: [{ name: "Caesar", text: "", likely: [{ concept: "raw_egg", why: "dressing" }, { concept: "made_up", why: "x" }] }] },
+      ids,
+    ),
+  ).toEqual({ kind: "menu", items: [{ name: "Caesar", text: "", likely: [{ concept: "raw_egg", why: "dressing" }] }] });
+  expect(normalizeScan("garbage", ids)).toEqual({ kind: "none" });
+  expect(normalizeScan({ kind: "menu", items: [] }, ids)).toEqual({ kind: "none" });
+});
+
+test("normalizeScan caps a menu at 40 dishes and drops dishes with no name", () => {
+  const items = Array.from({ length: 45 }, (_, i) => ({ name: i === 0 ? "" : "Dish " + i, text: "", likely: [] }));
+  const r = normalizeScan({ kind: "menu", items }, ids);
+  expect(r.kind === "menu" && r.items.length).toBe(40);
+});
+
+test("normalizeInfer keeps valid line numbers and known concepts only", () => {
+  expect(
+    normalizeInfer({ items: [{ line: 2, likely: [{ concept: "grapefruit", why: "juice" }] }, { line: 9, likely: [{ concept: "raw_egg", why: "x" }] }, { line: 1, likely: [{ concept: "nope", why: "x" }] }] }, ids, 3),
+  ).toEqual({ items: [{ line: 2, likely: [{ concept: "grapefruit", why: "juice" }] }] });
+  expect(normalizeInfer(null, ids, 3)).toEqual({ items: [] });
+});
+
+test("the prompts carry the concept list and the copy-only rule, and nothing about the user", () => {
+  const concepts = [{ id: "raw_egg", ai: "raw or undercooked egg" }];
+  const p = scanPrompt(concepts);
+  expect(p).toContain("raw_egg");
+  expect(p).toContain("Copy only what is printed");
+  expect(p).toContain('"brand"');
+  const q = inferPrompt(concepts, [{ name: "Caesar Salad", text: "romaine" }, { name: "Paloma", text: "" }]);
+  expect(q).toContain("1. Caesar Salad - romaine");
+  expect(q).toContain("2. Paloma");
+  expect(q).toContain("raw_egg");
+});
+
+test("askClaude posts the image before the text, with the key and version headers", async () => {
+  const calls: [string, { headers: Record<string, string>; body: string }][] = [];
+  const fake = (async (url: string, init: { headers: Record<string, string>; body: string }) => {
+    calls.push([url, init]);
+    return new Response(JSON.stringify({ content: [{ type: "text", text: '{"kind":"none"}' }] }), { status: 200 });
+  }) as unknown as typeof fetch;
+  expect(await askClaude({ prompt: "p", image: { mediaType: "image/jpeg", base64: "AAAA" }, apiKey: "k", model: "m", fetchImpl: fake })).toEqual({ kind: "none" });
+  expect(calls[0][0]).toBe("https://api.anthropic.com/v1/messages");
+  expect(calls[0][1].headers["x-api-key"]).toBe("k");
+  expect(calls[0][1].headers["anthropic-version"]).toBe("2026-10-21");
+  const body = JSON.parse(calls[0][1].body);
+  expect(body.model).toBe("m");
+  expect(body.messages[0].content[0]).toEqual({ type: "image", source: { type: "base64", media_type: "image/jpeg", data: "AAAA" } });
+  expect(body.messages[0].content[1]).toEqual({ type: "text", text: "p" });
+});
+
+test("askClaude reads the text block even when a thinking block comes first", async () => {
+  const fake = (async () =>
+    new Response(JSON.stringify({ content: [{ type: "thinking", thinking: "hmm" }, { type: "text", text: '{"kind":"none"}' }] }), { status: 200 })) as unknown as typeof fetch;
+  expect(await askClaude({ prompt: "p", apiKey: "k", model: "m", fetchImpl: fake })).toEqual({ kind: "none" });
+});
+
+test("askClaude fails loudly on an upstream error, a network error, or a reply with no JSON", async () => {
+  const status500 = (async () => new Response("no", { status: 500 })) as unknown as typeof fetch;
+  const offline = (async () => {
+    throw new TypeError("fetch failed");
+  }) as unknown as typeof fetch;
+  const chatty = (async () => new Response(JSON.stringify({ content: [{ type: "text", text: "I can't read that." }] }), { status: 200 })) as unknown as typeof fetch;
+  await expect(askClaude({ prompt: "p", apiKey: "k", model: "m", fetchImpl: status500 })).rejects.toThrow("claude");
+  await expect(askClaude({ prompt: "p", apiKey: "k", model: "m", fetchImpl: offline })).rejects.toThrow("claude");
+  await expect(askClaude({ prompt: "p", apiKey: "k", model: "m", fetchImpl: chatty })).rejects.toThrow("claude");
+});
+
+test("claudeGuard checks configuration, then the passcode, then the size", () => {
+  const big = "A".repeat(MAX_BASE64_CHARS + 1);
+  expect(claudeGuard({ apiKey: undefined, passcode: "pw", given: "wrong", base64: big })).toEqual({ status: 503, error: "not_configured" });
+  expect(claudeGuard({ apiKey: "k", passcode: undefined, given: null })).toEqual({ status: 503, error: "not_configured" });
+  expect(claudeGuard({ apiKey: "k", passcode: "pw", given: "wrong", base64: big })).toEqual({ status: 401, error: "passcode" });
+  expect(claudeGuard({ apiKey: "k", passcode: "pw", given: "pw", base64: big })).toEqual({ status: 413, error: "too_large" });
+  expect(claudeGuard({ apiKey: "k", passcode: "pw", given: "pw", base64: "AAAA" })).toBeNull();
+  expect(claudeGuard({ apiKey: "k", passcode: "pw", given: "pw" })).toBeNull();
+});

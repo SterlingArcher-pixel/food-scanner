@@ -1,0 +1,168 @@
+/* Claude reads label and menu photos and names likely, unprinted ingredients. It never decides what is risky. */
+import type { Hint } from "@/lib/rules/types";
+
+const MESSAGES_URL = "https://api.anthropic.com/v1/messages";
+const API_VERSION = "2026-10-21";
+export const DEFAULT_MODEL = "claude-haiku-5-5";
+
+export type Concept = { id: string; ai: string };
+
+export type ScanResult =
+  | { kind: "product"; name: string; brand: string; ingredients: string; notes: string }
+  | { kind: "menu"; items: { name: string; text: string; likely: Hint[] }[] }
+  | { kind: "none" };
+
+export class ClaudeError extends Error {
+  constructor(public detail: string) {
+    super("claude");
+    this.name = "ClaudeError";
+  }
+}
+
+/** The whole reply as JSON, else the body of one code fence, else the first {...} or [...] span. */
+export function extractJson(text: string): unknown | null {
+  const tryParse = (s: string): unknown | undefined => {
+    try {
+      return JSON.parse(s);
+    } catch {
+      return undefined;
+    }
+  };
+  const t = String(text || "").trim();
+  const whole = tryParse(t);
+  if (whole !== undefined) return whole;
+  const fence = t.match(/```(?:json)?\s*([\s\S]*?)```/i);
+  if (fence) {
+    const inner = tryParse(fence[1].trim());
+    if (inner !== undefined) return inner;
+  }
+  const start = t.search(/[{[]/);
+  const end = Math.max(t.lastIndexOf("}"), t.lastIndexOf("]"));
+  if (start >= 0 && end > start) {
+    const span = tryParse(t.slice(start, end + 1));
+    if (span !== undefined) return span;
+  }
+  return null;
+}
+
+function vocab(concepts: Concept[]): string {
+  return concepts.map((c) => "- " + c.id + ": " + c.ai).join("\n");
+}
+
+const MENU_RULES =
+  'Rules for menus:\n- List at most 40 dishes, in the order shown. Never invent a dish or an ingredient that is not printed.\n- "likely" lists things the dish very probably contains in its usual recipe that the menu does not already state. Use only the concept ids below, and use an empty array when you are not sure.\n- Do not say whether anything is safe or unsafe.\n\nConcept ids:\n';
+
+export function scanPrompt(concepts: Concept[]): string {
+  return (
+    "You read food labels and restaurant menus for a demo app. Look at the attached photo and reply with one JSON object and nothing else.\n\n" +
+    'If it is a packaged food, drink or supplement label, reply:\n{"kind":"product","brand":"the brand name as printed, else an empty string","name":"the product name with its flavor or variety, copied from the photo, else an empty string","ingredients":"the ingredient list exactly as printed in the photo (for a supplement, the active ingredients and the other ingredients), else an empty string","notes":"label statements exactly as printed, such as pasteurized, unpasteurized, raw, keep refrigerated, refrigerate after opening, fully cooked, ready to eat, cook thoroughly or safe to eat raw, else an empty string"}\n\n' +
+    'If it is a menu, reply:\n{"kind":"menu","items":[{"name":"dish name as written","text":"its description as written, else an empty string","likely":[{"concept":"one id from the list","why":"one short sentence"}]}]}\n\n' +
+    'If it is neither, reply: {"kind":"none"}\n\n' +
+    "Copy only what is printed in the photo. Never work out a brand, a flavor or an ingredient from the package colors, from the other text, or from what you know about the product. When a name, a flavor or an ingredient list is not printed in the photo or is not legible, use an empty string.\n\n" +
+    MENU_RULES +
+    vocab(concepts)
+  );
+}
+
+export function inferPrompt(concepts: Concept[], dishes: { name: string; text: string }[]): string {
+  return (
+    "Below is a restaurant menu with numbered lines, for a demo app. Reply with one JSON object and nothing else:\n" +
+    '{"items":[{"line":1,"likely":[{"concept":"one id from the list","why":"one short sentence"}]}]}\nInclude only lines that have at least one likely item.\n\n' +
+    MENU_RULES +
+    vocab(concepts) +
+    "\n\nMenu:\n" +
+    dishes
+      .map((d, i) => i + 1 + ". " + d.name + (d.text ? " - " + d.text : ""))
+      .join("\n")
+      .slice(0, 8000)
+  );
+}
+
+const line = (v: unknown, max: number) => (typeof v === "string" ? v.replace(/\s+/g, " ").trim().slice(0, max) : "");
+const block = (v: unknown, max: number) => (typeof v === "string" ? v.trim().slice(0, max) : "");
+
+function hints(v: unknown, conceptIds: string[]): Hint[] {
+  if (!Array.isArray(v)) return [];
+  return v
+    .filter((h): h is { concept: string; why?: unknown } => !!h && typeof h === "object" && conceptIds.includes((h as { concept?: unknown }).concept as string))
+    .slice(0, 6)
+    .map((h) => ({ concept: h.concept, why: line(h.why, 200) }));
+}
+
+/** Coerce Claude's reply into a known shape. Anything unexpected becomes {kind: "none"}. */
+export function normalizeScan(json: unknown, conceptIds: string[]): ScanResult {
+  const o = json as { kind?: unknown; items?: unknown } & Record<string, unknown>;
+  if (!o || typeof o !== "object") return { kind: "none" };
+  if (o.kind === "product") {
+    return {
+      kind: "product",
+      name: line(o.name, 120),
+      brand: line(o.brand, 80),
+      ingredients: block(o.ingredients, 4000),
+      notes: block(o.notes, 600),
+    };
+  }
+  if (o.kind === "menu" && Array.isArray(o.items)) {
+    const items = o.items
+      .filter((it): it is Record<string, unknown> => !!it && typeof it === "object")
+      .map((it) => ({ name: line(it.name, 120), text: line(it.text, 300), likely: hints(it.likely, conceptIds) }))
+      .filter((it) => it.name)
+      .slice(0, 40);
+    return items.length ? { kind: "menu", items } : { kind: "none" };
+  }
+  return { kind: "none" };
+}
+
+export function normalizeInfer(json: unknown, conceptIds: string[], dishCount: number): { items: { line: number; likely: Hint[] }[] } {
+  const raw = json && typeof json === "object" ? (json as { items?: unknown }).items : null;
+  if (!Array.isArray(raw)) return { items: [] };
+  const items: { line: number; likely: Hint[] }[] = [];
+  for (const it of raw) {
+    const n = Number(it && (it as { line?: unknown }).line);
+    if (!Number.isInteger(n) || n < 1 || n > dishCount) continue;
+    const likely = hints((it as { likely?: unknown }).likely, conceptIds);
+    if (likely.length) items.push({ line: n, likely });
+  }
+  return { items };
+}
+
+/** One Messages API call. Resolves with the JSON value in Claude's reply; throws ClaudeError otherwise. */
+export async function askClaude(opts: {
+  prompt: string;
+  image?: { mediaType: string; base64: string };
+  apiKey: string;
+  model: string;
+  fetchImpl?: typeof fetch;
+}): Promise<unknown> {
+  const content: unknown[] = [];
+  if (opts.image) {
+    content.push({ type: "image", source: { type: "base64", media_type: opts.image.mediaType, data: opts.image.base64 } });
+  }
+  content.push({ type: "text", text: opts.prompt });
+
+  let res: Response;
+  try {
+    res = await (opts.fetchImpl ?? fetch)(MESSAGES_URL, {
+      method: "POST",
+      headers: { "x-api-key": opts.apiKey, "anthropic-version": API_VERSION, "content-type": "application/json" },
+      body: JSON.stringify({ model: opts.model, max_tokens: 4000, messages: [{ role: "user", content }] }),
+      signal: AbortSignal.timeout(90_000),
+    });
+  } catch {
+    throw new ClaudeError("network");
+  }
+  if (!res.ok) throw new ClaudeError("status " + res.status);
+  let body: { content?: { type?: string; text?: string }[] };
+  try {
+    body = await res.json();
+  } catch {
+    throw new ClaudeError("unreadable");
+  }
+  const text = (Array.isArray(body.content) ? body.content : [])
+    .filter((b) => b && b.type === "text" && typeof b.text === "string")
+    .map((b) => b.text)
+    .join("\n");
+  const value = extractJson(text);
+  if (value === null) throw new ClaudeError("no json");
+  return value;
+}
