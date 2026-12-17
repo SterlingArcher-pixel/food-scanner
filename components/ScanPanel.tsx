@@ -1,0 +1,111 @@
+"use client";
+
+import type { ReactNode } from "react";
+import { SAMPLES } from "@/lib/rules/data";
+import type { Mode } from "@/lib/rules/types";
+
+export interface ProductFields {
+  brand: string;
+  name: string;
+  text: string;
+}
+
+export default function ScanPanel({
+  mode,
+  onMode,
+  product,
+  onProduct,
+  menuText,
+  onMenuText,
+  pick,
+  onPickProduct,
+  onPickMenu,
+  barcode,
+  actions,
+  status,
+  note,
+}: {
+  mode: Mode;
+  onMode: (m: Mode) => void;
+  product: ProductFields;
+  onProduct: (p: ProductFields) => void;
+  menuText: string;
+  onMenuText: (t: string) => void;
+  pick: { product: string | null; menu: string | null };
+  onPickProduct: (id: string) => void;
+  onPickMenu: (id: string) => void;
+  barcode?: ReactNode;
+  actions?: ReactNode;
+  status?: string;
+  note?: ReactNode;
+}) {
+  return (
+    <section className="card scan" aria-labelledby="h-scan">
+      <div className="card__head">
+        <h2 id="h-scan">Scan</h2>
+        <div className="seg" role="radiogroup" aria-label="What are you scanning">
+          <input type="radio" className="sr" name="mode" id="mode-product" checked={mode === "product"} onChange={() => onMode("product")} />
+          <label htmlFor="mode-product">Product</label>
+          <input type="radio" className="sr" name="mode" id="mode-menu" checked={mode === "menu"} onChange={() => onMode("menu")} />
+          <label htmlFor="mode-menu">Menu</label>
+        </div>
+      </div>
+
+      {mode === "product" ? (
+        <div className="pane" id="pane-product">
+          {barcode}
+          <div className="field2">
+            <div>
+              <label className="field" htmlFor="pbrand">
+                Brand
+              </label>
+              <input type="text" id="pbrand" autoComplete="off" value={product.brand} onChange={(e) => onProduct({ ...product, brand: e.target.value })} />
+            </div>
+            <div>
+              <label className="field" htmlFor="pname">
+                Product name
+              </label>
+              <input type="text" id="pname" autoComplete="off" value={product.name} onChange={(e) => onProduct({ ...product, name: e.target.value })} />
+            </div>
+          </div>
+          <label className="field" htmlFor="ptext">
+            Ingredients and label statements, as printed{" "}
+            <span className="hint">Include lines such as Keep refrigerated or Pasteurized</span>
+          </label>
+          <textarea id="ptext" rows={4} spellCheck={false} value={product.text} onChange={(e) => onProduct({ ...product, text: e.target.value })} />
+        </div>
+      ) : (
+        <div className="pane" id="pane-menu">
+          <label className="field" htmlFor="mtext">
+            Menu, one dish per line <span className="hint">Dish name, a dash, then the description</span>
+          </label>
+          <textarea id="mtext" rows={9} spellCheck={false} value={menuText} onChange={(e) => onMenuText(e.target.value)} />
+        </div>
+      )}
+
+      <div className="samples" style={{ marginTop: 12, marginBottom: 0 }}>
+        <span className="hint">Made-up samples:</span>
+        {mode === "product"
+          ? SAMPLES.product.map((s) => (
+              <button type="button" className="chip" key={s.id} aria-pressed={pick.product === s.id} onClick={() => onPickProduct(s.id)}>
+                {s.chip}
+              </button>
+            ))
+          : SAMPLES.menu.map((s) => (
+              <button type="button" className="chip" key={s.id} aria-pressed={pick.menu === s.id} onClick={() => onPickMenu(s.id)}>
+                {s.chip}
+              </button>
+            ))}
+      </div>
+
+      {actions && <div className="actions">{actions}</div>}
+      {status && (
+        <p className="status" role="status">
+          {status}
+        </p>
+      )}
+      {note}
+      <p className="hint foot">Results update as you type. Fix anything a lookup or a photo got wrong before you rely on the result.</p>
+    </section>
+  );
+}
