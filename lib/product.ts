@@ -1,7 +1,8 @@
 /* Barcode handling and Open Food Facts product parsing. */
 
 export interface ProductInfo {
-  status: "found" | "no_ingredients" | "not_found";
+  /** other_language: an ingredient list exists, but not in English, so the rules can't read it. */
+  status: "found" | "no_ingredients" | "other_language" | "not_found";
   code: string;
   name: string;
   brand: string;
@@ -11,7 +12,7 @@ export interface ProductInfo {
 
 const OFF_API = "https://world.openfoodfacts.org/api/v3/product/";
 const OFF_PAGE = "https://world.openfoodfacts.org/product/";
-const OFF_FIELDS = "product_name,brands,ingredients_text,ingredients_text_en";
+const OFF_FIELDS = "product_name,brands,ingredients_text,ingredients_text_en,ingredients_lc,lc,lang";
 export const OFF_USER_AGENT = "food-scanner/0.1 (personal project)";
 
 /** Digits only, after dropping spaces and hyphens. Valid barcode lengths are 8, 12, 13 and 14. */
@@ -35,12 +36,17 @@ export function parseOffProduct(code: string, json: unknown): ProductInfo {
     json && typeof json === "object" ? ((json as { product?: unknown }).product as Record<string, unknown> | undefined) : undefined;
   const name = product ? str(product.product_name) : "";
   const brand = product ? str(product.brands).split(",")[0].trim() : "";
-  const ingredients = product ? str(product.ingredients_text_en) || str(product.ingredients_text) : "";
+  const english = product ? str(product.ingredients_text_en) : "";
+  const main = product ? str(product.ingredients_text) : "";
+  const lang = product ? (str(product.ingredients_lc) || str(product.lc) || str(product.lang)).toLowerCase() : "";
+  // The rules only read English. A list in another language would come back with no flags and look checked.
+  const foreign = !english && !!main && !!lang && lang !== "en";
+  const ingredients = foreign ? "" : english || main;
   const url = OFF_PAGE + code;
-  if (!product || typeof product !== "object" || (!name && !brand && !ingredients)) {
+  if (!product || typeof product !== "object" || (!name && !brand && !english && !main)) {
     return { status: "not_found", code, name: "", brand: "", ingredients: "", url };
   }
-  return { status: ingredients ? "found" : "no_ingredients", code, name, brand, ingredients, url };
+  return { status: foreign ? "other_language" : ingredients ? "found" : "no_ingredients", code, name, brand, ingredients, url };
 }
 
 /**

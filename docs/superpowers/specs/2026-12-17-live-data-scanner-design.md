@@ -135,3 +135,44 @@ verified by the same sample and edge-case checks used on the demo.
 
 Screen layout (reuse the demo's look and its sticker-style flags), the
 barcode fallback library, parser tolerances, and error copy.
+
+## Changes after the build review (17 Dec 2026)
+
+An independent review of the finished build, and a look at what the four
+services really return, changed these points. Where this section and the text
+above disagree, this section is the current design.
+
+- **Recalls are matched against whole lists, not query results.** The app reads
+  every ongoing FDA food recall (1,030 records on 17 Dec 2026, two requests) and
+  USDA's current recalls and alerts, keeps both for an hour, and matches the
+  brand and product words itself. A query narrower than the matcher could miss
+  a record, and that miss would read as "No match found". The product is never
+  sent to FDA or USDA.
+- **USDA "current" means** not archived, in English, and either an open recall
+  or an alert USDA still marks active. The service also returns a decade of old
+  alerts and Spanish copies; those are dropped.
+- **A recall hit shows its lot codes** (FDA) or package lines (USDA), ranks the
+  record that names the most product words first, and says "3 closest of N"
+  when more matched.
+- **A product too thin to match** (no usable brand word and fewer than two
+  product words) gets "Add the brand or a fuller product name to check recalls",
+  not "No match found".
+- **CDC notices come from the list behind CDC's Current Outbreaks page**, a CSV
+  with the columns Contaminated Food, Germ and Year. The page's HTML holds no
+  notice links, so reading link titles found nothing. The list doesn't say which
+  outbreaks have ended, so the strip shows notices from the last six months as
+  "recent", lists every one of them, and links each to CDC.
+- **A notice matches on the food itself.** "Organic Carrots" matches carrots;
+  describing words are dropped.
+- **"No flags found" needs a checked ingredient list.** Label statements alone
+  ("Keep refrigerated"), a photo that showed no ingredient list, and an
+  ingredient list in another language all read as "No ingredients on file yet".
+  A menu dish with only a name reads "Name only".
+- **The brand is displayed but not matched against the food rules or CDC
+  notices.** A brand called Sprouts is not a food.
+- **Photo reading needs a passcode of 12 characters or more**, and five wrong
+  guesses from one address pause that address for ten minutes.
+- **The barcode reader's program is served from the app itself**, not from an
+  outside CDN.
+- **A long menu says what was left out**: lines past 60, dishes past 40 in a
+  photo, and dishes that didn't fit in one request to Claude.

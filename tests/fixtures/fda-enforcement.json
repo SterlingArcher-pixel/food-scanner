@@ -1,37 +1,45 @@
 {
-  "meta": { "results": { "skip": 0, "limit": 50, "total": 3 } },
+  "meta": { "results": { "skip": 0, "limit": 1000, "total": 3 } },
   "results": [
     {
       "status": "Ongoing",
       "classification": "Class I",
+      "product_type": "Food",
       "product_description": "Acme Peanut Butter Cups, 1.5 oz packages, UPC 0 12345 67890 5",
       "recalling_firm": "Acme Candy Co.",
       "reason_for_recall": "Potential Salmonella contamination.",
       "recall_number": "F-0123-2027",
       "recall_initiation_date": "20261105",
       "report_date": "20261118",
-      "code_info": "Lot 2281",
+      "code_info": "Lot 2281, Best By 03/14/2027",
+      "more_code_info": "",
       "distribution_pattern": "Nationwide"
-    },
-    {
-      "status": "Terminated",
-      "classification": "Class II",
-      "product_description": "Acme Peanut Butter Cups, 3 oz",
-      "recalling_firm": "Acme Candy Co.",
-      "reason_for_recall": "Mislabeling",
-      "recall_number": "F-0999-2025",
-      "recall_initiation_date": "20250301",
-      "report_date": "20250310"
     },
     {
       "status": "Ongoing",
       "classification": "Class II",
+      "product_type": "Food",
+      "product_description": "Garden Fresh Enoki Mushroom 200g, product of Korea",
+      "recalling_firm": "Sunrise Imports LLC",
+      "reason_for_recall": "Potential Listeria monocytogenes contamination",
+      "recall_number": "F-0301-2027",
+      "recall_initiation_date": "20261120",
+      "report_date": "20261202",
+      "code_info": "All lots",
+      "more_code_info": ""
+    },
+    {
+      "status": "Ongoing",
+      "classification": "Class II",
+      "product_type": "Food",
       "product_description": "Zenith Peanut Butter Cups 12 ct",
       "recalling_firm": "Zenith Foods",
       "reason_for_recall": "Foreign material",
       "recall_number": "F-0456-2027",
       "recall_initiation_date": "20261201",
-      "report_date": "20261209"
+      "report_date": "20261209",
+      "code_info": "",
+      "more_code_info": ""
     }
   ]
 }

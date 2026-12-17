@@ -1,14 +1,46 @@
 import type { Mode } from "@/lib/rules/types";
 
-export type ResultState = "empty" | "needs_ingredients" | "flags" | "no_flags";
+export type ResultState = "empty" | "needs_ingredients" | "flags" | "no_flags" | "name_only";
+
+/** Wording that sits on a package without being an ingredient: storage, cooking and date lines. */
+const NOT_INGREDIENTS: RegExp[] = [
+  /\bingredients?\b/g,
+  /\b(?:un|non[- ]?|not )?pasteuri[sz]ed\b/g,
+  /\b(?:keep|store) (?:refrigerated|frozen|cold)(?: after opening)?\b/g,
+  /\bmust be refrigerated(?: after opening)?\b/g,
+  /\brefrigerated? after opening\b/g,
+  /\bno refrigeration(?: needed| required)?\b/g,
+  /\bshelf[- ]stable\b/g,
+  /\bcook thoroughly\b|\bcook before eating\b|\bmust be cooked\b|\bdo not eat raw\b|\bbake before eating\b/g,
+  /\bnot ready[- ]to[- ]eat\b|\bfully cooked\b|\bready[- ]to[- ]eat\b|\bpre-?cooked\b|\bsafe to eat raw\b/g,
+  /\b(?:best (?:if used )?(?:by|before)|use by|sell by|freeze by|net wt|net weight|distributed by|product of)\b[^,.;\n]*/g,
+];
 
 /**
- * What the result area should say. A product with a name but no ingredients must never read as "No flags found":
- * nothing was checked.
+ * True when the text holds something beyond label statements such as "Keep refrigerated".
+ * A front-of-pack line is not an ingredient list, and checking it alone checks nothing.
  */
-export function resultState(mode: Mode, name: string, text: string, flagCount: number): ResultState {
+export function hasIngredientText(text: string): boolean {
+  let t = String(text || "").toLowerCase();
+  for (const re of NOT_INGREDIENTS) t = t.replace(re, " ");
+  return /[a-z]{3,}/.test(t);
+}
+
+/**
+ * Whether a product's ingredient list was actually checked. `ingredientsRead` is false when a photo read
+ * came back without an ingredient list, whatever other wording it found.
+ */
+export function ingredientsChecked(text: string, ingredientsRead = true): boolean {
+  return ingredientsRead && hasIngredientText(text);
+}
+
+/**
+ * What the result area should say. "No flags found" is only for something that was checked:
+ * a product needs an ingredient list, and a dish needs more than its name.
+ */
+export function resultState(mode: Mode, name: string, text: string, flagCount: number, ingredientsRead = true): ResultState {
   if (!name.trim() && !text.trim()) return "empty";
   if (flagCount > 0) return "flags";
-  if (mode === "product" && !text.trim()) return "needs_ingredients";
-  return "no_flags";
+  if (mode === "product") return ingredientsChecked(text, ingredientsRead) ? "no_flags" : "needs_ingredients";
+  return text.trim() ? "no_flags" : "name_only";
 }

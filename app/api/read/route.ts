@@ -1,3 +1,4 @@
+import { clientKey, passcodeAttempts } from "@/lib/attempts";
 import { askClaude, DEFAULT_MODEL, normalizeScan, scanPrompt } from "@/lib/claude";
 import { claudeGuard } from "@/lib/claude-guard";
 import { json } from "@/lib/http";
@@ -9,8 +10,13 @@ export async function POST(request: Request) {
   const passcode = process.env.SCAN_PASSCODE;
   const given = request.headers.get("x-scan-passcode");
 
+  const who = clientKey(request);
+  if (passcodeAttempts.blocked(who)) return json({ error: "too_many" }, 429);
   const early = claudeGuard({ apiKey, passcode, given });
-  if (early) return json({ error: early.error }, early.status);
+  if (early) {
+    if (early.status === 401) passcodeAttempts.fail(who);
+    return json({ error: early.error }, early.status);
+  }
 
   let body: { base64?: unknown; mediaType?: unknown };
   try {

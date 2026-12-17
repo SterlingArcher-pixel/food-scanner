@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import FlagCard from "@/components/FlagCard";
-import { resultState } from "@/lib/result-state";
+import { ingredientsChecked, resultState } from "@/lib/result-state";
 import { MEDS } from "@/lib/rules/data";
 import type { ItemResult, Mode, Profile, Rule } from "@/lib/rules/types";
 
@@ -10,9 +10,11 @@ const VERDICT = {
   none: ["pill--none", "No flags found"],
 } as const;
 
-function ItemCard({ mode, r }: { mode: Mode; r: ItemResult }) {
-  const state = resultState(mode, r.name, r.text, r.flags.length);
+function ItemCard({ mode, r, ingredientsRead }: { mode: Mode; r: ItemResult; ingredientsRead: boolean }) {
+  const state = resultState(mode, r.name, r.text, r.flags.length, ingredientsRead);
   const v = VERDICT[r.verdict];
+  // A product's flags can come from its name alone. Say so, or the list of flags reads as the whole answer.
+  const nameFlagsOnly = mode === "product" && state === "flags" && !ingredientsChecked(r.text, ingredientsRead);
   return (
     <article className="item">
       <div className="item__head">
@@ -20,11 +22,16 @@ function ItemCard({ mode, r }: { mode: Mode; r: ItemResult }) {
           <div className="item__name">{r.name || "Unnamed item"}</div>
           {r.text && <div className="item__text">{r.text}</div>}
         </div>
-        {state !== "needs_ingredients" && <span className={"pill " + v[0]}>{v[1]}</span>}
+        {(state === "flags" || state === "no_flags") && <span className={"pill " + v[0]}>{v[1]}</span>}
+        {state === "name_only" && <span className="pill pill--none">Name only</span>}
       </div>
       {state === "needs_ingredients" && (
         <p className="item__note">No ingredients on file yet. Add them or photograph the label.</p>
       )}
+      {nameFlagsOnly && (
+        <p className="item__note">These flags come from the name alone. No ingredient list was checked. Add it or photograph the label.</p>
+      )}
+      {state === "name_only" && <p className="item__note">Only the dish name was checked. Ask what&apos;s in it.</p>}
       {r.statements.length > 0 && (
         <p className="item__label">
           <span className="hint">Label says:</span>
@@ -53,15 +60,23 @@ export default function Results({
   profile,
   rules,
   strips,
+  ingredientsRead = true,
 }: {
   mode: Mode;
   results: ItemResult[];
   profile: Profile;
   rules: Rule[];
   strips?: ReactNode;
+  /** Product mode: false when a photo read came back without an ingredient list. */
+  ingredientsRead?: boolean;
 }) {
-  const n = { avoid: 0, check: 0, none: 0 };
-  results.forEach((r) => n[r.verdict]++);
+  // "No flags" in the tally is only for items that were checked beyond their name.
+  const n = { avoid: 0, check: 0, none: 0, unchecked: 0 };
+  results.forEach((r) => {
+    const state = resultState(mode, r.name, r.text, r.flags.length, ingredientsRead);
+    if (state === "name_only" || state === "needs_ingredients") n.unchecked++;
+    else n[r.verdict]++;
+  });
   const drug = rules.filter((r) => r.kind === "drug").length;
   const food = rules.filter((r) => r.kind === "food").length;
   const team = rules.filter((r) => r.kind === "team").length;
@@ -81,6 +96,7 @@ export default function Results({
             <span className="pill pill--avoid">{n.avoid} avoid</span>
             <span className="pill pill--check">{n.check} ask or check</span>
             <span className="pill pill--none">{n.none} no flags</span>
+            {n.unchecked > 0 && <span className="pill pill--none">{n.unchecked} name only</span>}
           </div>
         )}
       </div>
@@ -96,7 +112,7 @@ export default function Results({
           </p>
         )}
         {results.map((r, i) => (
-          <ItemCard mode={mode} r={r} key={i + r.name} />
+          <ItemCard mode={mode} r={r} ingredientsRead={ingredientsRead} key={i + r.name} />
         ))}
         {strips}
       </div>

@@ -3,7 +3,7 @@
 A phone web app for people taking immunosuppressant medications. Scan a
 barcode or a label, or paste a menu, and it flags foods that interact with the
 medication or carry a higher infection risk. It also shows possible recall
-matches and current CDC outbreak notices.
+matches and recent CDC outbreak notices.
 
 This is a personal project and not medical advice. The rule list is a starter
 set from CDC, FDA and transplant-center guidance, and no dietitian has reviewed
@@ -17,10 +17,19 @@ it. "No flags found" never means safe.
 | Barcode lookup (Open Food Facts) | Nothing |
 | Recall check (FDA and USDA) | Nothing. `OPENFDA_API_KEY` is optional and raises FDA's limit |
 | CDC outbreak notices | Nothing |
-| Reading a label or menu photo, and likely-ingredient guesses | `ANTHROPIC_API_KEY` and `SCAN_PASSCODE` |
+| Reading a label or menu photo, and likely-ingredient guesses | `ANTHROPIC_API_KEY` and a `SCAN_PASSCODE` of 12 characters or more |
 
 See `.env.example` for the variables. Add secrets in Vercel yourself, under
 Project > Settings > Environment Variables, then redeploy.
+
+The passcode is the only thing between a stranger and your Claude key, so:
+
+- make it long and random, not a word or a date;
+- set a monthly spend limit on the key in the Claude Console;
+- consider a rate limit on `/api/read` and `/api/infer` in Vercel's Firewall.
+
+The app also stops an address after five wrong passcodes for ten minutes. That
+brake lives in the server's memory, so treat it as a speed bump, not a lock.
 
 ## Run it
 
@@ -46,9 +55,17 @@ Node.js 22 or newer.
 ## Honest limits
 
 - Recall feeds aren't keyed by barcode, so a hit is a possible match. Compare
-  the lot code on the package with the notice.
-- CDC's notices come from a web page, not a feed. If CDC changes the page the
-  app says it couldn't read it.
+  the lot codes shown with the package. The app reads FDA's whole list of
+  ongoing food recalls and USDA's current recalls and alerts, then matches the
+  brand and product words itself.
+- USDA's service turns away some servers. When it does, the app says it
+  couldn't check USDA.
+- CDC's notices come from the list behind its Current Outbreaks page. The list
+  doesn't say which outbreaks have ended, so the app shows notices from the
+  last six months and links each one. If CDC changes the list, the app says it
+  couldn't read it.
+- The food rules only read English. A product whose ingredients are on file in
+  another language is treated as having no ingredients yet.
 - Open Food Facts is volunteer-maintained and has gaps. Photograph the label
   when a product is missing.
 

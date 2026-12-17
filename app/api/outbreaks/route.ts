@@ -3,7 +3,7 @@ import { connection } from "next/server";
 import { json } from "@/lib/http";
 import { CDC_PAGE, cdcNotices, type Notice } from "@/lib/outbreaks";
 
-/** CDC's page, read at most once a day. A failure throws, so an outage is never cached. */
+/** CDC's list of notices, read at most once a day. A failure or an unreadable list throws, so neither is cached. */
 async function cachedNotices(): Promise<{ at: string; notices: Notice[] }> {
   "use cache: remote";
   cacheLife({ stale: 300, revalidate: 86400, expire: 172800 });

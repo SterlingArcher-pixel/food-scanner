@@ -1,30 +1,33 @@
-/* FDA recalls through the openFDA food enforcement endpoint. */
+/*
+ * FDA recalls through the openFDA food enforcement endpoint.
+ * The whole list of ongoing food recalls is read (about a thousand records) and matched here.
+ * A narrower query could miss a record the matcher would accept, and that miss would read as "no match".
+ */
 import { cleanText } from "@/lib/text";
-import { distinctiveWords, isPossibleMatch, topHits, type ProductRef, type RecallHit } from "./match";
+import { matchScore, rankHits, type ProductRef, type RecallHit } from "./match";
 
 const FDA_API = "https://api.fda.gov/food/enforcement.json";
 export const FDA_RECALLS_PAGE = "https://www.fda.gov/safety/recalls-market-withdrawals-safety-alerts";
+/** openFDA's largest page. */
+export const FDA_PAGE_SIZE = 1000;
 
-function phrase(s: string): string {
-  return String(s || "")
-    .replace(/[\u2018\u2019]/g, "'")
-    .replace(/["\\]/g, " ")
-    .replace(/\s+/g, " ")
-    .trim();
-}
-
-export function buildFdaUrl(product: ProductRef, apiKey?: string): string {
-  const brand = phrase(product.brand);
-  const terms = brand
-    ? [`product_description:"${brand}"`]
-    : distinctiveWords(product.name)
-        .slice(0, 2)
-        .map((w) => `product_description:"${w}"`);
-  const search = ['status:"Ongoing"', ...terms].join(" AND ");
+export function fdaPageUrl(skip: number, apiKey?: string): string {
   return (
-    `${FDA_API}?search=${encodeURIComponent(search)}&limit=50&sort=${encodeURIComponent("report_date:desc")}` +
+    `${FDA_API}?search=${encodeURIComponent('status:"Ongoing"')}&limit=${FDA_PAGE_SIZE}&skip=${skip}` +
+    `&sort=${encodeURIComponent("report_date:desc")}` +
     (apiKey ? `&api_key=${encodeURIComponent(apiKey)}` : "")
   );
+}
+
+/** One recall record, cut down to what matching and display need. */
+export interface FdaRecord {
+  description: string;
+  firm: string;
+  reason: string;
+  codes: string;
+  date: string;
+  classification: string;
+  number: string;
 }
 
 function isoDate(v: unknown): string {
@@ -32,25 +35,50 @@ function isoDate(v: unknown): string {
   return /^\d{8}$/.test(s) ? `${s.slice(0, 4)}-${s.slice(4, 6)}-${s.slice(6, 8)}` : s;
 }
 
-/** Throws on a body that isn't an openFDA result, so an unexpected answer is never read as "no recalls". */
-export function parseFda(json: unknown, product: ProductRef): RecallHit[] {
-  const body = json as { results?: unknown; error?: { code?: unknown } } | null;
-  if (body && typeof body === "object" && body.error && body.error.code === "NOT_FOUND") return [];
-  if (!body || typeof body !== "object" || !Array.isArray(body.results)) throw new Error("unexpected FDA response");
-  const hits: RecallHit[] = [];
-  for (const r of body.results as Record<string, unknown>[]) {
-    if (!r || String(r.status || "").toLowerCase() !== "ongoing") continue;
-    const description = cleanText(r.product_description);
-    if (!isPossibleMatch(product, description + " " + cleanText(r.recalling_firm))) continue;
-    hits.push({
-      source: "FDA",
-      title: description.length > 220 ? description.slice(0, 217) + "..." : description,
-      reason: cleanText(r.reason_for_recall),
+const cut = (s: string, max: number) => (s.length > max ? s.slice(0, max - 3).trimEnd() + "..." : s);
+
+/**
+ * Read one page of openFDA's answer. Throws on a body that isn't an openFDA result with a total,
+ * so an unexpected answer is never read as "no recalls". openFDA answers NOT_FOUND for an empty page.
+ */
+export function trimFda(json: unknown): { total: number; records: FdaRecord[] } {
+  const body = json as { results?: unknown; meta?: { results?: { total?: unknown } }; error?: { code?: unknown } } | null;
+  if (body && typeof body === "object" && body.error && body.error.code === "NOT_FOUND") return { total: 0, records: [] };
+  const total = body && typeof body === "object" ? body.meta?.results?.total : undefined;
+  if (!body || !Array.isArray(body.results) || typeof total !== "number") throw new Error("unexpected FDA response");
+  const records = (body.results as Record<string, unknown>[])
+    .filter((r) => r && typeof r === "object")
+    .map((r) => ({
+      description: cleanText(r.product_description).slice(0, 2000),
+      firm: cleanText(r.recalling_firm),
+      reason: cut(cleanText(r.reason_for_recall), 300),
+      codes: cut(cleanText(r.code_info), 400),
       date: isoDate(r.recall_initiation_date) || isoDate(r.report_date),
       classification: cleanText(r.classification),
       number: cleanText(r.recall_number),
-      url: FDA_RECALLS_PAGE,
+    }));
+  return { total, records };
+}
+
+/** Records that could be about this product. The brand may appear in the product text or in the firm's name. */
+export function matchFda(records: FdaRecord[], product: ProductRef): { hits: RecallHit[]; total: number } {
+  const scored: { hit: RecallHit; score: number }[] = [];
+  for (const r of records) {
+    const score = matchScore(product, r.description + " " + r.firm);
+    if (!score) continue;
+    scored.push({
+      score,
+      hit: {
+        source: "FDA",
+        title: cut(r.description, 220),
+        reason: r.reason,
+        date: r.date,
+        classification: r.classification,
+        number: r.number,
+        url: FDA_RECALLS_PAGE,
+        codes: r.codes,
+      },
     });
   }
-  return topHits(hits);
+  return rankHits(scored);
 }

@@ -7,6 +7,9 @@ test("every barcode lookup outcome has its own plain message", () => {
   expect(lookupMessage("not_found")).toBe("Open Food Facts doesn't have this barcode. Photograph the label or type the ingredients.");
   expect(lookupMessage("no_ingredients")).toBe("Open Food Facts has this product but no ingredient list. Photograph the label or type the ingredients.");
   expect(lookupMessage("found")).toBe("Found it. Check the ingredients below against the package.");
+  expect(lookupMessage("other_language")).toBe(
+    "Open Food Facts has this product, but its ingredient list isn't in English, so the rules can't read it. Photograph the label or type the ingredients.",
+  );
 });
 
 test("an outage is never worded as a missing product", () => {
@@ -18,5 +21,6 @@ test("photo errors map to plain copy, and unknown codes get the generic line", (
   expect(photoErrorMessage("too_large")).toBe("That photo is too large to send. Try a closer shot of just the label.");
   expect(photoErrorMessage("not_configured")).toBe("Photo reading isn't set up on this site yet.");
   expect(photoErrorMessage("claude")).toBe("Claude couldn't read that. Try again, or type the text.");
+  expect(photoErrorMessage("too_many")).toBe("Too many wrong passcodes. Wait 10 minutes, then try again.");
   expect(photoErrorMessage("anything_else")).toBe("Something went wrong sending that. Try again, or type the text.");
 });

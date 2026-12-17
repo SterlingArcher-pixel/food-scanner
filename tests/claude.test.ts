@@ -1,8 +1,9 @@
 import { expect, test } from "vitest";
-import { askClaude, extractJson, inferPrompt, normalizeInfer, normalizeScan, scanPrompt } from "@/lib/claude";
-import { claudeGuard } from "@/lib/claude-guard";
+import { askClaude, extractJson, fitDishes, inferPrompt, normalizeInfer, normalizeScan, scanPrompt } from "@/lib/claude";
+import { createAttemptLimiter } from "@/lib/attempts";
+import { claudeGuard, photoStatus } from "@/lib/claude-guard";
 import { fitWithin, MAX_BASE64_CHARS, tooLarge } from "@/lib/image";
-import { passcodeOk } from "@/lib/passcode";
+import { MIN_PASSCODE_LENGTH, passcodeOk } from "@/lib/passcode";
 
 test("extractJson finds the value in a bare, fenced or wrapped reply", () => {
   expect(extractJson('{"a":1}')).toEqual({ a: 1 });
@@ -45,7 +46,7 @@ test("normalizeScan trims a product, keeps only known concepts on a menu, and tu
       { kind: "menu", items: [{ name: "Caesar", text: "", likely: [{ concept: "raw_egg", why: "dressing" }, { concept: "made_up", why: "x" }] }] },
       ids,
     ),
-  ).toEqual({ kind: "menu", items: [{ name: "Caesar", text: "", likely: [{ concept: "raw_egg", why: "dressing" }] }] });
+  ).toEqual({ kind: "menu", items: [{ name: "Caesar", text: "", likely: [{ concept: "raw_egg", why: "dressing" }] }] , truncated: false });
   expect(normalizeScan("garbage", ids)).toEqual({ kind: "none" });
   expect(normalizeScan({ kind: "menu", items: [] }, ids)).toEqual({ kind: "none" });
 });
@@ -108,12 +109,55 @@ test("askClaude fails loudly on an upstream error, a network error, or a reply w
   await expect(askClaude({ prompt: "p", apiKey: "k", model: "m", fetchImpl: chatty })).rejects.toThrow("claude");
 });
 
+const PW = "correct horse battery";
+
 test("claudeGuard checks configuration, then the passcode, then the size", () => {
   const big = "A".repeat(MAX_BASE64_CHARS + 1);
-  expect(claudeGuard({ apiKey: undefined, passcode: "pw", given: "wrong", base64: big })).toEqual({ status: 503, error: "not_configured" });
+  expect(claudeGuard({ apiKey: undefined, passcode: PW, given: "wrong", base64: big })).toEqual({ status: 503, error: "not_configured" });
   expect(claudeGuard({ apiKey: "k", passcode: undefined, given: null })).toEqual({ status: 503, error: "not_configured" });
-  expect(claudeGuard({ apiKey: "k", passcode: "pw", given: "wrong", base64: big })).toEqual({ status: 401, error: "passcode" });
-  expect(claudeGuard({ apiKey: "k", passcode: "pw", given: "pw", base64: big })).toEqual({ status: 413, error: "too_large" });
-  expect(claudeGuard({ apiKey: "k", passcode: "pw", given: "pw", base64: "AAAA" })).toBeNull();
-  expect(claudeGuard({ apiKey: "k", passcode: "pw", given: "pw" })).toBeNull();
+  expect(claudeGuard({ apiKey: "k", passcode: PW, given: "wrong", base64: big })).toEqual({ status: 401, error: "passcode" });
+  expect(claudeGuard({ apiKey: "k", passcode: PW, given: PW, base64: big })).toEqual({ status: 413, error: "too_large" });
+  expect(claudeGuard({ apiKey: "k", passcode: PW, given: PW, base64: "AAAA" })).toBeNull();
+  expect(claudeGuard({ apiKey: "k", passcode: PW, given: PW })).toBeNull();
+});
+
+test("a passcode too short to resist guessing keeps the Claude routes switched off", () => {
+  expect(MIN_PASSCODE_LENGTH).toBe(12);
+  expect(claudeGuard({ apiKey: "k", passcode: "pw", given: "pw" })).toEqual({ status: 503, error: "weak_passcode" });
+  expect(claudeGuard({ apiKey: "k", passcode: "12345678901", given: "12345678901" })).toEqual({ status: 503, error: "weak_passcode" });
+  expect(photoStatus("k", "pw")).toEqual({ photo: false, reason: "weak_passcode" });
+  expect(photoStatus("k", PW)).toEqual({ photo: true });
+  expect(photoStatus(undefined, PW)).toEqual({ photo: false, reason: "not_configured" });
+});
+
+test("wrong passcodes from one address are cut off after five tries, for ten minutes", () => {
+  const limiter = createAttemptLimiter({ max: 5, windowMs: 600_000 });
+  const t0 = 1_000_000;
+  for (let i = 0; i < 5; i++) {
+    expect(limiter.blocked("1.2.3.4", t0 + i)).toBe(false);
+    limiter.fail("1.2.3.4", t0 + i);
+  }
+  expect(limiter.blocked("1.2.3.4", t0 + 10)).toBe(true);
+  expect(limiter.blocked("5.6.7.8", t0 + 10)).toBe(false);          // another address is unaffected
+  expect(limiter.blocked("1.2.3.4", t0 + 600_001)).toBe(false);     // the window passed
+});
+
+test("a menu too long for one request is cut at a whole dish, and the count says where", () => {
+  const dishes = Array.from({ length: 60 }, (_, i) => ({ name: "Dish number " + (i + 1), text: "x".repeat(290) }));
+  const n = fitDishes(dishes);
+  expect(n).toBeGreaterThan(10);
+  expect(n).toBeLessThan(60);
+  const prompt = inferPrompt([{ id: "raw_egg", ai: "raw egg" }], dishes.slice(0, n));
+  expect(prompt).toContain(`${n}. Dish number ${n} - ` + "x".repeat(290));    // the last dish sent is whole
+  expect(prompt).not.toContain(`${n + 1}. Dish number`);
+  expect(fitDishes([{ name: "Soup", text: "" }])).toBe(1);
+});
+
+test("a photo with more dishes than the limit says so", () => {
+  const items = Array.from({ length: 45 }, (_, i) => ({ name: "Dish " + i, text: "" }));
+  const long = normalizeScan({ kind: "menu", items }, []);
+  expect(long.kind === "menu" && long.items.length).toBe(40);
+  expect(long.kind === "menu" && long.truncated).toBe(true);
+  const short = normalizeScan({ kind: "menu", items: items.slice(0, 3) }, []);
+  expect(short.kind === "menu" && short.truncated).toBe(false);
 });

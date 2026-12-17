@@ -1,126 +1,210 @@
-/* CDC outbreak notices. CDC publishes these on a web page, not a feed, so this reads link titles and fails visibly. */
+/*
+ * CDC outbreak notices.
+ * CDC's "Current Outbreaks" page draws its table of notices from a CSV file, newest first, with the columns
+ * Contaminated Food, Germ and Year. The food cell is a link to the notice. This reads that file.
+ * The list doesn't say which outbreaks have ended, so notices from the last six months are shown as recent, not current.
+ */
 import { cleanText } from "@/lib/text";
+import { foldWords, stemWord } from "@/lib/words";
 
 export interface Notice {
-  title: string;
-  foods: string[];
+  /** The food as CDC names it, e.g. "Raw Oysters". */
+  food: string;
+  germ: string;
+  /** "Oct 2026", or just the year when the notice's address carries no month. */
+  when: string;
   url: string;
 }
 
 const CDC_ORIGIN = "https://www.cdc.gov";
-export const CDC_PAGE = "https://www.cdc.gov/foodborne-outbreaks/active-investigations/index.html";
+export const CDC_PAGE = "https://www.cdc.gov/foodborne-outbreaks/outbreaks/index.html";
+/** Where the list lived on 17 Dec 2026. Used when the page can't be read to find the current address. */
+export const CDC_LIST_FALLBACK = "https://www.cdc.gov/foodborne-outbreaks/media/files/2024/04/full-outbreak-list.csv";
+export const RECENT_MONTHS = 6;
 
-/** Phrases that don't name a food. */
-const NOT_A_FOOD = new Set(["food", "product", "source", "item"]);
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
-function singular(w: string): string {
-  if (w.length > 4 && w.endsWith("ies")) return w.slice(0, -3) + "y";
-  if (/(ch|sh|x|ss|z|o)es$/.test(w)) return w.slice(0, -2);
-  if (w.length > 3 && w.endsWith("s") && !w.endsWith("ss")) return w.slice(0, -1);
-  return w;
-}
-
-function wordsOf(s: string): string[] {
-  return String(s || "")
-    .toLowerCase()
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .split(/[^a-z]+/)
-    .filter(Boolean)
-    .map(singular);
-}
-
-/** The part of a notice title that names the food, or "" when the title isn't an outbreak notice. */
-function foodsPart(title: string): string {
-  const linked = title.match(/outbreaks?\s+linked\s+to\s+(.+)$/i);
-  if (linked) return linked[1];
-  const alert = title.match(/^(?:food safety alert|investigation notice|outbreak notice|outbreak advisory)\s*:\s*(.+)$/i);
-  return alert ? alert[1] : "";
-}
-
-function toFoods(text: string): string[] {
-  const foods: string[] = [];
-  for (const part of text.split(/,|&|\band\b|\bor\b/i)) {
-    const head = part.split(/\b(?:sliced|served|sold|from|at|in)\b/i)[0];
-    const words = wordsOf(head);
-    if (!words.length || words.includes("unknown")) continue;
-    const phrase = words.join(" ");
-    if (NOT_A_FOOD.has(phrase)) continue;
-    if (!foods.includes(phrase)) foods.push(phrase);
-  }
-  return foods;
-}
-
-function absolute(href: string): string {
+/** A cdc.gov address, or null. Nothing off CDC's site is ever linked or fetched. */
+function onCdc(href: string): string | null {
   try {
-    return new URL(href, CDC_ORIGIN).toString();
+    const u = new URL(href, CDC_ORIGIN);
+    return u.protocol === "https:" && u.hostname === "www.cdc.gov" ? u.toString() : null;
   } catch {
-    return CDC_PAGE;
+    return null;
   }
 }
 
-/** CDC notice addresses usually end in -MM-YY. Anything dated more than 12 months back is a past outbreak. */
-function isOld(url: string, now: Date): boolean {
-  const m = url.match(/-(\d{2})-(\d{2})(?=\/|\.|$)/);
-  if (!m) return false;
-  const month = Number(m[1]);
-  if (month < 1 || month > 12) return false;
-  const months = (now.getUTCFullYear() - (2000 + Number(m[2]))) * 12 + (now.getUTCMonth() + 1 - month);
-  return months > 12;
+/** The address of the notice list, as CDC's page names it. Null when the page doesn't name one. */
+export function listUrlFromPage(html: string): string | null {
+  const m = String(html || "").match(/data-file\s*=\s*["']([^"']+\.csv)["']/i);
+  return m ? onCdc(m[1]) : null;
 }
 
-export function parseCdcNotices(html: string, now: Date): Notice[] {
-  let body = String(html || "");
-  // Stop at the first heading that introduces past notices.
-  for (const h of body.matchAll(/<h[1-6][^>]*>([\s\S]*?)<\/h[1-6]>/gi)) {
-    if (/since 2006|\bpast\b/i.test(cleanText(h[1]))) {
-      body = body.slice(0, h.index);
-      break;
-    }
+/** Minimal CSV reader: quoted cells, doubled quotes, commas and line breaks inside quotes. */
+function parseCsv(text: string): string[][] {
+  const rows: string[][] = [];
+  let row: string[] = [];
+  let cell = "";
+  let quoted = false;
+  const s = String(text || "").replace(/^\uFEFF/, "");
+  for (let i = 0; i < s.length; i++) {
+    const c = s[i];
+    if (quoted) {
+      if (c === '"' && s[i + 1] === '"') {
+        cell += '"';
+        i++;
+      } else if (c === '"') quoted = false;
+      else cell += c;
+    } else if (c === '"') quoted = true;
+    else if (c === ",") {
+      row.push(cell);
+      cell = "";
+    } else if (c === "\n" || c === "\r") {
+      if (c === "\r" && s[i + 1] === "\n") i++;
+      row.push(cell);
+      cell = "";
+      if (row.some((x) => x.trim())) rows.push(row);
+      row = [];
+    } else cell += c;
   }
+  row.push(cell);
+  if (row.some((x) => x.trim())) rows.push(row);
+  return rows;
+}
+
+/** The month and year a notice was posted, read from its address: -10-26, /07-26/, -june-2026 or -022025. */
+function postedAt(href: string, year: number): { year: number; month: number | null } {
+  const path = href.toLowerCase();
+  const short = path.match(/(?:^|[-/])(\d{1,2})-(\d{2})(?=[/.]|$)/);
+  if (short && Number(short[1]) >= 1 && Number(short[1]) <= 12) return { year: 2000 + Number(short[2]), month: Number(short[1]) };
+  const named = path.match(/-(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*-(\d{4})(?=[/.]|$)/);
+  if (named) return { year: Number(named[2]), month: MONTHS.findIndex((m) => m.toLowerCase() === named[1]) + 1 };
+  const packed = path.match(/-(\d{2})(20\d{2})(?=[/.]|$)/);
+  if (packed && Number(packed[1]) >= 1 && Number(packed[1]) <= 12) return { year: Number(packed[2]), month: Number(packed[1]) };
+  return { year, month: null };
+}
+
+function isRecent(at: { year: number; month: number | null }, now: Date): boolean {
+  const y = now.getUTCFullYear();
+  const m = now.getUTCMonth() + 1;
+  if (at.month === null) return at.year === y || (at.year === y - 1 && m <= RECENT_MONTHS);
+  const ago = (y - at.year) * 12 + (m - at.month);
+  return ago <= RECENT_MONTHS;
+}
+
+/** How many rows from the top must be readable. The recent notices are always inside this. */
+const MUST_READ = 25;
+
+/**
+ * Recent notices from CDC's list. Throws when the file isn't the expected table, or when a row near the top
+ * can't be read, so a changed format is never mistaken for "no notices". An empty result means every notice is old.
+ */
+export function parseCdcList(csv: string, now: Date): Notice[] {
+  const rows = parseCsv(csv);
+  const header = (rows[0] || []).map((h) => cleanText(h).toLowerCase());
+  if (!/food/.test(header[0] || "") || !/germ/.test(header[1] || "") || !/year/.test(header[2] || "")) {
+    throw new Error("unreadable");
+  }
+  const data = rows.slice(1);
+  if (!data.length) throw new Error("unreadable");
   const out: Notice[] = [];
-  const seen = new Set<string>();
-  for (const a of body.matchAll(/<a\b[^>]*\bhref\s*=\s*["']([^"']+)["'][^>]*>([\s\S]*?)<\/a>/gi)) {
-    const title = cleanText(a[2]);
-    const foods = toFoods(foodsPart(title));
-    if (!foods.length) continue;
-    const url = absolute(a[1]);
-    if (isOld(url, now) || seen.has(title.toLowerCase())) continue;
-    seen.add(title.toLowerCase());
-    out.push({ title, foods, url });
-  }
+  data.forEach((row, i) => {
+    const link = (row[0] || "").match(/<a\b[^>]*\bhref\s*=\s*["']([^"']*)["'][^>]*>([\s\S]*?)<\/a>/i);
+    const food = cleanText(link ? link[2] : row[0]);
+    const year = Number(cleanText(row[2]));
+    if (!food || !Number.isInteger(year) || year < 1990) {
+      if (i < MUST_READ) throw new Error("unreadable");
+      return;
+    }
+    const href = link ? link[1] : "";
+    const at = postedAt(href, year);
+    if (!isRecent(at, now)) return;
+    out.push({
+      food,
+      germ: cleanText(row[1]),
+      when: at.month ? `${MONTHS[at.month - 1]} ${at.year}` : String(at.year),
+      url: (href && onCdc(href)) || CDC_PAGE,
+    });
+  });
   return out;
+}
+
+/** Words that describe a food without naming it. A notice for "Organic Carrots" is about carrots. */
+const MODIFIER = new Set([
+  "raw", "fresh", "frozen", "organic", "whole", "sliced", "diced", "chopped", "shredded", "ground", "powdered",
+  "powder", "capsule", "shell", "cooked", "uncooked", "dried", "soft", "hard", "cut", "pre", "precut", "ready",
+  "eat", "to", "style", "brand", "mini", "baby", "large", "small", "mixed", "bagged", "packaged", "prepackaged",
+  "canned", "bulk", "imported", "various", "multiple", "other", "certain", "some", "selected", "recalled", "the", "a", "of",
+]);
+/** Words that stand for food in general. */
+const NOT_A_FOOD = new Set(["food", "product", "source", "item", "supplement", "unknown"]);
+/** In "Meats Sliced at Delis" and "Onions Served at ...", what follows is where, not what. */
+const WHERE = new Set(["served", "sold", "from", "at", "in", "by"]);
+
+/**
+ * The foods a notice names, as lists of words that must all appear. "Requeson/Soft Ricotta Cheese" gives
+ * [["requeson"], ["ricotta", "cheese"]]. A notice that names no food ("Ready-to-Eat Foods") gives none.
+ */
+export function noticeTerms(food: string): string[][] {
+  const terms: string[][] = [];
+  for (const part of String(food || "").split(/[/,&]|\band\b|\bor\b/i)) {
+    let words = foldWords(part).filter((w) => /^[a-z]+$/.test(w));
+    const where = words.findIndex((w, i) => i > 0 && WHERE.has(w));
+    if (where > 0) words = words.slice(0, where);
+    const core = [...new Set(words.map(stemWord).filter((w) => !MODIFIER.has(w) && !NOT_A_FOOD.has(w)))];
+    if (core.length) terms.push(core);
+  }
+  return terms;
 }
 
 /** Notices naming a food that appears in the text. Whole words, plural-tolerant. */
 export function matchNotices(notices: Notice[], text: string): Notice[] {
-  const have = new Set(wordsOf(text));
-  return notices.filter((n) => n.foods.some((food) => food.split(" ").every((w) => have.has(w))));
+  const have = new Set(foldWords(text).map(stemWord));
+  return notices.filter((n) => noticeTerms(n.food).some((words) => words.every((w) => have.has(w))));
 }
 
-export function outbreakHeadline(status: "ok" | "error", parsed: number, matched: number, time: string): string {
+/**
+ * The one line above the notices. `recent` is how many notices the list holds from the last six months.
+ * `nameOnly` is set when a product has no ingredient list on file, so only its name could be checked.
+ */
+export function outbreakHeadline(status: "ok" | "error", recent: number, matched: number, time: string, nameOnly = false): string {
   if (status === "error") return "Couldn't check CDC right now.";
-  if (parsed === 0) return "No notices could be read from CDC's page. Check it yourself.";
-  if (matched === 0) return `No current CDC notice names a food in this item, as of ${time}`;
+  if (recent === 0) return `CDC's list shows no outbreak notice from the last ${RECENT_MONTHS} months, as of ${time}`;
+  if (matched === 0) {
+    return nameOnly
+      ? `No recent CDC outbreak notice names a food in this product's name, as of ${time}. The ingredients weren't checked.`
+      : `No recent CDC outbreak notice names a food in this item, as of ${time}`;
+  }
   return matched === 1
-    ? "A current CDC outbreak notice names a food in this item"
-    : `${matched} current CDC outbreak notices name a food in this item`;
+    ? `A recent CDC outbreak notice names a food in this item, as of ${time}`
+    : `${matched} recent CDC outbreak notices name a food in this item, as of ${time}`;
 }
 
-/** Fetch and read CDC's page. Throws Error("unreachable") on any failure. */
-export async function cdcNotices(fetchImpl: typeof fetch = fetch, now: Date = new Date()): Promise<Notice[]> {
+async function getText(url: string, fetchImpl: typeof fetch, accept: string): Promise<string> {
   let res: Response;
   try {
-    res = await fetchImpl(CDC_PAGE, { headers: { Accept: "text/html" }, signal: AbortSignal.timeout(8000) });
+    res = await fetchImpl(url, { headers: { Accept: accept }, signal: AbortSignal.timeout(10000) });
   } catch {
     throw new Error("unreachable");
   }
   if (!res.ok) throw new Error("unreachable");
-  let html: string;
   try {
-    html = await res.text();
+    return await res.text();
   } catch {
     throw new Error("unreachable");
   }
-  return parseCdcNotices(html, now);
+}
+
+/**
+ * Read CDC's list. The page is asked first for the list's current address; if the page can't be read,
+ * the last known address is tried. Throws on any failure, so an outage is never read as "no notices".
+ */
+export async function cdcNotices(fetchImpl: typeof fetch = fetch, now: Date = new Date()): Promise<Notice[]> {
+  let listUrl = CDC_LIST_FALLBACK;
+  try {
+    listUrl = listUrlFromPage(await getText(CDC_PAGE, fetchImpl, "text/html")) || CDC_LIST_FALLBACK;
+  } catch {
+    // fall through to the last known address
+  }
+  return parseCdcList(await getText(listUrl, fetchImpl, "text/csv,*/*"), now);
 }

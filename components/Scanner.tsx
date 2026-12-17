@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import BarcodeEntry from "@/components/BarcodeEntry";
 import OutbreakStrip, { type OutbreakState } from "@/components/OutbreakStrip";
 import PasscodePrompt from "@/components/PasscodePrompt";
@@ -9,19 +9,50 @@ import ProfilePanel from "@/components/ProfilePanel";
 import RecallStrip, { type RecallState } from "@/components/RecallStrip";
 import Results from "@/components/Results";
 import RulesTable, { SourceList } from "@/components/RulesTable";
-import ScanPanel, { type ProductFields } from "@/components/ScanPanel";
+import ScanPanel from "@/components/ScanPanel";
 import type { ScanResult } from "@/lib/claude";
+import { MENU_MAX_LINES, MENU_PHOTO_DISHES } from "@/lib/limits";
 import { resizeToJpeg } from "@/lib/image";
 import { lookupMessage, photoErrorMessage } from "@/lib/messages";
 import type { ProductInfo } from "@/lib/product";
+import { canMatch } from "@/lib/recalls/match";
+import { ingredientsChecked } from "@/lib/result-state";
 import { SAMPLES } from "@/lib/rules/data";
 import { activeRules, checkItem, norm, parseMenu } from "@/lib/rules/engine";
-import type { Hint, Item, Mode, Profile } from "@/lib/rules/types";
+import type { Hint, ItemResult, Mode, Profile } from "@/lib/rules/types";
+import { menuOverflow, mergeHints, productResult, scanToProduct, type ProductFields } from "@/lib/scan-apply";
 import { loadPasscode, loadProfile, savePasscode, saveProfile } from "@/lib/storage";
 
 type Pending = { kind: "photo"; file: File } | { kind: "infer" };
 
 const EMPTY_PRODUCT: ProductFields = { brand: "", name: "", text: "" };
+const EMPTY_PROFILE: Profile = { meds: [], team: "" };
+
+const noSubscribe = () => () => {};
+/** False on the server and during the first browser render, true after. Saved values can only be read once it is true. */
+function useInBrowser(): boolean {
+  return useSyncExternalStore(
+    noSubscribe,
+    () => true,
+    () => false,
+  );
+}
+
+async function fetchOutbreaks(): Promise<OutbreakState> {
+  try {
+    const r = await fetch("/api/outbreaks");
+    const j = await r.json();
+    return {
+      status: "done",
+      ok: r.ok && j.status === "ok",
+      checkedAt: String(j.checkedAt || new Date().toISOString()),
+      notices: Array.isArray(j.notices) ? j.notices : [],
+      pageUrl: String(j.pageUrl || ""),
+    };
+  } catch {
+    return { status: "done", ok: false, checkedAt: new Date().toISOString(), notices: [], pageUrl: "" };
+  }
+}
 const recallKey = (brand: string, name: string) => norm(brand).trim() + "|" + norm(name).trim();
 
 function fmtTime(iso: string): string {
@@ -31,7 +62,11 @@ function fmtTime(iso: string): string {
 }
 
 export default function Scanner() {
-  const [profile, setProfile] = useState<Profile>({ meds: [], team: "" });
+  // The saved profile and passcode live in the browser. Until the person changes one, the saved value is used.
+  const inBrowser = useInBrowser();
+  const [profileEdit, setProfileEdit] = useState<Profile | null>(null);
+  const savedProfile = useMemo(() => (inBrowser ? loadProfile() : EMPTY_PROFILE), [inBrowser]);
+  const profile = profileEdit ?? savedProfile;
   const [mode, setMode] = useState<Mode>("product");
   const [product, setProduct] = useState<ProductFields>(EMPTY_PRODUCT);
   const [offUrl, setOffUrl] = useState("");
@@ -39,51 +74,54 @@ export default function Scanner() {
   const [hints, setHints] = useState<Record<string, Hint[]>>({});
   const [pick, setPick] = useState<{ product: string | null; menu: string | null }>({ product: null, menu: null });
   const [photo, setPhoto] = useState<boolean | null>(null);
-  const [passcode, setPasscode] = useState("");
+  const [photoReason, setPhotoReason] = useState("");
+  // The text a photo read left behind when it found no ingredient list. While the box still holds it, nothing was checked.
+  const [unread, setUnread] = useState<string | null>(null);
+  const [passcodeEdit, setPasscode] = useState<string | null>(null);
+  const savedPasscode = useMemo(() => (inBrowser ? loadPasscode() : ""), [inBrowser]);
+  const passcode = passcodeEdit ?? savedPasscode;
   const [prompt, setPrompt] = useState<{ pending: Pending; message?: string } | null>(null);
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState("");
   const [recalls, setRecalls] = useState<{ key: string; state: RecallState }>({ key: "", state: { status: "idle" } });
-  const [outbreaks, setOutbreaks] = useState<OutbreakState>({ status: "idle" });
+  const [outbreaks, setOutbreaks] = useState<OutbreakState>({ status: "loading" });
 
-  // The saved profile and passcode live in the browser, so they can only be read after the page has loaded there.
   useEffect(() => {
-    setProfile(loadProfile());
-    setPasscode(loadPasscode());
     fetch("/api/status")
       .then((r) => (r.ok ? r.json() : null))
-      .then((j) => setPhoto(Boolean(j && j.photo)))
+      .then((j) => {
+        setPhoto(Boolean(j && j.photo));
+        setPhotoReason(String((j && j.reason) || ""));
+      })
       .catch(() => setPhoto(false));
   }, []);
 
   const updateProfile = (p: Profile) => {
-    setProfile(p);
+    setProfileEdit(p);
     saveProfile(p);
   };
 
-  const loadOutbreaks = useCallback(async () => {
-    setOutbreaks((cur) => (cur.status === "done" && cur.ok ? cur : { status: "loading" }));
-    try {
-      const r = await fetch("/api/outbreaks");
-      const j = await r.json();
-      setOutbreaks({
-        status: "done",
-        ok: r.ok && j.status === "ok",
-        checkedAt: String(j.checkedAt || new Date().toISOString()),
-        notices: Array.isArray(j.notices) ? j.notices : [],
-        pageUrl: String(j.pageUrl || ""),
-      });
-    } catch {
-      setOutbreaks({ status: "done", ok: false, checkedAt: new Date().toISOString(), notices: [], pageUrl: "" });
-    }
+  // CDC's list doesn't depend on the product, so it is read once when the page opens.
+  useEffect(() => {
+    let alive = true;
+    void fetchOutbreaks().then((next) => {
+      if (alive) setOutbreaks(next);
+    });
+    return () => {
+      alive = false;
+    };
   }, []);
+
+  const retryOutbreaks = () => {
+    setOutbreaks({ status: "loading" });
+    void fetchOutbreaks().then(setOutbreaks);
+  };
 
   const checkRecallsFor = useCallback(
     async (brand: string, name: string) => {
-      if (!brand.trim() && !name.trim()) return;
+      if (!canMatch({ brand, name })) return;
       const key = recallKey(brand, name);
       setRecalls({ key, state: { status: "loading" } });
-      void loadOutbreaks();
       try {
         const r = await fetch(`/api/recalls?brand=${encodeURIComponent(brand.trim())}&name=${encodeURIComponent(name.trim())}`);
         if (!r.ok) throw new Error("failed");
@@ -94,7 +132,7 @@ export default function Scanner() {
         setRecalls({ key, state: { status: "failed" } });
       }
     },
-    [loadOutbreaks],
+    [],
   );
 
   const lookup = async (code: string) => {
@@ -103,6 +141,7 @@ export default function Scanner() {
     // Clear the last product first, so an old result can't be mistaken for this one.
     setMode("product");
     setProduct(EMPTY_PRODUCT);
+    setUnread(null);
     setOffUrl("");
     setPick((k) => ({ ...k, product: null }));
     try {
@@ -124,14 +163,13 @@ export default function Scanner() {
 
   const applyScan = (scan: ScanResult) => {
     if (scan.kind === "product") {
-      const text = [scan.ingredients, scan.notes].filter(Boolean).join("\n");
+      const read = scanToProduct(scan);
       setMode("product");
-      setProduct({ brand: scan.brand, name: scan.name, text });
+      setProduct(read.fields);
+      setUnread(read.ingredientsRead ? null : read.fields.text);
       setOffUrl("");
       setPick((k) => ({ ...k, product: null }));
-      setStatus(
-        text ? "Read the label. Check the name and ingredients below against the package." : "No ingredient list was readable in that photo.",
-      );
+      setStatus(read.status);
       void checkRecallsFor(scan.brand, scan.name);
     } else if (scan.kind === "menu") {
       const next: Record<string, Hint[]> = {};
@@ -140,7 +178,11 @@ export default function Scanner() {
       setMenuText(scan.items.map((it) => (it.text ? it.name + " - " + it.text : it.name)).join("\n"));
       setHints(next);
       setPick((k) => ({ ...k, menu: null }));
-      setStatus(`Read ${scan.items.length} ${scan.items.length === 1 ? "dish" : "dishes"}. Check the list below against the menu.`);
+      setStatus(
+        scan.truncated
+          ? `Read the first ${MENU_PHOTO_DISHES} dishes. The photo had more, and those weren't read. Photograph the rest separately.`
+          : `Read ${scan.items.length} ${scan.items.length === 1 ? "dish" : "dishes"}. Check the list below against the menu.`,
+      );
     } else {
       setStatus("That photo didn't look like a food label or a menu. Try another, or type the text.");
     }
@@ -196,6 +238,7 @@ export default function Scanner() {
     try {
       const j = (await postClaude("/api/infer", { dishes: dishes.map((d) => ({ name: d.name, text: d.text })) }, code, { kind: "infer" })) as {
         items?: { line: number; likely: Hint[] }[];
+        checked?: number;
       } | null;
       if (!j) return;
       const next: Record<string, Hint[]> = {};
@@ -204,11 +247,14 @@ export default function Scanner() {
         if (d && Array.isArray(it.likely) && it.likely.length) next[norm(d.name)] = it.likely;
       }
       const n = Object.keys(next).length;
-      setHints(next);
+      // Add to what a photo read already found. A second look never removes a flag.
+      setHints((prev) => mergeHints(prev, next));
+      const looked = typeof j.checked === "number" && j.checked < dishes.length ? j.checked : dishes.length;
+      const partial = looked < dishes.length ? ` Only the first ${looked} of ${dishes.length} dishes fit in one request, so the rest weren't looked at.` : "";
       setStatus(
-        n
+        (n
           ? `Claude named likely ingredients for ${n} ${n === 1 ? "dish" : "dishes"}. Where a built-in recipe rule already covers a dish, that rule is shown instead.`
-          : "Claude found no likely ingredients to add.",
+          : "Claude found no likely ingredients to add.") + partial,
       );
     } catch {
       setStatus(photoErrorMessage(""));
@@ -226,27 +272,38 @@ export default function Scanner() {
   const rules = useMemo(() => activeRules(profile), [profile]);
   const displayName = [product.brand.trim(), product.name.trim()].filter(Boolean).join(" ");
   const dishes = mode === "menu" ? parseMenu(menuText) : [];
-  const items: Item[] =
+  const leftOut = mode === "menu" ? menuOverflow(menuText) : 0;
+  const results: ItemResult[] =
     mode === "product"
       ? displayName || product.text.trim()
-        ? [{ name: displayName, text: product.text }]
+        ? [productResult(product, rules, profile)]
         : []
-      : dishes.map((d) => ({ ...d, hints: hints[norm(d.name)] || [] }));
-  const results = items.map((it) => checkItem(it, rules, profile, mode));
+      : dishes.map((d) => checkItem({ ...d, hints: hints[norm(d.name)] || [] }, rules, profile, "menu"));
+  // False while the box holds only what a photo read without an ingredient list.
+  const ingredientsRead = unread === null || product.text !== unread;
+  const productChecked = ingredientsChecked(product.text, ingredientsRead);
 
   const recallState: RecallState = recalls.key === recallKey(product.brand, product.name) ? recalls.state : { status: "idle" };
+  // The brand is left out here too: a brand name is not a food.
   const outbreakEntries =
     mode === "product"
-      ? [{ label: displayName || "This product", text: displayName + " " + product.text }]
+      ? [{ label: displayName || "This product", text: product.name + " " + product.text }]
       : dishes.map((d) => ({ label: d.name, text: d.name + " " + d.text }));
 
   const strips =
-    items.length > 0 ? (
+    results.length > 0 ? (
       <div className="strips">
+        {leftOut > 0 && (
+          <p className="item__note">
+            Only the first {MENU_MAX_LINES} lines of this menu were checked. {leftOut} more {leftOut === 1 ? "line was" : "lines were"} left out.
+            Check the rest separately.
+          </p>
+        )}
         {mode === "product" && displayName && (
           <RecallStrip
             state={recallState}
             time={recallState.status === "done" ? fmtTime(recallState.checkedAt) : ""}
+            checkable={canMatch(product)}
             onCheck={() => void checkRecallsFor(product.brand, product.name)}
           />
         )}
@@ -254,7 +311,8 @@ export default function Scanner() {
           state={outbreaks}
           time={outbreaks.status === "done" ? fmtTime(outbreaks.checkedAt) : ""}
           entries={outbreakEntries}
-          onCheck={() => void loadOutbreaks()}
+          nameOnly={mode === "product" && !productChecked}
+          onCheck={retryOutbreaks}
         />
       </div>
     ) : null;
@@ -300,6 +358,7 @@ export default function Scanner() {
               const s = SAMPLES.product.find((x) => x.id === id);
               if (!s) return;
               setProduct({ brand: "", name: s.name, text: s.text });
+              setUnread(null);
               setOffUrl("");
               setStatus("");
               setPick((k) => ({ ...k, product: id }));
@@ -342,12 +401,18 @@ export default function Scanner() {
                     . Volunteers maintain it, so check it against the package.
                   </p>
                 )}
-                {photo === false && <p className="hint foot">Photo reading isn&apos;t switched on for this site yet.</p>}
+                {photo === false && (
+                  <p className="hint foot">
+                    {photoReason === "weak_passcode"
+                      ? "Photo reading is off: the passcode set for this site is shorter than 12 characters."
+                      : "Photo reading isn't switched on for this site yet."}
+                  </p>
+                )}
                 {photo && <p className="hint foot">Photos go to Claude to be read and aren&apos;t stored. Your profile is never sent.</p>}
               </>
             }
           />
-          <Results mode={mode} results={results} profile={profile} rules={rules} strips={strips} />
+          <Results mode={mode} results={results} profile={profile} rules={rules} strips={strips} ingredientsRead={ingredientsRead} />
         </div>
       </main>
 
@@ -376,7 +441,8 @@ export default function Scanner() {
         <SourceList />
         <p className="limits">
           <strong>Limits:</strong> recall lists aren&apos;t keyed by barcode, so a recall result is a possible match and
-          you compare the lot code yourself. CDC&apos;s notices are read from a web page that can change. Open Food
+          you compare the lot code yourself. CDC&apos;s list of notices doesn&apos;t say which outbreaks have ended, so
+          notices from the last six months are shown. Open Food
           Facts is volunteer-maintained and has gaps. Drug-to-drug interactions are out of scope on purpose.
         </p>
       </section>

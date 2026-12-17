@@ -1,16 +1,19 @@
 import { cacheLife } from "next/cache";
 import type { NextRequest } from "next/server";
 import { json } from "@/lib/http";
-import { checkRecalls, fdaHits, fsisActive } from "@/lib/recalls/check";
+import { checkRecalls, fdaOngoing, fdaPage, fsisActive, type FdaPage } from "@/lib/recalls/check";
 import type { FsisRecord } from "@/lib/recalls/fsis";
-import type { RecallHit } from "@/lib/recalls/match";
+import { canMatch } from "@/lib/recalls/match";
 
-/* Both lookups are kept for an hour. A failure throws, so an outage is never cached. `at` is when the data was fetched. */
-async function cachedFda(brand: string, name: string): Promise<{ at: string; hits: RecallHit[] }> {
+/*
+ * Both lists are read whole and kept for an hour, whatever product is asked about, so a lookup never sends
+ * the product to FDA or USDA. A failure throws, so an outage is never cached. `at` is when the data was fetched.
+ */
+async function cachedFdaPage(skip: number): Promise<FdaPage & { at: string }> {
   "use cache: remote";
   cacheLife({ stale: 300, revalidate: 3600, expire: 7200 });
-  const hits = await fdaHits({ brand, name }, { apiKey: process.env.OPENFDA_API_KEY || undefined });
-  return { at: new Date().toISOString(), hits };
+  const page = await fdaPage(skip, { apiKey: process.env.OPENFDA_API_KEY || undefined });
+  return { at: new Date().toISOString(), ...page };
 }
 
 async function cachedFsis(): Promise<{ at: string; list: FsisRecord[] }> {
@@ -25,16 +28,19 @@ export async function GET(request: NextRequest) {
   const brand = (params.get("brand") || "").trim().slice(0, 120);
   const name = (params.get("name") || "").trim().slice(0, 160);
   if (!brand && !name) return json({ error: "missing_product" }, 400);
+  // Too little to match on. Answering "no match" would claim a check that can't happen.
+  if (!canMatch({ brand, name })) return json({ error: "too_vague" }, 400);
 
   const fetched: string[] = [];
   const results = await checkRecalls(
     { brand, name },
     {
-      fda: async () => {
-        const r = await cachedFda(brand, name);
-        fetched.push(r.at);
-        return r.hits;
-      },
+      fda: () =>
+        fdaOngoing(async (skip) => {
+          const page = await cachedFdaPage(skip);
+          fetched.push(page.at);
+          return page;
+        }),
       fsis: async () => {
         const r = await cachedFsis();
         fetched.push(r.at);
@@ -42,7 +48,7 @@ export async function GET(request: NextRequest) {
       },
     },
   );
-  // The older of the two fetch times, so "as of" never claims fresher data than was used.
+  // The oldest fetch time, so "as of" never claims fresher data than was used.
   const checkedAt = fetched.sort()[0] ?? new Date().toISOString();
   return json({ checkedAt, results });
 }

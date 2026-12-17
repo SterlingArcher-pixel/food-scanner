@@ -1,5 +1,6 @@
 /* Claude reads label and menu photos and names likely, unprinted ingredients. It never decides what is risky. */
 import type { Hint } from "@/lib/rules/types";
+import { MENU_PHOTO_DISHES } from "@/lib/limits";
 
 const MESSAGES_URL = "https://api.anthropic.com/v1/messages";
 const API_VERSION = "2026-10-21";
@@ -9,7 +10,8 @@ export type Concept = { id: string; ai: string };
 
 export type ScanResult =
   | { kind: "product"; name: string; brand: string; ingredients: string; notes: string }
-  | { kind: "menu"; items: { name: string; text: string; likely: Hint[] }[] }
+  /** `truncated` is true when the photo held more dishes than the limit, so the rest went unread. */
+  | { kind: "menu"; items: { name: string; text: string; likely: Hint[] }[]; truncated: boolean }
   | { kind: "none" };
 
 export class ClaudeError extends Error {
@@ -64,6 +66,24 @@ export function scanPrompt(concepts: Concept[]): string {
   );
 }
 
+const dishLine = (d: { name: string; text: string }, i: number) => i + 1 + ". " + d.name + (d.text ? " - " + d.text : "");
+
+/** The menu text one request may carry. */
+const MENU_CHARS = 8000;
+
+/** How many dishes, counted from the top, fit in one request. Always whole dishes, never a cut line. */
+export function fitDishes(dishes: { name: string; text: string }[], maxChars = MENU_CHARS): number {
+  let used = 0;
+  let n = 0;
+  for (const d of dishes) {
+    used += dishLine(d, n).length + 1;
+    if (used > maxChars && n > 0) break;
+    n++;
+  }
+  return n;
+}
+
+/** Send only as many dishes as fitDishes allows. */
 export function inferPrompt(concepts: Concept[], dishes: { name: string; text: string }[]): string {
   return (
     "Below is a restaurant menu with numbered lines, for a demo app. Reply with one JSON object and nothing else:\n" +
@@ -71,10 +91,7 @@ export function inferPrompt(concepts: Concept[], dishes: { name: string; text: s
     MENU_RULES +
     vocab(concepts) +
     "\n\nMenu:\n" +
-    dishes
-      .map((d, i) => i + 1 + ". " + d.name + (d.text ? " - " + d.text : ""))
-      .join("\n")
-      .slice(0, 8000)
+    dishes.map(dishLine).join("\n")
   );
 }
 
@@ -106,9 +123,8 @@ export function normalizeScan(json: unknown, conceptIds: string[]): ScanResult {
     const items = o.items
       .filter((it): it is Record<string, unknown> => !!it && typeof it === "object")
       .map((it) => ({ name: line(it.name, 120), text: line(it.text, 300), likely: hints(it.likely, conceptIds) }))
-      .filter((it) => it.name)
-      .slice(0, 40);
-    return items.length ? { kind: "menu", items } : { kind: "none" };
+      .filter((it) => it.name);
+    return items.length ? { kind: "menu", items: items.slice(0, MENU_PHOTO_DISHES), truncated: items.length > MENU_PHOTO_DISHES } : { kind: "none" };
   }
   return { kind: "none" };
 }

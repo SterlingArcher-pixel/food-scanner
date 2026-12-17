@@ -1,32 +1,36 @@
-import { matchNotices, outbreakHeadline, type Notice } from "@/lib/outbreaks";
+import { matchNotices, outbreakHeadline, RECENT_MONTHS, type Notice } from "@/lib/outbreaks";
 
 export type OutbreakState =
-  | { status: "idle" }
   | { status: "loading" }
   | { status: "done"; ok: boolean; checkedAt: string; notices: Notice[]; pageUrl: string };
 
-const CDC_FALLBACK = "https://www.cdc.gov/foodborne-outbreaks/active-investigations/index.html";
+const CDC_FALLBACK = "https://www.cdc.gov/foodborne-outbreaks/outbreaks/index.html";
 
-/** Current CDC outbreak notices that name a food in the product or in any dish. */
-export default function OutbreakStrip({ state, time, entries, onCheck }: { state: OutbreakState; time: string; entries: { label: string; text: string }[]; onCheck: () => void }) {
+const describe = (n: Notice) => [n.germ, n.when].filter(Boolean).join(", ");
+
+/**
+ * CDC outbreak notices from the last six months that name a food in the product or in any dish.
+ * Every recent notice is also listed, since a text match can miss one.
+ * `nameOnly` is set when a product has no ingredient list on file, so only its name could be compared.
+ */
+export default function OutbreakStrip({
+  state,
+  time,
+  entries,
+  nameOnly,
+  onCheck,
+}: {
+  state: OutbreakState;
+  time: string;
+  entries: { label: string; text: string }[];
+  nameOnly: boolean;
+  onCheck: () => void;
+}) {
   const title = (
     <div className="strip__head">
       <span className="strip__title">CDC outbreak notices</span>
     </div>
   );
-  if (state.status === "idle") {
-    return (
-      <div className="strip strip--none">
-        {title}
-        <p className="hint">CDC&apos;s current outbreak notices haven&apos;t been checked yet.</p>
-        <div>
-          <button type="button" className="btn btn--ghost" onClick={onCheck}>
-            Check CDC notices
-          </button>
-        </div>
-      </div>
-    );
-  }
   if (state.status === "loading") {
     return (
       <div className="strip strip--none">
@@ -38,33 +42,54 @@ export default function OutbreakStrip({ state, time, entries, onCheck }: { state
     );
   }
   const matches = entries.flatMap((e) => matchNotices(state.notices, e.text).map((n) => ({ label: e.label, notice: n })));
-  const matchedNotices = new Set(matches.map((m) => m.notice.title)).size;
-  const kind = !state.ok || state.notices.length === 0 ? "error" : matchedNotices ? "match" : "none";
+  const matched = new Set(matches.map((m) => m.notice.url + m.notice.food));
+  const kind = !state.ok ? "error" : matched.size ? "match" : "none";
+  const others = state.notices.filter((n) => !matched.has(n.url + n.food));
   return (
     <div className={"strip strip--" + kind}>
       {title}
       <p className="strip__headline" role="status">
-        {outbreakHeadline(state.ok ? "ok" : "error", state.notices.length, matchedNotices, time)}
+        {outbreakHeadline(state.ok ? "ok" : "error", state.notices.length, matched.size, time, nameOnly)}
       </p>
       {matches.map((m) => (
-        <div className="hit" key={m.label + m.notice.title}>
+        <div className="hit" key={m.label + m.notice.url + m.notice.food}>
           <div>
             <a href={m.notice.url} target="_blank" rel="noreferrer">
-              {m.notice.title}
+              {m.notice.food}
             </a>
+            {describe(m.notice) && " (" + describe(m.notice) + ")"}
           </div>
-          <div className="hit__meta">
-            Matched {entries.length > 1 ? m.label + " on " : "on "}
-            {m.notice.foods.join(", ")}
-          </div>
+          {entries.length > 1 && <div className="hit__meta">Matched {m.label}</div>}
         </div>
       ))}
+      {state.ok && others.length > 0 && (
+        <p className="hint">
+          {matched.size ? "Other notices" : "Notices"} from the last {RECENT_MONTHS} months:{" "}
+          {others.map((n, i) => (
+            <span key={n.url + n.food}>
+              {i > 0 && "; "}
+              <a href={n.url} target="_blank" rel="noreferrer">
+                {n.food}
+              </a>
+              {describe(n) && " (" + describe(n) + ")"}
+            </span>
+          ))}
+        </p>
+      )}
       <p className="hint">
-        A notice covers a whole kind of food, not this exact product.{" "}
+        A notice covers a whole kind of food, not this exact product, and CDC&apos;s list doesn&apos;t say which outbreaks have ended. Open a notice to
+        see.{" "}
         <a href={state.pageUrl || CDC_FALLBACK} target="_blank" rel="noreferrer">
-          CDC&apos;s current outbreak list
+          CDC&apos;s outbreak list
         </a>
       </p>
+      {!state.ok && (
+        <div>
+          <button type="button" className="btn btn--ghost" onClick={onCheck}>
+            Try again
+          </button>
+        </div>
+      )}
     </div>
   );
 }

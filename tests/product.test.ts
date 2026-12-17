@@ -57,3 +57,18 @@ test("fetchProduct throws when Open Food Facts is down, so an outage is never re
     }) as typeof fetch),
   ).rejects.toThrow("unreachable");
 });
+
+test("ingredients in another language are not handed to the English-only rules", () => {
+  const es = parseOffProduct("7501", { product: { product_name: "Queso Fresco", brands: "La Vaquita", ingredients_text: "Leche cruda de vaca, sal, cuajo", ingredients_lc: "es", lc: "es", lang: "es" } });
+  expect(es.status).toBe("other_language");
+  expect(es.ingredients).toBe("");
+  expect(es.name).toBe("Queso Fresco");
+  // An English list wins when Open Food Facts has one, whatever the product's main language.
+  const both = parseOffProduct("7501", { product: { product_name: "Queso Fresco", ingredients_text: "Leche, sal", ingredients_text_en: "Milk, salt", ingredients_lc: "es", lc: "es" } });
+  expect(both).toMatchObject({ status: "found", ingredients: "Milk, salt" });
+  // As Open Food Facts answered for a US product on 17 Dec 2026.
+  const en = parseOffProduct("0028400090896", { product: { brands: "Doritos", ingredients_lc: "en", ingredients_text: "CORN, VEGETABLE OIL", ingredients_text_en: "CORN, VEGETABLE OIL", lang: "en", lc: "en", product_name: "Nacho Cheese" } });
+  expect(en).toMatchObject({ status: "found", ingredients: "CORN, VEGETABLE OIL", brand: "Doritos" });
+  // No language given: nothing says it isn't English.
+  expect(parseOffProduct("1", { product: { product_name: "Bar", ingredients_text: "Oats, honey" } }).status).toBe("found");
+});

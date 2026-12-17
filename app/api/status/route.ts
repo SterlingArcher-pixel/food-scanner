@@ -1,8 +1,9 @@
 import { connection } from "next/server";
+import { photoStatus } from "@/lib/claude-guard";
 import { json } from "@/lib/http";
 
-/** Which optional features are switched on. Photo reading needs both the Claude key and a passcode. */
+/** Which optional features are switched on. Photo reading needs the Claude key and a passcode of 12 characters or more. */
 export async function GET() {
   await connection();
-  return json({ photo: Boolean(process.env.ANTHROPIC_API_KEY && process.env.SCAN_PASSCODE) });
+  return json(photoStatus(process.env.ANTHROPIC_API_KEY, process.env.SCAN_PASSCODE));
 }

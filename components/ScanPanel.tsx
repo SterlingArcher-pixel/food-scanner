@@ -3,12 +3,8 @@
 import type { ReactNode } from "react";
 import { SAMPLES } from "@/lib/rules/data";
 import type { Mode } from "@/lib/rules/types";
+import type { ProductFields } from "@/lib/scan-apply";
 
-export interface ProductFields {
-  brand: string;
-  name: string;
-  text: string;
-}
 
 export default function ScanPanel({
   mode,

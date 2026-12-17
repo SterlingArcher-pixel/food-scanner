@@ -12,14 +12,42 @@ const BOTH_DOWN: SourceResult[] = [
   { source: "USDA", status: "error" },
 ];
 
-/** Possible recall matches for the product in hand. Never says "not recalled". */
-export default function RecallStrip({ state, time, onCheck }: { state: RecallState; time: string; onCheck: () => void }) {
+const head = (
+  <div className="strip__head">
+    <span className="strip__title">Recalls</span>
+  </div>
+);
+
+/**
+ * Possible recall matches for the product in hand. Never says "not recalled".
+ * `checkable` is false when the brand and name are too thin to match anything.
+ */
+export default function RecallStrip({
+  state,
+  time,
+  checkable,
+  onCheck,
+}: {
+  state: RecallState;
+  time: string;
+  checkable: boolean;
+  onCheck: () => void;
+}) {
+  if (!checkable) {
+    return (
+      <div className="strip strip--none">
+        {head}
+        <p className="strip__headline" role="status">
+          Add the brand or a fuller product name to check recalls.
+        </p>
+        <p className="hint">Recall lists aren&apos;t keyed by barcode. One common word isn&apos;t enough to match a recall, so nothing was checked.</p>
+      </div>
+    );
+  }
   if (state.status === "idle") {
     return (
       <div className="strip strip--none">
-        <div className="strip__head">
-          <span className="strip__title">Recalls</span>
-        </div>
+        {head}
         <p className="hint">Recall lists haven&apos;t been checked for this product yet.</p>
         <div>
           <button type="button" className="btn btn--ghost" onClick={onCheck}>
@@ -32,9 +60,7 @@ export default function RecallStrip({ state, time, onCheck }: { state: RecallSta
   if (state.status === "loading") {
     return (
       <div className="strip strip--none">
-        <div className="strip__head">
-          <span className="strip__title">Recalls</span>
-        </div>
+        {head}
         <p className="strip__headline" role="status">
           Checking FDA and USDA recall lists.
         </p>
@@ -42,35 +68,54 @@ export default function RecallStrip({ state, time, onCheck }: { state: RecallSta
     );
   }
   const results = state.status === "done" ? state.results : BOTH_DOWN;
-  const head = recallHeadline(results, time);
-  const hits = results.flatMap((r) => (r.status === "ok" ? r.hits : []));
+  const line = recallHeadline(results, time);
+  const ok = results.flatMap((r) => (r.status === "ok" ? [r] : []));
+  const hits = ok.flatMap((r) => r.hits);
+  const total = ok.reduce((n, r) => n + r.total, 0);
+  const anyDown = results.some((r) => r.status === "error");
   return (
-    <div className={"strip strip--" + head.kind}>
-      <div className="strip__head">
-        <span className="strip__title">Recalls</span>
-      </div>
+    <div className={"strip strip--" + line.kind}>
+      {head}
       <p className="strip__headline" role="status">
-        {head.text}
+        {line.text}
       </p>
       {hits.map((h) => (
         <div className="hit" key={h.source + h.number + h.title}>
           <div>{h.title}</div>
           {h.reason && <div>Reason: {h.reason}</div>}
+          {h.codes && (
+            <div>
+              {h.source === "FDA" ? "Lot codes: " : "Packages: "}
+              {h.codes}
+            </div>
+          )}
           <div className="hit__meta">
-            {[h.source, h.classification, h.date, h.number && "Recall " + h.number].filter(Boolean).join(" · ")}{" "}
+            {[h.source, h.classification, h.date && "started " + h.date, h.number && "Recall " + h.number].filter(Boolean).join(" · ")}{" "}
             <a href={h.url} target="_blank" rel="noreferrer">
-              {h.source === "FDA" ? "FDA recall notices" : "USDA recall notices"}
+              {h.source === "FDA" ? "FDA recall notices" : "USDA notice"}
             </a>
           </div>
         </div>
       ))}
       {hits.length > 0 && (
         <>
-          <p>Compare the lot code on your package with the notice.</p>
+          {total > hits.length && (
+            <p>
+              Showing the {hits.length} closest of {total} possible matches. The others name the same brand with a different product word.
+            </p>
+          )}
+          <p>Compare the lot codes and dates above with your package.</p>
           <p className="hint">A possible match means the brand and product words appear in an open recall. It may be a different size, flavor or lot.</p>
         </>
       )}
-      {head.kind !== "match" && <p className="hint">Recall lists aren&apos;t keyed by barcode, so this is a text match on the brand and product name.</p>}
+      {line.kind !== "match" && <p className="hint">Recall lists aren&apos;t keyed by barcode, so this is a text match on the brand and product name.</p>}
+      {anyDown && (
+        <div>
+          <button type="button" className="btn btn--ghost" onClick={onCheck}>
+            Try again
+          </button>
+        </div>
+      )}
     </div>
   );
 }

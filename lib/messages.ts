@@ -1,6 +1,6 @@
 /* Plain copy for lookup and photo outcomes. An outage is never worded as a missing product. */
 
-export type LookupOutcome = "bad_code" | "unreachable" | "not_found" | "no_ingredients" | "found";
+export type LookupOutcome = "bad_code" | "unreachable" | "not_found" | "no_ingredients" | "other_language" | "found";
 
 export function lookupMessage(kind: LookupOutcome): string {
   switch (kind) {
@@ -12,6 +12,8 @@ export function lookupMessage(kind: LookupOutcome): string {
       return "Open Food Facts doesn't have this barcode. Photograph the label or type the ingredients.";
     case "no_ingredients":
       return "Open Food Facts has this product but no ingredient list. Photograph the label or type the ingredients.";
+    case "other_language":
+      return "Open Food Facts has this product, but its ingredient list isn't in English, so the rules can't read it. Photograph the label or type the ingredients.";
     case "found":
       return "Found it. Check the ingredients below against the package.";
   }
@@ -23,6 +25,9 @@ export function photoErrorMessage(code: string): string {
       return "That passcode didn't match. Enter it again.";
     case "too_large":
       return "That photo is too large to send. Try a closer shot of just the label.";
+    case "too_many":
+      return "Too many wrong passcodes. Wait 10 minutes, then try again.";
+    case "weak_passcode":
     case "not_configured":
       return "Photo reading isn't set up on this site yet.";
     case "claude":

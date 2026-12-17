@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { normalizeCode } from "@/lib/product";
+import { createFailureCounter } from "@/lib/scan-watch";
 
 interface Detected {
   rawValue: string;
@@ -29,6 +30,10 @@ async function pickDetector(): Promise<Detector> {
   }
   if (Native) return new Native({ formats: FORMATS });
   const mod = await import("barcode-detector/ponyfill");
+  // The reader's program is served from this site (public/zxing_reader.wasm), not from an outside CDN.
+  mod.prepareZXingModule({
+    overrides: { locateFile: (path: string, prefix: string) => (path.endsWith(".wasm") ? "/zxing_reader.wasm" : prefix + path) },
+  });
   return new (mod.BarcodeDetector as unknown as DetectorClass)({ formats: FORMATS });
 }
 
@@ -60,10 +65,13 @@ export default function BarcodeCamera({ onCode, onClose }: { onCode: (code: stri
         video.srcObject = stream;
         await video.play();
         const detector = await pickDetector();
+        // About five seconds of frames the reader couldn't process at all means it isn't working on this phone.
+        const frames = createFailureCounter(20);
         const tick = async () => {
           if (stopped) return;
           try {
             const hit = (await detector.detect(video)).find((c) => normalizeCode(c.rawValue));
+            frames.ok();
             if (hit) {
               stopped = true;
               stream?.getTracks().forEach((t) => t.stop());
@@ -71,12 +79,21 @@ export default function BarcodeCamera({ onCode, onClose }: { onCode: (code: stri
               return;
             }
           } catch {
-            // a frame that can't be read is normal; try the next one
+            // One unreadable frame is normal while the camera starts. A long run of them is not.
+            if (frames.fail()) {
+              stopped = true;
+              stream?.getTracks().forEach((t) => t.stop());
+              setError("The barcode reader isn't working on this phone. Type the number instead.");
+              return;
+            }
           }
           timer = setTimeout(tick, 250);
         };
         tick();
       } catch (e) {
+        // Don't leave the camera running behind an error message.
+        stopped = true;
+        stream?.getTracks().forEach((t) => t.stop());
         const name = e instanceof Error ? e.name : "";
         setError(
           name === "NotAllowedError" || name === "SecurityError"

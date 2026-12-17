@@ -1,54 +1,111 @@
 import { expect, test } from "vitest";
-import { cdcNotices, matchNotices, outbreakHeadline, parseCdcNotices } from "@/lib/outbreaks";
+import { CDC_LIST_FALLBACK, CDC_PAGE, cdcNotices, listUrlFromPage, matchNotices, outbreakHeadline, parseCdcList, type Notice } from "@/lib/outbreaks";
 
 const now = new Date("2026-12-17T12:00:00Z");
-const html = `<h2>Outbreak notices</h2><ul>
- <li><a href="/salmonella/outbreaks/cucumbers-11-26/index.html">Salmonella Outbreak Linked to Cucumbers</a></li>
- <li><a href="https://www.cdc.gov/listeria/outbreaks/delimeats-10-26/index.html"><span>Listeria Outbreak Linked to Meats Sliced at Delis</span></a></li>
- <li><a href="/about/index.html">About outbreaks</a></li></ul>
-<h2>Selected outbreak notices since 2006</h2>
-<table><tr><td><a href="/salmonella/outbreaks/onions-10-21/index.html">Salmonella Outbreak Linked to Onions</a></td></tr></table>`;
-const n = parseCdcNotices(html, now);
 
-test("reads current notice titles, foods and absolute links, and ignores other links and past notices", () => {
-  expect(n.map(x => x.title)).toEqual(["Salmonella Outbreak Linked to Cucumbers","Listeria Outbreak Linked to Meats Sliced at Delis"]);
-  expect(n[0]).toEqual({title:"Salmonella Outbreak Linked to Cucumbers", foods:["cucumber"], url:"https://www.cdc.gov/salmonella/outbreaks/cucumbers-11-26/index.html"});
-  expect(n[1].foods).toEqual(["meat"]);
+// Rows copied from CDC's list as it stood on 16 Dec 2026, plus older ones to test the cut-off.
+const csv = `Contaminated Food,Germ,Year
+"<a href=""/salmonella/outbreaks/oysters-10-26/index.html"">Raw Oysters</a>",<em>Salmonella</em> Telelkebir ,2026
+"<a href=""/ecoli/outbreaks/raw-milk-cheese-09-26/index.html"">Raw Milk Cheese</a>",<em>E. coli</em> O26,2026
+"<a href=""/ecoli/outbreaks/alfalfa-sprouts-08-26/index.html"">Alfalfa Sprouts</a>","<em>E. coli O26:H11, O103:H25, and O168:H8 and Salmonella Agona</em>",2026
+"<a href=""/cyclosporiasis/outbreaks/07-26/index.html"">Iceberg Lettuce</a>",<em>Cyclospora</em>,2026
+"<a href=""/botulism/outbreaks-investigations/infant-formula-june-2026/index.html"">Powdered Infant Formula</a>",<em>Clostridium botulinum</em>,2026
+"<a href=""/listeria/outbreaks/soft-cheese-06-26/index.html"">Requeson/Soft Ricotta Cheese</a>",<em>Listeria</em> monocytogenes,2026
+"<a href=""/salmonella/outbreaks/moringa-05-26/index.html"">Moringa Capsules</a>",<em>Salmonella</em> Typhimurium,2026
+"<a href=""/salmonella/outbreaks/supergreenssupplementpowders-1-26/index.html"">Super Greens Supplement Powders</a>",<em>Salmonella</em> Typhimurium,2026
+"<a href=""/salmonella/outbreaks/oysters-12-25/index.html"">Raw Oysters</a>",<em>Salmonella</em> Telelkebir,2025
+"<a href=""/listeria/outbreaks/peaches-11-23/index.html"">Peaches, Nectarines, and Plums</a>",<em>Listeria monocytogenes</em>,2023
+"<a href=""/ecoli/outbreaks/e-coli-o121.html"">Organic Carrots</a>",<em>E. coli</em> O121,2024
+`;
+const all = parseCdcList(csv, now);
+
+test("reads the food, germ, month and link of each recent notice from CDC's list", () => {
+  expect(all.map((n) => n.food)).toEqual(["Raw Oysters", "Raw Milk Cheese", "Alfalfa Sprouts", "Iceberg Lettuce", "Powdered Infant Formula", "Requeson/Soft Ricotta Cheese"]);
+  expect(all[0]).toEqual({ food: "Raw Oysters", germ: "Salmonella Telelkebir", when: "Oct 2026", url: "https://www.cdc.gov/salmonella/outbreaks/oysters-10-26/index.html" });
+  expect(all[2].germ).toBe("E. coli O26:H11, O103:H25, and O168:H8 and Salmonella Agona");   // a quoted cell with commas
+  expect(all[3].when).toBe("Jul 2026");                                                      // /07-26/ with no name before it
+  expect(all[4].when).toBe("Jun 2026");                                                      // june-2026
 });
 
-test("drops notices older than 12 months, reads the older title format, and survives a redesign", () => {
-  expect(parseCdcNotices(`<a href="/x-10-21/index.html">Salmonella Outbreak Linked to Onions</a>`, now)).toEqual([]);   // older than 12 months
-  expect(parseCdcNotices(`<a href="/y">Food Safety Alert: Peaches, Nectarines, and Plums</a>`, now)[0].foods).toEqual(["peach","nectarine","plum"]);
-  expect(parseCdcNotices("<html><body>redesigned</body></html>", now)).toEqual([]);
+test("a notice older than six months is left out, and an undated one counts by its year", () => {
+  expect(all.map((n) => n.food)).not.toContain("Moringa Capsules");        // May 2026, seven months back
+  expect(all.map((n) => n.food)).not.toContain("Organic Carrots");         // no date in the link, year 2024
+  const january = new Date("2027-01-10T12:00:00Z");
+  expect(parseCdcList(csv, january).map((n) => n.when)).toEqual(["Oct 2026", "Sep 2026", "Aug 2026", "Jul 2026"]);
+  const undated = `Contaminated Food,Germ,Year\n"<a href=""/ecoli/outbreaks/e-coli-o121.html"">Organic Carrots</a>",<em>E. coli</em> O121,2026\n`;
+  expect(parseCdcList(undated, now)).toEqual([{ food: "Organic Carrots", germ: "E. coli O121", when: "2026", url: "https://www.cdc.gov/ecoli/outbreaks/e-coli-o121.html" }]);
 });
 
-test("a notice matches when a food it names is in the text", () => {
-  expect(matchNotices(n, "Mini cucumbers, vinegar, salt").map(x => x.foods[0])).toEqual(["cucumber"]);
-  expect(matchNotices(n, "Tomatoes, basil")).toEqual([]);
+test("a list that isn't CDC's table throws, so a changed page is never read as no notices", () => {
+  expect(() => parseCdcList("<html><body>redesigned</body></html>", now)).toThrow();
+  expect(() => parseCdcList("Food,Bug,When\nOysters,Salmonella,2026\n", now)).toThrow();
+  expect(() => parseCdcList("Contaminated Food,Germ,Year\n", now)).toThrow();
+  // A recent row with no readable food name means the format moved.
+  expect(() => parseCdcList(`Contaminated Food,Germ,Year\n"<a href=""/x-11-26/index.html""></a>",Salmonella,2026\n`, now)).toThrow();
+  // Every notice being old is a real answer, not a failure.
+  expect(parseCdcList(`Contaminated Food,Germ,Year\n"<a href=""/x-11-23/index.html"">Peaches</a>",Listeria,2023\n`, now)).toEqual([]);
 });
 
-test("the headline separates no match, unreadable and unreachable", () => {
-  expect(outbreakHeadline("ok", 2, 0, "3:10 PM")).toBe("No current CDC notice names a food in this item, as of 3:10 PM");
-  expect(outbreakHeadline("ok", 0, 0, "3:10 PM")).toBe("No notices could be read from CDC's page. Check it yourself.");
+test("links stay on cdc.gov", () => {
+  const evil = `Contaminated Food,Germ,Year\n"<a href=""https://example.com/x-11-26/"">Oysters</a>",Salmonella,2026\n"<a href=""javascript:alert(1)"">Clams</a>",Vibrio,2026\n`;
+  expect(parseCdcList(evil, now).map((n) => n.url)).toEqual([CDC_PAGE, CDC_PAGE]);
+});
+
+const foods = (text: string) => matchNotices(all, text).map((n) => n.food);
+const one = (food: string): Notice[] => [{ food, germ: "", when: "2026", url: CDC_PAGE }];
+
+test("a notice matches on the food itself, whatever describes it", () => {
+  expect(foods("Fresh shucked oysters, water, salt")).toEqual(["Raw Oysters"]);
+  expect(foods("Romaine and iceberg lettuce, carrots")).toEqual(["Iceberg Lettuce"]);
+  expect(foods("Romaine lettuce, carrots")).toEqual([]);
+  expect(foods("Whole milk ricotta cheese, salt")).toEqual(["Raw Milk Cheese", "Requeson/Soft Ricotta Cheese"]);
+  expect(foods("Reques\u00f3n")).toEqual(["Requeson/Soft Ricotta Cheese"]);
+  expect(matchNotices(one("Fresh Basil"), "tomatoes, basil, olive oil")).toHaveLength(1);
+  expect(matchNotices(one("Organic Carrots"), "Baby carrots")).toHaveLength(1);
+  expect(matchNotices(one("Ground Beef"), "beef patty, bun")).toHaveLength(1);
+  expect(matchNotices(one("Cookies"), "chocolate chip cookie")).toHaveLength(1);
+  expect(matchNotices(one("Peaches, Nectarines, and Plums"), "plum jam")).toHaveLength(1);
+  expect(matchNotices(one("Meats Sliced at Delis"), "deli meat, turkey")).toHaveLength(1);
+  expect(matchNotices(one("Ready-to-Eat Foods"), "ready to eat food")).toEqual([]);   // names no food to match on
+});
+
+test("the headline separates no match, nothing recent, name-only and unreachable", () => {
+  expect(outbreakHeadline("ok", 6, 0, "3:10 PM")).toBe("No recent CDC outbreak notice names a food in this item, as of 3:10 PM");
+  expect(outbreakHeadline("ok", 6, 0, "3:10 PM", true)).toBe("No recent CDC outbreak notice names a food in this product's name, as of 3:10 PM. The ingredients weren't checked.");
+  expect(outbreakHeadline("ok", 0, 0, "3:10 PM")).toBe("CDC's list shows no outbreak notice from the last 6 months, as of 3:10 PM");
   expect(outbreakHeadline("error", 0, 0, "3:10 PM")).toBe("Couldn't check CDC right now.");
-  expect(outbreakHeadline("ok", 2, 1, "3:10 PM")).toBe("A current CDC outbreak notice names a food in this item");
-  expect(outbreakHeadline("ok", 3, 2, "3:10 PM")).toBe("2 current CDC outbreak notices name a food in this item");
+  expect(outbreakHeadline("ok", 6, 1, "3:10 PM")).toBe("A recent CDC outbreak notice names a food in this item, as of 3:10 PM");
+  expect(outbreakHeadline("ok", 6, 2, "3:10 PM")).toBe("2 recent CDC outbreak notices name a food in this item, as of 3:10 PM");
 });
 
-test("cdcNotices throws when CDC can't be reached, so an outage is never read as no notices", async () => {
-  expect(await cdcNotices((async () => new Response(html, { status: 200 })) as typeof fetch, now)).toHaveLength(2);
+test("the list's address is read from CDC's page", () => {
+  const page = `<div class="cdc-datatable-module" data-id="67795" data-file="/foodborne-outbreaks/media/files/2027/01/outbreak-list.csv" data-pagesize="10"></div>`;
+  expect(listUrlFromPage(page)).toBe("https://www.cdc.gov/foodborne-outbreaks/media/files/2027/01/outbreak-list.csv");
+  expect(listUrlFromPage("<html>no table here</html>")).toBeNull();
+  expect(listUrlFromPage(`<div data-file="https://example.com/list.csv"></div>`)).toBeNull();
+});
+
+test("cdcNotices finds the list through the page, falls back to the known address, and throws on an outage", async () => {
+  const seen: string[] = [];
+  const viaPage = (async (url: string | URL | Request) => {
+    seen.push(String(url));
+    return String(url) === CDC_PAGE
+      ? new Response(`<div data-file="/foodborne-outbreaks/media/files/2027/01/outbreak-list.csv"></div>`, { status: 200 })
+      : new Response(csv, { status: 200 });
+  }) as typeof fetch;
+  expect(await cdcNotices(viaPage, now)).toHaveLength(6);
+  expect(seen).toEqual([CDC_PAGE, "https://www.cdc.gov/foodborne-outbreaks/media/files/2027/01/outbreak-list.csv"]);
+
+  const pageDown = (async (url: string | URL | Request) =>
+    String(url) === CDC_PAGE ? new Response("no", { status: 503 }) : new Response(csv, { status: 200 })) as typeof fetch;
+  expect(await cdcNotices(pageDown, now)).toHaveLength(6);
+  expect(CDC_LIST_FALLBACK).toBe("https://www.cdc.gov/foodborne-outbreaks/media/files/2024/04/full-outbreak-list.csv");
+
   await expect(cdcNotices((async () => new Response("no", { status: 503 })) as typeof fetch, now)).rejects.toThrow("unreachable");
   await expect(
     cdcNotices((async () => {
       throw new TypeError("fetch failed");
     }) as typeof fetch, now),
   ).rejects.toThrow("unreachable");
-});
-
-test("foods keep multi-word phrases and drop source-unknown notices", () => {
-  const a = (t: string) => parseCdcNotices(`<a href="/z">${t}</a>`, now).map((x) => x.foods);
-  expect(a("Food Safety Alert: Raw Cookie Dough")).toEqual([["raw cookie dough"]]);
-  expect(a("E. coli Outbreak Linked to Onions Served at McDonald&#039;s")).toEqual([["onion"]]);
-  expect(a("Investigation Notice: Unknown Food Source")).toEqual([]);
-  expect(matchNotices(parseCdcNotices(`<a href="/z">Food Safety Alert: Raw Cookie Dough</a>`, now), "Chocolate chip cookie dough, raw").length).toBe(1);
+  await expect(cdcNotices((async () => new Response("<html>challenge</html>", { status: 200 })) as typeof fetch, now)).rejects.toThrow();
 });
