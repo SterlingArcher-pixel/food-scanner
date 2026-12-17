@@ -1,0 +1,293 @@
+/* Rule engine. Ported from the Claude demo page; behavior must stay identical. No DOM, no network. */
+import { INFER, MEDS, RULES, SRC } from "./data";
+import type { Evidence, Flag, Item, ItemResult, Level, MedId, Mode, Profile, Rule, Source } from "./types";
+
+function nfc(s: unknown): string {
+  return String(s == null ? "" : s).normalize("NFC");
+}
+
+export function norm(s: unknown): string {
+  return nfc(s)
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[\u2018\u2019]/g, "'");
+}
+
+function escRe(s: string): string {
+  return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+const termCache = new WeakMap<Rule, RegExp[]>();
+function termRes(rule: Rule): RegExp[] {
+  let res = termCache.get(rule);
+  if (!res) {
+    res = rule.terms.map(
+      (t) => new RegExp("(^|[^a-z])(" + escRe(norm(t)).replace(/[ -]/g, "[ -]?") + "(?:e?s)?)(?![a-z])", "g"),
+    );
+    termCache.set(rule, res);
+  }
+  return res;
+}
+
+interface Hit {
+  i: number;
+  len: number;
+}
+
+function findAll(text: string, rule: Rule): Hit[] {
+  const hits: Hit[] = [];
+  for (const re of termRes(rule)) {
+    re.lastIndex = 0;
+    let m: RegExpExecArray | null;
+    while ((m = re.exec(text))) {
+      const i = m.index + m[1].length;
+      const len = m[2].length;
+      const before = text.slice(Math.max(0, i - 18), i);
+      const after = text.slice(i + len, i + len + 6);
+      if (re.lastIndex === m.index) re.lastIndex++;
+      if (/(?:^|[^a-z])(?:no|without|free of|free from|hold the)\s+$/.test(before)) continue;
+      if (/^[ -]free(?![a-z])/.test(after)) continue;
+      if (rule.notAfter && rule.notAfter.test(before)) continue;
+      hits.push({ i, len });
+    }
+  }
+  hits.sort((a, b) => a.i - b.i);
+  return hits;
+}
+
+function segment(orig: string, i: number, len: number): string {
+  const stop = /[,;()\[\]\n:.]/;
+  let a = i;
+  let b = i + len;
+  while (a > 0 && !stop.test(orig[a - 1])) a--;
+  while (b < orig.length && !stop.test(orig[b])) b++;
+  const s = orig.slice(a, b).trim();
+  return s.length > 70 || !s ? orig.slice(i, i + len) : s;
+}
+
+export function parseTeam(t: string): string[] {
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const raw of String(t || "").split(/[\n,;]+/)) {
+    const s = raw.replace(/^[\s\-*\u2022\d.)]+/, "").trim().slice(0, 40);
+    const k = norm(s);
+    if (k.length < 3 || seen.has(k)) continue;
+    seen.add(k);
+    out.push(s);
+    if (out.length >= 40) break;
+  }
+  return out;
+}
+
+export function teamRules(t: string): Rule[] {
+  return parseTeam(t).map((s) => ({
+    id: "team:" + norm(s),
+    kind: "team",
+    label: s.charAt(0).toUpperCase() + s.slice(1),
+    action: "avoid",
+    terms: [s],
+    why: "On the avoid list you entered from your care team.",
+    ask: "Does this contain " + s + "?",
+    src: ["team"],
+    ai: s,
+  }));
+}
+
+export function applies(rule: Rule, meds: MedId[]): boolean {
+  return !rule.meds || rule.meds.some((m) => meds.includes(m));
+}
+
+/** Every rule, on or off for this profile. For the rules table. */
+export function allRules(p: Profile): Rule[] {
+  return RULES.concat(teamRules(p.team));
+}
+
+export function activeRules(p: Profile): Rule[] {
+  return RULES.filter((r) => applies(r, p.meds)).concat(teamRules(p.team));
+}
+
+/** The built-in ingredient vocabulary sent to Claude. Never filtered by, or extended from, the profile. */
+export function builtInConcepts(): { id: string; ai: string }[] {
+  return RULES.map((r) => ({ id: r.id, ai: r.ai }));
+}
+
+function medNames(rule: Rule, meds: MedId[]): string {
+  const n = MEDS.filter((m) => rule.meds && rule.meds.includes(m.id) && meds.includes(m.id)).map((m) =>
+    m.name.toLowerCase(),
+  );
+  return n.length ? n.join(" or ") : "this medication";
+}
+
+function sourcesFor(rule: Rule, meds: MedId[], extraTnf: boolean): Source[] {
+  const ids = rule.src.filter((k) => {
+    const only = SRC[k].only;
+    return !only || only.some((m) => meds.includes(m));
+  });
+  if (extraTnf) ids.push("tnf");
+  return ids.map((k) => SRC[k]);
+}
+
+export function parseMenu(t: string): Item[] {
+  return String(t || "")
+    .split(/\n+/)
+    .map((l) => l.trim())
+    .filter(Boolean)
+    .slice(0, 60)
+    .map((l) => {
+      const m = l.match(/^(.*?)(?:\s+[-\u2013\u2014|]\s+|:\s+|\s{2,})(.+)$/);
+      let name = m ? m[1] : l;
+      const text = m ? m[2] : "";
+      name = name.replace(/^[\d.)\-*\u2022\s]+/, "").trim() || l;
+      return { name, text };
+    });
+}
+
+export const STATEMENT_LABELS: Record<string, string> = {
+  unpast: "Unpasteurized or raw",
+  past: "Pasteurized",
+  cold: "Keep refrigerated",
+  shelf: "Shelf-stable",
+  cookfirst: "Cook before eating",
+  cooked: "Fully cooked or ready to eat",
+  eatraw: "Safe to eat raw",
+};
+
+/** Statements printed on a package that change how a flag should be read. Product mode only. Takes normalized text. */
+export function labelStatements(t: string): Record<string, true> {
+  const s: Record<string, true> = {};
+  if (/unpasteuri[sz]ed|not pasteuri[sz]ed|non[- ]?pasteuri[sz]ed|raw milk/.test(t)) s.unpast = true;
+  else if (/(^|[^a-z])pasteuri[sz]ed/.test(t)) s.past = true;
+  if (/(keep|store) refrigerated(?! after opening)|must be refrigerated(?! after opening)|keep cold/.test(t)) s.cold = true;
+  if (/shelf[- ]stable|refrigerated? after opening|no refrigeration|(^|[^a-z])canned/.test(t)) s.shelf = true;
+  if (/cook thoroughly|cook before eating|must be cooked|do not eat raw|not ready[- ]to[- ]eat|bake before/.test(t))
+    s.cookfirst = true;
+  else if (/fully cooked|ready[- ]to[- ]eat|pre-?cooked/.test(t)) s.cooked = true;
+  if (/safe to eat raw|edible cookie dough|heat[- ]treated flour/.test(t)) s.eatraw = true;
+  return s;
+}
+
+type Adjust = { level?: Level; note?: string; drop?: string } | null;
+const LABEL_ADJUST: Record<string, (s: Record<string, true>) => Adjust> = {
+  smoked_fish: (s) =>
+    s.cold
+      ? { note: "The label says to keep it refrigerated, so this is the refrigerated kind." }
+      : s.shelf
+        ? {
+            level: "check",
+            note: "The label points to a shelf-stable product, which is CDC's safer choice. Check that it wasn't sold from the refrigerator case.",
+          }
+        : null,
+  pate: (s) =>
+    s.cold
+      ? { level: "avoid", note: "The label says to keep it refrigerated, so this is the refrigerated kind." }
+      : s.shelf
+        ? { note: "The label points to a shelf-stable product, which is CDC's safer choice." }
+        : null,
+  deli_meat: (s) =>
+    s.cooked
+      ? {
+          note: "Fully cooked or ready to eat on the label doesn't change this. CDC's safer choice is still to reheat it until steaming hot.",
+        }
+      : null,
+  soft_cheese: (s) =>
+    s.past ? { note: "The label says pasteurized. CDC's safer choice also has it heated until steaming hot." } : null,
+  queso_fresco: (s) =>
+    s.past ? { note: "The label says pasteurized, but CDC lists this type as riskier either way." } : null,
+  raw_dough: (s) =>
+    s.eatraw
+      ? {
+          drop: "The label says it's safe to eat raw or made with heat-treated flour, so the raw dough flag was dropped.",
+        }
+      : s.cookfirst
+        ? { note: "The label says to cook it before eating." }
+        : null,
+};
+
+export function checkItem(item: Item, rules: Rule[], prof: Profile, mode: Mode): ItemResult {
+  const name = nfc(item.name);
+  const text = nfc(item.text);
+  const nName = norm(name);
+  const nText = norm(text);
+  const all = nName + " | " + nText;
+  const flags: Flag[] = [];
+  const notes: string[] = [];
+  const tnf = prof.meds.includes("tnf");
+  const st = mode === "product" ? labelStatements(all) : {};
+
+  for (const r of rules) {
+    let ev: Evidence | null = null;
+    let matched = "";
+    let inferWhy = "";
+    let level: Level = r.action;
+    let labelNote = "";
+
+    const ht = findAll(nText, r);
+    if (ht.length) {
+      ev = mode === "product" ? "label" : "menu";
+      matched = segment(text, ht[0].i, ht[0].len);
+    } else {
+      const hn = findAll(nName, r);
+      if (hn.length) {
+        ev = mode === "product" ? "name" : "menu";
+        matched = name.slice(hn[0].i, hn[0].i + hn[0].len);
+      }
+    }
+    if (!ev && mode === "menu") {
+      const inf = INFER.find((x) => x.id === r.id && x.re.test(all) && !(x.not && x.not.test(all)));
+      const hint = (item.hints || []).find((h) => h && h.concept === r.id);
+      if (inf) {
+        ev = "typical";
+        inferWhy = inf.why;
+        level = "ask";
+      } else if (hint) {
+        ev = "ai";
+        inferWhy = String(hint.why || "").slice(0, 200);
+        level = "ask";
+      }
+    }
+    if (!ev) continue;
+
+    const adjust = mode === "product" ? LABEL_ADJUST[r.id] : undefined;
+    if (adjust) {
+      const adj = adjust(st);
+      if (adj && adj.drop) {
+        notes.push(adj.drop);
+        continue;
+      }
+      if (adj) {
+        if (adj.level) level = adj.level;
+        labelNote = adj.note || "";
+      }
+    }
+
+    const extra =
+      r.listeria && tnf
+        ? "TNF blockers carry an FDA boxed warning that names Listeria infection, and this is one of the foods CDC links to Listeria."
+        : "";
+    flags.push({
+      rule: r,
+      level,
+      evidence: ev,
+      matched,
+      inferWhy,
+      why: r.why.replace("{med}", medNames(r, prof.meds)),
+      labelNote,
+      extra,
+      safer: r.safer || "",
+      ask: mode === "menu" && r.ask ? r.ask : "",
+      sources: sourcesFor(r, prof.meds, !!extra),
+    });
+  }
+
+  const rank: Record<Level, number> = { avoid: 0, check: 1, ask: 1 };
+  flags.sort((a, b) => rank[a.level] - rank[b.level]);
+  return {
+    name,
+    text,
+    flags,
+    notes,
+    statements: Object.keys(st).map((k) => STATEMENT_LABELS[k]),
+    verdict: flags.some((f) => f.level === "avoid") ? "avoid" : flags.length ? "check" : "none",
+  };
+}

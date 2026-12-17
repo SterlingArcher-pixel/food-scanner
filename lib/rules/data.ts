@@ -1,0 +1,140 @@
+/* Rule list, sources and samples. Ported unchanged from the Claude demo page. */
+import type { Evidence, MedId, Rule, Source } from "./types";
+
+export const SRC: Record<string, Source> = {
+  cdc:  {short:"CDC safer food choices", name:"CDC: Safer food choices for people with weakened immune systems", url:"https://www.cdc.gov/foodsafety/communication/weakened-immune-systems.html"},
+  lis:  {short:"CDC Listeria guidance", name:"CDC: Listeria and people with weakened immune systems", url:"https://www.cdc.gov/listeria/weakened-immunity.html"},
+  tnf:  {short:"FDA safety communication on TNF blockers", name:"FDA Drug Safety Communication: TNF blocker labels now include Legionella and Listeria", url:"https://www.fda.gov/drugs/drug-safety-and-availability/fda-drug-safety-communication-drug-labels-tumor-necrosis-factor-alpha-tnfa-blockers-now-include"},
+  tch:  {short:"Texas Children's transplant sheet", name:"Texas Children's Hospital: food and drug interaction sheet for cyclosporine, sirolimus and tacrolimus", url:"https://www.texaschildrens.org/sites/tc/files/uploads/documents/tranplant/TRANSP-DNICyclosporine-FruitSheet-2024.pdf"},
+  uw:   {short:"UW Medicine transplant manual", name:"UW Medicine heart transplant manual: tacrolimus", url:"https://healthonline.washington.edu/sites/default/files/record_pdfs/Heart-Transplant-Tacrolimus.pdf", only:["tac"]},
+  ucla: {short:"UCLA Health kidney program", name:"UCLA Health CORE Kidney: tacrolimus interactions", url:"https://uclahealth.org/programs/core-kidney/patient-resources/nutrition/tacrolimus-interactions", only:["tac"]},
+  sjwTac: {short:"Tacrolimus and St. John's wort study", name:"Study of St John's wort taken with tacrolimus by kidney transplant patients (PubMed)", url:"https://pubmed.ncbi.nlm.nih.gov/12637655/", only:["tac"]},
+  sjwCyc: {short:"Cyclosporine and St. John's wort review", name:"Systematic review of St John's wort taken with cyclosporine (PubMed)", url:"https://pubmed.ncbi.nlm.nih.gov/11888457", only:["cyc"]},
+  team: {short:"Your care team's list", name:"Your care team's list"}
+};
+
+export const MEDS: { id: MedId; name: string; alias: string[] }[] = [
+  {id:"tac", name:"Tacrolimus",   alias:["tacrolimus","prograf","envarsus","astagraf","fk506","fk-506"]},
+  {id:"cyc", name:"Cyclosporine", alias:["cyclosporine","cyclosporin","ciclosporin","neoral","gengraf","sandimmune"]},
+  {id:"sir", name:"Sirolimus",    alias:["sirolimus","rapamune","rapamycin"]},
+  {id:"tnf", name:"TNF blocker",  alias:["adalimumab","humira","infliximab","remicade","etanercept","enbrel","certolizumab","cimzia","golimumab","simponi"]},
+  {id:"oth", name:"Other immunosuppressant", alias:[]}
+];
+const CNI: MedId[] = ["tac","cyc","sir"];
+const LIMIT = "UCLA's kidney program lists this as a food to limit with tacrolimus. Centers differ, so ask your team how much is OK.";
+
+export const RULES: Rule[] = [
+  /* Medication rules: foods */
+  {id:"grapefruit", kind:"drug", label:"Grapefruit", action:"avoid", meds:CNI, terms:["grapefruit"],
+   why:"Transplant centers say to avoid grapefruit in any form with {med}. It can raise the amount of the drug in your blood.",
+   ask:"Is there grapefruit or grapefruit juice in this?", src:["tch","uw"], ai:"grapefruit or grapefruit juice"},
+  {id:"pomegranate", kind:"drug", label:"Pomegranate", action:"avoid", meds:CNI, terms:["pomegranate"],
+   why:"Transplant centers list pomegranate and its juice as something to avoid with {med}.",
+   ask:"Is there pomegranate or real grenadine in this?", src:["tch","uw"], ai:"pomegranate or pomegranate juice, including real grenadine"},
+  {id:"seville", kind:"drug", label:"Seville orange", action:"avoid", meds:CNI, terms:["seville orange","bitter orange","sour orange"],
+   why:"Listed next to grapefruit as a fruit to avoid with {med}.",
+   ask:"Is this made with Seville or bitter orange?", src:["tch"], ai:"Seville (bitter) orange, as in traditional marmalade"},
+  {id:"starfruit", kind:"drug", label:"Star fruit", action:"avoid", meds:CNI, terms:["star fruit","carambola"],
+   why:"Listed next to grapefruit as a fruit to avoid with {med}.",
+   ask:"Is there star fruit in this?", src:["tch"], ai:"star fruit (carambola)"},
+  {id:"pomelo", kind:"drug", label:"Pomelo", action:"check", meds:["tac"], terms:["pomelo","pummelo"], why:LIMIT, ask:"Is there pomelo in this?", src:["ucla"], ai:"pomelo"},
+  {id:"clementine", kind:"drug", label:"Clementine", action:"check", meds:["tac"], terms:["clementine"], why:LIMIT, ask:"Is there clementine in this?", src:["ucla"], ai:"clementine"},
+  {id:"turmeric", kind:"drug", label:"Turmeric", action:"check", meds:["tac"], terms:["turmeric","curcumin"], why:LIMIT, ask:"Is there turmeric in this, and how much?", src:["ucla"], ai:"turmeric"},
+  {id:"ginger", kind:"drug", label:"Ginger", action:"check", meds:["tac"], terms:["ginger"], why:LIMIT, ask:"Is there ginger in this, and how much?", src:["ucla"], ai:"ginger"},
+  /* Medication rules: supplements and herbals */
+  {id:"sjw", kind:"drug", label:"St. John's wort", action:"avoid", meds:CNI,
+   terms:["st john's wort","st. john's wort","st johns wort","st. johns wort","saint john's wort","saint johns wort","hypericum"],
+   why:"Transplant centers say to avoid St. John's wort with {med}. Studies of tacrolimus and cyclosporine found it lowers the drug level in the blood, which risks rejection.",
+   ask:"Does this contain St. John's wort?", src:["tch","sjwTac","sjwCyc"], ai:"St. John's wort (Hypericum)"},
+  {id:"herbal", kind:"drug", label:"Herbal product on the avoid list", action:"avoid", meds:CNI,
+   terms:["black cohosh","red clover","licorice root","red yeast rice","green tea extract","chamomile","valerian","ginseng","echinacea","goldenseal","schisandra","shisandra","wuweizi","magnolia fruit","magnolia berry"],
+   why:"Texas Children's transplant sheet names this among the herbal products to avoid with {med}, because herbals can interact with the drug. It says to talk to your dietitian and pharmacist before taking any herbal or vitamin product.",
+   ask:"Which herbs are in this?", src:["tch"], ai:"an herbal product such as ginseng, echinacea, goldenseal, valerian, chamomile, black cohosh, red clover, licorice root, red yeast rice, green tea extract or schisandra"},
+  /* Food-safety rules */
+  {id:"deli_meat", kind:"food", label:"Deli meat, cold cuts or hot dogs", action:"check", listeria:true,
+   terms:["deli meat","deli turkey","deli ham","deli chicken","deli beef","deli roast beef","deli slice","deli sliced","lunch meat","luncheon meat","cold cut","salami","prosciutto","pepperoni","bologna","mortadella","capicola","soppressata","hot dog","frankfurter","pastrami","summer sausage","dry sausage","liverwurst"],
+   why:"Deli meat, cold cuts, hot dogs and dry sausages are a riskier choice when they're eaten unheated.",
+   safer:"The same meat heated to 165°F or until steaming hot.", ask:"Can you heat the meat until it's steaming?", src:["cdc","lis"], ai:"cold deli meat, cold cuts, cured sausage or hot dogs served unheated"},
+  {id:"pate", kind:"food", label:"Pâté or meat spread", action:"check", listeria:true, terms:["pate","meat spread","liver spread"],
+   why:"Refrigerated pâté and meat spreads are a riskier choice.",
+   safer:"Shelf-stable pâté in a sealed container.", ask:"Can I get this without the pâté?", src:["cdc","lis"], ai:"pâté or a refrigerated meat spread"},
+  {id:"deli_salad", kind:"food", label:"Premade deli salad", action:"check", listeria:true, terms:["coleslaw","potato salad","tuna salad","chicken salad","egg salad"],
+   why:"Premade deli salads such as coleslaw and potato, tuna, chicken or egg salad are a riskier choice.",
+   safer:"A deli salad made at home.", ask:"Can I swap this for a cooked side?", src:["cdc","lis"], ai:"premade deli salad such as coleslaw or potato, tuna, chicken or egg salad"},
+  {id:"sprouts", kind:"food", label:"Raw sprouts", action:"avoid", listeria:true, terms:["sprout","alfalfa"], notAfter:/brussels?\s*$/,
+   why:"Raw or lightly cooked sprouts are a riskier choice.",
+   safer:"Sprouts cooked until steaming hot.", ask:"Can I get it without sprouts, or with them cooked through?", src:["cdc","lis"], ai:"raw or lightly cooked sprouts such as alfalfa or bean sprouts"},
+  {id:"unpasteurized", kind:"food", label:"Unpasteurized milk, cheese or juice", action:"avoid", listeria:true, terms:["unpasteurized","unpasteurised","raw milk","raw cream","not pasteurized","non pasteurized"],
+   why:"Unpasteurized milk, dairy made from it, and unpasteurized juice or cider are riskier choices.",
+   safer:"The pasteurized version.", ask:"Is this pasteurized?", src:["cdc","lis"], ai:"unpasteurized (raw) milk, cheese, juice or cider"},
+  {id:"soft_cheese", kind:"food", label:"Soft or blue-veined cheese", action:"check", listeria:true, terms:["brie","camembert","blue cheese","bleu cheese","gorgonzola","roquefort"],
+   why:"Soft cheese made from unpasteurized milk is a riskier choice.",
+   safer:"Pasteurized soft cheese heated to 165°F or until steaming hot, or a hard cheese made from pasteurized milk.", ask:"Is the cheese pasteurized, and can it be served hot?", src:["cdc","lis"], ai:"soft or blue-veined cheese such as brie, camembert or blue cheese"},
+  {id:"queso_fresco", kind:"food", label:"Queso fresco-type cheese", action:"avoid", listeria:true, terms:["queso fresco","queso blanco","queso panela"],
+   why:"CDC lists queso fresco-type cheese as a riskier choice whether or not the milk was pasteurized.",
+   safer:"A hard cheese, or cottage, cream, string, feta or mozzarella cheese, made from pasteurized milk.", ask:"Can I get it without the queso fresco?", src:["cdc","lis"], ai:"queso fresco, queso blanco or a similar fresh cheese"},
+  {id:"raw_egg", kind:"food", label:"Raw or runny egg", action:"avoid", terms:["raw egg","runny egg","runny yolk","poached egg","soft boiled egg","over easy","sunny side"],
+   why:"Raw or runny eggs, and foods made with them, are a riskier choice.",
+   safer:"Eggs cooked until the yolk and white are firm, or pasteurized eggs in foods that aren't cooked.", ask:"Is this made with raw egg, or can the eggs be cooked firm?", src:["cdc"], ai:"raw or undercooked egg, as in some dressings, sauces and desserts, or a runny yolk"},
+  {id:"raw_fish", kind:"food", label:"Raw or undercooked fish or shellfish", action:"avoid",
+   terms:["sashimi","ceviche","crudo","poke","nigiri","gravlax","tuna tartare","salmon tartare","raw oyster","oysters on the half shell","raw bar","raw fish","raw tuna","raw salmon","raw shellfish","raw clam"],
+   why:"Raw or undercooked fish and shellfish are a riskier choice.",
+   safer:"Fish cooked to 145°F or until it flakes, shellfish cooked until the shells open, or canned fish.", ask:"Is there a fully cooked version?", src:["cdc"], ai:"raw or undercooked fish or shellfish"},
+  {id:"smoked_fish", kind:"food", label:"Refrigerated smoked fish", action:"avoid", listeria:true, terms:["lox","smoked salmon","smoked trout","smoked whitefish","smoked mackerel","smoked fish","nova salmon","nova lox","nova style","kippered"],
+   why:"Refrigerated smoked seafood is a riskier choice unless it's in a cooked dish.",
+   safer:"Shelf-stable smoked fish in airtight packaging, or smoked fish cooked into a dish.", ask:"Is the smoked fish served cold, or cooked into the dish?", src:["cdc","lis"], ai:"cold smoked fish such as lox or nova"},
+  {id:"raw_meat", kind:"food", label:"Raw or undercooked meat", action:"avoid", terms:["steak tartare","beef tartare","carpaccio","raw beef","medium rare","rare steak","served rare","cooked rare","blue rare"],
+   why:"Raw or undercooked meat and poultry are riskier choices.",
+   safer:"Ground meat cooked to 160°F, whole cuts to 145°F with a 3-minute rest, poultry to 165°F.", ask:"Can it be cooked through, to 160°F for ground meat?", src:["cdc"], ai:"raw or undercooked meat or poultry, such as a rare burger, tartare or carpaccio"},
+  {id:"raw_dough", kind:"food", label:"Raw dough or batter", action:"check", terms:["cookie dough","raw dough","raw batter","cake batter"],
+   why:"Raw dough or batter made with uncooked flour is a riskier choice.",
+   safer:"Dough labeled edible or safe to eat raw, or dough baked following the package directions.", ask:"Is the dough heat-treated or baked?", src:["cdc"], ai:"raw dough or batter made with uncooked flour"},
+  {id:"melon", kind:"food", label:"Cut melon", action:"check", listeria:true, terms:["melon","cantaloupe","honeydew","watermelon"],
+   why:"Cut melon is a riskier choice once it has sat out for more than 2 hours.",
+   safer:"Melon that was just cut, or cut melon kept cold for 7 days or less.", ask:"When was the fruit cut, and has it been kept cold?", src:["cdc","lis"], ai:"pre-cut melon"}
+];
+
+/* Dish names that usually imply an ingredient the menu doesn't print. Menu mode only. */
+export const INFER: { re: RegExp; not?: RegExp; id: string; why: string }[] = [
+  {re:/caesar/, id:"raw_egg", why:"Caesar dressing is traditionally made with raw egg yolk."},
+  {re:/hollandaise|benedict|bearnaise/, id:"raw_egg", why:"Hollandaise-style sauces are made with lightly cooked egg yolk."},
+  {re:/aioli|house[- ]?made mayo|homemade mayo/, id:"raw_egg", why:"House-made aioli and mayonnaise often start with raw egg yolk."},
+  {re:/tiramisu|mousse|eggnog/, id:"raw_egg", why:"The classic recipe uses raw egg."},
+  {re:/sushi|maki|spicy tuna|rainbow roll|chirashi|hand roll/, id:"raw_fish", why:"Usually made with raw fish."},
+  {re:/oyster/, not:/fried|grilled|rockefeller|baked|roasted|steamed|stew|chowder|po.?boy/, id:"raw_fish", why:"Oysters are usually served raw unless the menu says otherwise."},
+  {re:/seared (ahi|tuna)|tataki|ahi tuna/, id:"raw_fish", why:"Seared tuna is usually left raw in the middle."},
+  {re:/burger/, not:/veggie|vegan|black bean|plant[- ]based|impossible|beyond/, id:"raw_meat", why:"Burgers are often cooked to medium."},
+  {re:/club(?! soda)|italian sub|hoagie|charcuterie|antipasto|muffuletta|turkey sandwich|ham sandwich|ham and cheese/, id:"deli_meat", why:"Usually built with cold deli meat."},
+  {re:/banh mi/, id:"pate", why:"Traditionally spread with pâté."},
+  {re:/fruit (salad|cup|plate|bowl)|seasonal fruit/, id:"melon", why:"Fruit cups usually include cut melon."},
+  {re:/fresh[- ]squeezed|freshly squeezed|fresh[- ]pressed|cold[- ]pressed|fresh juice|house[- ]?made juice/, id:"unpasteurized", why:"Fresh-squeezed juice is usually unpasteurized."},
+  {re:/paloma|greyhound|salty dog|sea breeze/, id:"grapefruit", why:"This drink is made with grapefruit juice or grapefruit soda."},
+  {re:/tequila sunrise|shirley temple|grenadine/, id:"pomegranate", why:"Grenadine is traditionally pomegranate syrup, though many brands no longer use any."},
+  {re:/marmalade/, id:"seville", why:"Traditional marmalade is made from Seville oranges."},
+  {re:/pad thai|(^|[^a-z])pho([^a-z]|$)/, id:"sprouts", why:"Often served with raw bean sprouts."},
+  {re:/cobb|wedge salad|buffalo wing/, id:"soft_cheese", why:"Usually served with blue cheese."},
+  {re:/curry|golden milk/, id:"turmeric", why:"Most curry blends contain turmeric."}
+];
+
+export const SAMPLES: {
+  product: { id: string; chip: string; name: string; text: string }[];
+  menu: { id: string; chip: string; text: string }[];
+} = {
+  product: [
+    {id:"juice", chip:"Citrus juice blend", name:"Sunrise Citrus Blend juice", text:"Filtered water, orange juice concentrate, grapefruit juice concentrate, pomegranate juice concentrate, natural flavors, ascorbic acid (vitamin C). Pasteurized."},
+    {id:"turkey", chip:"Deli turkey", name:"Oven Roasted Deli Turkey slices", text:"Turkey breast, water, contains 2% or less of salt, sugar, sodium phosphate, carrageenan, sodium nitrite. Fully cooked. Keep refrigerated."},
+    {id:"queso", chip:"Queso fresco", name:"Casa Verde Queso Fresco", text:"Pasteurized whole milk, salt, enzymes, cheese cultures."},
+    {id:"salmon", chip:"Smoked salmon", name:"Harbor Nova-Style Smoked Salmon", text:"Atlantic salmon, salt, sugar, natural hardwood smoke. Keep refrigerated."},
+    {id:"kombucha", chip:"Kombucha", name:"Ginger Kombucha", text:"Filtered water, kombucha culture, cane sugar, ginger juice, black tea. Raw and unpasteurized."},
+    {id:"herbal", chip:"Herbal capsules", name:"Calm Mood herbal capsules", text:"St. John's wort extract (Hypericum perforatum) 300 mg, ginseng root 100 mg. Other ingredients: vegetable cellulose capsule, rice flour."},
+    {id:"dough", chip:"Edible cookie dough", name:"Spoonable Cookie Dough", text:"Heat-treated flour, brown sugar, butter, chocolate chips, pasteurized eggs, vanilla, salt. Safe to eat raw."},
+    {id:"bar", chip:"Granola bar", name:"Oat & Honey Granola Bars", text:"Whole grain oats, honey, sunflower oil, brown rice syrup, sea salt."}
+  ],
+  menu: [
+    {id:"brunch", chip:"Brunch menu", text:"Classic Eggs Benedict - poached eggs, Canadian bacon, hollandaise, English muffin\nBagel & Lox - nova salmon, cream cheese, capers, red onion\nCaesar Salad - romaine, parmesan, croutons, house dressing\nTurkey Club - roasted turkey, bacon, lettuce, tomato, alfalfa sprouts\nFruit Cup - seasonal fruit\nButtermilk Pancakes - maple syrup, whipped butter\nPaloma - tequila, lime, soda\nFresh-Squeezed Orange Juice\nAvocado Toast - sourdough, chili flakes, lemon"},
+    {id:"sushi", chip:"Sushi bar menu", text:"Tuna Poke Bowl - ahi tuna, rice, avocado, seaweed\nSpicy Tuna Roll\nShrimp Tempura Roll - fried shrimp, cucumber, eel sauce\nSalmon Sashimi\nChicken Teriyaki - grilled chicken, steamed rice, broccoli\nMiso Soup - tofu, scallion, wakame\nPad Thai - rice noodles, egg, peanuts, lime\nEdamame"},
+    {id:"deli", chip:"Deli counter menu", text:"Italian Sub - salami, capicola, provolone, lettuce, oil and vinegar\nHot Pastrami on Rye - steamed pastrami, mustard\nChicken Salad Sandwich\nCobb Salad - chicken, bacon, egg, avocado, tomato\nGrilled Cheese & Tomato Soup\nColeslaw\nPomegranate Iced Tea\nBurger - cheddar, pickles, special sauce"}
+  ]
+};
+
+export const EVIDENCE: Record<Evidence, string> = {label:"Confirmed from label", name:"From the product name", menu:"Stated on the menu", typical:"Likely, from the typical recipe", ai:"Likely, per Claude's read"};

@@ -1,0 +1,72 @@
+export type MedId = "tac" | "cyc" | "sir" | "tnf" | "oth";
+export type Mode = "product" | "menu";
+export type Level = "avoid" | "check" | "ask";
+export type Evidence = "label" | "name" | "menu" | "typical" | "ai";
+export type Verdict = "avoid" | "check" | "none";
+
+export interface Source {
+  short: string;
+  name: string;
+  url?: string;
+  /** Cite this source only when the profile includes one of these medications. */
+  only?: MedId[];
+}
+
+export interface Rule {
+  id: string;
+  kind: "drug" | "food" | "team";
+  label: string;
+  /** Level when the ingredient is printed. A likely, unprinted ingredient always shows as "ask". */
+  action: "avoid" | "check";
+  /** Medications the rule applies to. Missing means everyone. */
+  meds?: MedId[];
+  terms: string[];
+  /** Skip a match when the text just before it matches this. */
+  notAfter?: RegExp;
+  why: string;
+  safer?: string;
+  ask?: string;
+  src: string[];
+  /** How the concept is described to Claude. */
+  ai: string;
+  listeria?: boolean;
+}
+
+export interface Profile {
+  meds: MedId[];
+  team: string;
+}
+
+export interface Hint {
+  concept: string;
+  why: string;
+}
+
+export interface Item {
+  name: string;
+  text: string;
+  hints?: Hint[];
+}
+
+export interface Flag {
+  rule: Rule;
+  level: Level;
+  evidence: Evidence;
+  matched: string;
+  inferWhy: string;
+  why: string;
+  labelNote: string;
+  extra: string;
+  safer: string;
+  ask: string;
+  sources: Source[];
+}
+
+export interface ItemResult {
+  name: string;
+  text: string;
+  flags: Flag[];
+  notes: string[];
+  statements: string[];
+  verdict: Verdict;
+}
