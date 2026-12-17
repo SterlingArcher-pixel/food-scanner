@@ -109,3 +109,8 @@ test("cdcNotices finds the list through the page, falls back to the known addres
   ).rejects.toThrow("unreachable");
   await expect(cdcNotices((async () => new Response("<html>challenge</html>", { status: 200 })) as typeof fetch, now)).rejects.toThrow();
 });
+
+test("a CDC failure says which step failed and how", async () => {
+  const blocked = (async () => new Response("<html>Access Denied</html>", { status: 403 })) as typeof fetch;
+  await expect(cdcNotices(blocked, now)).rejects.toThrow(/unreachable: HTTP 403.*page: .*HTTP 403/);
+});

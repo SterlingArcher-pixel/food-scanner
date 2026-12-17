@@ -166,3 +166,24 @@ test("checkRecalls: a body that isn't the expected JSON is an error, not zero hi
     { source: "USDA", status: "error" },
   ]);
 });
+
+test("a failed source reports why, for the server log, and requests say who is asking", async () => {
+  const seen: { source: string; why: string }[] = [];
+  const agents: string[] = [];
+  const fake = (async (url: string | URL | Request, init?: RequestInit) => {
+    agents.push(String(new Headers(init?.headers).get("user-agent")));
+    return String(url).startsWith("https://api.fda.gov")
+      ? json(fixtureFda)
+      : new Response("<html>Access Denied</html>", { status: 403 });
+  }) as typeof fetch;
+  await checkRecalls(
+    acmeCups,
+    { fda: () => fdaOngoing((skip) => fdaPage(skip, { fetchImpl: fake })), fsis: () => fsisActive(fake) },
+    (source, why) => seen.push({ source, why }),
+  );
+  expect(seen).toHaveLength(1);
+  expect(seen[0].source).toBe("USDA");
+  expect(seen[0].why).toContain("HTTP 403");
+  expect(seen[0].why).toContain("Access Denied");
+  expect(agents.every((a) => a.startsWith("food-scanner/"))).toBe(true);
+});

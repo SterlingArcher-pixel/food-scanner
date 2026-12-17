@@ -4,6 +4,7 @@
  * Contaminated Food, Germ and Year. The food cell is a link to the notice. This reads that file.
  * The list doesn't say which outbreaks have ended, so notices from the last six months are shown as recent, not current.
  */
+import { reason, USER_AGENT } from "@/lib/fetching";
 import { cleanText } from "@/lib/text";
 import { foldWords, stemWord } from "@/lib/words";
 
@@ -180,19 +181,18 @@ export function outbreakHeadline(status: "ok" | "error", recent: number, matched
     : `${matched} recent CDC outbreak notices name a food in this item, as of ${time}`;
 }
 
+/** Every failure throws with what happened, for the server log. The screen only ever shows "couldn't check". */
 async function getText(url: string, fetchImpl: typeof fetch, accept: string): Promise<string> {
   let res: Response;
+  let text: string;
   try {
-    res = await fetchImpl(url, { headers: { Accept: accept }, signal: AbortSignal.timeout(10000) });
-  } catch {
-    throw new Error("unreachable");
+    res = await fetchImpl(url, { headers: { Accept: accept, "User-Agent": USER_AGENT }, signal: AbortSignal.timeout(10000) });
+    text = await res.text();
+  } catch (e) {
+    throw new Error("unreachable: " + reason(e));
   }
-  if (!res.ok) throw new Error("unreachable");
-  try {
-    return await res.text();
-  } catch {
-    throw new Error("unreachable");
-  }
+  if (!res.ok) throw new Error(`unreachable: HTTP ${res.status} ${text.slice(0, 120).replace(/\s+/g, " ")}`);
+  return text;
 }
 
 /**
@@ -201,10 +201,15 @@ async function getText(url: string, fetchImpl: typeof fetch, accept: string): Pr
  */
 export async function cdcNotices(fetchImpl: typeof fetch = fetch, now: Date = new Date()): Promise<Notice[]> {
   let listUrl = CDC_LIST_FALLBACK;
+  let pageError = "";
   try {
     listUrl = listUrlFromPage(await getText(CDC_PAGE, fetchImpl, "text/html")) || CDC_LIST_FALLBACK;
-  } catch {
-    // fall through to the last known address
+  } catch (e) {
+    pageError = ` (page: ${reason(e)})`; // fall through to the last known address
   }
-  return parseCdcList(await getText(listUrl, fetchImpl, "text/csv,*/*"), now);
+  try {
+    return parseCdcList(await getText(listUrl, fetchImpl, "text/csv,*/*"), now);
+  } catch (e) {
+    throw new Error(reason(e).replace(/^Error: /, "") + pageError);
+  }
 }

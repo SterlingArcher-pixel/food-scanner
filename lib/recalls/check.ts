@@ -1,31 +1,36 @@
 /* Fetching the two recall sources. Each fails on its own; a failure is never turned into "no recalls". */
+import { reason, USER_AGENT } from "@/lib/fetching";
 import { FDA_PAGE_SIZE, fdaPageUrl, matchFda, trimFda, type FdaRecord } from "./fda";
 import { FSIS_URL, parseFsis, trimFsis, type FsisRecord } from "./fsis";
 import type { ProductRef, SourceResult } from "./match";
 
-async function getJson(url: string, fetchImpl: typeof fetch, ms: number): Promise<{ status: number; body: unknown }> {
+/**
+ * Fetch JSON. Every failure throws with what happened (the status, or the first of the body), so the server log
+ * can tell a refusal from a timeout from a changed format. The screen only ever shows "couldn't check".
+ */
+async function getJson(url: string, fetchImpl: typeof fetch, ms: number, okStatuses: number[]): Promise<unknown> {
   let res: Response;
+  let text: string;
   try {
-    res = await fetchImpl(url, { headers: { Accept: "application/json" }, signal: AbortSignal.timeout(ms) });
-  } catch {
-    throw new Error("unreachable");
+    res = await fetchImpl(url, { headers: { Accept: "application/json", "User-Agent": USER_AGENT }, signal: AbortSignal.timeout(ms) });
+    text = await res.text();
+  } catch (e) {
+    throw new Error("unreachable: " + reason(e));
   }
-  let body: unknown;
+  const start = text.slice(0, 120).replace(/\s+/g, " ");
+  if (!okStatuses.includes(res.status)) throw new Error(`unreachable: HTTP ${res.status} ${start}`);
   try {
-    body = await res.json();
+    return JSON.parse(text);
   } catch {
-    throw new Error("unreadable");
+    throw new Error(`unreadable: HTTP ${res.status} ${start}`);
   }
-  return { status: res.status, body };
 }
 
 export type FdaPage = { total: number; records: FdaRecord[] };
 
 /** One page of FDA's ongoing food recalls. openFDA answers 404 with a NOT_FOUND body for an empty page. */
 export async function fdaPage(skip: number, opts: { fetchImpl?: typeof fetch; apiKey?: string } = {}): Promise<FdaPage> {
-  const { status, body } = await getJson(fdaPageUrl(skip, opts.apiKey), opts.fetchImpl ?? fetch, 15000);
-  if (status !== 200 && status !== 404) throw new Error("unreachable");
-  return trimFda(body);
+  return trimFda(await getJson(fdaPageUrl(skip, opts.apiKey), opts.fetchImpl ?? fetch, 15000, [200, 404]));
 }
 
 /** Far above today's list of about a thousand. Past this, something is wrong with the answer. */
@@ -49,19 +54,21 @@ export async function fdaOngoing(loadPage: (skip: number) => Promise<FdaPage>): 
 
 /** USDA's current recalls and alerts, trimmed for caching. */
 export async function fsisActive(fetchImpl: typeof fetch = fetch): Promise<FsisRecord[]> {
-  const { status, body } = await getJson(FSIS_URL, fetchImpl, 15000);
-  if (status !== 200) throw new Error("unreachable");
-  return trimFsis(body);
+  return trimFsis(await getJson(FSIS_URL, fetchImpl, 15000, [200]));
 }
 
 export async function checkRecalls(
   product: ProductRef,
   loaders: { fda: () => Promise<FdaRecord[]>; fsis: () => Promise<FsisRecord[]> },
+  /** Told why a source failed, for the server log. The result itself only says "error". */
+  onError: (source: "FDA" | "USDA", why: string) => void = () => {},
 ): Promise<SourceResult[]> {
   const [fda, usda] = await Promise.allSettled([
     loaders.fda().then((list) => matchFda(list, product)),
     loaders.fsis().then((list) => parseFsis(list, product)),
   ]);
+  if (fda.status === "rejected") onError("FDA", reason(fda.reason));
+  if (usda.status === "rejected") onError("USDA", reason(usda.reason));
   return [
     fda.status === "fulfilled" ? { source: "FDA", status: "ok", ...fda.value } : { source: "FDA", status: "error" },
     usda.status === "fulfilled" ? { source: "USDA", status: "ok", ...usda.value } : { source: "USDA", status: "error" },

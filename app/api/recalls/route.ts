@@ -47,6 +47,7 @@ export async function GET(request: NextRequest) {
         return r.list;
       },
     },
+    (source, why) => console.error(`[recalls] ${source} failed: ${why}`),
   );
   // The oldest fetch time, so "as of" never claims fresher data than was used.
   const checkedAt = fetched.sort()[0] ?? new Date().toISOString();

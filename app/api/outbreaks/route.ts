@@ -1,5 +1,6 @@
 import { cacheLife } from "next/cache";
 import { connection } from "next/server";
+import { reason } from "@/lib/fetching";
 import { json } from "@/lib/http";
 import { CDC_PAGE, cdcNotices, type Notice } from "@/lib/outbreaks";
 
@@ -17,7 +18,8 @@ export async function GET() {
   try {
     const { at, notices } = await cachedNotices();
     return json({ checkedAt: at, status: "ok", notices, pageUrl: CDC_PAGE });
-  } catch {
+  } catch (e) {
+    console.error(`[outbreaks] CDC failed: ${reason(e)}`);
     return json({ checkedAt: new Date().toISOString(), status: "error", notices: [], pageUrl: CDC_PAGE });
   }
 }
