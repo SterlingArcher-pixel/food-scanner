@@ -1,5 +1,5 @@
 /* Fetching the two recall sources. Each fails on its own; a failure is never turned into "no recalls". */
-import { reason, USER_AGENT } from "@/lib/fetching";
+import { reason, requestHeaders } from "@/lib/fetching";
 import { FDA_PAGE_SIZE, fdaPageUrl, matchFda, trimFda, type FdaRecord } from "./fda";
 import { FSIS_URL, parseFsis, trimFsis, type FsisRecord } from "./fsis";
 import type { ProductRef, SourceResult } from "./match";
@@ -12,7 +12,7 @@ async function getJson(url: string, fetchImpl: typeof fetch, ms: number, okStatu
   let res: Response;
   let text: string;
   try {
-    res = await fetchImpl(url, { headers: { Accept: "application/json", "User-Agent": USER_AGENT }, signal: AbortSignal.timeout(ms) });
+    res = await fetchImpl(url, { headers: requestHeaders("application/json"), signal: AbortSignal.timeout(ms) });
     text = await res.text();
   } catch (e) {
     throw new Error("unreachable: " + reason(e));
@@ -53,8 +53,8 @@ export async function fdaOngoing(loadPage: (skip: number) => Promise<FdaPage>): 
 }
 
 /** USDA's current recalls and alerts, trimmed for caching. */
-export async function fsisActive(fetchImpl: typeof fetch = fetch): Promise<FsisRecord[]> {
-  return trimFsis(await getJson(FSIS_URL, fetchImpl, 15000, [200]));
+export async function fsisActive(fetchImpl?: typeof fetch): Promise<FsisRecord[]> {
+  return trimFsis(await getJson(FSIS_URL, fetchImpl ?? fetch, 15000, [200]));
 }
 
 export async function checkRecalls(

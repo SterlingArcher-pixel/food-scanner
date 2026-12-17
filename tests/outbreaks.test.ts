@@ -114,3 +114,12 @@ test("a CDC failure says which step failed and how", async () => {
   const blocked = (async () => new Response("<html>Access Denied</html>", { status: 403 })) as typeof fetch;
   await expect(cdcNotices(blocked, now)).rejects.toThrow(/unreachable: HTTP 403.*page: .*HTTP 403/);
 });
+
+test("digits in an old notice's address are not mistaken for a recent month", () => {
+  // Real row: a 2013 notice whose address ends in a day, 03-31, not a month and year.
+  const old = `Contaminated Food,Germ,Year\n"<a href=""/hepatitis/Outbreaks/2013/A1b-03-31/index.html"">Pomegranate Seeds</a>",Hepatitis A,2013\n`;
+  expect(parseCdcList(old, now)).toEqual([]);
+  // A date in the address that is still in the future can't be when the notice was posted.
+  const future = `Contaminated Food,Germ,Year\n"<a href=""/x/outbreaks/eggs-03-27/index.html"">Eggs</a>",Salmonella,2026\n`;
+  expect(parseCdcList(future, now).map((n) => n.when)).toEqual(["2026"]);
+});

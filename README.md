@@ -58,8 +58,11 @@ Node.js 22 or newer.
   the lot codes shown with the package. The app reads FDA's whole list of
   ongoing food recalls and USDA's current recalls and alerts, then matches the
   brand and product words itself.
-- USDA's service turns away some servers. When it does, the app says it
-  couldn't check USDA.
+- USDA's service turns away this app's server (it refuses cloud hosts) but
+  allows web pages to call it. So when the server can't check a source, the
+  phone asks that source itself and matches the list on the phone. That request
+  goes straight from the phone to USDA, FDA or CDC and carries no product. If
+  the phone can't reach the source either, the app says it couldn't check.
 - CDC's notices come from the list behind its Current Outbreaks page. The list
   doesn't say which outbreaks have ended, so the app shows notices from the
   last six months and links each one. If CDC changes the list, the app says it

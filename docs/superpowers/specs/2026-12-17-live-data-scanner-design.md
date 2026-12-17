@@ -176,3 +176,10 @@ above disagree, this section is the current design.
   outside CDN.
 - **A long menu says what was left out**: lines past 60, dishes past 40 in a
   photo, and dishes that didn't fit in one request to Claude.
+- **The phone is the fallback reader.** USDA answers this app's server with
+  "Access Denied" (it refuses cloud hosts) but allows web pages to call its
+  recall service. When the server can't check FDA, USDA or CDC, the page asks
+  that source directly, reads the same whole list and matches it on the phone.
+  No product is sent. If that fails too, the strip says it couldn't check.
+- **Requests from the server name the app** in their User-Agent. CDC refused
+  requests that didn't.

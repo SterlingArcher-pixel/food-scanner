@@ -4,7 +4,7 @@
  * Contaminated Food, Germ and Year. The food cell is a link to the notice. This reads that file.
  * The list doesn't say which outbreaks have ended, so notices from the last six months are shown as recent, not current.
  */
-import { reason, USER_AGENT } from "@/lib/fetching";
+import { inBrowser, reason, requestHeaders } from "@/lib/fetching";
 import { cleanText } from "@/lib/text";
 import { foldWords, stemWord } from "@/lib/words";
 
@@ -73,16 +73,23 @@ function parseCsv(text: string): string[][] {
   return rows;
 }
 
-/** The month and year a notice was posted, read from its address: -10-26, /07-26/, -june-2026 or -022025. */
-function postedAt(href: string, year: number): { year: number; month: number | null } {
+/**
+ * The month and year a notice was posted, read from its address: -10-26, /07-26/, -june-2026 or -022025.
+ * Old addresses hold other numbers (a day, a strain), so a date is believed only when it agrees with the
+ * list's Year column and isn't in the future. Otherwise only the year is known.
+ */
+function postedAt(href: string, year: number, now: Date): { year: number; month: number | null } {
   const path = href.toLowerCase();
+  let found: { year: number; month: number } | null = null;
   const short = path.match(/(?:^|[-/])(\d{1,2})-(\d{2})(?=[/.]|$)/);
-  if (short && Number(short[1]) >= 1 && Number(short[1]) <= 12) return { year: 2000 + Number(short[2]), month: Number(short[1]) };
   const named = path.match(/-(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*-(\d{4})(?=[/.]|$)/);
-  if (named) return { year: Number(named[2]), month: MONTHS.findIndex((m) => m.toLowerCase() === named[1]) + 1 };
   const packed = path.match(/-(\d{2})(20\d{2})(?=[/.]|$)/);
-  if (packed && Number(packed[1]) >= 1 && Number(packed[1]) <= 12) return { year: Number(packed[2]), month: Number(packed[1]) };
-  return { year, month: null };
+  if (short) found = { year: 2000 + Number(short[2]), month: Number(short[1]) };
+  else if (named) found = { year: Number(named[2]), month: MONTHS.findIndex((m) => m.toLowerCase() === named[1]) + 1 };
+  else if (packed) found = { year: Number(packed[2]), month: Number(packed[1]) };
+  if (!found || found.month < 1 || found.month > 12 || Math.abs(found.year - year) > 1) return { year, month: null };
+  const ahead = (found.year - now.getUTCFullYear()) * 12 + (found.month - (now.getUTCMonth() + 1));
+  return ahead > 0 ? { year, month: null } : found;
 }
 
 function isRecent(at: { year: number; month: number | null }, now: Date): boolean {
@@ -90,7 +97,7 @@ function isRecent(at: { year: number; month: number | null }, now: Date): boolea
   const m = now.getUTCMonth() + 1;
   if (at.month === null) return at.year === y || (at.year === y - 1 && m <= RECENT_MONTHS);
   const ago = (y - at.year) * 12 + (m - at.month);
-  return ago <= RECENT_MONTHS;
+  return ago >= 0 && ago <= RECENT_MONTHS;
 }
 
 /** How many rows from the top must be readable. The recent notices are always inside this. */
@@ -118,7 +125,7 @@ export function parseCdcList(csv: string, now: Date): Notice[] {
       return;
     }
     const href = link ? link[1] : "";
-    const at = postedAt(href, year);
+    const at = postedAt(href, year, now);
     if (!isRecent(at, now)) return;
     out.push({
       food,
@@ -186,7 +193,7 @@ async function getText(url: string, fetchImpl: typeof fetch, accept: string): Pr
   let res: Response;
   let text: string;
   try {
-    res = await fetchImpl(url, { headers: { Accept: accept, "User-Agent": USER_AGENT }, signal: AbortSignal.timeout(10000) });
+    res = await fetchImpl(url, { headers: requestHeaders(accept), signal: AbortSignal.timeout(10000) });
     text = await res.text();
   } catch (e) {
     throw new Error("unreachable: " + reason(e));
@@ -199,13 +206,20 @@ async function getText(url: string, fetchImpl: typeof fetch, accept: string): Pr
  * Read CDC's list. The page is asked first for the list's current address; if the page can't be read,
  * the last known address is tried. Throws on any failure, so an outage is never read as "no notices".
  */
-export async function cdcNotices(fetchImpl: typeof fetch = fetch, now: Date = new Date()): Promise<Notice[]> {
+export async function cdcNotices(
+  fetchImpl: typeof fetch = fetch,
+  now: Date = new Date(),
+  /** A browser may read CDC's list but not its page, so there the last known address is used directly. */
+  askPage: boolean = !inBrowser(),
+): Promise<Notice[]> {
   let listUrl = CDC_LIST_FALLBACK;
   let pageError = "";
-  try {
-    listUrl = listUrlFromPage(await getText(CDC_PAGE, fetchImpl, "text/html")) || CDC_LIST_FALLBACK;
-  } catch (e) {
-    pageError = ` (page: ${reason(e)})`; // fall through to the last known address
+  if (askPage) {
+    try {
+      listUrl = listUrlFromPage(await getText(CDC_PAGE, fetchImpl, "text/html")) || CDC_LIST_FALLBACK;
+    } catch (e) {
+      pageError = ` (page: ${reason(e)})`; // fall through to the last known address
+    }
   }
   try {
     return parseCdcList(await getText(listUrl, fetchImpl, "text/csv,*/*"), now);

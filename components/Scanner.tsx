@@ -14,7 +14,10 @@ import type { ScanResult } from "@/lib/claude";
 import { MENU_MAX_LINES, MENU_PHOTO_DISHES } from "@/lib/limits";
 import { resizeToJpeg } from "@/lib/image";
 import { lookupMessage, photoErrorMessage } from "@/lib/messages";
+import { CDC_PAGE, cdcNotices } from "@/lib/outbreaks";
 import type { ProductInfo } from "@/lib/product";
+import { createBrowserReaders, fillFromBrowser } from "@/lib/recalls/browser-fallback";
+import type { SourceResult } from "@/lib/recalls/match";
 import { canMatch } from "@/lib/recalls/match";
 import { ingredientsChecked } from "@/lib/result-state";
 import { SAMPLES } from "@/lib/rules/data";
@@ -38,21 +41,37 @@ function useInBrowser(): boolean {
   );
 }
 
+// When the server couldn't check a source, the phone asks that source itself. USDA turns away cloud servers but allows web pages.
+const browserReaders = createBrowserReaders();
+const BOTH_DOWN: SourceResult[] = [
+  { source: "FDA", status: "error" },
+  { source: "USDA", status: "error" },
+];
+
 async function fetchOutbreaks(): Promise<OutbreakState> {
   try {
     const r = await fetch("/api/outbreaks");
     const j = await r.json();
-    return {
-      status: "done",
-      ok: r.ok && j.status === "ok",
-      checkedAt: String(j.checkedAt || new Date().toISOString()),
-      notices: Array.isArray(j.notices) ? j.notices : [],
-      pageUrl: String(j.pageUrl || ""),
-    };
+    if (r.ok && j.status === "ok") {
+      return {
+        status: "done",
+        ok: true,
+        checkedAt: String(j.checkedAt || new Date().toISOString()),
+        notices: Array.isArray(j.notices) ? j.notices : [],
+        pageUrl: String(j.pageUrl || ""),
+      };
+    }
   } catch {
-    return { status: "done", ok: false, checkedAt: new Date().toISOString(), notices: [], pageUrl: "" };
+    // fall through to asking CDC from the phone
+  }
+  try {
+    const notices = await cdcNotices();
+    return { status: "done", ok: true, checkedAt: new Date().toISOString(), notices, pageUrl: CDC_PAGE };
+  } catch {
+    return { status: "done", ok: false, checkedAt: new Date().toISOString(), notices: [], pageUrl: CDC_PAGE };
   }
 }
+
 const recallKey = (brand: string, name: string) => norm(brand).trim() + "|" + norm(name).trim();
 
 function fmtTime(iso: string): string {
@@ -122,15 +141,23 @@ export default function Scanner() {
       if (!canMatch({ brand, name })) return;
       const key = recallKey(brand, name);
       setRecalls({ key, state: { status: "loading" } });
+      let fromServer: SourceResult[] = BOTH_DOWN;
+      let checkedAt = new Date().toISOString();
       try {
         const r = await fetch(`/api/recalls?brand=${encodeURIComponent(brand.trim())}&name=${encodeURIComponent(name.trim())}`);
-        if (!r.ok) throw new Error("failed");
         const j = await r.json();
-        if (!Array.isArray(j.results)) throw new Error("failed");
-        setRecalls({ key, state: { status: "done", checkedAt: String(j.checkedAt || ""), results: j.results } });
+        if (r.ok && Array.isArray(j.results)) {
+          fromServer = j.results;
+          checkedAt = String(j.checkedAt || checkedAt);
+        }
       } catch {
-        setRecalls({ key, state: { status: "failed" } });
+        // the server couldn't be reached; the phone tries both sources itself
       }
+      const results = await fillFromBrowser(fromServer, { brand, name }, browserReaders).catch(() => fromServer);
+      setRecalls({
+        key,
+        state: results.some((x) => x.status === "ok") ? { status: "done", checkedAt, results } : { status: "failed" },
+      });
     },
     [],
   );
