@@ -1,0 +1,22 @@
+import { expect, test } from "vitest";
+import { lookupMessage, photoErrorMessage } from "@/lib/messages";
+
+test("every barcode lookup outcome has its own plain message", () => {
+  expect(lookupMessage("bad_code")).toBe("That doesn't look like a barcode. Check the digits.");
+  expect(lookupMessage("unreachable")).toBe("Couldn't reach Open Food Facts right now. Photograph the label or type the ingredients.");
+  expect(lookupMessage("not_found")).toBe("Open Food Facts doesn't have this barcode. Photograph the label or type the ingredients.");
+  expect(lookupMessage("no_ingredients")).toBe("Open Food Facts has this product but no ingredient list. Photograph the label or type the ingredients.");
+  expect(lookupMessage("found")).toBe("Found it. Check the ingredients below against the package.");
+});
+
+test("an outage is never worded as a missing product", () => {
+  expect(lookupMessage("unreachable")).not.toContain("doesn't have");
+});
+
+test("photo errors map to plain copy, and unknown codes get the generic line", () => {
+  expect(photoErrorMessage("passcode")).toBe("That passcode didn't match. Enter it again.");
+  expect(photoErrorMessage("too_large")).toBe("That photo is too large to send. Try a closer shot of just the label.");
+  expect(photoErrorMessage("not_configured")).toBe("Photo reading isn't set up on this site yet.");
+  expect(photoErrorMessage("claude")).toBe("Claude couldn't read that. Try again, or type the text.");
+  expect(photoErrorMessage("anything_else")).toBe("Something went wrong sending that. Try again, or type the text.");
+});
