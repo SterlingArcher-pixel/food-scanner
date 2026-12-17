@@ -163,7 +163,11 @@ above disagree, this section is the current design.
   outbreaks have ended, so the strip shows notices from the last six months as
   "recent", lists every one of them, and links each to CDC.
 - **A notice matches on the food itself.** "Organic Carrots" matches carrots;
-  describing words are dropped.
+  describing words are dropped. Words that change what the food is (raw, shell,
+  frozen, powdered) are required in an ingredient list but not in a product
+  name, so an egg carton matches "Shell Eggs" and the egg in a cookie doesn't.
+  For milk, cheese, flour and juice the name has to say raw too. The first live
+  test matched Doritos to a raw milk cheese notice; this rule is the fix.
 - **"No flags found" needs a checked ingredient list.** Label statements alone
   ("Keep refrigerated"), a photo that showed no ingredient list, and an
   ingredient list in another language all read as "No ingredients on file yet".

@@ -22,7 +22,7 @@ export default function OutbreakStrip({
 }: {
   state: OutbreakState;
   time: string;
-  entries: { label: string; text: string }[];
+  entries: { label: string; name: string; text: string }[];
   nameOnly: boolean;
   onCheck: () => void;
 }) {
@@ -41,7 +41,7 @@ export default function OutbreakStrip({
       </div>
     );
   }
-  const matches = entries.flatMap((e) => matchNotices(state.notices, e.text).map((n) => ({ label: e.label, notice: n })));
+  const matches = entries.flatMap((e) => matchNotices(state.notices, e.name, e.text).map((n) => ({ label: e.label, notice: n })));
   const matched = new Set(matches.map((m) => m.notice.url + m.notice.food));
   const kind = !state.ok ? "error" : matched.size ? "match" : "none";
   const others = state.notices.filter((n) => !matched.has(n.url + n.food));

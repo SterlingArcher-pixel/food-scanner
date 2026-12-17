@@ -137,21 +137,29 @@ export function parseCdcList(csv: string, now: Date): Notice[] {
   return out;
 }
 
-/** Words that describe a food without naming it. A notice for "Organic Carrots" is about carrots. */
-const MODIFIER = new Set([
-  "raw", "fresh", "frozen", "organic", "whole", "sliced", "diced", "chopped", "shredded", "ground", "powdered",
-  "powder", "capsule", "shell", "cooked", "uncooked", "dried", "soft", "hard", "cut", "pre", "precut", "ready",
+/** Words that describe a food without changing what it is. A notice for "Organic Carrots" is about carrots. */
+const DESCRIBES = new Set([
+  "fresh", "organic", "whole", "sliced", "diced", "chopped", "shredded", "ground", "cut", "pre", "precut", "ready",
   "eat", "to", "style", "brand", "mini", "baby", "large", "small", "mixed", "bagged", "packaged", "prepackaged",
-  "canned", "bulk", "imported", "various", "multiple", "other", "certain", "some", "selected", "recalled", "the", "a", "of",
+  "bulk", "imported", "various", "multiple", "other", "certain", "some", "selected", "recalled", "the", "a", "of",
+  "powder", "capsule",
 ]);
+/**
+ * Words that say what state the food is in. They change what the notice is about: raw milk cheese is not cheese,
+ * and a shell egg is not the egg in a cookie. A product's name rarely carries them (an egg carton says "Eggs"),
+ * so they are required in an ingredient list but not in a name.
+ */
+const STATE = new Set(["raw", "shell", "frozen", "powdered", "soft", "hard", "dried", "cooked", "uncooked", "smoked", "canned"]);
+/** For these, "raw" is the whole point of a notice and the ordinary version is everywhere, so a name must say it too. */
+const RAW_IS_THE_POINT = new Set(["milk", "dairy", "cheese", "flour", "dough", "juice", "cider"]);
 /** Words that stand for food in general. */
 const NOT_A_FOOD = new Set(["food", "product", "source", "item", "supplement", "unknown"]);
 /** In "Meats Sliced at Delis" and "Onions Served at ...", what follows is where, not what. */
 const WHERE = new Set(["served", "sold", "from", "at", "in", "by"]);
 
 /**
- * The foods a notice names, as lists of words that must all appear. "Requeson/Soft Ricotta Cheese" gives
- * [["requeson"], ["ricotta", "cheese"]]. A notice that names no food ("Ready-to-Eat Foods") gives none.
+ * The foods a notice names. Each is a list of words that must all appear. "Requeson/Soft Ricotta Cheese" gives
+ * [["requeson"], ["soft", "ricotta", "cheese"]]. A notice that names no food ("Ready-to-Eat Foods") gives none.
  */
 export function noticeTerms(food: string): string[][] {
   const terms: string[][] = [];
@@ -159,16 +167,34 @@ export function noticeTerms(food: string): string[][] {
     let words = foldWords(part).filter((w) => /^[a-z]+$/.test(w));
     const where = words.findIndex((w, i) => i > 0 && WHERE.has(w));
     if (where > 0) words = words.slice(0, where);
-    const core = [...new Set(words.map(stemWord).filter((w) => !MODIFIER.has(w) && !NOT_A_FOOD.has(w)))];
-    if (core.length) terms.push(core);
+    const core = [...new Set(words.map(stemWord).filter((w) => !DESCRIBES.has(w) && !NOT_A_FOOD.has(w)))];
+    if (core.some((w) => !STATE.has(w))) terms.push(core);
   }
   return terms;
 }
 
-/** Notices naming a food that appears in the text. Whole words, plural-tolerant. */
-export function matchNotices(notices: Notice[], text: string): Notice[] {
-  const have = new Set(foldWords(text).map(stemWord));
-  return notices.filter((n) => noticeTerms(n.food).some((words) => words.every((w) => have.has(w))));
+const wordSet = (s: string) => {
+  const have = new Set(foldWords(s).map(stemWord));
+  if (/unpasteuri[sz]ed/i.test(s)) have.add("raw");
+  return have;
+};
+
+/**
+ * Notices naming a food that this item is, or lists. Whole words, plural-tolerant.
+ * The name is compared on the food alone: an egg carton matches "Shell Eggs".
+ * The ingredient or description text must name the food as the notice does, state included, so the milk and
+ * cheese in a bag of chips don't match "Raw Milk Cheese". Every recent notice is listed on screen either way.
+ */
+export function matchNotices(notices: Notice[], name: string, text: string): Notice[] {
+  const inName = wordSet(name);
+  const inAll = wordSet(name + " " + text);
+  return notices.filter((n) =>
+    noticeTerms(n.food).some((words) => {
+      const rawMatters = words.some((w) => RAW_IS_THE_POINT.has(w));
+      const food = words.filter((w) => !STATE.has(w) || (w === "raw" && rawMatters));
+      return food.every((w) => inName.has(w)) || words.every((w) => inAll.has(w));
+    }),
+  );
 }
 
 /**

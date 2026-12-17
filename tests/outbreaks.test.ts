@@ -51,22 +51,36 @@ test("links stay on cdc.gov", () => {
   expect(parseCdcList(evil, now).map((n) => n.url)).toEqual([CDC_PAGE, CDC_PAGE]);
 });
 
-const foods = (text: string) => matchNotices(all, text).map((n) => n.food);
+const named = (name: string, text = "") => matchNotices(all, name, text).map((n) => n.food);
 const one = (food: string): Notice[] => [{ food, germ: "", when: "2026", url: CDC_PAGE }];
 
-test("a notice matches on the food itself, whatever describes it", () => {
-  expect(foods("Fresh shucked oysters, water, salt")).toEqual(["Raw Oysters"]);
-  expect(foods("Romaine and iceberg lettuce, carrots")).toEqual(["Iceberg Lettuce"]);
-  expect(foods("Romaine lettuce, carrots")).toEqual([]);
-  expect(foods("Whole milk ricotta cheese, salt")).toEqual(["Raw Milk Cheese", "Requeson/Soft Ricotta Cheese"]);
-  expect(foods("Reques\u00f3n")).toEqual(["Requeson/Soft Ricotta Cheese"]);
-  expect(matchNotices(one("Fresh Basil"), "tomatoes, basil, olive oil")).toHaveLength(1);
-  expect(matchNotices(one("Organic Carrots"), "Baby carrots")).toHaveLength(1);
-  expect(matchNotices(one("Ground Beef"), "beef patty, bun")).toHaveLength(1);
-  expect(matchNotices(one("Cookies"), "chocolate chip cookie")).toHaveLength(1);
-  expect(matchNotices(one("Peaches, Nectarines, and Plums"), "plum jam")).toHaveLength(1);
-  expect(matchNotices(one("Meats Sliced at Delis"), "deli meat, turkey")).toHaveLength(1);
-  expect(matchNotices(one("Ready-to-Eat Foods"), "ready to eat food")).toEqual([]);   // names no food to match on
+test("a product matches by its name on the food itself, whatever describes it", () => {
+  expect(named("Smoked Oysters")).toEqual(["Raw Oysters"]);
+  expect(named("Whole Milk Ricotta Cheese")).toEqual(["Requeson/Soft Ricotta Cheese"]);
+  expect(named("Reques\u00f3n")).toEqual(["Requeson/Soft Ricotta Cheese"]);
+  expect(named("Raw Milk Cheddar Cheese")).toEqual(["Raw Milk Cheese"]);       // for milk and cheese, the name has to say raw
+  expect(matchNotices(one("Shell Eggs"), "Grade A Large Eggs", "")).toHaveLength(1);
+  expect(matchNotices(one("Organic Carrots"), "Baby carrots", "")).toHaveLength(1);
+  expect(matchNotices(one("Cookies"), "Chocolate chip cookie", "")).toHaveLength(1);
+  expect(matchNotices(one("Peaches, Nectarines, and Plums"), "Plum jam", "")).toHaveLength(1);
+  expect(matchNotices(one("Ready-to-Eat Foods"), "Ready to eat food", "ready to eat food")).toEqual([]);   // names no food to match on
+});
+
+test("an ingredient list matches only when it names the food as the notice does", () => {
+  // Real case: Doritos list milk and cheese, and were matched to the raw milk cheese notice.
+  const doritos = "CORN, VEGETABLE OIL, CHEDDAR CHEESE (MILK, CHEESE CULTURES, SALT, ENZYMES), WHEY, BUTTERMILK";
+  expect(named("Nacho Cheese", doritos)).toEqual([]);
+  expect(named("Farmhouse Cheddar", "Raw milk, salt, cheese cultures")).toEqual(["Raw Milk Cheese"]);
+  expect(named("Farmhouse Cheddar", "Unpasteurized milk, salt, cheese cultures")).toEqual(["Raw Milk Cheese"]);
+  // An egg in the ingredients is not a carton of shell eggs.
+  expect(matchNotices(one("Shell Eggs"), "Chocolate Chip Cookies", "flour, sugar, eggs, butter")).toEqual([]);
+  expect(matchNotices(one("Frozen Blueberries"), "Lemon Loaf", "flour, blueberries, sugar")).toEqual([]);
+  // Describing words that don't change what the food is are dropped on both sides.
+  expect(named("Garden Salad Kit", "Romaine and iceberg lettuce, carrots")).toEqual(["Iceberg Lettuce"]);
+  expect(named("Garden Salad Kit", "Romaine lettuce, carrots")).toEqual([]);
+  expect(matchNotices(one("Fresh Basil"), "Pesto", "tomatoes, basil, olive oil")).toHaveLength(1);
+  expect(matchNotices(one("Ground Beef"), "Burger", "beef patty, bun")).toHaveLength(1);
+  expect(matchNotices(one("Meats Sliced at Delis"), "Club Sandwich", "deli meat, turkey")).toHaveLength(1);
 });
 
 test("the headline separates no match, nothing recent, name-only and unreachable", () => {

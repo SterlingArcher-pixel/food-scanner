@@ -314,8 +314,8 @@ export default function Scanner() {
   // The brand is left out here too: a brand name is not a food.
   const outbreakEntries =
     mode === "product"
-      ? [{ label: displayName || "This product", text: product.name + " " + product.text }]
-      : dishes.map((d) => ({ label: d.name, text: d.name + " " + d.text }));
+      ? [{ label: displayName || "This product", name: product.name, text: product.text }]
+      : dishes.map((d) => ({ label: d.name, name: d.name, text: d.text }));
 
   const strips =
     results.length > 0 ? (
