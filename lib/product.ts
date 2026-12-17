@@ -1,0 +1,73 @@
+/* Barcode handling and Open Food Facts product parsing. */
+
+export interface ProductInfo {
+  status: "found" | "no_ingredients" | "not_found";
+  code: string;
+  name: string;
+  brand: string;
+  ingredients: string;
+  url: string;
+}
+
+const OFF_API = "https://world.openfoodfacts.org/api/v3/product/";
+const OFF_PAGE = "https://world.openfoodfacts.org/product/";
+const OFF_FIELDS = "product_name,brands,ingredients_text,ingredients_text_en";
+export const OFF_USER_AGENT = "food-scanner/0.1 (personal project)";
+
+/** Digits only, after dropping spaces and hyphens. Valid barcode lengths are 8, 12, 13 and 14. */
+export function normalizeCode(raw: string): string | null {
+  const s = String(raw ?? "").replace(/[\s-]+/g, "");
+  if (!/^\d+$/.test(s)) return null;
+  return [8, 12, 13, 14].includes(s.length) ? s : null;
+}
+
+/** A 12-digit UPC is often stored as 13 digits with a leading zero. */
+export function candidateCodes(code: string): string[] {
+  return code.length === 12 ? [code, "0" + code] : [code];
+}
+
+function str(v: unknown): string {
+  return typeof v === "string" ? v.trim() : "";
+}
+
+export function parseOffProduct(code: string, json: unknown): ProductInfo {
+  const product =
+    json && typeof json === "object" ? ((json as { product?: unknown }).product as Record<string, unknown> | undefined) : undefined;
+  const name = product ? str(product.product_name) : "";
+  const brand = product ? str(product.brands).split(",")[0].trim() : "";
+  const ingredients = product ? str(product.ingredients_text_en) || str(product.ingredients_text) : "";
+  const url = OFF_PAGE + code;
+  if (!product || typeof product !== "object" || (!name && !brand && !ingredients)) {
+    return { status: "not_found", code, name: "", brand: "", ingredients: "", url };
+  }
+  return { status: ingredients ? "found" : "no_ingredients", code, name, brand, ingredients, url };
+}
+
+/**
+ * Look a barcode up in Open Food Facts. Resolves with not_found when no candidate code exists there.
+ * Throws Error("unreachable") when the service fails, so an outage is never mistaken for a missing product.
+ */
+export async function fetchProduct(code: string, fetchImpl: typeof fetch = fetch): Promise<ProductInfo> {
+  for (const candidate of candidateCodes(code)) {
+    let res: Response;
+    try {
+      res = await fetchImpl(`${OFF_API}${candidate}?fields=${OFF_FIELDS}`, {
+        headers: { "User-Agent": OFF_USER_AGENT, Accept: "application/json" },
+        signal: AbortSignal.timeout(8000),
+      });
+    } catch {
+      throw new Error("unreachable");
+    }
+    if (res.status === 404) continue;
+    if (!res.ok) throw new Error("unreachable");
+    let body: unknown;
+    try {
+      body = await res.json();
+    } catch {
+      throw new Error("unreachable");
+    }
+    const info = parseOffProduct(candidate, body);
+    if (info.status !== "not_found") return info;
+  }
+  return parseOffProduct(code, null);
+}
