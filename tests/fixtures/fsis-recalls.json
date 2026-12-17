@@ -1,0 +1,42 @@
+[
+  {
+    "field_title": "Acme Foods &amp; Sons Recalls Frozen Chicken Nuggets Due to Possible Foreign Matter Contamination",
+    "field_product_items": "2-lb. plastic bags containing &quot;ACME Fully Cooked Chicken Nuggets&quot; with best by date 08/11/27",
+    "field_summary": "<p>WASHINGTON, Dec. 2, 2026 – Acme Foods is recalling approximately 12,000 pounds of <strong>chicken nuggets</strong> that may be contaminated with pieces of plastic.</p>",
+    "field_recall_reason": "<p>Product Contamination</p>",
+    "field_recall_classification": "Class I",
+    "field_recall_number": "031-2026",
+    "field_recall_date": "2026-12-02",
+    "field_active_notice": "True",
+    "field_archive_recall": "False",
+    "field_recall_type": "Active Recall",
+    "field_establishment": "Acme Foods, Inc.",
+    "field_states": "Nationwide"
+  },
+  {
+    "field_title": "Acme Foods Recalls Chicken Nuggets Due to Misbranding",
+    "field_product_items": "ACME Chicken Nuggets 5-lb. bags",
+    "field_summary": "<p>Old recall.</p>",
+    "field_recall_reason": "Misbranding",
+    "field_recall_classification": "Class II",
+    "field_recall_number": "011-2024",
+    "field_recall_date": "2024-03-01",
+    "field_active_notice": "False",
+    "field_archive_recall": "True",
+    "field_recall_type": "Closed Recall",
+    "field_establishment": "Acme Foods, Inc."
+  },
+  {
+    "field_title": "Borealis Meats Recalls Ground Beef Products Due to Possible E. coli O157:H7 Contamination",
+    "field_product_items": "1-lb. vacuum-packed packages of ground beef",
+    "field_summary": "<p>Unrelated.</p>",
+    "field_recall_reason": "Product Contamination",
+    "field_recall_classification": "Class I",
+    "field_recall_number": "029-2026",
+    "field_recall_date": "2026-11-20",
+    "field_active_notice": "True",
+    "field_archive_recall": "False",
+    "field_recall_type": "Active Recall",
+    "field_establishment": "Borealis Meats"
+  }
+]
