@@ -57,6 +57,9 @@ Written for the owner. The design is in `docs/superpowers/specs/`, the plan in `
 - **Task 11.** History was rewritten before the first push to take the owner's first name out of the notes (he chose a public repo) — cost if wrong: commit hashes earlier in this ledger no longer exist.
 - **Task 11.** The ledger is kept until the owner picks how to integrate the branch, then deleted — a compaction before his answer would otherwise lose the place — cost if wrong: a scratch folder lives a little longer.
 
+- **Going live.** The owner answered "yes" to "merge the branch into main and push it?", so main was fast-forwarded to the tested build and pushed. Cost if wrong: the public address serves this build; Vercel can roll back to the earlier one.
+- **Going live.** Vercel didn't build the push that created main, because that commit had already been built as a preview. The production deployment was started by hand from main at the same commit. Cost if wrong: none; later pushes to main build on their own.
+
 ## Deferred items
 
 Small things found in review or live testing and left for later.
