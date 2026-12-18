@@ -44,7 +44,7 @@ test("menu guesses show as Ask", () => {
 test("supplements", () => {
   const r = run({name:"Sleep Tea", text:"Chamomile flowers, valerian root, St John\u2019s Wort."}, {meds:["sir"], team:""});
   expect(r.flags.map(f => f.rule.id)).toEqual(["sjw","herbal"]);
-  expect(r.flags[0].sources.map(s => s.short)).toEqual(["Texas Children's transplant sheet"]);
+  expect(r.flags[0].sources.map(s => s.short)).toEqual(["Texas Children's transplant sheet", "FDA label for sirolimus"]);
 });
 test("care-team terms and AI hints", () => {
   expect(run({name:"Ginger Kombucha", text:"Kombucha culture"}).flags.some(f => f.rule.id === "team:kombucha")).toBe(true);
@@ -139,10 +139,10 @@ test("Latin, Spanish and French names reach the same rules", () => {
   expect(ids("Fruit powder", "Averrhoa carambola")).toEqual(["starfruit"]);
   expect(ids("Fruit powder", "Citrus maxima peel, shaddock")).toEqual(["pomelo"]);
   expect(ids("Joint capsules", "Curcuma longa root extract, Zingiber officinale root")).toEqual(["turmeric", "ginger"]);
-  expect(ids("Herbal blend", "Hydrastis canadensis root, Actaea racemosa, Cimicifuga, Trifolium pratense, Glycyrrhiza glabra root, Monascus purpureus, Valeriana officinalis, Matricaria chamomilla, Chamaemelum nobile, Panax quinquefolius, Camellia sinensis leaf extract, Schizandra berry")).toEqual(["herbal"]);
+  expect(ids("Herbal blend", "Hydrastis canadensis root, Actaea racemosa, Cimicifuga, Trifolium pratense, Glycyrrhiza glabra root, Monascus purpureus, Valeriana officinalis, Matricaria chamomilla, Chamaemelum nobile, Panax quinquefolius, Camellia sinensis leaf extract")).toEqual(["herbal"]);
 });
 test("each Latin name alone is enough for the herbal flag", () => {
-  for (const t of ["Hydrastis canadensis", "Actaea racemosa", "Cimicifuga racemosa", "Trifolium pratense", "Glycyrrhiza glabra", "Monascus purpureus", "Valeriana officinalis", "Matricaria recutita", "Chamaemelum nobile", "Panax quinquefolius", "Camellia sinensis extract", "Schizandra chinensis"])
+  for (const t of ["Hydrastis canadensis", "Actaea racemosa", "Cimicifuga racemosa", "Trifolium pratense", "Glycyrrhiza glabra", "Monascus purpureus", "Valeriana officinalis", "Matricaria recutita", "Chamaemelum nobile", "Panax quinquefolius", "Camellia sinensis extract"])
     expect(ids("Capsules", t), t).toEqual(["herbal"]);
 });
 test("brewed tea is not the extract", () => {

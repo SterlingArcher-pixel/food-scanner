@@ -44,11 +44,12 @@ function findAll(text: string, rule: Rule): Hit[] {
       const i = m.index + m[1].length;
       const len = m[2].length;
       const before = text.slice(Math.max(0, i - 18), i);
-      const after = text.slice(i + len, i + len + 6);
+      const after = text.slice(i + len, i + len + 14);
       if (re.lastIndex === m.index) re.lastIndex++;
       if (/(?:^|[^a-z])(?:no|without|free of|free from|hold the)\s+$/.test(before)) continue;
       if (/^[ -]free(?![a-z])/.test(after)) continue;
       if (rule.notAfter && rule.notAfter.test(before)) continue;
+      if (rule.notBefore && rule.notBefore.test(after)) continue;
       hits.push({ i, len });
     }
   }
@@ -94,8 +95,14 @@ export function teamRules(t: string): Rule[] {
   }));
 }
 
+/** Extended-release tacrolimus is still tacrolimus, so every tacrolimus rule and source applies to it. */
+function has(meds: MedId[], id: MedId): boolean {
+  return meds.includes(id) || (id === "tac" && meds.includes("tacxr"));
+}
+
 export function applies(rule: Rule, meds: MedId[]): boolean {
-  return !rule.meds || rule.meds.some((m) => meds.includes(m));
+  if (rule.unless && rule.unless.some((m) => has(meds, m))) return false;
+  return !rule.meds || rule.meds.some((m) => has(meds, m));
 }
 
 /** Every rule, on or off for this profile. For the rules table. */
@@ -113,7 +120,7 @@ export function builtInConcepts(): { id: string; ai: string }[] {
 }
 
 function medNames(rule: Rule, meds: MedId[]): string {
-  const n = MEDS.filter((m) => rule.meds && rule.meds.includes(m.id) && meds.includes(m.id)).map((m) =>
+  const n = MEDS.filter((m) => rule.meds && rule.meds.includes(m.id) && has(meds, m.id)).map((m) =>
     m.name.toLowerCase(),
   );
   return n.length ? n.join(" or ") : "this medication";
@@ -122,7 +129,7 @@ function medNames(rule: Rule, meds: MedId[]): string {
 function sourcesFor(rule: Rule, meds: MedId[], extraTnf: boolean): Source[] {
   const ids = rule.src.filter((k) => {
     const only = SRC[k].only;
-    return !only || only.some((m) => meds.includes(m));
+    return !only || only.some((m) => has(meds, m));
   });
   if (extraTnf) ids.push("tnf");
   return ids.map((k) => SRC[k]);

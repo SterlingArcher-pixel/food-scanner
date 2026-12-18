@@ -74,6 +74,12 @@ Written for the owner. The design is in `docs/superpowers/specs/`, the plan in `
 - **More names and rules.** The sodas that sheet names (Sunny Delight, Fresca, Squirt) get no brand-name rule. In Open Food Facts every Squirt and Sunny D listing with ingredients names grapefruit, so the grapefruit rule already fires; Fresca names it in 2 of 4. Brand names aren't matched by design, and "fresca" is an everyday Spanish word. Cost if wrong: a Fresca whose list says only "natural flavors", or any of the three with no ingredient list, gets no flag.
 - **More names and rules.** Existing rules now also match the Latin names printed on supplement labels, Spanish and French names (toronja, pamplemousse, naranja agria, lait cru, leche cruda), and more raw fish and raw meat dishes (aguachile, tiradito, kinilaw, kibbeh nayyeh, yukhoe; kitfo as "ask"). These add names, not claims. Cost if wrong: more flags on flavorings and trace ingredients.
 
+- **Label review.** The owner approved every row of the medication label review. Grapefruit and St. John's wort now cite each drug's FDA label beside the hospital sheets; Schisandra has its own flag; CBD covers sirolimus and everolimus; potassium chloride covers cyclosporine; orlistat is an "avoid" for cyclosporine. Each rests on the label named in its source line.
+- **Label review.** Four medications were added because their labels name something to flag: everolimus (grapefruit, CBD, St. John's wort as "check"), mycophenolate mofetil (magnesium or aluminum antacids), methotrexate (alcohol as "check") and upadacitinib (grapefruit). Azathioprine, prednisone and tofacitinib name nothing to flag and stay under "Other immunosuppressant". Baricitinib's label wasn't read. The mycophenolate rule rests on CellCept's label only; Myfortic's wasn't read.
+- **Label review.** Extended-release tacrolimus is its own choice in the profile, because only those labels say to avoid alcohol. It keeps every tacrolimus rule. Cost if wrong: someone on Envarsus XR who ticked "Tacrolimus" before sees no alcohol flag until they tick the new box.
+- **Label review.** The alcohol flags match drinks by word and skip foods that only carry the word (wine vinegar, bourbon vanilla, vodka sauce, root beer, braised in wine). Cost if wrong: a dish that lists wine or spirits as an ingredient with no cooking word shows "Avoid" on extended-release tacrolimus, and a drink sold under a name the list doesn't hold gets no flag.
+- **Label review.** Folic acid for methotrexate was not built. Enriched flour lists folic acid, so the flag would fire on most bread, pasta and cereal, and the label's advice runs in opposite directions depending on why the drug is taken.
+
 ## Deferred items
 
 Small things found in review or live testing and left for later.
@@ -89,4 +95,4 @@ Small things found in review or live testing and left for later.
 - The product and photo routes still don't log why they failed (recalls and outbreaks now do).
 - From the Texas Children's sheet, still not flagged: its named sodas by brand, "citrus-flavored beverages" in general, and ginger and garlic as supplements (garlic is in too many foods to match by word).
 - A drink whose label says only "natural flavors" shows "No flags found". It should say the label can't settle it.
-- The FDA label for tacrolimus also backs the grapefruit and St. John's wort flags; it isn't cited on them yet.
+- Baricitinib (Olumiant) and Myfortic labels haven't been read.

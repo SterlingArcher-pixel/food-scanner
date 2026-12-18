@@ -1,4 +1,4 @@
-export type MedId = "tac" | "cyc" | "sir" | "tnf" | "oth";
+export type MedId = "tac" | "tacxr" | "cyc" | "sir" | "evr" | "myc" | "mtx" | "upa" | "tnf" | "oth";
 export type Mode = "product" | "menu";
 export type Level = "avoid" | "check" | "ask";
 export type Evidence = "label" | "name" | "menu" | "typical" | "ai";
@@ -21,8 +21,12 @@ export interface Rule {
   /** Medications the rule applies to. Missing means everyone. */
   meds?: MedId[];
   terms: string[];
+  /** Leave the rule out when the profile includes one of these, because a fuller rule already covers it. */
+  unless?: MedId[];
   /** Skip a match when the text just before it matches this. */
   notAfter?: RegExp;
+  /** Skip a match when the text just after it matches this. */
+  notBefore?: RegExp;
   why: string;
   safer?: string;
   /** A caution about swapping this food for a similar one. Used where the sources name nothing that is OK in its place. */

@@ -1,9 +1,10 @@
 /* What the phone remembers. Everything here stays in the browser; nothing is sent to a server. */
+import { MEDS } from "@/lib/rules/data";
 import type { MedId, Profile } from "@/lib/rules/types";
 
 const PROFILE_KEY = "fs.profile";
 const PASSCODE_KEY = "fs.passcode";
-const MED_IDS: MedId[] = ["tac", "cyc", "sir", "tnf", "oth"];
+const MED_IDS: MedId[] = MEDS.map((m) => m.id);
 
 function store(): Storage | null {
   try {

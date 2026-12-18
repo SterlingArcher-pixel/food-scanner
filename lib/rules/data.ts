@@ -11,14 +11,27 @@ export const SRC: Record<string, Source> = {
   sjwTac: {short:"Tacrolimus and St. John's wort study", name:"Study of St John's wort taken with tacrolimus by kidney transplant patients (PubMed)", url:"https://pubmed.ncbi.nlm.nih.gov/12637655/", only:["tac"]},
   sjwCyc: {short:"Cyclosporine and St. John's wort review", name:"Systematic review of St John's wort taken with cyclosporine (PubMed)", url:"https://pubmed.ncbi.nlm.nih.gov/11888457", only:["cyc"]},
   tacLabel: {short:"FDA label for tacrolimus", name:"FDA prescribing information for Prograf (tacrolimus), sections 5.17 and 7.3", url:"https://www.accessdata.fda.gov/drugsatfda_docs/label/2023/050708s055,210115s007lbl.pdf", only:["tac"]},
+  cycLabel: {short:"FDA label for cyclosporine", name:"FDA prescribing information for Neoral (cyclosporine)", url:"https://dailymed.nlm.nih.gov/dailymed/fda/fdaDrugXsl.cfm?setid=94461af3-11f1-4670-95d4-2965b9538ae3", only:["cyc"]},
+  sirLabel: {short:"FDA label for sirolimus", name:"FDA prescribing information for sirolimus tablets", url:"https://dailymed.nlm.nih.gov/dailymed/fda/fdaDrugXsl.cfm?setid=5908cd1a-fc5a-462f-99ed-1d8983e253c9", only:["sir"]},
+  evrLabel: {short:"FDA label for everolimus", name:"FDA Medication Guide for Zortress (everolimus)", url:"https://dailymed.nlm.nih.gov/dailymed/medguide.cfm?setid=e082a024-7850-400b-a5c2-2a140612562a", only:["evr"]},
+  upaLabel: {short:"FDA label for upadacitinib", name:"FDA Medication Guide for Rinvoq (upadacitinib)", url:"https://dailymed.nlm.nih.gov/dailymed/medguide.cfm?setid=2966aec7-2ef0-923c-d8ff-fe1a957bf095", only:["upa"]},
+  mycLabel: {short:"FDA label for mycophenolate", name:"FDA Medication Guide for CellCept (mycophenolate mofetil)", url:"https://dailymed.nlm.nih.gov/dailymed/medguide.cfm?setid=81ca6530-76d1-46f1-9bf8-0ffac79d2523", only:["myc"]},
+  mtxLabel: {short:"FDA label for methotrexate", name:"FDA prescribing information for methotrexate tablets", url:"https://dailymed.nlm.nih.gov/dailymed/fda/fdaDrugXsl.cfm?setid=04a95db9-a124-4b97-bd71-1c37a6b3b0c8&type=display", only:["mtx"]},
+  envLabel: {short:"FDA label for Envarsus XR", name:"FDA prescribing information for Envarsus XR (tacrolimus extended-release tablets)", url:"https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=de2315b0-6344-43ac-9aea-3e3b68d828e7", only:["tacxr"]},
+  astLabel: {short:"FDA label for Astagraf XL", name:"FDA prescribing information for Astagraf XL (tacrolimus extended-release capsules)", url:"https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=550a5cd4-fbf2-4c09-b577-6bde8fcbdf6e", only:["tacxr"]},
   kcl:  {short:"FDA guidance on the name potassium salt", name:"FDA guidance for industry: The Use of an Alternate Name for Potassium Chloride in Food Labeling (December 2020)", url:"https://www.fda.gov/regulatory-information/search-fda-guidance-documents/guidance-industry-use-alternate-name-potassium-chloride-food-labeling"},
   team: {short:"Your care team's list", name:"Your care team's list"}
 };
 
 export const MEDS: { id: MedId; name: string; alias: string[] }[] = [
   {id:"tac", name:"Tacrolimus",   alias:["tacrolimus","prograf","envarsus","astagraf","fk506","fk-506"]},
+  {id:"tacxr", name:"Tacrolimus extended-release", alias:["envarsus","astagraf"]},
   {id:"cyc", name:"Cyclosporine", alias:["cyclosporine","cyclosporin","ciclosporin","neoral","gengraf","sandimmune"]},
   {id:"sir", name:"Sirolimus",    alias:["sirolimus","rapamune","rapamycin"]},
+  {id:"evr", name:"Everolimus",   alias:["everolimus","zortress"]},
+  {id:"myc", name:"Mycophenolate mofetil", alias:["mycophenolate","cellcept"]},
+  {id:"mtx", name:"Methotrexate", alias:["methotrexate","trexall","otrexup","rasuvo"]},
+  {id:"upa", name:"Upadacitinib", alias:["upadacitinib","rinvoq"]},
   {id:"tnf", name:"TNF blocker",  alias:["adalimumab","humira","infliximab","remicade","etanercept","enbrel","certolizumab","cimzia","golimumab","simponi"]},
   {id:"oth", name:"Other immunosuppressant", alias:[]}
 ];
@@ -27,13 +40,19 @@ const CNI: MedId[] = ["tac","cyc","sir"];
    So these rules carry a caution, not a "safer choice". Each rule that uses one must cite the Texas Children's sheet. */
 const FRUIT_SWAP = "Don't assume a similar fruit or juice is fine. The Texas Children's sheet behind this flag also lists \"other oranges\" such as clementines and tangerines, and it names no fruit that's OK in its place. Ask your transplant pharmacist or dietitian what to have instead.";
 const HERBAL_SWAP = "Don't swap in another herbal product on your own. The Texas Children's sheet says to speak to your dietitian and pharmacist before taking any herbal or vitamin product.";
+const GRAPEFRUIT_TERMS = ["grapefruit","toronja","pamplemousse","citrus paradisi"];
+const SJW_TERMS = ["st john's wort","st. john's wort","st johns wort","st. johns wort","saint john's wort","saint johns wort","hypericum"];
+/* Alcoholic drinks only. A food that just carries the word (wine vinegar, bourbon vanilla, vodka sauce, root beer) is left out. */
+const ALCOHOL_TERMS = ["beer","wine","vodka","whiskey","whisky","bourbon","rum","gin","tequila","mezcal","brandy","cognac","liqueur","liquor","sake","champagne","prosecco","hard cider","hard seltzer","margarita","martini","mimosa","sangria","lager","pilsner","ipa","ale","stout","alc/vol","alcohol by volume","alcoholic"];
+const ALCOHOL_NOT_AFTER = /(?:(?:^|[^a-z])(?:root|ginger|butter|non)[ -]?|non[ -]?alcoholic\s+|alcohol[ -]free\s+|zero[ -]proof\s+|0\.5%\s+|(?:braised|cooked|simmered|steamed|poached|marinated|stewed|sauteed|deglazed) (?:in|with) (?:[a-z]+ )?)$/;
+const ALCOHOL_NOT_BEFORE = /^[ -]?(?:vinegar|vanilla|sauce|batter|braised|glaze|reduction|cake|raisin|extract|flavor|flavour|cheese|pizza|flatbread|marinated|butter|chicken|bbq|barbecue|caramel|street)/;
 const LIMIT = "UCLA's kidney program lists this as a food to limit with tacrolimus. Centers differ, so ask your team how much is OK.";
 
 export const RULES: Rule[] = [
   /* Medication rules: foods */
-  {id:"grapefruit", kind:"drug", label:"Grapefruit", action:"avoid", meds:CNI, terms:["grapefruit","toronja","pamplemousse","citrus paradisi"],
+  {id:"grapefruit", kind:"drug", label:"Grapefruit", action:"avoid", meds:CNI, terms:GRAPEFRUIT_TERMS,
    why:"Transplant centers say to avoid grapefruit in any form with {med}. It can raise the amount of the drug in your blood.",
-   swapNote:FRUIT_SWAP, ask:"Is there grapefruit or grapefruit juice in this?", src:["tch","uw"], ai:"grapefruit or grapefruit juice"},
+   swapNote:FRUIT_SWAP, ask:"Is there grapefruit or grapefruit juice in this?", src:["tch","uw","tacLabel","cycLabel","sirLabel"], ai:"grapefruit or grapefruit juice"},
   {id:"pomegranate", kind:"drug", label:"Pomegranate", action:"avoid", meds:CNI, terms:["pomegranate","punica granatum","jugo de granada"],
    why:"Transplant centers list pomegranate and its juice as something to avoid with {med}.",
    swapNote:FRUIT_SWAP, ask:"Is there pomegranate or real grenadine in this?", src:["tch","uw"], ai:"pomegranate or pomegranate juice, including real grenadine"},
@@ -55,20 +74,45 @@ export const RULES: Rule[] = [
   {id:"potassium_chloride", kind:"drug", label:"Potassium chloride (potassium salt)", action:"check", meds:["tac"], terms:["potassium chloride","potassium salt"],
    why:"UCLA's kidney program says tacrolimus can make potassium build up and tells patients to limit it. Potassium chloride is a salt substitute that adds potassium, and labels may call it potassium salt. The amount varies widely between products, so ask your team how much potassium is OK for you.",
    ask:"Is this made with a salt substitute?", src:["ucla","kcl"], ai:"potassium chloride, also labeled potassium salt, as used in salt substitutes and reduced-sodium foods"},
+  {id:"potassium_chloride_cyc", kind:"drug", label:"Potassium chloride (potassium salt)", action:"check", meds:["cyc"], terms:["potassium chloride","potassium salt"],
+   why:"The FDA label for cyclosporine warns that the drug can raise potassium and advises caution with potassium-rich diets. Potassium chloride is a salt substitute that adds potassium, and labels may call it potassium salt. The amount varies widely between products, so ask your team how much potassium is OK for you.",
+   ask:"Is this made with a salt substitute?", src:["cycLabel","kcl"], ai:"potassium chloride, also labeled potassium salt, as used in salt substitutes and reduced-sodium foods"},
   /* Medication rules: supplements and herbals */
-  {id:"cbd", kind:"drug", label:"CBD (cannabidiol)", action:"check", meds:["tac"], terms:["cannabidiol","cbd","hemp extract"],
-   why:"The FDA label for tacrolimus says CBD may raise the amount of the drug in your blood. It tells prescribers to watch the level closely and consider lowering the dose. Tell your transplant team before you use it.",
-   ask:"Is there CBD or hemp extract in this?", src:["tacLabel"], ai:"cannabidiol (CBD) or hemp extract"},
+  {id:"cbd", kind:"drug", label:"CBD (cannabidiol)", action:"check", meds:["tac","sir","evr"], terms:["cannabidiol","cbd","hemp extract"],
+   why:"The FDA label for {med} says CBD may raise the amount of the drug in your blood. It tells prescribers to watch the level closely and consider lowering the dose. Tell your care team before you use it.",
+   ask:"Is there CBD or hemp extract in this?", src:["tacLabel","sirLabel","evrLabel"], ai:"cannabidiol (CBD) or hemp extract"},
+  {id:"orlistat", kind:"drug", label:"Orlistat (alli, Xenical)", action:"avoid", meds:["cyc"], terms:["orlistat","xenical"],
+   why:"The FDA label for cyclosporine says orlistat lowers how much cyclosporine is absorbed and should be avoided.",
+   src:["cycLabel"], ai:"orlistat, the weight-loss drug sold as alli"},
+  {id:"antacid", kind:"drug", label:"Antacid with magnesium or aluminum", action:"check", meds:["myc"], terms:["magnesium hydroxide","aluminum hydroxide","aluminium hydroxide"],
+   why:"The FDA label for mycophenolate (CellCept) says antacids with magnesium or aluminum lower how much of the drug you absorb. Don't take them at the same time: the label has the antacid taken at least 2 hours after the dose.",
+   src:["mycLabel"], ai:"an antacid with magnesium hydroxide or aluminum hydroxide"},
+  /* Medication rules: alcohol and label-only grapefruit */
+  {id:"alcohol_xr", kind:"drug", label:"Alcohol", action:"avoid", meds:["tacxr"], terms:ALCOHOL_TERMS, notAfter:ALCOHOL_NOT_AFTER, notBefore:ALCOHOL_NOT_BEFORE,
+   why:"The FDA labels for Envarsus XR and Astagraf XL say to avoid alcoholic drinks. Alcohol may change how fast the drug is released.",
+   ask:"Is this a drink, or is the alcohol cooked into the dish?", src:["envLabel","astLabel"], ai:"an alcoholic drink such as beer, wine, a cocktail or spirits"},
+  {id:"alcohol_mtx", kind:"drug", label:"Alcohol", action:"check", meds:["mtx"], terms:ALCOHOL_TERMS, notAfter:ALCOHOL_NOT_AFTER, notBefore:ALCOHOL_NOT_BEFORE,
+   why:"The FDA label for methotrexate says heavy drinking raises the risk of liver damage, and asks patients to tell their prescriber how much they drink.",
+   ask:"Is this a drink, or is the alcohol cooked into the dish?", src:["mtxLabel"], ai:"an alcoholic drink such as beer, wine, a cocktail or spirits"},
+  {id:"grapefruit_label", kind:"drug", label:"Grapefruit", action:"avoid", meds:["evr","upa"], unless:CNI, terms:GRAPEFRUIT_TERMS,
+   why:"The FDA label for {med} says to avoid grapefruit and grapefruit juice during treatment.",
+   ask:"Is there grapefruit or grapefruit juice in this?", src:["evrLabel","upaLabel"], ai:"grapefruit or grapefruit juice"},
   {id:"sjw", kind:"drug", label:"St. John's wort", action:"avoid", meds:CNI,
-   terms:["st john's wort","st. john's wort","st johns wort","st. johns wort","saint john's wort","saint johns wort","hypericum"],
+   terms:SJW_TERMS,
    why:"Transplant centers say to avoid St. John's wort with {med}. Studies of tacrolimus and cyclosporine found it lowers the drug level in the blood, which risks rejection.",
-   swapNote:HERBAL_SWAP, ask:"Does this contain St. John's wort?", src:["tch","sjwTac","sjwCyc"], ai:"St. John's wort (Hypericum)"},
+   swapNote:HERBAL_SWAP, ask:"Does this contain St. John's wort?", src:["tch","sjwTac","sjwCyc","tacLabel","cycLabel","sirLabel"], ai:"St. John's wort (Hypericum)"},
+  {id:"sjw_label", kind:"drug", label:"St. John's wort", action:"check", meds:["evr"], unless:CNI, terms:SJW_TERMS,
+   why:"The Medication Guide for {med} lists St. John's wort among the things to tell your doctor you take.",
+   ask:"Does this contain St. John's wort?", src:["evrLabel"], ai:"St. John's wort (Hypericum)"},
+  {id:"schisandra", kind:"drug", label:"Schisandra", action:"avoid", meds:CNI, terms:["schisandra","shisandra","schizandra","wuweizi","magnolia fruit","magnolia berry"],
+   why:"Texas Children's transplant sheet lists Schisandra extract among the herbal products to avoid with {med}. The FDA label for tacrolimus names it as something that may raise the level of that drug.",
+   ask:"Is there Schisandra in this?", src:["tch","tacLabel"], ai:"schisandra (wuweizi, magnolia berry)"},
   {id:"herbal", kind:"drug", label:"Herbal product on the avoid list", action:"avoid", meds:CNI,
-   terms:["black cohosh","red clover","licorice root","red yeast rice","green tea extract","chamomile","valerian","ginseng","echinacea","goldenseal","schisandra","shisandra","wuweizi","magnolia fruit","magnolia berry",
+   terms:["black cohosh","red clover","licorice root","red yeast rice","green tea extract","chamomile","valerian","ginseng","echinacea","goldenseal",
           /* the same herbs as printed on supplement labels */
-          "actaea racemosa","cimicifuga","trifolium pratense","glycyrrhiza","monascus","camellia sinensis extract","camellia sinensis leaf extract","matricaria","chamaemelum","valeriana","panax","hydrastis","schizandra"],
+          "actaea racemosa","cimicifuga","trifolium pratense","glycyrrhiza","monascus","camellia sinensis extract","camellia sinensis leaf extract","matricaria","chamaemelum","valeriana","panax","hydrastis"],
    why:"Texas Children's transplant sheet names this among the herbal products to avoid with {med}, because herbals can interact with the drug. It says to talk to your dietitian and pharmacist before taking any herbal or vitamin product.",
-   ask:"Which herbs are in this?", src:["tch"], ai:"an herbal product such as ginseng, echinacea, goldenseal, valerian, chamomile, black cohosh, red clover, licorice root, red yeast rice, green tea extract or schisandra"},
+   ask:"Which herbs are in this?", src:["tch"], ai:"an herbal product such as ginseng, echinacea, goldenseal, valerian, chamomile, black cohosh, red clover, licorice root, red yeast rice or green tea extract"},
   /* Food-safety rules */
   {id:"deli_meat", kind:"food", label:"Deli meat, cold cuts or hot dogs", action:"check", listeria:true,
    terms:["deli meat","deli turkey","deli ham","deli chicken","deli beef","deli roast beef","deli slice","deli sliced","lunch meat","luncheon meat","cold cut","salami","prosciutto","pepperoni","bologna","mortadella","capicola","soppressata","hot dog","frankfurter","pastrami","summer sausage","dry sausage","liverwurst"],

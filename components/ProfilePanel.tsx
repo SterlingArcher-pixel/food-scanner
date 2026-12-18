@@ -4,9 +4,14 @@ import { MEDS } from "@/lib/rules/data";
 import type { MedId, Profile } from "@/lib/rules/types";
 
 const BRANDS: Record<MedId, string> = {
-  tac: "Prograf, Envarsus XR, Astagraf XL",
+  tac: "Prograf and generic capsules",
+  tacxr: "Envarsus XR, Astagraf XL",
   cyc: "Neoral, Gengraf, Sandimmune",
   sir: "Rapamune",
+  evr: "Zortress",
+  myc: "CellCept",
+  mtx: "Trexall, Otrexup, Rasuvo",
+  upa: "Rinvoq",
   tnf: "Humira, Remicade, Enbrel, Cimzia, Simponi",
   oth: "Food-safety rules only",
 };
