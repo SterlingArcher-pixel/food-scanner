@@ -28,6 +28,12 @@ export default function FlagCard({ flag: f }: { flag: Flag }) {
             {f.safer}
           </p>
         )}
+        {f.swapNote && (
+          <p>
+            <b>Before you swap: </b>
+            {f.swapNote}
+          </p>
+        )}
         {f.ask && (
           <p>
             <b>Ask your server: </b>

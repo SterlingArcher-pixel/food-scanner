@@ -1,4 +1,4 @@
-/* Rule list, sources and samples. Ported unchanged from the Claude demo page. */
+/* Rule list, sources and samples. Ported from the Claude demo page; the swap cautions were added afterwards. */
 import type { Evidence, MedId, Rule, Source } from "./types";
 
 export const SRC: Record<string, Source> = {
@@ -21,22 +21,26 @@ export const MEDS: { id: MedId; name: string; alias: string[] }[] = [
   {id:"oth", name:"Other immunosuppressant", alias:[]}
 ];
 const CNI: MedId[] = ["tac","cyc","sir"];
+/* The hospital sheets name no fruit that is OK in place of these, and one lists more citrus than this page flags.
+   So these rules carry a caution, not a "safer choice". Each rule that uses one must cite the Texas Children's sheet. */
+const FRUIT_SWAP = "Don't assume a similar fruit or juice is fine. The Texas Children's sheet behind this flag also lists \"other oranges\" such as clementines and tangerines, and it names no fruit that's OK in its place. Ask your transplant pharmacist or dietitian what to have instead.";
+const HERBAL_SWAP = "Don't swap in another herbal product on your own. The Texas Children's sheet says to speak to your dietitian and pharmacist before taking any herbal or vitamin product.";
 const LIMIT = "UCLA's kidney program lists this as a food to limit with tacrolimus. Centers differ, so ask your team how much is OK.";
 
 export const RULES: Rule[] = [
   /* Medication rules: foods */
   {id:"grapefruit", kind:"drug", label:"Grapefruit", action:"avoid", meds:CNI, terms:["grapefruit"],
    why:"Transplant centers say to avoid grapefruit in any form with {med}. It can raise the amount of the drug in your blood.",
-   ask:"Is there grapefruit or grapefruit juice in this?", src:["tch","uw"], ai:"grapefruit or grapefruit juice"},
+   swapNote:FRUIT_SWAP, ask:"Is there grapefruit or grapefruit juice in this?", src:["tch","uw"], ai:"grapefruit or grapefruit juice"},
   {id:"pomegranate", kind:"drug", label:"Pomegranate", action:"avoid", meds:CNI, terms:["pomegranate"],
    why:"Transplant centers list pomegranate and its juice as something to avoid with {med}.",
-   ask:"Is there pomegranate or real grenadine in this?", src:["tch","uw"], ai:"pomegranate or pomegranate juice, including real grenadine"},
+   swapNote:FRUIT_SWAP, ask:"Is there pomegranate or real grenadine in this?", src:["tch","uw"], ai:"pomegranate or pomegranate juice, including real grenadine"},
   {id:"seville", kind:"drug", label:"Seville orange", action:"avoid", meds:CNI, terms:["seville orange","bitter orange","sour orange"],
    why:"Listed next to grapefruit as a fruit to avoid with {med}.",
-   ask:"Is this made with Seville or bitter orange?", src:["tch"], ai:"Seville (bitter) orange, as in traditional marmalade"},
+   swapNote:FRUIT_SWAP, ask:"Is this made with Seville or bitter orange?", src:["tch"], ai:"Seville (bitter) orange, as in traditional marmalade"},
   {id:"starfruit", kind:"drug", label:"Star fruit", action:"avoid", meds:CNI, terms:["star fruit","carambola"],
    why:"Listed next to grapefruit as a fruit to avoid with {med}.",
-   ask:"Is there star fruit in this?", src:["tch"], ai:"star fruit (carambola)"},
+   swapNote:FRUIT_SWAP, ask:"Is there star fruit in this?", src:["tch"], ai:"star fruit (carambola)"},
   {id:"pomelo", kind:"drug", label:"Pomelo", action:"check", meds:["tac"], terms:["pomelo","pummelo"], why:LIMIT, ask:"Is there pomelo in this?", src:["ucla"], ai:"pomelo"},
   {id:"clementine", kind:"drug", label:"Clementine", action:"check", meds:["tac"], terms:["clementine"], why:LIMIT, ask:"Is there clementine in this?", src:["ucla"], ai:"clementine"},
   {id:"turmeric", kind:"drug", label:"Turmeric", action:"check", meds:["tac"], terms:["turmeric","curcumin"], why:LIMIT, ask:"Is there turmeric in this, and how much?", src:["ucla"], ai:"turmeric"},
@@ -45,7 +49,7 @@ export const RULES: Rule[] = [
   {id:"sjw", kind:"drug", label:"St. John's wort", action:"avoid", meds:CNI,
    terms:["st john's wort","st. john's wort","st johns wort","st. johns wort","saint john's wort","saint johns wort","hypericum"],
    why:"Transplant centers say to avoid St. John's wort with {med}. Studies of tacrolimus and cyclosporine found it lowers the drug level in the blood, which risks rejection.",
-   ask:"Does this contain St. John's wort?", src:["tch","sjwTac","sjwCyc"], ai:"St. John's wort (Hypericum)"},
+   swapNote:HERBAL_SWAP, ask:"Does this contain St. John's wort?", src:["tch","sjwTac","sjwCyc"], ai:"St. John's wort (Hypericum)"},
   {id:"herbal", kind:"drug", label:"Herbal product on the avoid list", action:"avoid", meds:CNI,
    terms:["black cohosh","red clover","licorice root","red yeast rice","green tea extract","chamomile","valerian","ginseng","echinacea","goldenseal","schisandra","shisandra","wuweizi","magnolia fruit","magnolia berry"],
    why:"Texas Children's transplant sheet names this among the herbal products to avoid with {med}, because herbals can interact with the drug. It says to talk to your dietitian and pharmacist before taking any herbal or vitamin product.",

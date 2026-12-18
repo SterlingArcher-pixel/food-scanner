@@ -1,5 +1,6 @@
 import { expect, test } from "vitest";
 import { activeRules, builtInConcepts, checkItem, parseMenu } from "@/lib/rules/engine";
+import { RULES } from "@/lib/rules/data";
 import type { Item, Mode, Profile } from "@/lib/rules/types";
 
 const tac: Profile = { meds: ["tac"], team: "kombucha" };
@@ -53,4 +54,32 @@ test("care-team terms and AI hints", () => {
 test("builtInConcepts ignores the profile", () => {
   expect(builtInConcepts().map(c => c.id)).toContain("grapefruit");
   expect(builtInConcepts().some(c => c.id.startsWith("team:"))).toBe(false);
+});
+test("medication fruit flags warn against assuming a swap and name no safer choice", () => {
+  const f = run({name:"Citrus cup", text:"grapefruit, pomegranate seeds, star fruit, seville orange marmalade"}).flags;
+  expect(f.map(x => x.rule.id).sort()).toEqual(["grapefruit","pomegranate","seville","starfruit"]);
+  for (const x of f) {
+    expect(x.safer).toBe("");
+    expect(x.swapNote).toContain("other oranges");
+    expect(x.swapNote).toContain("names no fruit");
+    expect(x.swapNote).toContain("transplant pharmacist");
+  }
+});
+test("St. John's wort flag warns against swapping in another herbal", () => {
+  const f = run({name:"Mood support capsules", text:"St. John's wort extract"}).flags[0];
+  expect(f.rule.id).toBe("sjw");
+  expect(f.swapNote).toContain("another herbal");
+  expect(f.swapNote).toContain("pharmacist");
+});
+test("swap cautions exist only where the cited hospital sheet backs them", () => {
+  const withNote = RULES.filter(r => r.swapNote);
+  expect(withNote.map(r => r.id).sort()).toEqual(["grapefruit","pomegranate","seville","sjw","starfruit"]);
+  for (const r of withNote) expect(r.src).toContain("tch");
+  // The sources name no food that is OK in place of a medication-rule food.
+  expect(RULES.filter(r => r.kind === "drug" && r.safer)).toEqual([]);
+});
+test("food-safety flags keep their safer choice and get no swap caution", () => {
+  const f = run({name:"Oven Roasted Deli Turkey slices", text:"Turkey breast."}).flags[0];
+  expect(f.safer).toContain("steaming hot");
+  expect(f.swapNote).toBe("");
 });

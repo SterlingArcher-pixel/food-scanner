@@ -64,6 +64,9 @@ Written for the owner. The design is in `docs/superpowers/specs/`, the plan in `
 - **After the first phone test.** Without a USDA key on the server, the phone asks USDA with its public demo key. Cost if wrong: the demo key allows 30 lookups an hour and 50 a day from one address, after which the screen falls back to "no ingredient list".
 - **After the first phone test.** An ingredient list that Open Food Facts tags as another language is still used when its words are plainly English. Cost if wrong: a foreign list with two English-looking words would be read by the English rules.
 
+- **Swap cautions.** The owner asked for suggested alternatives on medication flags. The hospital sheets the flags cite name no fruit or juice that is OK in place of grapefruit, pomegranate, Seville orange or star fruit, and the Texas Children's sheet also lists "other oranges" (clementines, tangerines), so the obvious swap would contradict a cited source. Those four flags and St. John's wort show a "Before you swap" caution drawn from that sheet instead of a "Safer choice". The four "limit" rules and the herbal list get nothing new: their sources give no amounts and no substitutes. Cost if wrong: a reader wanting a concrete alternative gets a pointer to their pharmacist or dietitian instead.
+- **Second phone test.** Lemonhead Ropes came back without ingredients. Open Food Facts has three barcodes for it, none with an ingredient list, and USDA has no listing under those barcodes, so the lookup behaved as designed and the label photo is the way in. Cost if wrong: none; no change was made.
+
 ## Deferred items
 
 Small things found in review or live testing and left for later.
@@ -77,3 +80,4 @@ Small things found in review or live testing and left for later.
 - A hit whose FDA record says "None" for lot codes shows "Lot codes: None".
 - The GitHub repo's default branch is the dated working branch because it was pushed first.
 - The product and photo routes still don't log why they failed (recalls and outbreaks now do).
+- The Texas Children's sheet lists more than the app flags: "other oranges" (clementines, tangerines), several named drinks, and ginger and garlic as supplements. The app flags Seville orange from that sheet, and clementine only as "check" for tacrolimus. Which of these to add is a separate decision.

@@ -275,6 +275,7 @@ export function checkItem(item: Item, rules: Rule[], prof: Profile, mode: Mode):
       labelNote,
       extra,
       safer: r.safer || "",
+      swapNote: r.swapNote || "",
       ask: mode === "menu" && r.ask ? r.ask : "",
       sources: sourcesFor(r, prof.meds, !!extra),
     });

@@ -25,6 +25,8 @@ export interface Rule {
   notAfter?: RegExp;
   why: string;
   safer?: string;
+  /** A caution about swapping this food for a similar one. Used where the sources name nothing that is OK in its place. */
+  swapNote?: string;
   ask?: string;
   src: string[];
   /** How the concept is described to Claude. */
@@ -58,6 +60,7 @@ export interface Flag {
   labelNote: string;
   extra: string;
   safer: string;
+  swapNote: string;
   ask: string;
   sources: Source[];
 }
