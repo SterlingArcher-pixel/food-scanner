@@ -60,6 +60,10 @@ Written for the owner. The design is in `docs/superpowers/specs/`, the plan in `
 - **Going live.** The owner answered "yes" to "merge the branch into main and push it?", so main was fast-forwarded to the tested build and pushed. Cost if wrong: the public address serves this build; Vercel can roll back to the earlier one.
 - **Going live.** Vercel didn't build the push that created main, because that commit had already been built as a preview. The production deployment was started by hand from main at the same commit. Cost if wrong: none; later pushes to main build on their own.
 
+- **After the first phone test.** A barcode scan named the product but brought no ingredient list. USDA FoodData Central was added as a second source by barcode, shown with its listing date. Cost if wrong: its listings come from manufacturers and can be out of date or mismatched, so a stale list could hide an ingredient; the screen says to check it against the package.
+- **After the first phone test.** Without a USDA key on the server, the phone asks USDA with its public demo key. Cost if wrong: about 30 lookups an hour from one address, after which the screen falls back to "no ingredient list".
+- **After the first phone test.** An ingredient list that Open Food Facts tags as another language is still used when its words are plainly English. Cost if wrong: a foreign list with two English-looking words would be read by the English rules.
+
 ## Deferred items
 
 Small things found in review or live testing and left for later.

@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { candidateCodes, fetchProduct, normalizeCode, parseOffProduct } from "@/lib/product";
+import { candidateCodes, fetchProduct, looksEnglish, normalizeCode, parseOffProduct } from "@/lib/product";
 
 test("normalizeCode strips spaces and hyphens and rejects anything that isn't a barcode", () => {
   expect(normalizeCode("0 28400-09089 6")).toBe("028400090896");
@@ -71,4 +71,14 @@ test("ingredients in another language are not handed to the English-only rules",
   expect(en).toMatchObject({ status: "found", ingredients: "CORN, VEGETABLE OIL", brand: "Doritos" });
   // No language given: nothing says it isn't English.
   expect(parseOffProduct("1", { product: { product_name: "Bar", ingredients_text: "Oats, honey" } }).status).toBe("found");
+});
+
+test("an English ingredient list is used even when Open Food Facts tags it as another language", () => {
+  // Real case: Cheerios are tagged "la". Here the English copy is missing, so only the text can tell.
+  const tagged = parseOffProduct("016000275287", { product: { product_name: "Cheerios", ingredients_text: "Whole grain oats, corn starch, sugar, salt, tripotassium phosphate", ingredients_lc: "la", lc: "la", lang: "la" } });
+  expect(tagged).toMatchObject({ status: "found", ingredients: "Whole grain oats, corn starch, sugar, salt, tripotassium phosphate" });
+  expect(looksEnglish("Leche cruda de vaca, sal, cuajo")).toBe(false);
+  expect(looksEnglish("Sucre, huile de palme, noisettes 13%, lait \u00e9cr\u00e9m\u00e9 en poudre, cacao maigre")).toBe(false);
+  expect(looksEnglish("Water, salt")).toBe(true);
+  expect(looksEnglish("Milk")).toBe(true);
 });

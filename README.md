@@ -67,6 +67,11 @@ Node.js 22 or newer.
   doesn't say which outbreaks have ended, so the app shows notices from the
   last six months and links each one. If CDC changes the list, the app says it
   couldn't read it.
+- When Open Food Facts has no ingredient list for a barcode, the app looks in
+  USDA FoodData Central. Those listings come from manufacturers and can be
+  years old, so the screen shows the listing's date and says to check it
+  against the package. Set `FDC_API_KEY` (free) to let the server ask; without
+  it the phone asks with USDA's demo key, a few lookups an hour.
 - The food rules only read English. A product whose ingredients are on file in
   another language is treated as having no ingredients yet.
 - Open Food Facts is volunteer-maintained and has gaps. Photograph the label

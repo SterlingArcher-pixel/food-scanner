@@ -1,8 +1,11 @@
 /* Plain copy for lookup and photo outcomes. An outage is never worded as a missing product. */
 
-export type LookupOutcome = "bad_code" | "unreachable" | "not_found" | "no_ingredients" | "other_language" | "found";
+export type LookupOutcome = "bad_code" | "unreachable" | "not_found" | "no_ingredients" | "other_language" | "found" | "found_usda";
 
-export function lookupMessage(kind: LookupOutcome): string {
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+/** `listed` is the date of a USDA listing, YYYY-MM-DD, for the found_usda outcome. */
+export function lookupMessage(kind: LookupOutcome, listed = ""): string {
   switch (kind) {
     case "bad_code":
       return "That doesn't look like a barcode. Check the digits.";
@@ -16,6 +19,11 @@ export function lookupMessage(kind: LookupOutcome): string {
       return "Open Food Facts has this product, but its ingredient list isn't in English, so the rules can't read it. Photograph the label or type the ingredients.";
     case "found":
       return "Found it. Check the ingredients below against the package.";
+    case "found_usda": {
+      const m = listed.match(/^(\d{4})-(\d{2})/);
+      const when = m && MONTHS[Number(m[2]) - 1] ? `, listed ${MONTHS[Number(m[2]) - 1]} ${m[1]}` : "";
+      return `Open Food Facts had no ingredient list for this, so the one below is from USDA FoodData Central${when}. Recipes change. Check it against the package.`;
+    }
   }
 }
 

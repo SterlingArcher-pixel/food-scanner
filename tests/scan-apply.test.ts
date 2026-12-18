@@ -46,3 +46,13 @@ test("a menu longer than the limit says how many lines were left out", () => {
   expect(parseMenu(lines)).toHaveLength(MENU_MAX_LINES);      // the count and the reader agree on the limit
   expect(menuOverflow("One\n\nTwo")).toBe(0);
 });
+
+test("a photo of only the ingredient panel keeps the product a barcode already named", () => {
+  const known = { brand: "Lay's", name: "Classic", text: "" };
+  const r = scanToProduct({ kind: "product", name: "", brand: "", ingredients: "Potatoes, vegetable oil, salt", notes: "" }, known);
+  expect(r.fields).toEqual({ brand: "Lay's", name: "Classic", text: "Potatoes, vegetable oil, salt" });
+  expect(r.ingredientsRead).toBe(true);
+  // A photo that does show a name wins: it is a photo of the thing in hand.
+  const other = scanToProduct({ kind: "product", name: "Wavy", brand: "Lay's", ingredients: "Potatoes", notes: "" }, known);
+  expect(other.fields.name).toBe("Wavy");
+});

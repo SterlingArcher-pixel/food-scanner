@@ -13,9 +13,9 @@ import ScanPanel from "@/components/ScanPanel";
 import type { ScanResult } from "@/lib/claude";
 import { MENU_MAX_LINES, MENU_PHOTO_DISHES } from "@/lib/limits";
 import { resizeToJpeg } from "@/lib/image";
+import { lookupProduct } from "@/lib/lookup";
 import { lookupMessage, photoErrorMessage } from "@/lib/messages";
 import { CDC_PAGE, cdcNotices } from "@/lib/outbreaks";
-import type { ProductInfo } from "@/lib/product";
 import { createBrowserReaders, fillFromBrowser } from "@/lib/recalls/browser-fallback";
 import type { SourceResult } from "@/lib/recalls/match";
 import { canMatch } from "@/lib/recalls/match";
@@ -89,6 +89,7 @@ export default function Scanner() {
   const [mode, setMode] = useState<Mode>("product");
   const [product, setProduct] = useState<ProductFields>(EMPTY_PRODUCT);
   const [offUrl, setOffUrl] = useState("");
+  const [fromUsda, setFromUsda] = useState(false);
   const [menuText, setMenuText] = useState("");
   const [hints, setHints] = useState<Record<string, Hint[]>>({});
   const [pick, setPick] = useState<{ product: string | null; menu: string | null }>({ product: null, menu: null });
@@ -170,17 +171,17 @@ export default function Scanner() {
     setProduct(EMPTY_PRODUCT);
     setUnread(null);
     setOffUrl("");
+    setFromUsda(false);
     setPick((k) => ({ ...k, product: null }));
     try {
-      const r = await fetch(`/api/product/${encodeURIComponent(code)}`);
-      const j = (await r.json().catch(() => null)) as (ProductInfo & { error?: string }) | null;
-      if (r.status === 400) return setStatus(lookupMessage("bad_code"));
-      if (!r.ok || !j || !j.status) return setStatus(lookupMessage("unreachable"));
-      if (j.status === "not_found") return setStatus(lookupMessage("not_found"));
-      setProduct({ brand: j.brand, name: j.name, text: j.ingredients });
-      setOffUrl(j.url);
-      setStatus(lookupMessage(j.status));
-      void checkRecallsFor(j.brand, j.name);
+      const found = await lookupProduct(code);
+      if (found.product) {
+        setProduct({ brand: found.product.brand, name: found.product.name, text: found.product.ingredients });
+        setOffUrl(found.product.url);
+        setFromUsda(found.product.source === "usda");
+        void checkRecallsFor(found.product.brand, found.product.name);
+      }
+      setStatus(lookupMessage(found.outcome, found.product?.listed));
     } catch {
       setStatus(lookupMessage("unreachable"));
     } finally {
@@ -190,14 +191,15 @@ export default function Scanner() {
 
   const applyScan = (scan: ScanResult) => {
     if (scan.kind === "product") {
-      const read = scanToProduct(scan);
+      // A photo of only the ingredient panel names no product, so one a barcode already found is kept.
+      const read = scanToProduct(scan, product);
       setMode("product");
       setProduct(read.fields);
       setUnread(read.ingredientsRead ? null : read.fields.text);
       setOffUrl("");
       setPick((k) => ({ ...k, product: null }));
       setStatus(read.status);
-      void checkRecallsFor(scan.brand, scan.name);
+      void checkRecallsFor(read.fields.brand, read.fields.name);
     } else if (scan.kind === "menu") {
       const next: Record<string, Hint[]> = {};
       for (const it of scan.items) if (it.likely.length) next[norm(it.name)] = it.likely;
@@ -423,7 +425,7 @@ export default function Scanner() {
                   <p className="source-line">
                     From{" "}
                     <a href={offUrl} target="_blank" rel="noreferrer">
-                      Open Food Facts
+                      {fromUsda ? "USDA FoodData Central" : "Open Food Facts"}
                     </a>
                     . Volunteers maintain it, so check it against the package.
                   </p>
@@ -439,7 +441,9 @@ export default function Scanner() {
               </>
             }
           />
-          <Results mode={mode} results={results} profile={profile} rules={rules} strips={strips} ingredientsRead={ingredientsRead} />
+          <Results mode={mode} results={results} profile={profile} rules={rules} strips={strips} ingredientsRead={ingredientsRead}
+            onPhoto={photo ? () => document.getElementById("scan-photo")?.click() : undefined}
+          />
         </div>
       </main>
 
@@ -449,7 +453,8 @@ export default function Scanner() {
           <div className="steps">
             <div className="step">
               <span className="n">STEP 1</span>
-              <b>Reads the product</b>A barcode pulls the ingredient list from Open Food Facts. A photo is read by
+              <b>Reads the product</b>A barcode pulls the ingredient list from Open Food Facts, or from USDA FoodData
+              Central when Open Food Facts has none. A photo is read by
               Claude. You can correct either before you rely on the result.
             </div>
             <div className="step">

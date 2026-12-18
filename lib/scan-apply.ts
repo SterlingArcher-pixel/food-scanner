@@ -15,7 +15,11 @@ export interface ProductFields {
  * Turn a product photo read into the screen's fields. `ingredientsRead` is false when the photo showed
  * no ingredient list, so label statements alone are never treated as a checked product.
  */
-export function scanToProduct(scan: Extract<ScanResult, { kind: "product" }>): {
+export function scanToProduct(
+  scan: Extract<ScanResult, { kind: "product" }>,
+  /** What the screen already holds. A photo of just the ingredient panel shows no name, so a name a barcode found is kept. */
+  current: ProductFields = { brand: "", name: "", text: "" },
+): {
   fields: ProductFields;
   ingredientsRead: boolean;
   status: string;
@@ -25,7 +29,8 @@ export function scanToProduct(scan: Extract<ScanResult, { kind: "product" }>): {
   const status = ingredientsRead
     ? "Read the label. Check the name and ingredients below against the package."
     : "No ingredient list was readable in that photo. Photograph the ingredient panel, or type it.";
-  return { fields: { brand: scan.brand, name: scan.name, text }, ingredientsRead, status };
+  const keep = !scan.name && !scan.brand;
+  return { fields: { brand: keep ? current.brand : scan.brand, name: keep ? current.name : scan.name, text }, ingredientsRead, status };
 }
 
 /**

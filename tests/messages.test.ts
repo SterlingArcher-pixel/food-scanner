@@ -7,6 +7,12 @@ test("every barcode lookup outcome has its own plain message", () => {
   expect(lookupMessage("not_found")).toBe("Open Food Facts doesn't have this barcode. Photograph the label or type the ingredients.");
   expect(lookupMessage("no_ingredients")).toBe("Open Food Facts has this product but no ingredient list. Photograph the label or type the ingredients.");
   expect(lookupMessage("found")).toBe("Found it. Check the ingredients below against the package.");
+  expect(lookupMessage("found_usda", "2023-09-14")).toBe(
+    "Open Food Facts had no ingredient list for this, so the one below is from USDA FoodData Central, listed Sep 2023. Recipes change. Check it against the package.",
+  );
+  expect(lookupMessage("found_usda", "")).toBe(
+    "Open Food Facts had no ingredient list for this, so the one below is from USDA FoodData Central. Recipes change. Check it against the package.",
+  );
   expect(lookupMessage("other_language")).toBe(
     "Open Food Facts has this product, but its ingredient list isn't in English, so the rules can't read it. Photograph the label or type the ingredients.",
   );

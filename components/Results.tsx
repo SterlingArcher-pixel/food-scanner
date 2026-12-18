@@ -10,7 +10,7 @@ const VERDICT = {
   none: ["pill--none", "No flags found"],
 } as const;
 
-function ItemCard({ mode, r, ingredientsRead }: { mode: Mode; r: ItemResult; ingredientsRead: boolean }) {
+function ItemCard({ mode, r, ingredientsRead, onPhoto }: { mode: Mode; r: ItemResult; ingredientsRead: boolean; onPhoto?: () => void }) {
   const state = resultState(mode, r.name, r.text, r.flags.length, ingredientsRead);
   const v = VERDICT[r.verdict];
   // A product's flags can come from its name alone. Say so, or the list of flags reads as the whole answer.
@@ -30,6 +30,13 @@ function ItemCard({ mode, r, ingredientsRead }: { mode: Mode; r: ItemResult; ing
       )}
       {nameFlagsOnly && (
         <p className="item__note">These flags come from the name alone. No ingredient list was checked. Add it or photograph the label.</p>
+      )}
+      {(state === "needs_ingredients" || nameFlagsOnly) && onPhoto && (
+        <div>
+          <button type="button" className="btn" onClick={onPhoto}>
+            Photograph the ingredient list
+          </button>
+        </div>
       )}
       {state === "name_only" && <p className="item__note">Only the dish name was checked. Ask what&apos;s in it.</p>}
       {r.statements.length > 0 && (
@@ -61,6 +68,7 @@ export default function Results({
   rules,
   strips,
   ingredientsRead = true,
+  onPhoto,
 }: {
   mode: Mode;
   results: ItemResult[];
@@ -69,6 +77,8 @@ export default function Results({
   strips?: ReactNode;
   /** Product mode: false when a photo read came back without an ingredient list. */
   ingredientsRead?: boolean;
+  /** Opens the photo picker. Offered on a product whose ingredient list is missing, when photo reading is on. */
+  onPhoto?: () => void;
 }) {
   // "No flags" in the tally is only for items that were checked beyond their name.
   const n = { avoid: 0, check: 0, none: 0, unchecked: 0 };
@@ -112,7 +122,7 @@ export default function Results({
           </p>
         )}
         {results.map((r, i) => (
-          <ItemCard mode={mode} r={r} ingredientsRead={ingredientsRead} key={i + r.name} />
+          <ItemCard mode={mode} r={r} ingredientsRead={ingredientsRead} onPhoto={mode === "product" ? onPhoto : undefined} key={i + r.name} />
         ))}
         {strips}
       </div>

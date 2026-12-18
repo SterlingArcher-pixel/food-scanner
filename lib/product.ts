@@ -8,6 +8,10 @@ export interface ProductInfo {
   brand: string;
   ingredients: string;
   url: string;
+  /** Set when the ingredient list came from USDA FoodData Central instead of Open Food Facts. */
+  source?: "usda";
+  /** The date USDA published that listing, YYYY-MM-DD. */
+  listed?: string;
 }
 
 const OFF_API = "https://world.openfoodfacts.org/api/v3/product/";
@@ -31,6 +35,25 @@ function str(v: unknown): string {
   return typeof v === "string" ? v.trim() : "";
 }
 
+/** Words that turn up in almost any English ingredient list. */
+const ENGLISH = new Set([
+  "water", "salt", "sugar", "flour", "oil", "milk", "wheat", "corn", "rice", "soy", "egg", "eggs", "butter", "cream",
+  "cheese", "yeast", "starch", "syrup", "vinegar", "natural", "flavor", "flavors", "flavour", "contains", "less",
+  "and", "with", "acid", "color", "powder", "oats", "whole", "grain", "enriched", "juice", "extract", "spices",
+  "garlic", "onion", "tomato", "peanuts", "almonds", "cocoa", "chocolate", "vitamin", "iron", "dried", "modified",
+  "vegetable", "sunflower", "honey", "beef", "chicken", "pork", "turkey", "fish", "potatoes", "beans", "pepper",
+]);
+
+/**
+ * Open Food Facts sometimes tags an English list as another language. Two common English ingredient words
+ * (one, in a very short list) are enough to treat the text as English.
+ */
+export function looksEnglish(text: string): boolean {
+  const words = String(text || "").toLowerCase().match(/[a-z]+/g) || [];
+  const hits = new Set(words.filter((w) => ENGLISH.has(w))).size;
+  return hits >= 2 || (hits === 1 && words.length <= 3);
+}
+
 export function parseOffProduct(code: string, json: unknown): ProductInfo {
   const product =
     json && typeof json === "object" ? ((json as { product?: unknown }).product as Record<string, unknown> | undefined) : undefined;
@@ -40,7 +63,7 @@ export function parseOffProduct(code: string, json: unknown): ProductInfo {
   const main = product ? str(product.ingredients_text) : "";
   const lang = product ? (str(product.ingredients_lc) || str(product.lc) || str(product.lang)).toLowerCase() : "";
   // The rules only read English. A list in another language would come back with no flags and look checked.
-  const foreign = !english && !!main && !!lang && lang !== "en";
+  const foreign = !english && !!main && !!lang && lang !== "en" && !looksEnglish(main);
   const ingredients = foreign ? "" : english || main;
   const url = OFF_PAGE + code;
   if (!product || typeof product !== "object" || (!name && !brand && !english && !main)) {
