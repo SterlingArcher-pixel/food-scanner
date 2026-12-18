@@ -156,7 +156,7 @@ export const STATEMENT_LABELS: Record<string, string> = {
 /** Statements printed on a package that change how a flag should be read. Product mode only. Takes normalized text. */
 export function labelStatements(t: string): Record<string, true> {
   const s: Record<string, true> = {};
-  if (/unpasteuri[sz]ed|not pasteuri[sz]ed|non[- ]?pasteuri[sz]ed|raw milk/.test(t)) s.unpast = true;
+  if (/unpasteuri[sz]ed|not pasteuri[sz]ed|non[- ]?pasteuri[sz]ed|raw milk|lait cru|leche cruda/.test(t)) s.unpast = true;
   else if (/(^|[^a-z])pasteuri[sz]ed/.test(t)) s.past = true;
   if (/(keep|store) refrigerated(?! after opening)|must be refrigerated(?! after opening)|keep cold/.test(t)) s.cold = true;
   if (/shelf[- ]stable|refrigerated? after opening|no refrigeration|(^|[^a-z])canned/.test(t)) s.shelf = true;

@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import { activeRules, builtInConcepts, checkItem, parseMenu } from "@/lib/rules/engine";
-import { RULES } from "@/lib/rules/data";
+import { RULES, SRC } from "@/lib/rules/data";
 import type { Item, Mode, Profile } from "@/lib/rules/types";
 
 const tac: Profile = { meds: ["tac"], team: "kombucha" };
@@ -82,4 +82,89 @@ test("food-safety flags keep their safer choice and get no swap caution", () => 
   const f = run({name:"Oven Roasted Deli Turkey slices", text:"Turkey breast."}).flags[0];
   expect(f.safer).toContain("steaming hot");
   expect(f.swapNote).toBe("");
+});
+
+/* Rules and names added after the label and hospital-sheet review. */
+const ids = (name: string, text: string, prof: Profile = tac) => run({name, text}, prof).flags.map(f => f.rule.id);
+const menuIds = (line: string) => run(parseMenu(line)[0], tac, "menu").flags.map(f => [f.rule.id, f.level]);
+
+test("CBD is a check flag for tacrolimus, sourced to the FDA label", () => {
+  const f = run({name:"Calm gummies", text:"Organic cane sugar, full spectrum hemp extract, cannabidiol (CBD) 25 mg"}).flags;
+  expect(f.map(x => x.rule.id)).toEqual(["cbd"]);
+  expect(f[0].level).toBe("check");
+  expect(f[0].sources.map(s => s.short)).toEqual(["FDA label for tacrolimus"]);
+  expect(f[0].why).toContain("blood");
+});
+test("hemp seeds and hemp seed oil are not CBD", () => {
+  expect(ids("Granola", "Oats, hemp seeds, hemp seed oil, hemp hearts")).toEqual([]);
+});
+test("potassium chloride under either name is a check flag for tacrolimus", () => {
+  for (const text of ["Water, sea salt, potassium chloride, yeast extract", "Chicken broth, potassium salt, natural flavor"]) {
+    const f = run({name:"Low sodium chicken soup", text}).flags;
+    expect(f.map(x => x.rule.id)).toEqual(["potassium_chloride"]);
+    expect(f[0].level).toBe("check");
+    expect(f[0].sources.map(s => s.short)).toEqual(["UCLA Health kidney program", "FDA guidance on the name potassium salt"]);
+  }
+});
+test("other potassium additives are not flagged", () => {
+  expect(ids("Dried apricots", "Apricots, potassium sorbate (preservative)")).toEqual([]);
+});
+test("clementines, tangerines and mandarin oranges are a check flag for all three transplant medications", () => {
+  for (const med of ["tac", "cyc", "sir"] as const) {
+    const f = run({name:"Citrus snack cup", text:"Mandarin oranges, water, tangerine juice, clementines"}, {meds:[med], team:""}).flags;
+    expect(f.map(x => x.rule.id)).toEqual(["clementine"]);
+    expect(f[0].level).toBe("check");
+    expect(f[0].sources.map(s => s.short)).toContain("Texas Children's transplant sheet");
+  }
+  expect(ids("Cuties", "")).toEqual(["clementine"]);
+});
+test("plain oranges and Mandarin-style dishes are not flagged", () => {
+  expect(ids("Orange juice", "Orange juice from concentrate")).toEqual([]);
+  expect(menuIds("Mandarin Chicken - crispy chicken, scallion")).toEqual([]);
+});
+test("juices named on the Texas Children's sheet are flagged; the fruit as a food is not", () => {
+  const f = run({name:"Superfruit blend", text:"Noni juice, black raspberry juice concentrate, wild grape juice, black mulberry juice"}).flags;
+  expect(f.map(x => x.rule.id)).toEqual(["listed_juice"]);
+  expect(f[0].level).toBe("avoid");
+  expect(ids("Black raspberry yogurt", "Milk, black raspberries, sugar")).toEqual([]);
+});
+test("Latin, Spanish and French names reach the same rules", () => {
+  expect(ids("Agua de toronja", "")).toEqual(["grapefruit"]);
+  expect(ids("Pamplemousse sparkling water", "Carbonated water, natural flavor")).toEqual(["grapefruit"]);
+  expect(ids("Weight support", "Citrus paradisi seed extract")).toEqual(["grapefruit"]);
+  expect(ids("Antioxidant capsules", "Punica granatum fruit extract")).toEqual(["pomegranate"]);
+  expect(ids("Diet aid", "Citrus aurantium peel extract")).toEqual(["seville"]);
+  expect(ids("Roast duck", "Duck, sauce bigarade")).toEqual(["seville"]);
+  expect(ids("Mojo marinade", "Naranja agria, onion, oregano")).toEqual(["seville"]);
+  expect(ids("Fruit powder", "Averrhoa carambola")).toEqual(["starfruit"]);
+  expect(ids("Fruit powder", "Citrus maxima peel, shaddock")).toEqual(["pomelo"]);
+  expect(ids("Joint capsules", "Curcuma longa root extract, Zingiber officinale root")).toEqual(["turmeric", "ginger"]);
+  expect(ids("Herbal blend", "Hydrastis canadensis root, Actaea racemosa, Cimicifuga, Trifolium pratense, Glycyrrhiza glabra root, Monascus purpureus, Valeriana officinalis, Matricaria chamomilla, Chamaemelum nobile, Panax quinquefolius, Camellia sinensis leaf extract, Schizandra berry")).toEqual(["herbal"]);
+});
+test("each Latin name alone is enough for the herbal flag", () => {
+  for (const t of ["Hydrastis canadensis", "Actaea racemosa", "Cimicifuga racemosa", "Trifolium pratense", "Glycyrrhiza glabra", "Monascus purpureus", "Valeriana officinalis", "Matricaria recutita", "Chamaemelum nobile", "Panax quinquefolius", "Camellia sinensis extract", "Schizandra chinensis"])
+    expect(ids("Capsules", t), t).toEqual(["herbal"]);
+});
+test("brewed tea is not the extract", () => {
+  expect(ids("Green tea", "Brewed green tea (Camellia sinensis), water")).toEqual([]);
+});
+test("raw-milk wording in French or Spanish counts as unpasteurized", () => {
+  const r = run({name:"Camembert de Normandie", text:"Lait cru de vache, sel, pr\u00e9sure"});
+  expect(r.flags.map(f => f.rule.id)).toContain("unpasteurized");
+  expect(r.statements).toContain("Unpasteurized or raw");
+  expect(ids("Queso de cabra", "Leche cruda de cabra, sal")).toContain("unpasteurized");
+});
+test("raw fish and raw meat dishes are recognized by name", () => {
+  expect(menuIds("Aguachile - shrimp, lime, serrano")).toEqual([["raw_fish", "avoid"]]);
+  expect(menuIds("Tiradito de pescado")).toEqual([["raw_fish", "avoid"]]);
+  expect(menuIds("Kinilaw")).toEqual([["raw_fish", "avoid"]]);
+  expect(menuIds("Kibbeh Nayyeh")).toEqual([["raw_meat", "avoid"]]);
+  expect(menuIds("Yukhoe")).toEqual([["raw_meat", "avoid"]]);
+  expect(menuIds("Kitfo - minced beef, mitmita")).toEqual([["raw_meat", "ask"]]);
+});
+test("every rule's sources exist, and no medication rule is left without one", () => {
+  for (const r of RULES) {
+    expect(r.src.length, r.id).toBeGreaterThan(0);
+    for (const k of r.src) expect(SRC[k], r.id + " cites " + k).toBeTruthy();
+  }
 });
