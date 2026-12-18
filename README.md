@@ -70,8 +70,10 @@ Node.js 22 or newer.
 - When Open Food Facts has no ingredient list for a barcode, the app looks in
   USDA FoodData Central. Those listings come from manufacturers and can be
   years old, so the screen shows the listing's date and says to check it
-  against the package. Set `FDC_API_KEY` (free) to let the server ask; without
-  it the phone asks with USDA's demo key, a few lookups an hour.
+  against the package. Set `FDC_API_KEY` (free, from
+  https://fdc.nal.usda.gov/api-key-signup) to let the server ask; without it
+  the phone asks with USDA's demo key, which allows 30 lookups an hour and 50
+  a day from one address.
 - The food rules only read English. A product whose ingredients are on file in
   another language is treated as having no ingredients yet.
 - Open Food Facts is volunteer-maintained and has gaps. Photograph the label
