@@ -190,3 +190,21 @@ test("every rule's sources exist, and no medication rule is left without one", (
     for (const k of r.src) expect(SRC[k], r.id + " cites " + k).toBeTruthy();
   }
 });
+
+test("a food the reader's own care team listed gets one Avoid card, not a second card telling them to ask that team", () => {
+  const listed: Profile = { meds: ["tac"], team: "Pomegranate" };
+  const f = run({ name: "Juice blend", text: "Water, pomegranate juice, sugar" }, listed).flags;
+  expect(f.map((x) => x.rule.id)).toEqual(["team:pomegranate"]);
+  expect(f[0].level).toBe("avoid");
+});
+test("a care-team entry for a different food leaves the handout flag in place", () => {
+  const listed: Profile = { meds: ["tac"], team: "Raw sprouts" };
+  const f = run({ name: "Juice blend", text: "Water, pomegranate juice, sugar" }, listed).flags;
+  expect(f.map((x) => x.rule.id)).toEqual(["pomegranate"]);
+});
+test("a care-team entry never hides a flag an FDA label is behind", () => {
+  const listed: Profile = { meds: ["tac"], team: "Grapefruit" };
+  const ids = run({ name: "Juice", text: "Grapefruit juice" }, listed).flags.map((x) => x.rule.id);
+  expect(ids).toContain("team:grapefruit");
+  expect(ids.some((id) => !id.startsWith("team:"))).toBe(true);
+});

@@ -219,6 +219,8 @@ export function checkItem(item: Item, rules: Rule[], prof: Profile, mode: Mode):
   const flags: Flag[] = [];
   const notes: string[] = [];
   const st = mode === "product" ? labelStatements(all) : {};
+  // Where each flag's words sit, so a handout flag can step aside for the reader's own care-team entry on the same words.
+  const spots = new Map<Flag, { inText: boolean; i: number; end: number }>();
 
   for (const r of rules) {
     let ev: Evidence | null = null;
@@ -226,16 +228,19 @@ export function checkItem(item: Item, rules: Rule[], prof: Profile, mode: Mode):
     let inferWhy = "";
     let level: Level = r.action;
     let labelNote = "";
+    let spot: { inText: boolean; i: number; end: number } | null = null;
 
     const ht = findAll(nText, r);
     if (ht.length) {
       ev = mode === "product" ? "label" : "menu";
       matched = segment(text, ht[0].i, ht[0].len);
+      spot = { inText: true, i: ht[0].i, end: ht[0].i + ht[0].len };
     } else {
       const hn = findAll(nName, r);
       if (hn.length) {
         ev = mode === "product" ? "name" : "menu";
         matched = name.slice(hn[0].i, hn[0].i + hn[0].len);
+        spot = { inText: false, i: hn[0].i, end: hn[0].i + hn[0].len };
       }
     }
     if (!ev && mode === "menu") {
@@ -266,7 +271,7 @@ export function checkItem(item: Item, rules: Rule[], prof: Profile, mode: Mode):
       }
     }
 
-    flags.push({
+    const flag: Flag = {
       rule: r,
       level,
       evidence: ev,
@@ -278,8 +283,20 @@ export function checkItem(item: Item, rules: Rule[], prof: Profile, mode: Mode):
       swapNote: r.swapNote || "",
       ask: mode === "menu" && r.ask ? r.ask : "",
       sources: sourcesFor(r, prof.meds),
-    });
+    };
+    flags.push(flag);
+    if (spot) spots.set(flag, spot);
   }
+
+  // A handout flag says "ask your team". When the reader's own team list already names the same words, their answer is in:
+  // keep the team's Avoid card and drop the handout one. Flags an FDA label or CDC is behind are never dropped this way.
+  const teamSpots = flags.filter((f) => f.rule.kind === "team").map((f) => spots.get(f));
+  const shown = flags.filter((f) => {
+    const s = f.rule.handout ? spots.get(f) : undefined;
+    return !s || !teamSpots.some((t) => t && t.inText === s.inText && t.i < s.end && s.i < t.end);
+  });
+  flags.length = 0;
+  flags.push(...shown);
 
   const rank: Record<Level, number> = { avoid: 0, check: 1, ask: 1 };
   flags.sort((a, b) => rank[a.level] - rank[b.level]);
