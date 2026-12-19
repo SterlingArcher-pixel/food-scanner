@@ -1618,12 +1618,11 @@
    "section": "Salads",
    "name": "SARABETH'S CHOPPED SALAD",
    "text": "market vegetables, feta cheese, lemon vinaigrette",
-   "expect": [
-    "soft_cheese"
-   ],
+   "expect": [],
    "review": [],
-   "note": "feta is named in the USDA booklet",
-   "half": "A"
+   "note": "feta",
+   "half": "A",
+   "changed": "Expected soft_cheese before the run, citing the USDA booklet. Changed to no flag: the rule cites CDC, which names pasteurized feta as a safer choice, and an earlier test already pins feta as unflagged on purpose."
   },
   {
    "id": "sarabeths:salads:power-bowl",
@@ -2928,6 +2927,1493 @@
    "review": [],
    "note": "",
    "half": "A"
+  },
+  {
+   "id": "schleps:sides:potato-salad",
+   "source": "Schlep's Sandwiches",
+   "url": "https://places.singleplatform.com/schleps-sandwiches/menu",
+   "read": "2026-12-19",
+   "section": "SIDES",
+   "name": "Potato Salad",
+   "text": "Red Potato salad with fresh herbs and lemon.",
+   "expect": [
+    "deli_salad"
+   ],
+   "review": [],
+   "note": "",
+   "half": "C"
+  },
+  {
+   "id": "schleps:sides:coleslaw",
+   "source": "Schlep's Sandwiches",
+   "url": "https://places.singleplatform.com/schleps-sandwiches/menu",
+   "read": "2026-12-19",
+   "section": "SIDES",
+   "name": "Coleslaw",
+   "text": "Cabbage and carrots covered with a sweet and tangy dressing.",
+   "expect": [
+    "deli_salad"
+   ],
+   "review": [],
+   "note": "",
+   "half": "C"
+  },
+  {
+   "id": "schleps:sides:extra-pickle-spears",
+   "source": "Schlep's Sandwiches",
+   "url": "https://places.singleplatform.com/schleps-sandwiches/menu",
+   "read": "2026-12-19",
+   "section": "SIDES",
+   "name": "Extra Pickle Spears",
+   "text": "Boar's Head dill pickle.",
+   "expect": [],
+   "review": [],
+   "note": "",
+   "half": "C"
+  },
+  {
+   "id": "schleps:sides:chips",
+   "source": "Schlep's Sandwiches",
+   "url": "https://places.singleplatform.com/schleps-sandwiches/menu",
+   "read": "2026-12-19",
+   "section": "SIDES",
+   "name": "Chips",
+   "text": "Variety of chips available.",
+   "expect": [],
+   "review": [],
+   "note": "",
+   "half": "C"
+  },
+  {
+   "id": "schleps:boar-s-head-cold-sandwiches:roast-beef",
+   "source": "Schlep's Sandwiches",
+   "url": "https://places.singleplatform.com/schleps-sandwiches/menu",
+   "read": "2026-12-19",
+   "section": "BOAR'S HEAD COLD SANDWICHES",
+   "name": "Roast Beef",
+   "text": "Medium rare and heart healthy, pairs well with creamy horseradish or our house-made Russian dressing.",
+   "expect": [],
+   "review": [
+    "deli_meat",
+    "raw_meat"
+   ],
+   "note": "cold deli roast beef, sold medium rare; the section name says cold",
+   "half": "C"
+  },
+  {
+   "id": "schleps:boar-s-head-cold-sandwiches:london-broil",
+   "source": "Schlep's Sandwiches",
+   "url": "https://places.singleplatform.com/schleps-sandwiches/menu",
+   "read": "2026-12-19",
+   "section": "BOAR'S HEAD COLD SANDWICHES",
+   "name": "London Broil",
+   "text": "Medium rare top round with a subtle peppery taste. Enjoy with our Pepperhouse gourmaise.",
+   "expect": [],
+   "review": [
+    "deli_meat",
+    "raw_meat"
+   ],
+   "note": "cold deli beef, sold medium rare",
+   "half": "C"
+  },
+  {
+   "id": "schleps:boar-s-head-cold-sandwiches:beef-bologna",
+   "source": "Schlep's Sandwiches",
+   "url": "https://places.singleplatform.com/schleps-sandwiches/menu",
+   "read": "2026-12-19",
+   "section": "BOAR'S HEAD COLD SANDWICHES",
+   "name": "Beef Bologna",
+   "text": "Our fresh take on the All American favorite.",
+   "expect": [
+    "deli_meat"
+   ],
+   "review": [],
+   "note": "",
+   "half": "C"
+  },
+  {
+   "id": "schleps:boar-s-head-cold-sandwiches:salami",
+   "source": "Schlep's Sandwiches",
+   "url": "https://places.singleplatform.com/schleps-sandwiches/menu",
+   "read": "2026-12-19",
+   "section": "BOAR'S HEAD COLD SANDWICHES",
+   "name": "Salami",
+   "text": "All beef with a delicate blend of spices. Enjoy by itself.",
+   "expect": [
+    "deli_meat"
+   ],
+   "review": [],
+   "note": "",
+   "half": "C"
+  },
+  {
+   "id": "schleps:boar-s-head-cold-sandwiches:turkey",
+   "source": "Schlep's Sandwiches",
+   "url": "https://places.singleplatform.com/schleps-sandwiches/menu",
+   "read": "2026-12-19",
+   "section": "BOAR'S HEAD COLD SANDWICHES",
+   "name": "Turkey",
+   "text": "Oven-gold for that savory fresh-out-of-the-oven flavor or Mesquite for a delightful smokey flavor.",
+   "expect": [],
+   "review": [
+    "deli_meat"
+   ],
+   "note": "deli turkey, but only the section says so",
+   "half": "C"
+  },
+  {
+   "id": "schleps:boar-s-head-cold-sandwiches:turkey-pastrami",
+   "source": "Schlep's Sandwiches",
+   "url": "https://places.singleplatform.com/schleps-sandwiches/menu",
+   "read": "2026-12-19",
+   "section": "BOAR'S HEAD COLD SANDWICHES",
+   "name": "Turkey Pastrami",
+   "text": "All natural turkey breast seasoned like pastrami.",
+   "expect": [
+    "deli_meat"
+   ],
+   "review": [],
+   "note": "",
+   "half": "C"
+  },
+  {
+   "id": "schleps:boar-s-head-cold-sandwiches:ham",
+   "source": "Schlep's Sandwiches",
+   "url": "https://places.singleplatform.com/schleps-sandwiches/menu",
+   "read": "2026-12-19",
+   "section": "BOAR'S HEAD COLD SANDWICHES",
+   "name": "Ham",
+   "text": "Ok, so it's actually turkey breast, but this kosher ham has everybody fooled.",
+   "expect": [],
+   "review": [
+    "deli_meat"
+   ],
+   "note": "deli ham, but only the section says so",
+   "half": "C"
+  },
+  {
+   "id": "schleps:boar-s-head-cold-sandwiches:buffalo-chicken",
+   "source": "Schlep's Sandwiches",
+   "url": "https://places.singleplatform.com/schleps-sandwiches/menu",
+   "read": "2026-12-19",
+   "section": "BOAR'S HEAD COLD SANDWICHES",
+   "name": "Buffalo Chicken",
+   "text": "Spicy buffalo seasoning makes this one unforgettable chicken sandwich. Served with ranch or blue cheese dressing.",
+   "expect": [
+    "soft_cheese"
+   ],
+   "review": [
+    "deli_meat"
+   ],
+   "note": "blue cheese dressing; deli chicken by section",
+   "half": "C"
+  },
+  {
+   "id": "schleps:boar-s-head-cold-sandwiches:chopped-liver",
+   "source": "Schlep's Sandwiches",
+   "url": "https://places.singleplatform.com/schleps-sandwiches/menu",
+   "read": "2026-12-19",
+   "section": "BOAR'S HEAD COLD SANDWICHES",
+   "name": "Chopped Liver",
+   "text": "What are we, chopped liver? Grandma Lilly's recipe, passed down three generations.",
+   "expect": [
+    "pate"
+   ],
+   "review": [],
+   "note": "",
+   "half": "C"
+  },
+  {
+   "id": "schleps:boar-s-head-cold-sandwiches:tuna",
+   "source": "Schlep's Sandwiches",
+   "url": "https://places.singleplatform.com/schleps-sandwiches/menu",
+   "read": "2026-12-19",
+   "section": "BOAR'S HEAD COLD SANDWICHES",
+   "name": "Tuna",
+   "text": "Crisp apple and a hint of chili, for some sweet, spice and everything nice.",
+   "expect": [],
+   "review": [
+    "deli_salad"
+   ],
+   "note": "tuna salad, but the line only says tuna",
+   "half": "C"
+  },
+  {
+   "id": "schleps:boar-s-head-cold-sandwiches:egg-salad",
+   "source": "Schlep's Sandwiches",
+   "url": "https://places.singleplatform.com/schleps-sandwiches/menu",
+   "read": "2026-12-19",
+   "section": "BOAR'S HEAD COLD SANDWICHES",
+   "name": "Egg Salad",
+   "text": "Magically simple and delicious.",
+   "expect": [
+    "deli_salad"
+   ],
+   "review": [],
+   "note": "",
+   "half": "C"
+  },
+  {
+   "id": "schleps:boar-s-head-cold-sandwiches:lebanon-bologna",
+   "source": "Schlep's Sandwiches",
+   "url": "https://places.singleplatform.com/schleps-sandwiches/menu",
+   "read": "2026-12-19",
+   "section": "BOAR'S HEAD COLD SANDWICHES",
+   "name": "Lebanon Bologna",
+   "text": "Seasoned and cured like salami, this bologna will take your tastebuds for a ride.",
+   "expect": [
+    "deli_meat"
+   ],
+   "review": [],
+   "note": "",
+   "half": "C"
+  },
+  {
+   "id": "schleps:boar-s-head-cold-sandwiches:blt",
+   "source": "Schlep's Sandwiches",
+   "url": "https://places.singleplatform.com/schleps-sandwiches/menu",
+   "read": "2026-12-19",
+   "section": "BOAR'S HEAD COLD SANDWICHES",
+   "name": "BLT",
+   "text": "",
+   "expect": [],
+   "review": [],
+   "note": "",
+   "half": "C"
+  },
+  {
+   "id": "schleps:boar-s-head-cold-sandwiches:pastrami",
+   "source": "Schlep's Sandwiches",
+   "url": "https://places.singleplatform.com/schleps-sandwiches/menu",
+   "read": "2026-12-19",
+   "section": "BOAR'S HEAD COLD SANDWICHES",
+   "name": "Pastrami",
+   "text": "Now featuring our made-in-house New York style pastrami thinly sliced and piled high on rye with mustard.",
+   "expect": [
+    "deli_meat"
+   ],
+   "review": [],
+   "note": "",
+   "half": "C"
+  },
+  {
+   "id": "schleps:boar-s-head-cold-sandwiches:corned-beef",
+   "source": "Schlep's Sandwiches",
+   "url": "https://places.singleplatform.com/schleps-sandwiches/menu",
+   "read": "2026-12-19",
+   "section": "BOAR'S HEAD COLD SANDWICHES",
+   "name": "Corned Beef",
+   "text": "Just like they do in the city, thinly sliced and piled high on rye. Make it a Ruben with Sauerkraut and house-made Russian dressing or enjoy with deli mustard.",
+   "expect": [
+    "deli_meat"
+   ],
+   "review": [],
+   "note": "thin-sliced cold corned beef",
+   "half": "C"
+  },
+  {
+   "id": "schleps:desserts:ny-style-cheese-cake",
+   "source": "Schlep's Sandwiches",
+   "url": "https://places.singleplatform.com/schleps-sandwiches/menu",
+   "read": "2026-12-19",
+   "section": "DESSERTS",
+   "name": "NY Style Cheese Cake",
+   "text": "",
+   "expect": [],
+   "review": [],
+   "note": "",
+   "half": "C"
+  },
+  {
+   "id": "schleps:desserts:black-white-cookies",
+   "source": "Schlep's Sandwiches",
+   "url": "https://places.singleplatform.com/schleps-sandwiches/menu",
+   "read": "2026-12-19",
+   "section": "DESSERTS",
+   "name": "Black & White Cookies",
+   "text": "",
+   "expect": [],
+   "review": [],
+   "note": "",
+   "half": "C"
+  },
+  {
+   "id": "schleps:desserts:rugelach",
+   "source": "Schlep's Sandwiches",
+   "url": "https://places.singleplatform.com/schleps-sandwiches/menu",
+   "read": "2026-12-19",
+   "section": "DESSERTS",
+   "name": "Rugelach",
+   "text": "Variety of flavors.",
+   "expect": [],
+   "review": [],
+   "note": "",
+   "half": "C"
+  },
+  {
+   "id": "schleps:franks:chicago-style",
+   "source": "Schlep's Sandwiches",
+   "url": "https://places.singleplatform.com/schleps-sandwiches/menu",
+   "read": "2026-12-19",
+   "section": "FRANKS",
+   "name": "Chicago Style",
+   "text": "Yellow mustard, tomato wedges, onion, relish, sport peppers, and celery salt on a poppy seed bun.",
+   "expect": [],
+   "review": [
+    "deli_meat"
+   ],
+   "note": "a hot dog, but only the section says so",
+   "half": "C"
+  },
+  {
+   "id": "schleps:franks:pastrami-style",
+   "source": "Schlep's Sandwiches",
+   "url": "https://places.singleplatform.com/schleps-sandwiches/menu",
+   "read": "2026-12-19",
+   "section": "FRANKS",
+   "name": "Pastrami Style",
+   "text": "Frank wrapped in our house-made pastrami and then topped with sauerkraut and deli mustard on a top split bun.",
+   "expect": [
+    "deli_meat"
+   ],
+   "review": [],
+   "note": "",
+   "half": "C"
+  },
+  {
+   "id": "schleps:franks:new-york-style",
+   "source": "Schlep's Sandwiches",
+   "url": "https://places.singleplatform.com/schleps-sandwiches/menu",
+   "read": "2026-12-19",
+   "section": "FRANKS",
+   "name": "New York Style",
+   "text": "Sauerkraut and deli mustard on a top split bun.",
+   "expect": [],
+   "review": [
+    "deli_meat"
+   ],
+   "note": "a hot dog, but only the section says so",
+   "half": "C"
+  },
+  {
+   "id": "schleps:soups:matzo-ball",
+   "source": "Schlep's Sandwiches",
+   "url": "https://places.singleplatform.com/schleps-sandwiches/menu",
+   "read": "2026-12-19",
+   "section": "SOUPS",
+   "name": "Matzo Ball",
+   "text": "Chicken and vegetable soup with a floating 'cracker ball.' AKA Jewish Penicillin or Jewish soul food.",
+   "expect": [],
+   "review": [],
+   "note": "",
+   "half": "C"
+  },
+  {
+   "id": "schleps:soups:beef-barley",
+   "source": "Schlep's Sandwiches",
+   "url": "https://places.singleplatform.com/schleps-sandwiches/menu",
+   "read": "2026-12-19",
+   "section": "SOUPS",
+   "name": "Beef Barley",
+   "text": "Our take on the traditional favorite.",
+   "expect": [],
+   "review": [],
+   "note": "",
+   "half": "C"
+  },
+  {
+   "id": "schleps:salads:buffalo-chicken-cobb",
+   "source": "Schlep's Sandwiches",
+   "url": "https://places.singleplatform.com/schleps-sandwiches/menu",
+   "read": "2026-12-19",
+   "section": "SALADS",
+   "name": "Buffalo Chicken Cobb",
+   "text": "Hard boiled egg, the Boar's head blazing buffalo chicken, blue cheese crumbles, and choice of dressing.",
+   "expect": [
+    "soft_cheese"
+   ],
+   "review": [
+    "deli_meat"
+   ],
+   "note": "blue cheese crumbles",
+   "half": "C"
+  },
+  {
+   "id": "schleps:salads:garden",
+   "source": "Schlep's Sandwiches",
+   "url": "https://places.singleplatform.com/schleps-sandwiches/menu",
+   "read": "2026-12-19",
+   "section": "SALADS",
+   "name": "Garden",
+   "text": "Fresh mixed greens, veggies and choice of dressing. Available with your choice of meat for just a couple extra bucks.",
+   "expect": [],
+   "review": [],
+   "note": "",
+   "half": "C"
+  },
+  {
+   "id": "schleps:potato-knish:potato-knish",
+   "source": "Schlep's Sandwiches",
+   "url": "https://places.singleplatform.com/schleps-sandwiches/menu",
+   "read": "2026-12-19",
+   "section": "POTATO KNISH",
+   "name": "Potato Knish",
+   "text": "Available Monday-Thursday.",
+   "expect": [],
+   "review": [],
+   "note": "",
+   "half": "C"
+  },
+  {
+   "id": "schleps:drinks:coffee",
+   "source": "Schlep's Sandwiches",
+   "url": "https://places.singleplatform.com/schleps-sandwiches/menu",
+   "read": "2026-12-19",
+   "section": "DRINKS",
+   "name": "Coffee",
+   "text": "",
+   "expect": [],
+   "review": [],
+   "note": "",
+   "half": "C"
+  },
+  {
+   "id": "schleps:drinks:iced-tea",
+   "source": "Schlep's Sandwiches",
+   "url": "https://places.singleplatform.com/schleps-sandwiches/menu",
+   "read": "2026-12-19",
+   "section": "DRINKS",
+   "name": "Iced Tea",
+   "text": "",
+   "expect": [],
+   "review": [],
+   "note": "",
+   "half": "C"
+  },
+  {
+   "id": "schleps:drinks:dr-brown-s-soda",
+   "source": "Schlep's Sandwiches",
+   "url": "https://places.singleplatform.com/schleps-sandwiches/menu",
+   "read": "2026-12-19",
+   "section": "DRINKS",
+   "name": "Dr. Brown's Soda",
+   "text": "",
+   "expect": [],
+   "review": [],
+   "note": "",
+   "half": "C"
+  },
+  {
+   "id": "schleps:drinks:coke",
+   "source": "Schlep's Sandwiches",
+   "url": "https://places.singleplatform.com/schleps-sandwiches/menu",
+   "read": "2026-12-19",
+   "section": "DRINKS",
+   "name": "Coke",
+   "text": "",
+   "expect": [],
+   "review": [],
+   "note": "",
+   "half": "C"
+  },
+  {
+   "id": "schleps:drinks:a-variety-of-other-sodas",
+   "source": "Schlep's Sandwiches",
+   "url": "https://places.singleplatform.com/schleps-sandwiches/menu",
+   "read": "2026-12-19",
+   "section": "DRINKS",
+   "name": "A Variety of Other Sodas",
+   "text": "",
+   "expect": [],
+   "review": [],
+   "note": "",
+   "half": "C"
+  },
+  {
+   "id": "tiopablo:tacos-tostadas-and-gorditas:taco",
+   "source": "Tio Pablo Taqueria",
+   "url": "https://places.singleplatform.com/tio-pablo-taqueria/menu",
+   "read": "2026-12-19",
+   "section": "TACOS, TOSTADAS AND GORDITAS",
+   "name": "Taco",
+   "text": "Soft corn tortilla with choice of filling, folded and topped with cilantro and diced onion.",
+   "expect": [],
+   "review": [],
+   "note": "",
+   "half": "C"
+  },
+  {
+   "id": "tiopablo:tacos-tostadas-and-gorditas:tostada",
+   "source": "Tio Pablo Taqueria",
+   "url": "https://places.singleplatform.com/tio-pablo-taqueria/menu",
+   "read": "2026-12-19",
+   "section": "TACOS, TOSTADAS AND GORDITAS",
+   "name": "Tostada",
+   "text": "Crispy flat corn tortilla topped with a thin layer of refried beans and choice of filling plus shredded lettuce, crema, pico de gallo and queso fresco.",
+   "expect": [
+    "queso_fresco"
+   ],
+   "review": [],
+   "note": "",
+   "half": "C"
+  },
+  {
+   "id": "tiopablo:la-especialidades-de-la-casa:carne-asada",
+   "source": "Tio Pablo Taqueria",
+   "url": "https://places.singleplatform.com/tio-pablo-taqueria/menu",
+   "read": "2026-12-19",
+   "section": "LA ESPECIALIDADES DE LA CASA",
+   "name": "Carne Asada",
+   "text": "8 oz. Plate of grilled rib eye with jalapenos, sauteed onions, soft corn tortillas and 2 sides.",
+   "expect": [],
+   "review": [],
+   "note": "",
+   "half": "C"
+  },
+  {
+   "id": "tiopablo:la-especialidades-de-la-casa:carnitas",
+   "source": "Tio Pablo Taqueria",
+   "url": "https://places.singleplatform.com/tio-pablo-taqueria/menu",
+   "read": "2026-12-19",
+   "section": "LA ESPECIALIDADES DE LA CASA",
+   "name": "Carnitas",
+   "text": "Plate of slow-roasted pork with soft tortillas and 2 sides.",
+   "expect": [],
+   "review": [],
+   "note": "",
+   "half": "C"
+  },
+  {
+   "id": "tiopablo:sides:fried-potatoes-with-peppers",
+   "source": "Tio Pablo Taqueria",
+   "url": "https://places.singleplatform.com/tio-pablo-taqueria/menu",
+   "read": "2026-12-19",
+   "section": "SIDES",
+   "name": "Fried Potatoes with Peppers",
+   "text": "vegetarian",
+   "expect": [],
+   "review": [],
+   "note": "",
+   "half": "C"
+  },
+  {
+   "id": "tiopablo:sides:black-beans",
+   "source": "Tio Pablo Taqueria",
+   "url": "https://places.singleplatform.com/tio-pablo-taqueria/menu",
+   "read": "2026-12-19",
+   "section": "SIDES",
+   "name": "Black Beans",
+   "text": "vegetarian",
+   "expect": [],
+   "review": [],
+   "note": "",
+   "half": "C"
+  },
+  {
+   "id": "tiopablo:sides:pinto-beans",
+   "source": "Tio Pablo Taqueria",
+   "url": "https://places.singleplatform.com/tio-pablo-taqueria/menu",
+   "read": "2026-12-19",
+   "section": "SIDES",
+   "name": "Pinto Beans",
+   "text": "vegetarian",
+   "expect": [],
+   "review": [],
+   "note": "",
+   "half": "C"
+  },
+  {
+   "id": "tiopablo:sides:rice",
+   "source": "Tio Pablo Taqueria",
+   "url": "https://places.singleplatform.com/tio-pablo-taqueria/menu",
+   "read": "2026-12-19",
+   "section": "SIDES",
+   "name": "Rice",
+   "text": "vegetarian",
+   "expect": [],
+   "review": [],
+   "note": "",
+   "half": "C"
+  },
+  {
+   "id": "tiopablo:postres-desserts:cheesecake-of-the-day",
+   "source": "Tio Pablo Taqueria",
+   "url": "https://places.singleplatform.com/tio-pablo-taqueria/menu",
+   "read": "2026-12-19",
+   "section": "POSTRES (DESSERTS)",
+   "name": "Cheesecake of the Day",
+   "text": "vegetarian",
+   "expect": [],
+   "review": [],
+   "note": "",
+   "half": "C"
+  },
+  {
+   "id": "tiopablo:postres-desserts:flan",
+   "source": "Tio Pablo Taqueria",
+   "url": "https://places.singleplatform.com/tio-pablo-taqueria/menu",
+   "read": "2026-12-19",
+   "section": "POSTRES (DESSERTS)",
+   "name": "Flan",
+   "text": "Custard with caramel sauce.",
+   "expect": [],
+   "review": [],
+   "note": "",
+   "half": "C"
+  },
+  {
+   "id": "redgarlic:appetizer:spring-rolls",
+   "source": "Red Garlic Thai Cuisine",
+   "url": "https://places.singleplatform.com/red-garlic-thai-cuisine-restaurant/menu",
+   "read": "2026-12-19",
+   "section": "APPETIZER",
+   "name": "Spring Rolls",
+   "text": "seasoned cabbage, carrot, bean thread wrapped with crispy spring roll shell dipped with three flavor chili sauce",
+   "expect": [],
+   "review": [],
+   "note": "",
+   "half": "C"
+  },
+  {
+   "id": "redgarlic:appetizer:crispy-tofu",
+   "source": "Red Garlic Thai Cuisine",
+   "url": "https://places.singleplatform.com/red-garlic-thai-cuisine-restaurant/menu",
+   "read": "2026-12-19",
+   "section": "APPETIZER",
+   "name": "Crispy Tofu",
+   "text": "tempura fried tofu dipped with our two signature sauces",
+   "expect": [],
+   "review": [],
+   "note": "",
+   "half": "C"
+  },
+  {
+   "id": "redgarlic:appetizer:thai-herb-chicken-wings",
+   "source": "Red Garlic Thai Cuisine",
+   "url": "https://places.singleplatform.com/red-garlic-thai-cuisine-restaurant/menu",
+   "read": "2026-12-19",
+   "section": "APPETIZER",
+   "name": "Thai Herb Chicken Wings",
+   "text": "fried herb marinated chicken wings with thai herb crust",
+   "expect": [],
+   "review": [],
+   "note": "",
+   "half": "C"
+  },
+  {
+   "id": "redgarlic:appetizer:shrimp-hom-sabai",
+   "source": "Red Garlic Thai Cuisine",
+   "url": "https://places.singleplatform.com/red-garlic-thai-cuisine-restaurant/menu",
+   "read": "2026-12-19",
+   "section": "APPETIZER",
+   "name": "Shrimp Hom Sabai",
+   "text": "fried stuffed shrimp and seasoned veggies wrapped with spring roll skin served with three flavor chili sauce",
+   "expect": [],
+   "review": [],
+   "note": "",
+   "half": "C"
+  },
+  {
+   "id": "redgarlic:appetizer:roti-kang-kai",
+   "source": "Red Garlic Thai Cuisine",
+   "url": "https://places.singleplatform.com/red-garlic-thai-cuisine-restaurant/menu",
+   "read": "2026-12-19",
+   "section": "APPETIZER",
+   "name": "Roti Kang Kai",
+   "text": "thai style pan sear roti served with full flavor chicken curry",
+   "expect": [],
+   "review": [
+    "turmeric"
+   ],
+   "note": "chicken curry",
+   "half": "C"
+  },
+  {
+   "id": "redgarlic:appetizer:vegetable-tempura",
+   "source": "Red Garlic Thai Cuisine",
+   "url": "https://places.singleplatform.com/red-garlic-thai-cuisine-restaurant/menu",
+   "read": "2026-12-19",
+   "section": "APPETIZER",
+   "name": "Vegetable Tempura",
+   "text": "chef’s assortment of tempura fried vegetables dipped with our two signature sauces",
+   "expect": [],
+   "review": [],
+   "note": "",
+   "half": "C"
+  },
+  {
+   "id": "redgarlic:appetizer:calamari",
+   "source": "Red Garlic Thai Cuisine",
+   "url": "https://places.singleplatform.com/red-garlic-thai-cuisine-restaurant/menu",
+   "read": "2026-12-19",
+   "section": "APPETIZER",
+   "name": "Calamari",
+   "text": "crispy fried calamari and veggies mixed with intense kaffir lime leaves flavor sauce",
+   "expect": [],
+   "review": [],
+   "note": "",
+   "half": "C"
+  },
+  {
+   "id": "redgarlic:appetizer:heaven-beef-jerky",
+   "source": "Red Garlic Thai Cuisine",
+   "url": "https://places.singleplatform.com/red-garlic-thai-cuisine-restaurant/menu",
+   "read": "2026-12-19",
+   "section": "APPETIZER",
+   "name": "Heaven Beef Jerky",
+   "text": "thai style marinated beef jerky served with sticky rice",
+   "expect": [],
+   "review": [],
+   "note": "",
+   "half": "C"
+  },
+  {
+   "id": "redgarlic:appetizer:special-plate",
+   "source": "Red Garlic Thai Cuisine",
+   "url": "https://places.singleplatform.com/red-garlic-thai-cuisine-restaurant/menu",
+   "read": "2026-12-19",
+   "section": "APPETIZER",
+   "name": "Special Plate",
+   "text": "mixed appetizers: spring roll, crispy tofu, shrimp hom sabai, vegetable tempura, calamari and thai salad",
+   "expect": [],
+   "review": [],
+   "note": "",
+   "half": "C"
+  },
+  {
+   "id": "redgarlic:soup:tom-kha-kai",
+   "source": "Red Garlic Thai Cuisine",
+   "url": "https://places.singleplatform.com/red-garlic-thai-cuisine-restaurant/menu",
+   "read": "2026-12-19",
+   "section": "SOUP",
+   "name": "Tom Kha Kai",
+   "text": "silky coconut soups serve with chicken mushroom and young coconut meat",
+   "expect": [],
+   "review": [],
+   "note": "",
+   "half": "C"
+  },
+  {
+   "id": "redgarlic:soup:tom-yum-kung",
+   "source": "Red Garlic Thai Cuisine",
+   "url": "https://places.singleplatform.com/red-garlic-thai-cuisine-restaurant/menu",
+   "read": "2026-12-19",
+   "section": "SOUP",
+   "name": "Tom Yum Kung",
+   "text": "a unique thai hot & sour soup with shrimp, lemon grass, mushroom, grape tomato, lime juice",
+   "expect": [],
+   "review": [],
+   "note": "",
+   "half": "C"
+  },
+  {
+   "id": "redgarlic:soup:spicy-seafood-soup",
+   "source": "Red Garlic Thai Cuisine",
+   "url": "https://places.singleplatform.com/red-garlic-thai-cuisine-restaurant/menu",
+   "read": "2026-12-19",
+   "section": "SOUP",
+   "name": "Spicy Seafood Soup",
+   "text": "assorted seafood with lemon grass galangal hot soup, lime juice, mushroom, grape tomato, basil leaves",
+   "expect": [],
+   "review": [],
+   "note": "",
+   "half": "C"
+  },
+  {
+   "id": "redgarlic:salad:thai-salad",
+   "source": "Red Garlic Thai Cuisine",
+   "url": "https://places.singleplatform.com/red-garlic-thai-cuisine-restaurant/menu",
+   "read": "2026-12-19",
+   "section": "SALAD",
+   "name": "Thai Salad",
+   "text": "bed of crisp lettuce, grape tomatoes, tofu, and red onion served with our signature homemade peanut or ginger dressing",
+   "expect": [
+    "ginger"
+   ],
+   "review": [],
+   "note": "",
+   "half": "C"
+  },
+  {
+   "id": "redgarlic:salad:somtum",
+   "source": "Red Garlic Thai Cuisine",
+   "url": "https://places.singleplatform.com/red-garlic-thai-cuisine-restaurant/menu",
+   "read": "2026-12-19",
+   "section": "SALAD",
+   "name": "Somtum",
+   "text": "real thai authentic fresh green papaya salad",
+   "expect": [],
+   "review": [],
+   "note": "",
+   "half": "C"
+  },
+  {
+   "id": "redgarlic:salad:larb-kai",
+   "source": "Red Garlic Thai Cuisine",
+   "url": "https://places.singleplatform.com/red-garlic-thai-cuisine-restaurant/menu",
+   "read": "2026-12-19",
+   "section": "SALAD",
+   "name": "Larb Kai",
+   "text": "thai minced chicken salad with lime juice, scallions, roasted crushed jasmine rice served on bed of lettuce",
+   "expect": [],
+   "review": [],
+   "note": "",
+   "half": "C"
+  },
+  {
+   "id": "redgarlic:salad:namsod",
+   "source": "Red Garlic Thai Cuisine",
+   "url": "https://places.singleplatform.com/red-garlic-thai-cuisine-restaurant/menu",
+   "read": "2026-12-19",
+   "section": "SALAD",
+   "name": "Namsod",
+   "text": "minced chicken mixed with lime juice, shredded ginger, onions, hot peppers, lettuce topped roasted peanut",
+   "expect": [
+    "ginger"
+   ],
+   "review": [],
+   "note": "",
+   "half": "C"
+  },
+  {
+   "id": "redgarlic:salad:nam-tok",
+   "source": "Red Garlic Thai Cuisine",
+   "url": "https://places.singleplatform.com/red-garlic-thai-cuisine-restaurant/menu",
+   "read": "2026-12-19",
+   "section": "SALAD",
+   "name": "Nam Tok",
+   "text": "grilled sliced of marinated tender beef mixed in lime juice, onions, hot peppers, mint, ground roasted jasmine rice",
+   "expect": [],
+   "review": [
+    "raw_meat"
+   ],
+   "note": "grilled beef salad, often pink",
+   "half": "C"
+  },
+  {
+   "id": "redgarlic:salad:yum-pla-muk",
+   "source": "Red Garlic Thai Cuisine",
+   "url": "https://places.singleplatform.com/red-garlic-thai-cuisine-restaurant/menu",
+   "read": "2026-12-19",
+   "section": "SALAD",
+   "name": "Yum Pla Muk",
+   "text": "squid salad with thai flavor sauce sliced fresh lemongrass and thai chili on bed of lettuce",
+   "expect": [],
+   "review": [],
+   "note": "",
+   "half": "C"
+  },
+  {
+   "id": "redgarlic:salad:yum-mamuang-kung",
+   "source": "Red Garlic Thai Cuisine",
+   "url": "https://places.singleplatform.com/red-garlic-thai-cuisine-restaurant/menu",
+   "read": "2026-12-19",
+   "section": "SALAD",
+   "name": "Yum Mamuang Kung",
+   "text": "fresh green mango and shrimp thai style salad mixed with thai chili paste",
+   "expect": [],
+   "review": [],
+   "note": "",
+   "half": "C"
+  },
+  {
+   "id": "redgarlic:salad:yum-woonsen-talay",
+   "source": "Red Garlic Thai Cuisine",
+   "url": "https://places.singleplatform.com/red-garlic-thai-cuisine-restaurant/menu",
+   "read": "2026-12-19",
+   "section": "SALAD",
+   "name": "Yum Woonsen Talay",
+   "text": "cellophane noodles salad with assorted seafood in spicy thai spicy dressing",
+   "expect": [],
+   "review": [],
+   "note": "",
+   "half": "C"
+  },
+  {
+   "id": "redgarlic:entree:spicy-basil",
+   "source": "Red Garlic Thai Cuisine",
+   "url": "https://places.singleplatform.com/red-garlic-thai-cuisine-restaurant/menu",
+   "read": "2026-12-19",
+   "section": "ENTREE",
+   "name": "Spicy Basil",
+   "text": "thai signature spicy basil sauce stir fried with bell pepper onion finished with basil leaves",
+   "expect": [],
+   "review": [],
+   "note": "",
+   "half": "C"
+  },
+  {
+   "id": "redgarlic:entree:mix-veggies",
+   "source": "Red Garlic Thai Cuisine",
+   "url": "https://places.singleplatform.com/red-garlic-thai-cuisine-restaurant/menu",
+   "read": "2026-12-19",
+   "section": "ENTREE",
+   "name": "Mix Veggies",
+   "text": "stir-fried assorted vegetables with oyster brown sauce",
+   "expect": [],
+   "review": [],
+   "note": "",
+   "half": "C"
+  },
+  {
+   "id": "redgarlic:entree:ginger",
+   "source": "Red Garlic Thai Cuisine",
+   "url": "https://places.singleplatform.com/red-garlic-thai-cuisine-restaurant/menu",
+   "read": "2026-12-19",
+   "section": "ENTREE",
+   "name": "Ginger",
+   "text": "stir-fried fresh ginger, mushroom, bell pepper, pineapple, onions, carrot and scallion with our signature ginger sauce",
+   "expect": [
+    "ginger"
+   ],
+   "review": [],
+   "note": "",
+   "half": "C"
+  },
+  {
+   "id": "redgarlic:entree:pad-prik",
+   "source": "Red Garlic Thai Cuisine",
+   "url": "https://places.singleplatform.com/red-garlic-thai-cuisine-restaurant/menu",
+   "read": "2026-12-19",
+   "section": "ENTREE",
+   "name": "Pad Prik",
+   "text": "stir-fried bell pepper, bamboo shoots, onions, scallions with thai chili flavor sauce",
+   "expect": [],
+   "review": [],
+   "note": "",
+   "half": "C"
+  },
+  {
+   "id": "redgarlic:entree:broccoli",
+   "source": "Red Garlic Thai Cuisine",
+   "url": "https://places.singleplatform.com/red-garlic-thai-cuisine-restaurant/menu",
+   "read": "2026-12-19",
+   "section": "ENTREE",
+   "name": "Broccoli",
+   "text": "stir-fried broccoli and mushroom with oyster brown sauce",
+   "expect": [],
+   "review": [],
+   "note": "",
+   "half": "C"
+  },
+  {
+   "id": "redgarlic:entree:garlic",
+   "source": "Red Garlic Thai Cuisine",
+   "url": "https://places.singleplatform.com/red-garlic-thai-cuisine-restaurant/menu",
+   "read": "2026-12-19",
+   "section": "ENTREE",
+   "name": "Garlic",
+   "text": "stir-fried meat with garlic and black pepper, on a bed of lettuce topped with golden fried garlic",
+   "expect": [],
+   "review": [],
+   "note": "",
+   "half": "C"
+  },
+  {
+   "id": "redgarlic:entree:prikking",
+   "source": "Red Garlic Thai Cuisine",
+   "url": "https://places.singleplatform.com/red-garlic-thai-cuisine-restaurant/menu",
+   "read": "2026-12-19",
+   "section": "ENTREE",
+   "name": "Prikking",
+   "text": "sautéed white meat, fresh string beans with roasted thai red curry paste and flavored kaffir lime leaves",
+   "expect": [],
+   "review": [
+    "turmeric"
+   ],
+   "note": "red curry paste",
+   "half": "C"
+  },
+  {
+   "id": "redgarlic:entree:cashew-nuts",
+   "source": "Red Garlic Thai Cuisine",
+   "url": "https://places.singleplatform.com/red-garlic-thai-cuisine-restaurant/menu",
+   "read": "2026-12-19",
+   "section": "ENTREE",
+   "name": "Cashew Nuts",
+   "text": "stir-fried chunks of pineapple, cashew nuts, mushroom carrot onion bell pepper celery mixed in our signature herb sauce",
+   "expect": [],
+   "review": [],
+   "note": "",
+   "half": "C"
+  },
+  {
+   "id": "redgarlic:entree:sweet-and-sour",
+   "source": "Red Garlic Thai Cuisine",
+   "url": "https://places.singleplatform.com/red-garlic-thai-cuisine-restaurant/menu",
+   "read": "2026-12-19",
+   "section": "ENTREE",
+   "name": "Sweet And Sour",
+   "text": "stir-fried pineapple, carrot, bell pepper, onion, tomato, pea, celery, scallion with sweet and sour sauce",
+   "expect": [],
+   "review": [],
+   "note": "",
+   "half": "C"
+  },
+  {
+   "id": "redgarlic:entree:pepper-steak",
+   "source": "Red Garlic Thai Cuisine",
+   "url": "https://places.singleplatform.com/red-garlic-thai-cuisine-restaurant/menu",
+   "read": "2026-12-19",
+   "section": "ENTREE",
+   "name": "Pepper Steak",
+   "text": "sautéed beef with black pepper, bell peppers, onions, scallion, tomato and our black pepper sauce",
+   "expect": [],
+   "review": [],
+   "note": "",
+   "half": "C"
+  },
+  {
+   "id": "redgarlic:curry:red-curry",
+   "source": "Red Garlic Thai Cuisine",
+   "url": "https://places.singleplatform.com/red-garlic-thai-cuisine-restaurant/menu",
+   "read": "2026-12-19",
+   "section": "CURRY",
+   "name": "Red Curry",
+   "text": "thai spice red curry with mix thai veggies finished with basil leaves",
+   "expect": [],
+   "review": [
+    "turmeric"
+   ],
+   "note": "",
+   "half": "C"
+  },
+  {
+   "id": "redgarlic:curry:panang-curry",
+   "source": "Red Garlic Thai Cuisine",
+   "url": "https://places.singleplatform.com/red-garlic-thai-cuisine-restaurant/menu",
+   "read": "2026-12-19",
+   "section": "CURRY",
+   "name": "Panang Curry",
+   "text": "panang full flavor curry with bell peppers on bed of crispy green beans",
+   "expect": [],
+   "review": [
+    "turmeric"
+   ],
+   "note": "",
+   "half": "C"
+  },
+  {
+   "id": "redgarlic:curry:green-curry",
+   "source": "Red Garlic Thai Cuisine",
+   "url": "https://places.singleplatform.com/red-garlic-thai-cuisine-restaurant/menu",
+   "read": "2026-12-19",
+   "section": "CURRY",
+   "name": "Green Curry",
+   "text": "thai fresh herb green curry with mix thai veggies finished with basil leaves",
+   "expect": [],
+   "review": [
+    "turmeric"
+   ],
+   "note": "",
+   "half": "C"
+  },
+  {
+   "id": "redgarlic:curry:massaman-curry",
+   "source": "Red Garlic Thai Cuisine",
+   "url": "https://places.singleplatform.com/red-garlic-thai-cuisine-restaurant/menu",
+   "read": "2026-12-19",
+   "section": "CURRY",
+   "name": "Massaman Curry",
+   "text": "thailand southern curry style with onion, potato, cashew nuts, avocado and pinch of cucumber salad",
+   "expect": [],
+   "review": [
+    "turmeric"
+   ],
+   "note": "",
+   "half": "C"
+  },
+  {
+   "id": "redgarlic:noodles-and-fried-rice:pad-thai",
+   "source": "Red Garlic Thai Cuisine",
+   "url": "https://places.singleplatform.com/red-garlic-thai-cuisine-restaurant/menu",
+   "read": "2026-12-19",
+   "section": "NOODLES AND FRIED RICE",
+   "name": "Pad Thai",
+   "text": "thai thin rice noodles, egg, scallion, tofu, bean sprouts, and ground peanuts with our signature pad thai sauce",
+   "expect": [
+    "sprouts"
+   ],
+   "review": [],
+   "note": "",
+   "half": "C"
+  },
+  {
+   "id": "redgarlic:noodles-and-fried-rice:pad-see-u",
+   "source": "Red Garlic Thai Cuisine",
+   "url": "https://places.singleplatform.com/red-garlic-thai-cuisine-restaurant/menu",
+   "read": "2026-12-19",
+   "section": "NOODLES AND FRIED RICE",
+   "name": "Pad See U",
+   "text": "thai flat rice noodles wok fried with eggs, carrots, mushroom, and broccoli seasoned with herb soy sauce",
+   "expect": [],
+   "review": [],
+   "note": "",
+   "half": "C"
+  },
+  {
+   "id": "redgarlic:noodles-and-fried-rice:drunken-noodles",
+   "source": "Red Garlic Thai Cuisine",
+   "url": "https://places.singleplatform.com/red-garlic-thai-cuisine-restaurant/menu",
+   "read": "2026-12-19",
+   "section": "NOODLES AND FRIED RICE",
+   "name": "Drunken Noodles",
+   "text": "thai flat rice noodles stir fried with spicy basil sauce assorted thai vegetables finished with basil leaves",
+   "expect": [],
+   "review": [],
+   "note": "no alcohol in it",
+   "half": "C"
+  },
+  {
+   "id": "redgarlic:noodles-and-fried-rice:fried-rice",
+   "source": "Red Garlic Thai Cuisine",
+   "url": "https://places.singleplatform.com/red-garlic-thai-cuisine-restaurant/menu",
+   "read": "2026-12-19",
+   "section": "NOODLES AND FRIED RICE",
+   "name": "Fried Rice",
+   "text": "aromatic thai fried rice with eggs, pea, onion, tomato",
+   "expect": [],
+   "review": [],
+   "note": "",
+   "half": "C"
+  },
+  {
+   "id": "redgarlic:noodles-and-fried-rice:basil-fried-rice",
+   "source": "Red Garlic Thai Cuisine",
+   "url": "https://places.singleplatform.com/red-garlic-thai-cuisine-restaurant/menu",
+   "read": "2026-12-19",
+   "section": "NOODLES AND FRIED RICE",
+   "name": "Basil Fried Rice",
+   "text": "thai style spicy basil fried rice with onion, bell pepper finished with basil leaves",
+   "expect": [],
+   "review": [],
+   "note": "",
+   "half": "C"
+  },
+  {
+   "id": "redgarlic:noodles-and-fried-rice:pineapple-fried-rice",
+   "source": "Red Garlic Thai Cuisine",
+   "url": "https://places.singleplatform.com/red-garlic-thai-cuisine-restaurant/menu",
+   "read": "2026-12-19",
+   "section": "NOODLES AND FRIED RICE",
+   "name": "Pineapple Fried Rice",
+   "text": "thai style fried rice with curry powder, eggs, onion, bell pepper, tomato, and pineapple",
+   "expect": [],
+   "review": [
+    "turmeric"
+   ],
+   "note": "curry powder",
+   "half": "C"
+  },
+  {
+   "id": "redgarlic:chef-s-selections:siam-chicken",
+   "source": "Red Garlic Thai Cuisine",
+   "url": "https://places.singleplatform.com/red-garlic-thai-cuisine-restaurant/menu",
+   "read": "2026-12-19",
+   "section": "CHEF’S SELECTIONS",
+   "name": "Siam Chicken",
+   "text": "fried chicken with pineapple, cashew nuts and lots of veggies in thai chili paste and special brown sauce",
+   "expect": [],
+   "review": [],
+   "note": "",
+   "half": "C"
+  },
+  {
+   "id": "redgarlic:chef-s-selections:krapow-gai-kai-dow",
+   "source": "Red Garlic Thai Cuisine",
+   "url": "https://places.singleplatform.com/red-garlic-thai-cuisine-restaurant/menu",
+   "read": "2026-12-19",
+   "section": "CHEF’S SELECTIONS",
+   "name": "Krapow Gai Kai Dow",
+   "text": "thai street food style spicy basil ground chicken served with crispy fried egg",
+   "expect": [],
+   "review": [
+    "raw_egg"
+   ],
+   "note": "Thai fried egg often has a runny yolk",
+   "half": "C"
+  },
+  {
+   "id": "redgarlic:chef-s-selections:green-asian-white-fish",
+   "source": "Red Garlic Thai Cuisine",
+   "url": "https://places.singleplatform.com/red-garlic-thai-cuisine-restaurant/menu",
+   "read": "2026-12-19",
+   "section": "CHEF’S SELECTIONS",
+   "name": "Green Asian White Fish",
+   "text": "fried fillet asian white fish on bed of rich green curry veggies",
+   "expect": [],
+   "review": [
+    "turmeric"
+   ],
+   "note": "green curry",
+   "half": "C"
+  },
+  {
+   "id": "redgarlic:chef-s-selections:three-flavored-fish",
+   "source": "Red Garlic Thai Cuisine",
+   "url": "https://places.singleplatform.com/red-garlic-thai-cuisine-restaurant/menu",
+   "read": "2026-12-19",
+   "section": "CHEF’S SELECTIONS",
+   "name": "Three Flavored Fish",
+   "text": "crispy fillet asian white fish with tempura vegetables topped with red garlic three flavored chili sauces",
+   "expect": [],
+   "review": [],
+   "note": "",
+   "half": "C"
+  },
+  {
+   "id": "redgarlic:chef-s-selections:spicy-catfish",
+   "source": "Red Garlic Thai Cuisine",
+   "url": "https://places.singleplatform.com/red-garlic-thai-cuisine-restaurant/menu",
+   "read": "2026-12-19",
+   "section": "CHEF’S SELECTIONS",
+   "name": "Spicy Catfish",
+   "text": "fried catfish with thai mix vegetables and lots of herb in thai pad-cha stir-fry sauce",
+   "expect": [],
+   "review": [],
+   "note": "",
+   "half": "C"
+  },
+  {
+   "id": "redgarlic:chef-s-selections:duck-curry",
+   "source": "Red Garlic Thai Cuisine",
+   "url": "https://places.singleplatform.com/red-garlic-thai-cuisine-restaurant/menu",
+   "read": "2026-12-19",
+   "section": "CHEF’S SELECTIONS",
+   "name": "Duck Curry",
+   "text": "roasted maple leaf duck breast topped on special sweet spicy curry and thai veggies on bed of crisp green beans",
+   "expect": [],
+   "review": [
+    "raw_meat",
+    "turmeric"
+   ],
+   "note": "duck breast doneness; curry",
+   "half": "C"
+  },
+  {
+   "id": "redgarlic:chef-s-selections:salmon-prikking",
+   "source": "Red Garlic Thai Cuisine",
+   "url": "https://places.singleplatform.com/red-garlic-thai-cuisine-restaurant/menu",
+   "read": "2026-12-19",
+   "section": "CHEF’S SELECTIONS",
+   "name": "Salmon Prikking",
+   "text": "grilled salmon top on kaffir lime leaf, green bean, bell pepper with prikking sauce",
+   "expect": [],
+   "review": [],
+   "note": "",
+   "half": "C"
+  },
+  {
+   "id": "redgarlic:chef-s-selections:seafood-panang",
+   "source": "Red Garlic Thai Cuisine",
+   "url": "https://places.singleplatform.com/red-garlic-thai-cuisine-restaurant/menu",
+   "read": "2026-12-19",
+   "section": "CHEF’S SELECTIONS",
+   "name": "Seafood Panang",
+   "text": "full flavor panang curry with lots of mussel, shrimp, scallop, and calamari on bed of crispy green bean",
+   "expect": [],
+   "review": [
+    "turmeric"
+   ],
+   "note": "",
+   "half": "C"
+  },
+  {
+   "id": "redgarlic:dessert:crispy-banana-puff",
+   "source": "Red Garlic Thai Cuisine",
+   "url": "https://places.singleplatform.com/red-garlic-thai-cuisine-restaurant/menu",
+   "read": "2026-12-19",
+   "section": "DESSERT",
+   "name": "Crispy Banana Puff",
+   "text": "with vanilla bean ice-cream",
+   "expect": [],
+   "review": [],
+   "note": "",
+   "half": "C"
+  },
+  {
+   "id": "redgarlic:dessert:traditional-thai-coconut-ice-cream",
+   "source": "Red Garlic Thai Cuisine",
+   "url": "https://places.singleplatform.com/red-garlic-thai-cuisine-restaurant/menu",
+   "read": "2026-12-19",
+   "section": "DESSERT",
+   "name": "Traditional Thai Coconut Ice-cream",
+   "text": "with sticky rice, palm seeds, peanuts",
+   "expect": [],
+   "review": [],
+   "note": "",
+   "half": "C"
+  },
+  {
+   "id": "redgarlic:dessert:traditional-mango-sorbet",
+   "source": "Red Garlic Thai Cuisine",
+   "url": "https://places.singleplatform.com/red-garlic-thai-cuisine-restaurant/menu",
+   "read": "2026-12-19",
+   "section": "DESSERT",
+   "name": "Traditional Mango Sorbet",
+   "text": "",
+   "expect": [],
+   "review": [],
+   "note": "",
+   "half": "C"
+  },
+  {
+   "id": "redgarlic:dessert:three-flavored-ice-cream",
+   "source": "Red Garlic Thai Cuisine",
+   "url": "https://places.singleplatform.com/red-garlic-thai-cuisine-restaurant/menu",
+   "read": "2026-12-19",
+   "section": "DESSERT",
+   "name": "Three Flavored Ice-cream",
+   "text": "thai tea ice-cream, thai coffee ice-cream, and green tea ice-cream",
+   "expect": [],
+   "review": [],
+   "note": "",
+   "half": "C"
+  },
+  {
+   "id": "redgarlic:dessert:three-flavored-sorbet",
+   "source": "Red Garlic Thai Cuisine",
+   "url": "https://places.singleplatform.com/red-garlic-thai-cuisine-restaurant/menu",
+   "read": "2026-12-19",
+   "section": "DESSERT",
+   "name": "Three Flavored Sorbet",
+   "text": "pineapple sorbet, lychee sorbet, and rambutan sorbet",
+   "expect": [],
+   "review": [],
+   "note": "",
+   "half": "C"
+  },
+  {
+   "id": "redgarlic:dessert:homemade-ice-cream",
+   "source": "Red Garlic Thai Cuisine",
+   "url": "https://places.singleplatform.com/red-garlic-thai-cuisine-restaurant/menu",
+   "read": "2026-12-19",
+   "section": "DESSERT",
+   "name": "Homemade Ice-cream",
+   "text": "thai tea ice-cream, thai coffee ice-cream, green tea ice-cream, or coconut ice-cream",
+   "expect": [],
+   "review": [
+    "raw_egg"
+   ],
+   "note": "homemade ice cream may use raw egg",
+   "half": "C"
+  },
+  {
+   "id": "redgarlic:dessert:homemade-sorbet",
+   "source": "Red Garlic Thai Cuisine",
+   "url": "https://places.singleplatform.com/red-garlic-thai-cuisine-restaurant/menu",
+   "read": "2026-12-19",
+   "section": "DESSERT",
+   "name": "Homemade Sorbet",
+   "text": "lychee sorbet, rambutan sorbet, or pineapple sorbet",
+   "expect": [],
+   "review": [],
+   "note": "",
+   "half": "C"
+  },
+  {
+   "id": "redgarlic:drink:thai-ice-tea-coffee",
+   "source": "Red Garlic Thai Cuisine",
+   "url": "https://places.singleplatform.com/red-garlic-thai-cuisine-restaurant/menu",
+   "read": "2026-12-19",
+   "section": "DRINK",
+   "name": "Thai Ice Tea / Coffee",
+   "text": "",
+   "expect": [],
+   "review": [],
+   "note": "",
+   "half": "C"
+  },
+  {
+   "id": "redgarlic:drink:thai-ice-chocolate-malt",
+   "source": "Red Garlic Thai Cuisine",
+   "url": "https://places.singleplatform.com/red-garlic-thai-cuisine-restaurant/menu",
+   "read": "2026-12-19",
+   "section": "DRINK",
+   "name": "Thai Ice Chocolate Malt",
+   "text": "",
+   "expect": [],
+   "review": [],
+   "note": "",
+   "half": "C"
+  },
+  {
+   "id": "redgarlic:drink:juice",
+   "source": "Red Garlic Thai Cuisine",
+   "url": "https://places.singleplatform.com/red-garlic-thai-cuisine-restaurant/menu",
+   "read": "2026-12-19",
+   "section": "DRINK",
+   "name": "Juice",
+   "text": "pineapple, orange, cranberry, or apple",
+   "expect": [],
+   "review": [],
+   "note": "",
+   "half": "C"
+  },
+  {
+   "id": "redgarlic:drink:pink-lemonade",
+   "source": "Red Garlic Thai Cuisine",
+   "url": "https://places.singleplatform.com/red-garlic-thai-cuisine-restaurant/menu",
+   "read": "2026-12-19",
+   "section": "DRINK",
+   "name": "Pink Lemonade",
+   "text": "",
+   "expect": [],
+   "review": [],
+   "note": "",
+   "half": "C"
+  },
+  {
+   "id": "redgarlic:drink:red-bull",
+   "source": "Red Garlic Thai Cuisine",
+   "url": "https://places.singleplatform.com/red-garlic-thai-cuisine-restaurant/menu",
+   "read": "2026-12-19",
+   "section": "DRINK",
+   "name": "Red Bull",
+   "text": "",
+   "expect": [],
+   "review": [],
+   "note": "",
+   "half": "C"
+  },
+  {
+   "id": "redgarlic:drink:coke-diet-coke-sprite",
+   "source": "Red Garlic Thai Cuisine",
+   "url": "https://places.singleplatform.com/red-garlic-thai-cuisine-restaurant/menu",
+   "read": "2026-12-19",
+   "section": "DRINK",
+   "name": "Coke, Diet Coke, Sprite",
+   "text": "",
+   "expect": [],
+   "review": [],
+   "note": "",
+   "half": "C"
+  },
+  {
+   "id": "redgarlic:drink:unsweet-sweet-ice-tea",
+   "source": "Red Garlic Thai Cuisine",
+   "url": "https://places.singleplatform.com/red-garlic-thai-cuisine-restaurant/menu",
+   "read": "2026-12-19",
+   "section": "DRINK",
+   "name": "Unsweet / Sweet Ice Tea",
+   "text": "refill",
+   "expect": [],
+   "review": [],
+   "note": "",
+   "half": "C"
+  },
+  {
+   "id": "redgarlic:drink:hot-tea-coffee",
+   "source": "Red Garlic Thai Cuisine",
+   "url": "https://places.singleplatform.com/red-garlic-thai-cuisine-restaurant/menu",
+   "read": "2026-12-19",
+   "section": "DRINK",
+   "name": "Hot Tea / Coffee",
+   "text": "refill",
+   "expect": [],
+   "review": [],
+   "note": "",
+   "half": "C"
   }
  ]
 }

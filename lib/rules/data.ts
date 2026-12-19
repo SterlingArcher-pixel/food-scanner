@@ -49,7 +49,7 @@ const SJW_TERMS = ["st john's wort","st. john's wort","st johns wort","st. johns
 const ALCOHOL_TERMS = ["beer","wine","vodka","whiskey","whisky","bourbon","rum","gin","tequila","mezcal","brandy","cognac","liqueur","liquor","sake","champagne","prosecco","hard cider","hard seltzer","margarita","martini","mimosa","sangria","lager","pilsner","ipa","ale","stout","alc/vol","alcohol by volume","alcoholic",
   "negroni","mojito","daiquiri","mai tai","cosmopolitan","hot toddy","soju","vermouth","amaretto","absinthe","schnapps","aperol","campari","limoncello","michelada","shandy","radler","bellini","caipirinha","sherry","moscato","chardonnay","merlot","cabernet","pinot","riesling","zinfandel","malbec","sauvignon","shiraz","syrah","grappa","ouzo","pisco","cachaca","calvados","armagnac","paloma"];
 const ALCOHOL_NOT_AFTER = /(?:(?:^|[^a-z])(?:root|ginger|butter|non|virgin)[ -]?|(?:^|[^a-z])alla\s+|non[ -]?alcoholic\s+|alcohol[ -]free\s+|zero[ -]proof\s+|0\.5%\s+|(?:braised|cooked|simmered|steamed|poached|marinated|stewed|sauteed|deglazed) (?:in|with) (?:[a-z]+ )?)$/;
-const ALCOHOL_NOT_BEFORE = /^(?:'s(?![a-z])|[ -]?(?:vinegar|vanilla|sauce|batter|braised|glaze|reduction|cake|raisin|extract|flavor|flavour|cheese|pizza|flatbread|marinated|butter|chicken|bbq|barbecue|caramel|street))/;
+const ALCOHOL_NOT_BEFORE = /^(?:'s(?![a-z])|[ -]?(?:vinegar|vinaigrette|dressing|vanilla|sauce|batter|braised|glaze|reduction|cake|raisin|extract|flavor|flavour|cheese|pizza|flatbread|marinated|butter|chicken|bbq|barbecue|caramel|street))/;
 const LIMIT = "UCLA's kidney program lists this as a food to limit with tacrolimus. Centers differ, so ask your team how much is OK.";
 /* A medication flag says Avoid only when the drug's FDA label is behind it. A rule that rests on a hospital handout alone is a check,
    is marked handout, and shows as "Ask your team". */
@@ -70,7 +70,9 @@ export const RULES: Rule[] = [
    why:"Texas Children's transplant sheet lists it next to grapefruit as a fruit to avoid with {med}." + HANDOUT,
    swapNote:FRUIT_SWAP, ask:"Is there star fruit in this?", src:["tch"], ai:"star fruit (carambola)"},
   {id:"pomelo", kind:"drug", label:"Pomelo", action:"check", handout:true, meds:["tac"], terms:["pomelo","pummelo","shaddock","citrus maxima","citrus grandis","pomello","jabong"], why:LIMIT, ask:"Is there pomelo in this?", src:["ucla","fdaGf"], ai:"pomelo"},
-  {id:"clementine", kind:"drug", label:"Clementine, tangerine or mandarin orange", action:"check", handout:true, meds:CNI, terms:["clementine","tangerine","mandarin orange","mandarin juice","cuties","satsuma","mandarin segments","mandarine"],
+  {id:"clementine", kind:"drug", label:"Clementine, tangerine or mandarin orange", action:"check", handout:true, meds:CNI, terms:["clementine","tangerine","mandarin orange","mandarin juice","cuties","satsuma","mandarin segments","mandarine","mandarin"],
+   // Mandarin is also the language, a style of Chinese cooking and a common restaurant name, none of which is the fruit.
+   termNotBefore:{mandarin:/^[ -]?(?:chinese|oriental|style|cuisine|kitchen|restaurant|garden|house|palace|express|language|dynasty|wok|bistro|cafe|buffet|grill|chicken(?! salad)|beef|pork|duck|noodles?|pancakes?)/},
    why:"Texas Children's transplant sheet lists clementines, tangerines and Cuties with the oranges to avoid with {med}. UCLA's kidney program says to limit clementines with tacrolimus. Centers differ, so ask your team.",
    ask:"Is there clementine, tangerine or mandarin orange in this?", src:["tch","ucla"], ai:"clementine, tangerine or mandarin orange"},
   {id:"listed_juice", kind:"drug", label:"Juice on a transplant center's avoid list", action:"check", handout:true, meds:CNI, terms:["noni","black mulberry juice","black raspberry juice","wild grape juice"],
@@ -96,6 +98,8 @@ export const RULES: Rule[] = [
    src:["mycLabel"], ai:"an antacid with magnesium hydroxide or aluminum hydroxide"},
   /* Medication rules: alcohol and label-only grapefruit */
   {id:"alcohol_xr", kind:"drug", label:"Alcohol", action:"avoid", meds:["tacxr"], terms:ALCOHOL_TERMS, notAfter:ALCOHOL_NOT_AFTER, notBefore:ALCOHOL_NOT_BEFORE,
+   // On a sushi menu sake is salmon: sake nigiri, sake ikura don.
+   termNotBefore:{sake:/^[ -]?(?:\|\s*)?(?:[a-z]+ )?(?:ikura|don|nigiri|sashimi|maki|roll|toro|belly|kama|onigiri|salmon|skin)(?![a-z])/},
    why:"The FDA labels for Envarsus XR and Astagraf XL say to avoid alcoholic drinks. Alcohol may change how fast the drug is released.",
    ask:"Is this a drink, or is the alcohol cooked into the dish?", src:["envLabel","astLabel"], ai:"an alcoholic drink such as beer, wine, a cocktail or spirits"},
   {id:"grapefruit_label", sameAs:"grapefruit", kind:"drug", label:"Grapefruit", action:"avoid", meds:["evr"], unless:CNI, terms:GRAPEFRUIT_TERMS,
@@ -114,7 +118,9 @@ export const RULES: Rule[] = [
   {id:"herbal", kind:"drug", label:"Herbal product on a transplant center's avoid list", action:"check", handout:true, meds:CNI,
    terms:["black cohosh","red clover","licorice root","red yeast rice","green tea extract","chamomile","valerian","ginseng","echinacea","goldenseal",
           /* the same herbs as printed on supplement labels */
-          "actaea racemosa","cimicifuga","trifolium pratense","glycyrrhiza","monascus","camellia sinensis extract","camellia sinensis leaf extract","matricaria","chamaemelum","valeriana","panax","hydrastis","liquorice root","camomile","purple coneflower","golden seal","equinacea","monacolin"],
+          "actaea racemosa","cimicifuga","trifolium pratense","glycyrrhiza","monascus","camellia sinensis extract","camellia sinensis leaf extract","matricaria","chamaemelum","valeriana","panax","hydrastis","liquorice root","camomile","purple coneflower","golden seal","equinacea","monacolin",
+          /* the marker compounds a green tea extract is standardized to, printed when the label doesn't say "extract" */
+          "egcg","epigallocatechin"],
    why:"Texas Children's transplant sheet names this among the herbal products to avoid with {med}, because herbals can interact with the drug. It says to talk to your dietitian and pharmacist before taking any herbal or vitamin product.",
    ask:"Which herbs are in this?", src:["tch","nkf"], ai:"an herbal product such as ginseng, echinacea, goldenseal, valerian, chamomile, black cohosh, red clover, licorice root, red yeast rice or green tea extract"},
   /* The National Kidney Foundation's list names herbs and herbal teas the hospital sheets don't. It is not a drug label, so this shows as "Ask your team".
@@ -125,7 +131,9 @@ export const RULES: Rule[] = [
    ask:"Is there peppermint tea, dandelion or feverfew in this?", src:["nkf"], ai:"peppermint tea, dandelion root or dandelion tea, or feverfew"},
   /* Food-safety rules */
   {id:"deli_meat", kind:"food", label:"Deli meat, cold cuts or hot dogs", action:"check",
-   terms:["deli meat","deli turkey","deli ham","deli chicken","deli beef","deli roast beef","deli slice","deli sliced","lunch meat","luncheon meat","cold cut","salami","prosciutto","pepperoni","bologna","mortadella","capicola","soppressata","hot dog","frankfurter","pastrami","summer sausage","dry sausage","liverwurst","bresaola","capocollo","speck","serrano ham","jamon serrano","jamon iberico","saucisson","landjaeger","nduja","finocchiona","braunschweiger","head cheese","olive loaf","baloney","hotdog","teewurst","mettwurst","salumi","cured meat","fermented sausage","sopressata","lunchmeat"],
+   terms:["deli meat","deli turkey","deli ham","deli chicken","deli beef","deli roast beef","deli slice","deli sliced","lunch meat","luncheon meat","cold cut","salami","prosciutto","pepperoni","bologna","mortadella","capicola","soppressata","hot dog","frankfurter","pastrami","summer sausage","dry sausage","liverwurst","bresaola","capocollo","speck","serrano ham","jamon serrano","jamon iberico","saucisson","landjaeger","nduja","finocchiona","braunschweiger","head cheese","olive loaf","baloney","hotdog","teewurst","mettwurst","salumi","cured meat","fermented sausage","sopressata","lunchmeat","shaved turkey","shaved ham","shaved roast beef","shaved chicken","deli shaved","frank","wiener"],
+   // A frank is a hot dog; Frank's RedHot and a restaurant named for a Frank are not. A Wiener schnitzel is a veal cutlet.
+   termNotBefore:{frank:/^(?:'s(?![a-z])|[ -]?red ?hot)/, wiener:/^[ -]?(?:schnitzel|melange)/},
    why:"Deli meat, cold cuts, hot dogs and dry sausages are a riskier choice when they're eaten unheated.",
    safer:"The same meat heated to 165°F or until steaming hot.", ask:"Can you heat the meat until it's steaming?", src:["cdc","lis","usda","chp"], ai:"cold deli meat, cold cuts, cured sausage or hot dogs served unheated"},
   {id:"pate", kind:"food", label:"Pâté or meat spread", action:"check", terms:["pate","meat spread","liver spread","rillettes","liver mousse","chopped liver","terrine"], notAfter:/(?:vegetable|veggie|vegan|vegetarian|fruit|chocolate|mushroom|lentil|walnut)\s+$/,
@@ -135,6 +143,8 @@ export const RULES: Rule[] = [
    why:"Premade deli salads such as coleslaw and potato, tuna, chicken or egg salad are a riskier choice.",
    safer:"A deli salad made at home.", ask:"Can I swap this for a cooked side?", src:["cdc","lis","usda"], ai:"premade deli salad such as coleslaw or potato, tuna, chicken or egg salad"},
   {id:"sprouts", kind:"food", label:"Raw sprouts", action:"avoid", terms:["sprout","alfalfa"], notAfter:/brussels?\s*$/,
+   // Dried sprout powder or extract, and alfalfa leaf, are not raw sprouts. The engine sees 14 characters after a match, so these are word starts.
+   notBefore:/^[ -]?(?:sprouts?[ -]?)?(?:powd|pdr|extr|conc|leaf|leav)/,
    why:"Raw or lightly cooked sprouts are a riskier choice.",
    safer:"Sprouts cooked until steaming hot.", ask:"Can I get it without sprouts, or with them cooked through?", src:["cdc","lis","usda","nkf","penn"], ai:"raw or lightly cooked sprouts such as alfalfa or bean sprouts"},
   {id:"unpasteurized", kind:"food", label:"Unpasteurized milk, cheese or juice", action:"avoid", terms:["unpasteurized","unpasteurised","raw milk","raw cream","not pasteurized","non pasteurized","lait cru","leche cruda","raw goat milk","raw goat's milk","raw sheep milk","raw sheep's milk","raw cow milk","raw cow's milk","raw yogurt","raw kefir","raw butter","raw cheese","raw juice","raw cider","raw apple cider","latte crudo","rohmilch","leche bronca"],
@@ -153,7 +163,7 @@ export const RULES: Rule[] = [
    terms:["sashimi","ceviche","crudo","poke","nigiri","gravlax","tuna tartare","salmon tartare","raw oyster","oysters on the half shell","raw bar","raw fish","raw tuna","raw salmon","raw shellfish","raw clam","aguachile","tiradito","kinilaw","cebiche","seviche","poisson cru","lomi lomi","raw scallop","raw mussel","raw shrimp","raw prawn","raw crab","raw seafood","amaebi","gejang","clams on the half shell","oyster shooter","hamachi tartare","yellowtail tartare","scallop tartare","ahi tartare","fish tartare"],
    why:"Raw or undercooked fish and shellfish are a riskier choice.",
    safer:"Fish cooked to 145°F or until it flakes, shellfish cooked until the shells open, or canned fish.", ask:"Is there a fully cooked version?", src:["cdc","usda","nkf","chp","penn"], ai:"raw or undercooked fish or shellfish"},
-  {id:"smoked_fish", kind:"food", label:"Refrigerated smoked fish", action:"avoid", terms:["lox","smoked salmon","smoked trout","smoked whitefish","smoked mackerel","smoked fish","nova salmon","nova lox","nova style","kippered","smoked seafood","smoked sable","smoked sablefish","smoked sturgeon","smoked herring","smoked eel","smoked bluefish","smoked tuna","nova scotia salmon","kipper","salmon jerky","fish jerky"],
+  {id:"smoked_fish", kind:"food", label:"Refrigerated smoked fish", action:"avoid", terms:["lox","smoked salmon","smoked trout","smoked whitefish","smoked mackerel","smoked fish","nova salmon","nova lox","nova style","kippered","smoked seafood","smoked sable","smoked sablefish","smoked sturgeon","smoked herring","smoked eel","smoked bluefish","smoked tuna","nova scotia salmon","kipper","salmon jerky","fish jerky","smoked rainbow trout","smoked steelhead","smoked sockeye","smoked king salmon","smoked coho","smoked atlantic salmon","smoked arctic char","smoked cod","smoked haddock","smoked halibut","finnan haddie"],
    why:"Refrigerated smoked seafood is a riskier choice unless it's in a cooked dish.",
    safer:"Shelf-stable smoked fish in airtight packaging, or smoked fish cooked into a dish.", ask:"Is the smoked fish served cold, or cooked into the dish?", src:["cdc","lis","usda"], ai:"cold smoked fish such as lox or nova"},
   {id:"raw_meat", kind:"food", label:"Raw or undercooked meat", action:"avoid", terms:["steak tartare","beef tartare","carpaccio","raw beef","medium rare","rare steak","served rare","cooked rare","blue rare","kibbeh nayyeh","kibbe nayyeh","kibbeh nayeh","yukhoe","yukhwe","steak tartar","beef tartar","veal tartare","lamb tartare","venison tartare","bison tartare","rare roast beef","rare burger","rare hamburger","carne cruda","carne apache","gored gored","tere siga","mettbrotchen","hackepeter","cannibal sandwich","tiger meat","basashi","torisashi","yuk hoe","yook hoe"],
@@ -163,6 +173,8 @@ export const RULES: Rule[] = [
    why:"Raw dough or batter made with uncooked flour is a riskier choice.",
    safer:"Dough labeled edible or safe to eat raw, or dough baked following the package directions.", ask:"Is the dough heat-treated or baked?", src:["cdc","chp"], ai:"raw dough or batter made with uncooked flour"},
   {id:"melon", kind:"food", label:"Cut melon", action:"check", terms:["melon","cantaloupe","honeydew","watermelon","muskmelon","rockmelon","honey dew","casaba"],
+   // Bitter melon and winter melon are gourds cooked as vegetables.
+   notAfter:/(?:^|[^a-z])(?:bitter|winter|wax|fuzzy|hairy)[ -]?$/,
    why:"Cut melon is a riskier choice once it has sat out for more than 2 hours.",
    safer:"Melon that was just cut, or cut melon kept cold for 7 days or less.", ask:"When was the fruit cut, and has it been kept cold?", src:["cdc","lis"], ai:"pre-cut melon"},
   {id:"enoki", kind:"food", label:"Raw enoki mushrooms", action:"check", terms:["enoki","enokitake","golden needle mushroom"],
@@ -177,13 +189,18 @@ export const INFER: { re: RegExp; not?: RegExp; id: string; why: string }[] = [
   {re:/aioli|house[- ]?made mayo|homemade mayo/, id:"raw_egg", why:"House-made aioli and mayonnaise often start with raw egg yolk."},
   {re:/tiramisu|mousse|eggnog/, id:"raw_egg", why:"The classic recipe uses raw egg."},
   {re:/carbonara/, id:"raw_egg", why:"Carbonara sauce is made with egg that is only lightly cooked by the hot pasta."},
-  {re:/pisco sour|clover club|ramos fizz|ramos gin fizz|new york sour|porto flip|whiskey sour|whisky sour/, id:"raw_egg", why:"This drink is usually shaken with raw egg white, or made with a raw yolk."},
+  {re:/^(?=.*egg whites?)(?=.*(?:bitters?|syrup|soda|(^|[^a-z])sour|fizz|flip|shaken|cocktail|mocktail|0\.0|amaro|liqueur|vermouth|(^|[^a-z])gin([^a-z]|$)|(^|[^a-z])rum([^a-z]|$)|whiske?y|bourbon|vodka|tequila|mezcal|pisco|brandy|cognac))/, id:"raw_egg", why:"Egg white shaken into a drink is raw."},
+  {re:/^(?=.*quail eggs?)(?=.*(?:(^|[^a-z])uni([^a-z]|$)|sea urchin|sushi|nigiri|gunkan|shooter|ikura|tobiko|masago|tartare|yukhoe))/, not:/fried|cooked|boiled|deviled|pickled|scotch/, id:"raw_egg", why:"Quail egg on sushi or tartare is usually served raw."},
+  {re:/pisco sour|clover club|ramos fizz|ramos gin fizz|new york sour|porto flip|whiskey sour|whisky sour/, not:/frozen|slush/, id:"raw_egg", why:"This drink is usually shaken with raw egg white, or made with a raw yolk."},
   {re:/shakshuka|huevos rancheros|croque madame|loco moco|lyonnaise salad|salade lyonnaise|bibimbap/, id:"raw_egg", why:"Usually served with a runny egg."},
   {re:/ramen|tsukemen/, id:"raw_egg", why:"Usually topped with a soft-boiled egg."},
   {re:/sukiyaki|tamago kake/, id:"raw_egg", why:"Traditionally eaten with raw egg."},
   {re:/zabaglione|sabayon|semifreddo/, id:"raw_egg", why:"The classic recipe uses egg that is raw or only lightly cooked."},
   {re:/homemade ice cream|house[- ]?made ice cream/, id:"raw_egg", why:"Homemade ice cream is often made with raw egg."},
-  {re:/sushi|maki|spicy tuna|rainbow roll|chirashi|hand roll|omakase|kaisen ?don|tekka ?don|tuna roll|salmon roll|yellowtail roll|hamachi/, id:"raw_fish", why:"Usually made with raw fish."},
+  {re:/sushi|maki|spicy tuna|rainbow roll|chirashi|hand roll|omakase|kaisen ?don|tekka ?don|(?:tuna|salmon|yellowtail|toro|albacore)(?: [a-z]+)? roll|hamachi/, id:"raw_fish", why:"Usually made with raw fish."},
+  {re:/(^|[^a-z])uni([^a-z]|$)|sea urchin/, not:/pasta|butter|risotto|baked|grilled|cooked|roasted|linguine|spaghetti/, id:"raw_fish", why:"Sea urchin (uni) is usually served raw."},
+  {re:/hotate|scallop (?:crudo|sashimi|nigiri)/, not:/grilled|seared|fried|baked|butter|cooked|roasted/, id:"raw_fish", why:"Hotate is scallop, usually served raw as sashimi."},
+  {re:/littleneck|cherrystone|topneck/, not:/steamed|baked|fried|casino|oreganata|chowder|linguine|pasta|grilled|roasted|stuffed|broth|wine|garlic|cooked/, id:"raw_fish", why:"Littleneck and cherrystone clams are often served raw on the half shell."},
   {re:/seafood tower|shellfish tower|fruits de mer/, id:"raw_fish", why:"Usually built around raw oysters and clams."},
   {re:/tuna steak/, id:"raw_fish", why:"Tuna steaks are usually seared and left rare in the middle."},
   {re:/oyster/, not:/fried|grilled|rockefeller|baked|roasted|steamed|stew|chowder|po.?boy/, id:"raw_fish", why:"Oysters are usually served raw unless the menu says otherwise."},
@@ -194,14 +211,14 @@ export const INFER: { re: RegExp; not?: RegExp; id: string; why: string }[] = [
   {re:/beef tataki|wagyu tataki|chicken tataki|venison tataki|duck tataki/, id:"raw_meat", why:"Tataki is seared on the outside and left raw in the middle."},
   {re:/prime rib|roast beef|beef wellington|duck breast|magret|rack of lamb|lamb chop/, id:"raw_meat", why:"Often served rare or medium rare."},
   {re:/kitfo/, id:"raw_meat", why:"Kitfo is traditionally served raw or only warmed."},
-  {re:/club(?! soda)|italian sub|hoagie|charcuterie|antipasto|muffuletta|turkey sandwich|ham sandwich|ham and cheese|cubano|cuban sandwich|reuben|chef salad|ploughman|banh mi/, id:"deli_meat", why:"Usually built with cold deli meat."},
+  {re:/(?<!clover )club(?! soda)|italian sub|hoagie|charcuterie|antipasto|muffuletta|turkey sandwich|ham sandwich|ham and cheese|cubano|cuban sandwich|reuben|chef salad|ploughman|banh mi/, id:"deli_meat", why:"Usually built with cold deli meat."},
   {re:/banh mi/, id:"pate", why:"Traditionally spread with pâté."},
-  {re:/fruit (salad|cup|plate|bowl)|seasonal fruit|fruit platter|fruit tray|fruit skewer|fruit kabob/, id:"melon", why:"Fruit cups usually include cut melon."},
+  {re:/fruit (salad|cup|plate|bowl)|seasonal fruit|fruit platter|fruit tray|fruit skewer|fruit kabob/, not:/ \| .*(?:apple|banana|berr|grape|kiwi|mango|orange|peach|pear|papaya|cherr|citrus|plum|fig|pomegranate|guava|lychee|clementine|tangerine)/, id:"melon", why:"Fruit cups usually include cut melon."},
   {re:/fresh[- ]squeezed|freshly squeezed|fresh[- ]pressed|cold[- ]pressed|fresh juice|house[- ]?made juice|pressed juice|green juice|wheatgrass/, id:"unpasteurized", why:"Fresh-squeezed juice is usually unpasteurized."},
   {re:/paloma|greyhound|salty dog|sea breeze|hemingway special|hemingway daiquiri|papa doble|brown derby|cantarito/, id:"grapefruit", why:"This drink is made with grapefruit juice or grapefruit soda."},
   {re:/tequila sunrise|shirley temple|grenadine|mary pickford|monkey gland|jack rose|roy rogers|dirty shirley/, id:"pomegranate", why:"Grenadine is traditionally pomegranate syrup, though many brands no longer use any."},
   {re:/fesenjan|fesenjoon|muhammara|chiles? en nogada/, id:"pomegranate", why:"Traditionally made with pomegranate molasses or seeds."},
-  {re:/marmalade/, id:"seville", why:"Traditional marmalade is made from Seville oranges."},
+  {re:/marmalade/, not:/(?:jalapeno|pepper|chil[ei]|onion|bacon|tomato|fig|ginger|lemon|lime|grapefruit|cherry|apricot|strawberr|raspberr|blackberr|blood orange|yuzu|kumquat|quince|rhubarb|carrot|beet|shallot|garlic)[ -]marmalade/, id:"seville", why:"Traditional marmalade is made from Seville oranges."},
   {re:/cochinita pibil|pollo pibil|mojo criollo|mojo pork|mojo chicken|cuban mojo|lechon asado/, id:"seville", why:"The traditional marinade uses sour (Seville) orange juice."},
   {re:/ambrosia|chinese chicken salad|mandarin chicken salad/, not:/ambrosia apple/, id:"clementine", why:"Usually made with canned mandarin oranges."},
   {re:/pad thai|(^|[^a-z])pho([^a-z]|$)/, id:"sprouts", why:"Often served with raw bean sprouts."},

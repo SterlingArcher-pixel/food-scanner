@@ -35,6 +35,8 @@ export interface Rule {
   notAfter?: RegExp;
   /** Skip a match when the text just after it matches this. */
   notBefore?: RegExp;
+  /** Like notBefore, for one term only, keyed by the term as written in `terms`. */
+  termNotBefore?: Record<string, RegExp>;
   why: string;
   safer?: string;
   /** A caution about swapping this food for a similar one. Used where the sources name nothing that is OK in its place. */

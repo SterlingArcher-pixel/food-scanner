@@ -37,7 +37,10 @@ interface Hit {
 
 function findAll(text: string, rule: Rule): Hit[] {
   const hits: Hit[] = [];
-  for (const re of termRes(rule)) {
+  const res = termRes(rule);
+  for (let k = 0; k < res.length; k++) {
+    const re = res[k];
+    const own = rule.termNotBefore && rule.termNotBefore[rule.terms[k]];
     re.lastIndex = 0;
     let m: RegExpExecArray | null;
     while ((m = re.exec(text))) {
@@ -50,6 +53,7 @@ function findAll(text: string, rule: Rule): Hit[] {
       if (/^[ -]free(?![a-z])/.test(after)) continue;
       if (rule.notAfter && rule.notAfter.test(before)) continue;
       if (rule.notBefore && rule.notBefore.test(after)) continue;
+      if (own && own.test(after)) continue;
       hits.push({ i, len });
     }
   }
