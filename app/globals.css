@@ -153,6 +153,7 @@ html[data-setup] .mainview{display:none}
 .setup__body h1{font-size:27px;letter-spacing:-.02em}
 .setup__body h1:focus{outline:none}
 .setup__lead{font-size:17px}
+.setup__why{font-size:15px;margin-top:-6px}
 .setup .notice{margin-top:0;font-size:15px}
 .setup textarea{font-size:17px}
 .setup__steps{display:grid;gap:8px}

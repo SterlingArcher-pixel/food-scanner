@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import FlagCard from "@/components/FlagCard";
 import { ingredientsChecked, resultState } from "@/lib/result-state";
-import { MEDS } from "@/lib/rules/data";
+import { checkedFor } from "@/lib/profile-label";
 import type { ItemResult, Mode, Profile, Rule } from "@/lib/rules/types";
 
 const VERDICT = {
@@ -90,12 +90,7 @@ export default function Results({
   const drug = rules.filter((r) => r.kind === "drug").length;
   const food = rules.filter((r) => r.kind === "food").length;
   const team = rules.filter((r) => r.kind === "team").length;
-  const meds = MEDS.filter((m) => profile.meds.includes(m.id)).map((m) => m.name);
-  const basis =
-    (meds.length
-      ? `Checked for ${meds.join(", ")}: ${drug} medication and supplement rules, `
-      : "No medication selected, so medication rules are off. Checked against ") +
-    `${food} food-safety rules and ${team} ${team === 1 ? "item" : "items"} from your care team's list.`;
+  const basis = checkedFor(profile, { drug, food, team });
 
   return (
     <section className="results" aria-labelledby="h-results">

@@ -17,10 +17,8 @@ const BRANDS: Record<MedId, string> = {
   sir: "Rapamune",
   evr: "Zortress",
   myc: "CellCept",
-  oth: "The app still checks food-safety rules",
+  oth: "Steroids, methotrexate, biologics, chemo. You still get every food-safety check.",
 };
-
-const optionName = (id: MedId, name: string) => (id === "oth" ? "Mine isn't listed" : name);
 
 /** "A", "A and B", "A, B and C". */
 function listNames(names: string[]): string {
@@ -141,12 +139,13 @@ export default function Setup({
           Which of these do you take?
         </h1>
         <p className="setup__lead">Tick every one you take. The name is on your pill bottle or box.</p>
+        <p className="hint setup__why">Only these have medication rules in the app. Everyone gets the food-safety checks.</p>
         <div className="opts" role="group" aria-labelledby="setup-q">
           {MEDS.map((m) => (
             <label className="opt" key={m.id} htmlFor={"setup-" + m.id}>
               <input type="checkbox" id={"setup-" + m.id} checked={meds.includes(m.id)} onChange={(e) => toggle(m.id, e.target.checked)} />
               <span className="opt__text">
-                <span className="opt__name">{optionName(m.id, m.name)}</span>
+                <span className="opt__name">{m.name}</span>
                 <span className="opt__sub">{BRANDS[m.id]}</span>
               </span>
             </label>
@@ -218,7 +217,7 @@ export default function Setup({
         </h1>
         <div className="summary">
           <div className="summary__row">
-            <b>{chosen.length ? listNames(chosen) : meds.includes("oth") ? "Your medication isn't listed" : "No medication chosen"}</b>
+            <b>{chosen.length ? listNames(chosen) : meds.includes("oth") ? "Something else, or none of these" : "No medication chosen"}</b>
             <span className="hint">{chosen.length ? `${n("drug")} medication ${n("drug") === 1 ? "rule" : "rules"}` : "Medication rules are off"}</span>
           </div>
           <div className="summary__row">

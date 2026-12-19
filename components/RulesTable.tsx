@@ -53,7 +53,7 @@ export default function RulesTable({ profile }: { profile: Profile }) {
                     ? MEDS.filter((m) => r.meds!.includes(m.id))
                         .map((m) => m.name)
                         .join(", ")
-                    : "Everyone on an immunosuppressant";
+                    : "Everyone with a weakened immune system";
               return (
                 <tr key={r.id} className={active ? undefined : "off"}>
                   <td>{r.label}</td>

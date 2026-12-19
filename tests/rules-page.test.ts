@@ -13,3 +13,7 @@ test("the rules table names the three levels a printed ingredient can get", () =
   for (const level of [">Avoid<", ">Check<", ">Ask your team<"]) expect(html, level).toContain(level);
   expect(html).not.toContain("Methotrexate");
 });
+test("the food-safety rules are for anyone with a weakened immune system, on a medication or not", () => {
+  expect(html).toContain("Everyone with a weakened immune system");
+  expect(html).not.toContain("Everyone on an immunosuppressant");
+});

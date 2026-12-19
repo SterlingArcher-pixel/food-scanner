@@ -27,7 +27,7 @@ export const MEDS: { id: MedId; name: string; alias: string[] }[] = [
   {id:"sir", name:"Sirolimus",    alias:["sirolimus","rapamune","rapamycin"]},
   {id:"evr", name:"Everolimus",   alias:["everolimus","zortress"]},
   {id:"myc", name:"Mycophenolate mofetil", alias:["mycophenolate","cellcept"]},
-  {id:"oth", name:"Other immunosuppressant", alias:[]}
+  {id:"oth", name:"Something else, or none of these", alias:[]}
 ];
 const CNI: MedId[] = ["tac","cyc","sir"];
 /* The hospital sheets name no fruit that is OK in place of these, and one lists more citrus than this page flags.
