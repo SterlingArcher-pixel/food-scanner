@@ -15,12 +15,10 @@ export function profileChip(profile: Profile): string {
 }
 
 /** The line above the results: what this result was checked against. */
-export function checkedFor(profile: Profile, n: { drug: number; food: number; team: number }): string {
+export function checkedFor(profile: Profile, n: { names: number; dishes: number; sources: number; team: number }): string {
   const meds = listed(profile).map((m) => m.name);
-  return (
-    (meds.length
-      ? `Checked for ${meds.join(", ")}: ${n.drug} medication and supplement rules, `
-      : "No listed medication selected, so medication rules are off. Checked against ") +
-    `${n.food} food-safety rules and ${n.team} ${n.team === 1 ? "item" : "items"} from your care team's list.`
-  );
+  // What was looked for, and where it comes from. A count of rules undersells it: one rule can stand for dozens of foods.
+  const looked = `${n.names} food and ingredient names and ${n.dishes} dishes and drinks, from ${n.sources} sources.`;
+  const team = n.team ? ` Plus ${n.team} ${n.team === 1 ? "item" : "items"} from your care team's list.` : "";
+  return (meds.length ? `Checked for ${meds.join(", ")}: ` : "No listed medication selected, so medication rules are off. Checked ") + looked + team;
 }

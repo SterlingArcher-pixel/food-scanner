@@ -2,7 +2,15 @@
 
 import Link from "next/link";
 import RulesTable, { SourceList } from "@/components/RulesTable";
+import { MEDS, RULES } from "@/lib/rules/data";
+import { coverage } from "@/lib/rules/engine";
 import { useSavedProfile } from "@/lib/use-saved-profile";
+
+/** Everything the built-in rules look for, with every medication counted. One rule can stand for dozens of foods, so the rule count alone undersells it. */
+const TOTAL = coverage(
+  RULES,
+  MEDS.map((m) => m.id),
+);
 
 /** How the app decides, every rule and every source. Kept off the main screen so that screen stays short. */
 export default function RulesPage() {
@@ -54,10 +62,15 @@ export default function RulesPage() {
               <b>Check:</b> an FDA drug label or CDC says to take care, such as watching the amount or the timing.
             </li>
             <li>
-              <b>Ask your team:</b> a transplant center&apos;s handout lists it, and centers differ.
+              <b>Ask your team:</b> a transplant center&apos;s handout or the National Kidney Foundation&apos;s list names it, and centers
+              differ.
             </li>
           </ul>
         </div>
+        <p>
+          The {RULES.length} rules look for {TOTAL.names} food and ingredient names and {TOTAL.dishes} dishes and drinks, from {TOTAL.sources}{" "}
+          sources. A rule that is on for you is marked in the table.
+        </p>
         <RulesTable profile={profile} />
         <SourceList />
         <p className="limits">

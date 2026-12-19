@@ -17,9 +17,12 @@ const menu = (meds: MedId[], line: string) => {
 };
 
 test("grapefruit and St. John's wort cite each drug's FDA label beside the hospital sheets", () => {
-  expect(sources(["tac"], "Juice", "grapefruit juice")).toEqual(["Texas Children's transplant sheet", "UW Medicine transplant manual", "FDA label for tacrolimus"]);
-  expect(sources(["cyc"], "Juice", "grapefruit juice")).toEqual(["Texas Children's transplant sheet", "FDA label for cyclosporine"]);
-  expect(sources(["sir"], "Juice", "grapefruit juice")).toEqual(["Texas Children's transplant sheet", "FDA label for sirolimus"]);
+  // The label comes first, then FDA's own page on grapefruit, then the hospital and foundation pages.
+  const after = ["FDA on grapefruit and medicines", "Texas Children's transplant sheet"];
+  const rest = ["National Kidney Foundation", "UChicago Medicine"];
+  expect(sources(["tac"], "Juice", "grapefruit juice")).toEqual(["FDA label for tacrolimus", ...after, "UW Medicine transplant manual", ...rest]);
+  expect(sources(["cyc"], "Juice", "grapefruit juice")).toEqual(["FDA label for cyclosporine", ...after, ...rest]);
+  expect(sources(["sir"], "Juice", "grapefruit juice")).toEqual(["FDA label for sirolimus", ...after, ...rest]);
   expect(sources(["cyc"], "Capsules", "St. John's wort")).toContain("FDA label for cyclosporine");
 });
 test("Schisandra has its own flag, backed by the tacrolimus label", () => {
@@ -69,8 +72,8 @@ test("methotrexate, upadacitinib and TNF blockers are no longer offered, and no 
 });
 test("everolimus gets grapefruit from its label, without a second card beside tacrolimus", () => {
   expect(flags(["evr"], "Juice", "grapefruit juice").map(x => [x.rule.id, x.level])).toEqual([["grapefruit_label", "avoid"]]);
-  expect(sources(["evr"], "Juice", "grapefruit juice")).toEqual(["FDA label for everolimus"]);
-  expect(sources(["evr"], "Agua de toronja", "")).toEqual(["FDA label for everolimus"]);
+  expect(sources(["evr"], "Juice", "grapefruit juice")).toEqual(["FDA label for everolimus", "FDA on grapefruit and medicines"]);
+  expect(sources(["evr"], "Agua de toronja", "")).toEqual(["FDA label for everolimus", "FDA on grapefruit and medicines"]);
   expect(ids(["tac", "evr"], "Juice", "grapefruit juice")).toEqual(["grapefruit"]);
 });
 test("everolimus gets St. John's wort as a check", () => {

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { BarcodeIcon } from "@/components/Icons";
 import { MEDS } from "@/lib/rules/data";
-import { activeRules } from "@/lib/rules/engine";
+import { activeRules, coverage } from "@/lib/rules/engine";
 import type { MedId, Profile } from "@/lib/rules/types";
 
 export type SetupStep = "welcome" | "meds" | "team" | "done";
@@ -208,6 +208,10 @@ export default function Setup({
   } else {
     const rules = activeRules(answers);
     const n = (kind: string) => rules.filter((r) => r.kind === kind).length;
+    // What each part looks for. A count of rules undersells it: one rule can stand for dozens of foods.
+    const looksFor = (kind: string) => coverage(rules.filter((r) => r.kind === kind), meds);
+    const drug = looksFor("drug");
+    const food = looksFor("food");
     const chosen = MEDS.filter((m) => m.id !== "oth" && meds.includes(m.id)).map((m) => m.name);
     const foods = n("team");
     body = (
@@ -218,11 +222,13 @@ export default function Setup({
         <div className="summary">
           <div className="summary__row">
             <b>{chosen.length ? listNames(chosen) : meds.includes("oth") ? "Something else, or none of these" : "No medication chosen"}</b>
-            <span className="hint">{chosen.length ? `${n("drug")} medication ${n("drug") === 1 ? "rule" : "rules"}` : "Medication rules are off"}</span>
+            <span className="hint">
+              {chosen.length ? `Looks for ${drug.names} food, drink and supplement names, and ${drug.dishes} dishes and drinks` : "Medication rules are off"}
+            </span>
           </div>
           <div className="summary__row">
             <b>Food safety for a weakened immune system</b>
-            <span className="hint">{`${n("food")} rules from CDC guidance`}</span>
+            <span className="hint">{`Looks for ${food.names} food names and ${food.dishes} dishes, from CDC and USDA guidance`}</span>
           </div>
           {foods > 0 && (
             <div className="summary__row">

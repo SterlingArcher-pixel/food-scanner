@@ -140,6 +140,36 @@ function sourcesFor(rule: Rule, meds: MedId[]): Source[] {
   return ids.map((k) => SRC[k]);
 }
 
+/** How many dishes or drinks one typical-recipe line names: its alternatives at the top level. A group counts once, so this never overcounts. */
+function alternatives(pattern: string): number {
+  let depth = 0;
+  let n = 1;
+  for (let i = 0; i < pattern.length; i++) {
+    const c = pattern[i];
+    if (c === "\\") i++;
+    else if (c === "(" || c === "[") depth++;
+    else if (c === ")" || c === "]") depth--;
+    else if (c === "|" && depth === 0) n++;
+  }
+  return n;
+}
+
+/**
+ * What the rules that are on for this person look for: food and ingredient names, dishes and drinks known by their
+ * usual recipe, and the sources behind them. A care-team entry is the person's own, so it is counted apart and
+ * never as a name or a source.
+ */
+export function coverage(rules: Rule[], meds: MedId[]): { names: number; dishes: number; sources: number; team: number } {
+  const builtIn = rules.filter((r) => r.kind !== "team");
+  const foods = new Set(builtIn.map(concept));
+  return {
+    names: new Set(builtIn.flatMap((r) => r.terms.map(norm))).size,
+    dishes: INFER.filter((x) => foods.has(x.id)).reduce((n, x) => n + alternatives(x.re.source), 0),
+    sources: new Set(builtIn.flatMap((r) => sourcesFor(r, meds).map((s) => s.short))).size,
+    team: rules.length - builtIn.length,
+  };
+}
+
 export function parseMenu(t: string): Item[] {
   return String(t || "")
     .split(/\n+/)

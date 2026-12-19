@@ -55,8 +55,10 @@ test("the last screen sums up what will be checked, repeats the safety line and 
   const html = render("done", { meds: ["tac", "myc"], team: "Raw sprouts\nPomegranate\nSoft-serve ice cream" });
   expect(html).toMatch(/<h1[^>]*>You&#x27;re set up<\/h1>/);
   expect(html).toContain("Tacrolimus and Mycophenolate mofetil");
-  expect(html).toContain("15 medication rules");
-  expect(html).toContain("13 rules from CDC guidance");
+  // What each part looks for, not a count of rules.
+  expect(html).toMatch(/Looks for \d{2,3} food, drink and supplement names, and \d{2,3} dishes and drinks/);
+  expect(html).toMatch(/Looks for \d{3} food names and \d{2,3} dishes, from CDC and USDA guidance/);
+  expect(html).not.toMatch(/\d+ medication rules?/);
   expect(html).toContain("3 foods");
   expect(html).toMatch(/<a[^>]*href="\/rules"[^>]*>See every rule and where it comes from<\/a>/);
   expect(html).toContain("Not medical advice.");
@@ -77,7 +79,7 @@ test("the last screen is plain about it when no medication was chosen, and leave
   // Ticked next to a listed medication, it adds nothing to the summary: the listed one is named with its rules.
   const both = render("done", { meds: ["tac", "oth"], team: "" });
   expect(both).toMatch(/<b>Tacrolimus<\/b>/);
-  expect(both).toContain("14 medication rules");
+  expect(both).toContain("food, drink and supplement names");
   expect(both).not.toContain("Something else");
 });
 

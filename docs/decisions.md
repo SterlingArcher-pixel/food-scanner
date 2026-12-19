@@ -134,6 +134,33 @@ Written for the owner. The design is in `docs/superpowers/specs/`, the plan in `
 - **A gap this turned up, now closed.** Three foods have two rules each, because two medications have different sources (grapefruit, St. John's wort, potassium chloride). The recipe list and Claude named each food by one rule's id only, so for someone on everolimus alone a Paloma on a menu raised nothing. Each paired rule now says which food it shares, the vocabulary sent to Claude lists each food once, and a name, a guess or a sighting reaches whichever rule is on.
 - **Checked.** Tests cover the reader's reply clean-up, the evidence order, the list of what a photo can't show, the confirm steps and the screens. The flow was run at 320 and 375 pixels, light and dark, with stand-in answers from the photo route. Not checked: a real photo read by the app's model, because previews have photo reading off and the passcode is never typed here. The first real meal photo on a phone is that check.
 
+## More names, dishes and sources
+
+- **Why.** The line above a result said "14 medication and supplement rules, 13 food-safety rules". That counts the app in its own units and reads as thin, when one rule stands for dozens of foods. The line now says what was looked for and how many sources stand behind it, counted from the rules that are on for that person. The setup summary and the rules page say the same thing the same way. A care-team list is mentioned only when there is one.
+- **The bar for adding.** A name was added when a source read on 19 December 2026 names it, or when it is an unmistakable member of a category a source names (Stilton is a blue-veined cheese). A dish or drink was added when its standard recipe contains the food. Nothing was added to raise a count. Before: 33 rules, 220 names, 55 dishes and drinks, 15 sources. After: 35 rules, 428 names, 190 dishes and drinks, 23 sources. Dishes are counted as the alternatives each recipe line names, so a line such as "fruit salad, cup, plate or bowl" counts once.
+- **Sources added, and what each names.**
+  - USDA Food Safety and Inspection Service, *Food Safety: A Need-to-Know Guide for Those at Risk* (revised 2019, updated March 2025): raw or undercooked meat, poultry, fish and shellfish (sashimi, sushi, ceviche), refrigerated smoked fish, raw milk, foods with raw egg (homemade Caesar dressing, raw cookie dough, eggnog), raw sprouts, soft cheese from unpasteurized milk, unheated hot dogs and deli meats, refrigerated pâté, and store-prepared deli salads such as chicken and seafood.
+  - CDC, *Preventing Listeria infection*: people at higher risk should not eat enoki mushrooms raw. This is the one new food rule.
+  - FDA consumer update, *Grapefruit Juice and Some Drugs Don't Mix* (current as of July 2021): names cyclosporine, and says Seville oranges, pomelos and tangelos may act like grapefruit.
+  - National Kidney Foundation, *Diet After Kidney Transplant* (updated October 2024): grapefruit, pomegranate, Seville oranges, St. John's wort, echinacea, ginseng, feverfew, and the herbal teas green tea, chamomile, peppermint and dandelion; also sprouts, unpasteurized foods, raw eggs, raw meat and fish.
+  - UChicago Medicine (January 2020): pomegranate and grapefruit, including juice.
+  - UPMC Children's Hospital of Pittsburgh: steak tartar, rare roast beef, undercooked hamburger, raw oysters, Caesar salad, hollandaise, chocolate mousse, soft-cooked eggs, raw cookie dough and cake batter, soft cheeses, unpasteurized milk and cheese, luncheon meat.
+  - Penn Medicine (July 2018): raw clams, oysters, sushi and ceviche, raw or rare meat, raw eggs and foods with them, unpasteurized milk, cheese and cider, bean and alfalfa sprouts.
+  - NIH National Center for Complementary and Integrative Health, *St. John's Wort*: names cyclosporine, so it is cited for cyclosporine only.
+- **Read and not cited.** FDA's page for older adults and people with organ transplants, and FoodSafety.gov's page for weakened immune systems, name no specific foods. The drink recipes were checked against the International Bartenders Association's official list as summarized on Wikipedia; that is a recipe reference, not a health source, so it is not counted.
+- **Levels did not change.** Avoid still needs an FDA drug label or CDC behind it. The one new medication rule (feverfew, dandelion, peppermint tea, from the foundation's list) is marked as resting on a list, so it shows as "Ask your team". Enoki is a Check, because cooked enoki is CDC's safer choice.
+- **A card shows three sources.** With more sources per rule, a card names its first three and links to the rest. The drug's own FDA label is listed first, then other federal pages, then hospital and foundation pages.
+- **Left for the owner or a reviewer, not built.**
+  - Brewed green tea and matcha. The foundation lists green tea as a tea. The app flags only the extract, a choice made earlier on the hospital sheet's wording, and a test holds it.
+  - Tangelos, and pomelo for cyclosporine and sirolimus. FDA's page would support both. Seville orange and pomelo could also move from "Ask your team" to "Check" on the strength of that page.
+  - Vitamin C supplements, which the foundation lists.
+  - Soft cheeses CDC does not name: goat cheese, taleggio, reblochon and other washed-rind cheeses. Pasteurized feta and mozzarella are CDC's safer choices and are deliberately not flagged; a test holds that.
+  - Cheese sliced at a deli counter, salad bars and buffets, and unwashed produce. CDC or the foundation names them, but a label or a menu line rarely says so.
+  - Gravlax and fish roe, foie gras, bitter-orange liqueurs such as triple sec, salt substitutes, and antacid brand names. Each needs someone qualified to say which side of a line it falls on.
+  - Plain "raw chicken" or "raw pork" on a package. CDC's words, but a package of raw meat is meant to be cooked, so it would be a false alarm.
+- **Look-alikes found and guarded.** A sweep of about a hundred ordinary menu lines found and fixed: a possessive name ("Paloma's", "Sherry's"), "penne alla vodka", a burger ordered well done, and two words dropped as too risky ("mule" alone, "mead"). Guards were also added for Wiener schnitzel, a dessert coppa, mushroom pâté and vegetable terrine, smoked cheese, Cincinnati metts, horny goat weed, Ambrosia apples and masala chai.
+- **Checked.** 254 tests. Not checked by anyone qualified: every added name is a reading of a public page or a standard recipe, and no dietitian or pharmacist has reviewed the list.
+
 ## Deferred items
 
 Small things found in review or live testing and left for later.

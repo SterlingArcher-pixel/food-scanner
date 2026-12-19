@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import FlagCard from "@/components/FlagCard";
 import { ingredientsChecked, noListNote, resultState } from "@/lib/result-state";
 import { checkedFor } from "@/lib/profile-label";
+import { coverage } from "@/lib/rules/engine";
 import type { ItemResult, Mode, Profile, Rule } from "@/lib/rules/types";
 
 const VERDICT = {
@@ -90,10 +91,7 @@ export default function Results({
     if (state === "name_only" || state === "needs_ingredients") n.unchecked++;
     else n[r.verdict]++;
   });
-  const drug = rules.filter((r) => r.kind === "drug").length;
-  const food = rules.filter((r) => r.kind === "food").length;
-  const team = rules.filter((r) => r.kind === "team").length;
-  const basis = checkedFor(profile, { drug, food, team });
+  const basis = checkedFor(profile, coverage(rules, profile.meds));
 
   return (
     <section className="results" aria-labelledby="h-results">

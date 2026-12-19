@@ -20,18 +20,22 @@ test("'something else, or none' is not counted or named as a medication on the h
   expect(profileChip({ meds: ["tac", "myc", "oth"], team: "" })).toBe("2 medications");
 });
 
-test("the line above the results names the listed medications that were checked for", () => {
-  expect(checkedFor({ meds: ["tac", "myc"], team: "" }, { drug: 15, food: 13, team: 0 })).toBe(
-    "Checked for Tacrolimus, Mycophenolate mofetil: 15 medication and supplement rules, 13 food-safety rules and 0 items from your care team's list.",
+test("the line above the results says what was looked for and how many sources stand behind it, not a count of rules", () => {
+  expect(checkedFor({ meds: ["tac", "myc"], team: "" }, { names: 320, dishes: 150, sources: 16, team: 0 })).toBe(
+    "Checked for Tacrolimus, Mycophenolate mofetil: 320 food and ingredient names and 150 dishes and drinks, from 16 sources.",
   );
-  expect(checkedFor({ meds: ["tac", "oth"], team: "x" }, { drug: 14, food: 13, team: 1 })).toBe(
-    "Checked for Tacrolimus: 14 medication and supplement rules, 13 food-safety rules and 1 item from your care team's list.",
+  expect(checkedFor({ meds: ["tac", "oth"], team: "x" }, { names: 318, dishes: 150, sources: 15, team: 1 })).toBe(
+    "Checked for Tacrolimus: 318 food and ingredient names and 150 dishes and drinks, from 15 sources. Plus 1 item from your care team's list.",
   );
+  expect(checkedFor({ meds: ["tac"], team: "x, y" }, { names: 318, dishes: 150, sources: 15, team: 2 })).toContain("Plus 2 items from your care team's list.");
 });
 test("with no listed medication, the line says medication rules are off and never names 'something else' as a medication", () => {
   for (const meds of [[], ["oth"]] as const) {
-    expect(checkedFor({ meds: [...meds], team: "" }, { drug: 0, food: 13, team: 0 })).toBe(
-      "No listed medication selected, so medication rules are off. Checked against 13 food-safety rules and 0 items from your care team's list.",
+    expect(checkedFor({ meds: [...meds], team: "" }, { names: 210, dishes: 100, sources: 7, team: 0 })).toBe(
+      "No listed medication selected, so medication rules are off. Checked 210 food and ingredient names and 100 dishes and drinks, from 7 sources.",
     );
   }
+});
+test("a care-team list is never shown as zero items", () => {
+  expect(checkedFor({ meds: ["tac"], team: "" }, { names: 318, dishes: 150, sources: 15, team: 0 })).not.toContain("care team");
 });

@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { AskIcon, AvoidIcon, CheckIcon } from "@/components/Icons";
 import { EVIDENCE } from "@/lib/rules/data";
 import type { Flag } from "@/lib/rules/types";
@@ -10,6 +11,9 @@ const ICON = { avoid: <AvoidIcon />, check: <CheckIcon />, ask: <AskIcon /> } as
 /** How a card introduces the words it matched. A photo sighting says so, and an unsure one says it only could be. */
 const found = (f: Flag) =>
   f.evidence === "category" ? "Open Food Facts lists it under: " : f.evidence === "seen" ? "Seen: " : f.evidence === "unsure" ? "Could be: " : "Found: ";
+
+/** A card names its strongest sources. The rest are on the rules page, so a card stays short. */
+const SHOWN_SOURCES = 3;
 
 /** One flag: a round marker, the level in words, then what was found and why it matters. */
 export default function FlagCard({
@@ -63,7 +67,7 @@ export default function FlagCard({
         )}
         <p className="flag__src">
           Source:{" "}
-          {f.sources.map((s, i) => (
+          {f.sources.slice(0, SHOWN_SOURCES).map((s, i) => (
             <span key={s.short}>
               {i > 0 && ", "}
               {s.url ? (
@@ -75,6 +79,11 @@ export default function FlagCard({
               )}
             </span>
           ))}
+          {f.sources.length > SHOWN_SOURCES && (
+            <>
+              , and <Link href="/rules">{f.sources.length - SHOWN_SOURCES} more</Link>
+            </>
+          )}
         </p>
       </div>
     </div>

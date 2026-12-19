@@ -32,7 +32,7 @@ test("Avoid on a medication flag always rests on an FDA label, never on a hospit
     }
   }
   expect(RULES.filter(r => r.handout).map(r => r.id).sort()).toEqual(
-    ["clementine","ginger","herbal","listed_juice","pomegranate","pomelo","seville","starfruit","turmeric"]);
+    ["clementine","ginger","herbal","herbal_nkf","listed_juice","pomegranate","pomelo","seville","starfruit","turmeric"]);
 });
 test("a handout-only flag shows as a check and tells the reader to ask their team", () => {
   const r = run({name:"Juice", text:"pomegranate juice"});
@@ -66,7 +66,8 @@ test("menu guesses show as Ask", () => {
 test("supplements", () => {
   const r = run({name:"Sleep Tea", text:"Chamomile flowers, valerian root, St John\u2019s Wort."}, {meds:["sir"], team:""});
   expect(r.flags.map(f => f.rule.id)).toEqual(["sjw","herbal"]);
-  expect(r.flags[0].sources.map(s => s.short)).toEqual(["Texas Children's transplant sheet", "FDA label for sirolimus"]);
+  // The drug's own label is named first, because a card shows its first three sources.
+  expect(r.flags[0].sources.map(s => s.short)).toEqual(["FDA label for sirolimus", "Texas Children's transplant sheet", "National Kidney Foundation"]);
 });
 test("care-team terms and AI hints", () => {
   expect(run({name:"Ginger Kombucha", text:"Kombucha culture"}).flags.some(f => f.rule.id === "team:kombucha")).toBe(true);
