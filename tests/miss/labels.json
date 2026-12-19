@@ -1,0 +1,1427 @@
+{
+ "profile": "all listed medications",
+ "dropped": {
+  "fdc:2397829": "same text as fdc:2397759",
+  "dsld:215132": "same text as dsld:261407",
+  "dsld:270725": "same text as dsld:23205"
+ },
+ "items": [
+  {
+   "id": "fdc:403101",
+   "source": "USDA FoodData Central",
+   "url": "https://fdc.nal.usda.gov/food-details/403101/ingredients",
+   "read": "2026-12-19",
+   "query": "smoked salmon",
+   "brand": "WORLD MARKET",
+   "name": "SMOKED SALMON",
+   "text": "ALASKAN SALMON, SALT, PEPPER, BROWN SUGAR, NATURAL ALDER SMOKE.",
+   "expect": [
+    "smoked_fish"
+   ],
+   "review": [],
+   "note": "",
+   "half": "B"
+  },
+  {
+   "id": "fdc:2009104",
+   "source": "USDA FoodData Central",
+   "url": "https://fdc.nal.usda.gov/food-details/2009104/ingredients",
+   "read": "2026-12-19",
+   "query": "smoked salmon",
+   "brand": "AHOLD",
+   "name": "SMOKED SALMON",
+   "text": "SALMON: ATLANTIC SALMON (SALMON SALAR), SALT, DILL, SUGAR, PEPPER, NATURAL SMOKE, DILL SAUCE: WATER, VINEGAR, CORN SYRUP, YELLOW MUSTARD SEEDS, SUGAR, BROWN MUSTARD SEEDS, DILL, SPICES",
+   "expect": [
+    "smoked_fish"
+   ],
+   "review": [],
+   "note": "",
+   "half": "A"
+  },
+  {
+   "id": "fdc:2188020",
+   "source": "USDA FoodData Central",
+   "url": "https://fdc.nal.usda.gov/food-details/2188020/ingredients",
+   "read": "2026-12-19",
+   "query": "smoked salmon",
+   "brand": "TRANS-OCEAN",
+   "name": "SMOKED SALMON",
+   "text": "SOCKEYE SALMON, SALT, NATURAL GREEN TEA EXTRACT, NATURAL CELERY EXTRACT NISIN, AND NATURAL HARDWOOD SMOKE.",
+   "expect": [
+    "smoked_fish"
+   ],
+   "review": [
+    "herbal"
+   ],
+   "note": "green tea extract used as a preservative, likely trace",
+   "half": "B"
+  },
+  {
+   "id": "fdc:2009106",
+   "source": "USDA FoodData Central",
+   "url": "https://fdc.nal.usda.gov/food-details/2009106/ingredients",
+   "read": "2026-12-19",
+   "query": "smoked salmon",
+   "brand": "FOODHOLD",
+   "name": "SMOKED SALMON",
+   "text": "SOCKEYE SALMON (ONCORHYNCHUS NERKA), SALT, SUGAR, NATURAL SMOKE",
+   "expect": [
+    "smoked_fish"
+   ],
+   "review": [],
+   "note": "",
+   "half": "A"
+  },
+  {
+   "id": "fdc:1458346",
+   "source": "USDA FoodData Central",
+   "url": "https://fdc.nal.usda.gov/food-details/1458346/ingredients",
+   "read": "2026-12-19",
+   "query": "smoked trout",
+   "brand": "ACME",
+   "name": "SMOKED TROUT",
+   "text": "Trout, salt, sugar and natural hardwood smoke.",
+   "expect": [
+    "smoked_fish"
+   ],
+   "review": [],
+   "note": "",
+   "half": "B"
+  },
+  {
+   "id": "fdc:2018056",
+   "source": "USDA FoodData Central",
+   "url": "https://fdc.nal.usda.gov/food-details/2018056/ingredients",
+   "read": "2026-12-19",
+   "query": "smoked trout",
+   "brand": "COLE'S",
+   "name": "COLE'S TROUT, SMOKED RAINBOW TROUT",
+   "text": "RAINBOW TROUT, OLIVE OIL, SEA SALT.",
+   "expect": [],
+   "review": [
+    "smoked_fish"
+   ],
+   "note": "Cole's is tinned; CDC exempts canned or shelf-stable smoked fish",
+   "half": "A"
+  },
+  {
+   "id": "fdc:2470593",
+   "source": "USDA FoodData Central",
+   "url": "https://fdc.nal.usda.gov/food-details/2470593/ingredients",
+   "read": "2026-12-19",
+   "query": "smoked trout",
+   "brand": "WATERFRONT BISTRO",
+   "name": "SMOKED RAINBOW TROUT, SMOKED",
+   "text": "RAINBOW TROUT (ONCORHYNCHUS MYKISS), SALT, SMOKE FROM BEECHWOOD.",
+   "expect": [
+    "smoked_fish"
+   ],
+   "review": [],
+   "note": "",
+   "half": "A"
+  },
+  {
+   "id": "fdc:1458661",
+   "source": "USDA FoodData Central",
+   "url": "https://fdc.nal.usda.gov/food-details/1458661/ingredients",
+   "read": "2026-12-19",
+   "query": "smoked trout",
+   "brand": "ACME SMOKED FISH",
+   "name": "SMOKED TROUT MEAT",
+   "text": "Trout, salt, hardwood smoke",
+   "expect": [
+    "smoked_fish"
+   ],
+   "review": [],
+   "note": "",
+   "half": "B"
+  },
+  {
+   "id": "fdc:2628664",
+   "source": "USDA FoodData Central",
+   "url": "https://fdc.nal.usda.gov/food-details/2628664/ingredients",
+   "read": "2026-12-19",
+   "query": "salami",
+   "brand": "ANGEL'S SALUMI & TRUFFLES",
+   "name": "SALAMI",
+   "text": "VENSION, BERKSHIRE PORK MEAT, SEA SALT, NONFAT DRY MILK, SUGAR IN THE RAW, RED WINE, SPICES, DEXTROSE, FRESH GARLIC, BLACK PEPPERCORN, SODIUM ERYTHORBATE, LACTIC ACID, LIVE STARTER CULTURE.",
+   "expect": [
+    "deli_meat"
+   ],
+   "review": [
+    "alcohol_xr"
+   ],
+   "note": "wine as a food ingredient",
+   "half": "A"
+  },
+  {
+   "id": "fdc:2430676",
+   "source": "USDA FoodData Central",
+   "url": "https://fdc.nal.usda.gov/food-details/2430676/ingredients",
+   "read": "2026-12-19",
+   "query": "salami",
+   "brand": "OLLI",
+   "name": "SALAMI SNACKS, MILD SALAMI",
+   "text": "PORK, SEA SALT, CONTAINS LESS THAN 2% OF THE FOLLOWING: TURBINADO SUGAR, NATURAL FLAVORING, WINE, GARLIC, LACTIC ACID STARTER CULTURE.",
+   "expect": [
+    "deli_meat"
+   ],
+   "review": [
+    "alcohol_xr"
+   ],
+   "note": "wine as a food ingredient",
+   "half": "A"
+  },
+  {
+   "id": "fdc:2395110",
+   "source": "USDA FoodData Central",
+   "url": "https://fdc.nal.usda.gov/food-details/2395110/ingredients",
+   "read": "2026-12-19",
+   "query": "salami",
+   "brand": "CRACKER TOP",
+   "name": "CHEDDAR & SALAMI PASTEURIZED PROCESS CHEESE WITH SALAMI, CHEDDAR & SALAMI",
+   "text": "CULTURED PASTEURIZED MILK, WATER, SALAMI (BEEF, SALT, DEXTROSE, LACTIC ACID STARTER CULTURE, SPICES, NATURAL FLAVORINGS, GARLIC POWDER, SODIUM ASCORBATE, SODIUM NITRITE), SALT, SODIUM PHOSPHATE, SORBIC ACID (PRESERVATIVE), GARLIC POWDER, COLOR (PAPRIKA AND TURMERIC EXTRACT), ENZYMES.",
+   "expect": [
+    "turmeric"
+   ],
+   "review": [
+    "deli_meat"
+   ],
+   "note": "salami inside a process cheese spread; turmeric is a colorant",
+   "half": "B"
+  },
+  {
+   "id": "fdc:1854823",
+   "source": "USDA FoodData Central",
+   "url": "https://fdc.nal.usda.gov/food-details/1854823/ingredients",
+   "read": "2026-12-19",
+   "query": "salami",
+   "brand": "THE SALAMI STORE",
+   "name": "THE SALAMI STORE, UNCURED TURKEY SALAMI",
+   "text": "TURKEY (DARK MEAT), NON FAT DRY MILK, SEA SALT, WINE, CONTAINS LESS THAN 2% OF THE FOLLOWING: CANE SUGAR, SPICES, NATURAL FLAVORING, GARLIC, LACTIC ACID STARTER CULTURE.",
+   "expect": [
+    "deli_meat"
+   ],
+   "review": [
+    "alcohol_xr"
+   ],
+   "note": "wine as a food ingredient",
+   "half": "B"
+  },
+  {
+   "id": "fdc:2072986",
+   "source": "USDA FoodData Central",
+   "url": "https://fdc.nal.usda.gov/food-details/2072986/ingredients",
+   "read": "2026-12-19",
+   "query": "deli turkey",
+   "brand": "HERITAGE FARM",
+   "name": "DELI SHAVED TURKEY",
+   "text": "TURKEY, MECHANICALLY SEPARATED TURKEY, WATER, SALT, LESS THAN 2% OF: ISOLATED SOY PROTEIN, FLAVORING, DEXTROSE, HYDROLYZED SOY PROTEIN, SODIUM ERYTHORBATE, SODIUM PHOSPHATE, SODIUM NITRITE.",
+   "expect": [
+    "deli_meat"
+   ],
+   "review": [],
+   "note": "",
+   "half": "A"
+  },
+  {
+   "id": "fdc:1958904",
+   "source": "USDA FoodData Central",
+   "url": "https://fdc.nal.usda.gov/food-details/1958904/ingredients",
+   "read": "2026-12-19",
+   "query": "deli turkey",
+   "brand": "HORMEL",
+   "name": "SMOKED DELI TURKEY",
+   "text": "TURKEY BREAST MEAT, WATER, SALT, POTATO STARCH, TURBINADO SUGAR, RICE STARCH, CARRAGEENAN (FROM SEAWEED), BAKING SODA, CULTURED CELERY POWDER, CHERRY POWDER.",
+   "expect": [
+    "deli_meat"
+   ],
+   "review": [],
+   "note": "",
+   "half": "A"
+  },
+  {
+   "id": "fdc:2397759",
+   "source": "USDA FoodData Central",
+   "url": "https://fdc.nal.usda.gov/food-details/2397759/ingredients",
+   "read": "2026-12-19",
+   "query": "deli turkey",
+   "brand": "WORTHINGTON",
+   "name": "TURKEY MEATLESS DELI ROLL, TURKEY",
+   "text": "TEXTURED PLANT PROTEIN (NON-GMO SOY PROTEIN ISOLATE, CORN STARCH, WHEAT GLUTEN, WATER FOR HYDRATION), WATER, VEGETABLE OIL (SOY AND/OR CORN), EGG WHITE, WHEAT FLOUR, WHEAT GLUTEN, NON-GMO SOY PROTEIN ISOLATE, HYDROLYZED PLANT PROTEIN, CONTAINS 2% OR LESS OF BROWN SUGAR, SALT, NATURAL FLAVORS FROM PLANT SOURCES, DEXTROSE, ONION POWDER, CELERY EXTRACT, SPICES, SMOKE FLAVOR.",
+   "expect": [],
+   "review": [
+    "deli_meat"
+   ],
+   "note": "meatless deli roll",
+   "half": "A"
+  },
+  {
+   "id": "fdc:2008443",
+   "source": "USDA FoodData Central",
+   "url": "https://fdc.nal.usda.gov/food-details/2008443/ingredients",
+   "read": "2026-12-19",
+   "query": "beef franks",
+   "brand": "FOOD LION",
+   "name": "BEEF FRANKS",
+   "text": "BEEF, WATER, CORN SYRUP, SALT, CONTAINS 2% OR LESS MODIFIED FOOD STARCH, FLAVORINGS, SODIUM LACTATE, DEXTROSE, SODIUM PHOSPHATES, SODIUM DIACETATE, SODIUM ERYTHORBATE, PAPRIKA, SODIUM NITRATE.",
+   "expect": [
+    "deli_meat"
+   ],
+   "review": [],
+   "note": "",
+   "half": "B"
+  },
+  {
+   "id": "fdc:2291070",
+   "source": "USDA FoodData Central",
+   "url": "https://fdc.nal.usda.gov/food-details/2291070/ingredients",
+   "read": "2026-12-19",
+   "query": "beef franks",
+   "brand": "AHOLD",
+   "name": "BEEF FRANKS",
+   "text": "BEEF, WATER, SALT, FLAVORING, SODIUM PHOSPHATE, PAPRIKA, SPICES, SODIUM ERYTHORBATE, SODIUM NITRITE",
+   "expect": [
+    "deli_meat"
+   ],
+   "review": [],
+   "note": "",
+   "half": "B"
+  },
+  {
+   "id": "fdc:1912735",
+   "source": "USDA FoodData Central",
+   "url": "https://fdc.nal.usda.gov/food-details/1912735/ingredients",
+   "read": "2026-12-19",
+   "query": "beef franks",
+   "brand": "GIANT EAGLE",
+   "name": "BEEF FRANKS",
+   "text": "BEEF, WATER, SALT, FLAVORINGS, SODIUM PHOSPHATE, PAPRIKA, SPICES, SODIUM ERYTHORBATE, SODIUM NITRITE.",
+   "expect": [
+    "deli_meat"
+   ],
+   "review": [],
+   "note": "",
+   "half": "A"
+  },
+  {
+   "id": "fdc:2059017",
+   "source": "USDA FoodData Central",
+   "url": "https://fdc.nal.usda.gov/food-details/2059017/ingredients",
+   "read": "2026-12-19",
+   "query": "beef franks",
+   "brand": "DIETZ & WATSON",
+   "name": "BEEF FRANKS",
+   "text": "ORGANIC BEEF, WATER, CONTAINS LESS THAN 2% OF SEA SALT, ORGANIC SUGAR, CELERY POWDER, ORGANIC DEXTROSE, ORGANIC PAPRIKA, ORGANIC MUSTARD POWDER, ORGANIC GARLIC PUREE, ORGANIC ONION POWDER, ORGANIC GARLIC POWDER, SPICE EXTRACTIVES, EXTRACTIVES OF PAPRIKA.",
+   "expect": [
+    "deli_meat"
+   ],
+   "review": [],
+   "note": "",
+   "half": "A"
+  },
+  {
+   "id": "fdc:2023782",
+   "source": "USDA FoodData Central",
+   "url": "https://fdc.nal.usda.gov/food-details/2023782/ingredients",
+   "read": "2026-12-19",
+   "query": "liver pate",
+   "brand": "SELLS",
+   "name": "LIVER PATE",
+   "text": "PORK LIVERS, WATER, PORK, PORK FAT, SEASONING (WHEAT* GERM, SALT, TORULA YEAST, DEHYDRATED ONION, SPICES).",
+   "expect": [
+    "pate"
+   ],
+   "review": [],
+   "note": "",
+   "half": "A"
+  },
+  {
+   "id": "fdc:2040390",
+   "source": "USDA FoodData Central",
+   "url": "https://fdc.nal.usda.gov/food-details/2040390/ingredients",
+   "read": "2026-12-19",
+   "query": "liver pate",
+   "brand": "SELLS",
+   "name": "SELLS, LIVER PATE",
+   "text": "PORK LIVERS, WATER, PORK FAT, SEASONING (WHEAT* GERM, SALT, TORULA YEAST, DEHYDRATED ONION, SPICES).",
+   "expect": [
+    "pate"
+   ],
+   "review": [],
+   "note": "",
+   "half": "A"
+  },
+  {
+   "id": "fdc:2389124",
+   "source": "USDA FoodData Central",
+   "url": "https://fdc.nal.usda.gov/food-details/2389124/ingredients",
+   "read": "2026-12-19",
+   "query": "liver pate",
+   "brand": "RANDA",
+   "name": "COD LIVER PATE, COD LIVER",
+   "text": "ATLANTIC COD LIVER (GADUS MORHUA MORHUA ),SOY PROTEIN, SALT.",
+   "expect": [],
+   "review": [
+    "pate"
+   ],
+   "note": "canned cod liver; CDC exempts canned or shelf-stable pate",
+   "half": "B"
+  },
+  {
+   "id": "fdc:2167109",
+   "source": "USDA FoodData Central",
+   "url": "https://fdc.nal.usda.gov/food-details/2167109/ingredients",
+   "read": "2026-12-19",
+   "query": "liver pate",
+   "brand": "SCHALLER & WEBER",
+   "name": "CHICKEN LIVER PATE, CHICKEN",
+   "text": "CHICKEN LIVER, CHICKEN FAT, SEA SALT, ARMAGNAC, CANE SUGAR, NATURAL FLAVORS, CELERY POWDER, CHERRY POWDER, SPICES.",
+   "expect": [
+    "pate"
+   ],
+   "review": [
+    "alcohol_xr"
+   ],
+   "note": "Armagnac as a food ingredient",
+   "half": "A"
+  },
+  {
+   "id": "fdc:1983534",
+   "source": "USDA FoodData Central",
+   "url": "https://fdc.nal.usda.gov/food-details/1983534/ingredients",
+   "read": "2026-12-19",
+   "query": "brie",
+   "brand": "MURRAY'S",
+   "name": "BRIE",
+   "text": "PASTEURIZED MILK, SALT, LACTIC FERMENTS, RIPENING CULTURES, ENZYMES.",
+   "expect": [
+    "soft_cheese"
+   ],
+   "review": [],
+   "note": "",
+   "half": "B"
+  },
+  {
+   "id": "fdc:2678251",
+   "source": "USDA FoodData Central",
+   "url": "https://fdc.nal.usda.gov/food-details/2678251/ingredients",
+   "read": "2026-12-19",
+   "query": "brie",
+   "brand": "GOOD & GATHER",
+   "name": "BRIE CHEESE & TOPPING, BRIE",
+   "text": "BRIE CHEESE (PASTEURIZED MILK, CREAM, CHEESE CULTURES, SALT, ENZYMES), TOPPING (HONEY, DRIED CRANBERRIES, ALMONDS, CRANBERRY JUICE, BROWN SUGAR, CINNAMON POWDER).",
+   "expect": [
+    "soft_cheese"
+   ],
+   "review": [],
+   "note": "",
+   "half": "B"
+  },
+  {
+   "id": "fdc:2552643",
+   "source": "USDA FoodData Central",
+   "url": "https://fdc.nal.usda.gov/food-details/2552643/ingredients",
+   "read": "2026-12-19",
+   "query": "brie",
+   "brand": "KASEREI CHAMPIGNON",
+   "name": "BRIE SOFT RIPENED CHEESE, BRIE",
+   "text": "PASTEURIZED MILK, SALT. MICROBIAL RENNET, BACTERIAL CULTURES, RIPENING CULTURES.",
+   "expect": [
+    "soft_cheese"
+   ],
+   "review": [],
+   "note": "",
+   "half": "B"
+  },
+  {
+   "id": "fdc:1883038",
+   "source": "USDA FoodData Central",
+   "url": "https://fdc.nal.usda.gov/food-details/1883038/ingredients",
+   "read": "2026-12-19",
+   "query": "brie",
+   "brand": "METROPOLITAIN",
+   "name": "BRIE SOFT-RIPENED CHEESE, BRIE",
+   "text": "PASTEURIZED COW'S MILK, CREAM, SALT, ENZYMES, CALCIUM CHLORIDE",
+   "expect": [
+    "soft_cheese"
+   ],
+   "review": [],
+   "note": "",
+   "half": "B"
+  },
+  {
+   "id": "fdc:2440611",
+   "source": "USDA FoodData Central",
+   "url": "https://fdc.nal.usda.gov/food-details/2440611/ingredients",
+   "read": "2026-12-19",
+   "query": "blue cheese",
+   "brand": "ROGUE CREAMERY",
+   "name": "BLUE CHEESE",
+   "text": "PASTEURIZED COW MILK, SALT, ENZYMES, CHEESE CULTURES, PENICILLIUM ROQUEFORTI.",
+   "expect": [
+    "soft_cheese"
+   ],
+   "review": [],
+   "note": "",
+   "half": "A"
+  },
+  {
+   "id": "fdc:2019688",
+   "source": "USDA FoodData Central",
+   "url": "https://fdc.nal.usda.gov/food-details/2019688/ingredients",
+   "read": "2026-12-19",
+   "query": "blue cheese",
+   "brand": "BLACK BEAR OF THE BLACK FOREST",
+   "name": "BLUE CHEESE",
+   "text": "PASTEURIZED MILK, CHEESE CULTURES, SALT, ENZYMES, CALCIUM CHLORIDE, MOLD, NATAMYCIN.",
+   "expect": [
+    "soft_cheese"
+   ],
+   "review": [],
+   "note": "",
+   "half": "A"
+  },
+  {
+   "id": "fdc:1851146",
+   "source": "USDA FoodData Central",
+   "url": "https://fdc.nal.usda.gov/food-details/1851146/ingredients",
+   "read": "2026-12-19",
+   "query": "blue cheese",
+   "brand": "STATESBORO",
+   "name": "BLUE CHEESE",
+   "text": "WHOLE MILK, SALT, CHEESE CULTURE, RENNET, SELECT PENICILLIUM ROQUEFORTII.",
+   "expect": [
+    "soft_cheese"
+   ],
+   "review": [
+    "unpasteurized"
+   ],
+   "note": "says whole milk, not whether pasteurized",
+   "half": "A"
+  },
+  {
+   "id": "fdc:2430743",
+   "source": "USDA FoodData Central",
+   "url": "https://fdc.nal.usda.gov/food-details/2430743/ingredients",
+   "read": "2026-12-19",
+   "query": "blue cheese",
+   "brand": "CLEMSON",
+   "name": "BLUE CHEESE",
+   "text": "WHOLE MILK, CHEESE CULTURE, SALT, RENNET, BLUE CHEESE MOLD, ENZYMES.",
+   "expect": [
+    "soft_cheese"
+   ],
+   "review": [
+    "unpasteurized"
+   ],
+   "note": "says whole milk, not whether pasteurized",
+   "half": "B"
+  },
+  {
+   "id": "fdc:356748",
+   "source": "USDA FoodData Central",
+   "url": "https://fdc.nal.usda.gov/food-details/356748/ingredients",
+   "read": "2026-12-19",
+   "query": "queso fresco",
+   "brand": "COCINA SAELECTA",
+   "name": "QUESO FRESCO",
+   "text": "PASTEURIZED WHOLE MILK, CHEESE CULTURE, SALT, ENZYMES.PAST COWS MILK, SALT, ENZYMES, CULTURES, RENNET.",
+   "expect": [
+    "queso_fresco"
+   ],
+   "review": [
+    "soft_cheese"
+   ],
+   "note": "",
+   "half": "B"
+  },
+  {
+   "id": "fdc:2667001",
+   "source": "USDA FoodData Central",
+   "url": "https://fdc.nal.usda.gov/food-details/2667001/ingredients",
+   "read": "2026-12-19",
+   "query": "queso fresco",
+   "brand": "DON FRANCISCO",
+   "name": "QUESO FRESCO",
+   "text": "PASTEURIZED GRADE A WHOLE MILK, SALT & MICROBIAL ENZYMES.",
+   "expect": [
+    "queso_fresco"
+   ],
+   "review": [
+    "soft_cheese"
+   ],
+   "note": "",
+   "half": "A"
+  },
+  {
+   "id": "fdc:1889972",
+   "source": "USDA FoodData Central",
+   "url": "https://fdc.nal.usda.gov/food-details/1889972/ingredients",
+   "read": "2026-12-19",
+   "query": "queso fresco",
+   "brand": "AZTECA",
+   "name": "QUESO FRESCO",
+   "text": "PASTEURIZED MILK, NON FAT MILK, PALM OIL, SALT, CREAM, CALCIUM CHLORIDE, ENZYMES, CULTURES.",
+   "expect": [
+    "queso_fresco"
+   ],
+   "review": [
+    "soft_cheese"
+   ],
+   "note": "",
+   "half": "A"
+  },
+  {
+   "id": "fdc:2061881",
+   "source": "USDA FoodData Central",
+   "url": "https://fdc.nal.usda.gov/food-details/2061881/ingredients",
+   "read": "2026-12-19",
+   "query": "queso fresco",
+   "brand": "LA VACA FELIZ",
+   "name": "QUESO FRESCO",
+   "text": "WHOLE PASTEURIZED FRESH MILK, SALT, ENZYMES & CHEESE CULTURES.",
+   "expect": [
+    "queso_fresco"
+   ],
+   "review": [
+    "soft_cheese"
+   ],
+   "note": "",
+   "half": "A"
+  },
+  {
+   "id": "dsld:200553",
+   "source": "NIH DSLD",
+   "url": "https://dsld.od.nih.gov/label/200553",
+   "read": "2026-12-19",
+   "query": "St. John's wort",
+   "brand": "Christopher's Original Formulas",
+   "name": "St. John's Wort 440 mg",
+   "text": "St. John's Wort. Other ingredients: plant-derived Capsule.",
+   "expect": [
+    "sjw"
+   ],
+   "review": [],
+   "note": "",
+   "half": "B"
+  },
+  {
+   "id": "dsld:211899",
+   "source": "NIH DSLD",
+   "url": "https://dsld.od.nih.gov/label/211899",
+   "read": "2026-12-19",
+   "query": "St. John's wort",
+   "brand": "Thymely Solutions",
+   "name": "St. John's Wort",
+   "text": "St. John's Wort (Hypericin), St. John's Wort. Other ingredients: Modified Vegetable Cellulose.",
+   "expect": [
+    "sjw"
+   ],
+   "review": [],
+   "note": "",
+   "half": "A"
+  },
+  {
+   "id": "dsld:10129",
+   "source": "NIH DSLD",
+   "url": "https://dsld.od.nih.gov/label/10129",
+   "read": "2026-12-19",
+   "query": "St. John's wort",
+   "brand": "Gaia Herbs Single Herbs",
+   "name": "St. John's Wort",
+   "text": "Calories, Total Alcohol Free St. John's Wort Extracts, St. John's Wort flowering tops and buds, Validated Full Spectrum Profile, Hypericins. Other ingredients: Vegetable Glycerin, Capsule (Vegetable Cellulose).",
+   "expect": [
+    "sjw"
+   ],
+   "review": [],
+   "note": "",
+   "half": "B"
+  },
+  {
+   "id": "dsld:76351",
+   "source": "NIH DSLD",
+   "url": "https://dsld.od.nih.gov/label/76351",
+   "read": "2026-12-19",
+   "query": "echinacea",
+   "brand": "Puritan's Pride",
+   "name": "Echinacea Complex",
+   "text": "Echinacea Complex, Echinacea (Echinacea angustifolia, Echinacea purpurea), Burdock, Elderberry concentrate, Cayenne Pepper. Other ingredients: Gelatin, Contains <2% of: (Silica, Vegetable Magnesium Stearate).",
+   "expect": [
+    "herbal"
+   ],
+   "review": [],
+   "note": "",
+   "half": "A"
+  },
+  {
+   "id": "dsld:40567",
+   "source": "NIH DSLD",
+   "url": "https://dsld.od.nih.gov/label/40567",
+   "read": "2026-12-19",
+   "query": "echinacea",
+   "brand": "Nature's Way",
+   "name": "Echinacea Standardized",
+   "text": "Echinacea angustifolia extract (Echinacoside), Echinacea purpurea. Other ingredients: Gelatin.",
+   "expect": [
+    "herbal"
+   ],
+   "review": [],
+   "note": "",
+   "half": "A"
+  },
+  {
+   "id": "dsld:200046",
+   "source": "NIH DSLD",
+   "url": "https://dsld.od.nih.gov/label/200046",
+   "read": "2026-12-19",
+   "query": "echinacea",
+   "brand": "Nature's Way",
+   "name": "Standardized Echinacea",
+   "text": "Echinacea angustifolia extract (Echinacosides), Echinacea purpurea. Other ingredients: plant-derived Capsule (Hypromellose).",
+   "expect": [
+    "herbal"
+   ],
+   "review": [],
+   "note": "",
+   "half": "A"
+  },
+  {
+   "id": "dsld:65126",
+   "source": "NIH DSLD",
+   "url": "https://dsld.od.nih.gov/label/65126",
+   "read": "2026-12-19",
+   "query": "ginseng",
+   "brand": "BIOVEA",
+   "name": "Panax Ginseng 200 mg",
+   "text": "Panax ginseng (Ginsenosides). Other ingredients: HPMC Vegetable Capsule, Rice Flour, Magnesium Stearate.",
+   "expect": [
+    "herbal"
+   ],
+   "review": [],
+   "note": "",
+   "half": "A"
+  },
+  {
+   "id": "dsld:76736",
+   "source": "NIH DSLD",
+   "url": "https://dsld.od.nih.gov/label/76736",
+   "read": "2026-12-19",
+   "query": "ginseng",
+   "brand": "Exchange Select",
+   "name": "Ginseng 250 mg",
+   "text": "Panax Ginseng (root) extract (Ginsenosides). Other ingredients: Panax ginseng, Sunflower Oil, Gelatin, Glycerin, purified Water, Monoglycerides, Lecithin, Dark Carob Extract, yellow Beeswax, Titanium Dioxide, May contain: (Caramel, Corn Syrup, Maltodextrin).",
+   "expect": [
+    "herbal"
+   ],
+   "review": [],
+   "note": "",
+   "half": "B"
+  },
+  {
+   "id": "dsld:11902",
+   "source": "NIH DSLD",
+   "url": "https://dsld.od.nih.gov/label/11902",
+   "read": "2026-12-19",
+   "query": "ginseng",
+   "brand": "Nature's Answer",
+   "name": "Ginseng",
+   "text": "American Ginseng root fluid extract (Ginsenosides). Other ingredients: USP purified Water, coconut glycerin, 12-15% certified organic Alcohol.",
+   "expect": [
+    "herbal"
+   ],
+   "review": [
+    "alcohol_xr"
+   ],
+   "note": "alcohol as a tincture solvent",
+   "half": "B"
+  },
+  {
+   "id": "dsld:261407",
+   "source": "NIH DSLD",
+   "url": "https://dsld.od.nih.gov/label/261407",
+   "read": "2026-12-19",
+   "query": "turmeric",
+   "brand": "Millecor",
+   "name": "Turmeric",
+   "text": "Turmeric, Turmeric (Curcuminoids), BioPerine. Other ingredients: Cellulose, Microcrystalline Cellulose, Silicon Dioxide.",
+   "expect": [
+    "turmeric"
+   ],
+   "review": [],
+   "note": "",
+   "half": "A"
+  },
+  {
+   "id": "dsld:228793",
+   "source": "NIH DSLD",
+   "url": "https://dsld.od.nih.gov/label/228793",
+   "read": "2026-12-19",
+   "query": "turmeric",
+   "brand": "Natures Craft",
+   "name": "Turmeric Curcumin",
+   "text": "Turmeric, Turmeric (Curcuminoids), BioPerine. Other ingredients: Cellulose, Microcrystalline Cellulose, Magnesium Stearate, Silicon Dioxide.",
+   "expect": [
+    "turmeric"
+   ],
+   "review": [],
+   "note": "",
+   "half": "B"
+  },
+  {
+   "id": "dsld:17927",
+   "source": "NIH DSLD",
+   "url": "https://dsld.od.nih.gov/label/17927",
+   "read": "2026-12-19",
+   "query": "ginger root",
+   "brand": "Nature's Way",
+   "name": "Ginger Root",
+   "text": "Calories, Total Carbohydrates, Ginger. Other ingredients: Gelatin.",
+   "expect": [
+    "ginger"
+   ],
+   "review": [],
+   "note": "",
+   "half": "A"
+  },
+  {
+   "id": "dsld:306222",
+   "source": "NIH DSLD",
+   "url": "https://dsld.od.nih.gov/label/306222",
+   "read": "2026-12-19",
+   "query": "ginger root",
+   "brand": "Nutricost",
+   "name": "Ginger Root Extract",
+   "text": "Ginger Root Extract. Other ingredients: Gelatin, Magnesium Stearate, Silica.",
+   "expect": [
+    "ginger"
+   ],
+   "review": [],
+   "note": "",
+   "half": "B"
+  },
+  {
+   "id": "dsld:44320",
+   "source": "NIH DSLD",
+   "url": "https://dsld.od.nih.gov/label/44320",
+   "read": "2026-12-19",
+   "query": "ginger root",
+   "brand": "Solgar",
+   "name": "Ginger Root",
+   "text": "Ginger extract, raw Ginger powder. Other ingredients: Vegetable Cellulose, Vegetable Magnesium Stearate.",
+   "expect": [
+    "ginger"
+   ],
+   "review": [],
+   "note": "",
+   "half": "B"
+  },
+  {
+   "id": "dsld:44964",
+   "source": "NIH DSLD",
+   "url": "https://dsld.od.nih.gov/label/44964",
+   "read": "2026-12-19",
+   "query": "green tea extract",
+   "brand": "Country Life",
+   "name": "Green Tea Extract",
+   "text": "Calcium (Calcium Carbonate), Green Tea standardized extract, total Polyphenols, Catechins, Epigallocatechin Gallate, Green Tea extract. Other ingredients: Cellulose, Stearic Acid, Silica, Coating (Cellulose, Glycerin), Magnesium Stearate, Vegetable Glaze.",
+   "expect": [
+    "herbal"
+   ],
+   "review": [],
+   "note": "",
+   "half": "B"
+  },
+  {
+   "id": "dsld:214415",
+   "source": "NIH DSLD",
+   "url": "https://dsld.od.nih.gov/label/214415",
+   "read": "2026-12-19",
+   "query": "green tea extract",
+   "brand": "AOR Advanced Orthomolecular Research Advanced",
+   "name": "Active Green Tea",
+   "text": "Green Tea (Camellia sinensis) extract, Total Catechins, Epigallocatechin Gallate, Epicatechin Gallate, Epigallocatechin, Epicatechin, Caffeine (Green Tea extract). Other ingredients: Capsule (Hypromellose, purified Water), Ascorbyl Palmitate, Sodium Stearyl Fumarate.",
+   "expect": [
+    "herbal"
+   ],
+   "review": [],
+   "note": "",
+   "half": "B"
+  },
+  {
+   "id": "dsld:274951",
+   "source": "NIH DSLD",
+   "url": "https://dsld.od.nih.gov/label/274951",
+   "read": "2026-12-19",
+   "query": "green tea extract",
+   "brand": "NusaPure",
+   "name": "Green Tea Extract 1200 mg",
+   "text": "Green Tea Extract (Caffeine, Camellia sinensis Leaf Extract, Catechins, Epigallocatechin Gallate, Polyphenols). Other ingredients: Cellulose, Silica, Magnesium Stearate, Rice Flour.",
+   "expect": [
+    "herbal"
+   ],
+   "review": [],
+   "note": "",
+   "half": "A"
+  },
+  {
+   "id": "dsld:208216",
+   "source": "NIH DSLD",
+   "url": "https://dsld.od.nih.gov/label/208216",
+   "read": "2026-12-19",
+   "query": "valerian",
+   "brand": "BIOVEA",
+   "name": "Valerian 500 mg",
+   "text": "Valerian, Valerian (Valeriana officinalis) extract (Valerenic Acid). Other ingredients: Hydroxypropyl Methylcellulose, Magnesium Stearate, Rice Flour.",
+   "expect": [
+    "herbal"
+   ],
+   "review": [],
+   "note": "",
+   "half": "B"
+  },
+  {
+   "id": "dsld:36520",
+   "source": "NIH DSLD",
+   "url": "https://dsld.od.nih.gov/label/36520",
+   "read": "2026-12-19",
+   "query": "valerian",
+   "brand": "Thompson",
+   "name": "Valerian 50 mg",
+   "text": "Valerian, Valerian (Valerenic Acid). Other ingredients: Gelatin.",
+   "expect": [
+    "herbal"
+   ],
+   "review": [],
+   "note": "",
+   "half": "A"
+  },
+  {
+   "id": "dsld:3143",
+   "source": "NIH DSLD",
+   "url": "https://dsld.od.nih.gov/label/3143",
+   "read": "2026-12-19",
+   "query": "valerian",
+   "brand": "Himalaya",
+   "name": "Valerian",
+   "text": "Valerian.",
+   "expect": [
+    "herbal"
+   ],
+   "review": [],
+   "note": "",
+   "half": "B"
+  },
+  {
+   "id": "dsld:62130",
+   "source": "NIH DSLD",
+   "url": "https://dsld.od.nih.gov/label/62130",
+   "read": "2026-12-19",
+   "query": "red yeast rice",
+   "brand": "Spring Valley",
+   "name": "Red Yeast Rice",
+   "text": "Red Yeast Rice Powder. Other ingredients: Gelatin, Contains <2% of: (Rice powder, Silica, Vegetable Magnesium Stearate).",
+   "expect": [
+    "herbal"
+   ],
+   "review": [],
+   "note": "",
+   "half": "A"
+  },
+  {
+   "id": "dsld:4831",
+   "source": "NIH DSLD",
+   "url": "https://dsld.od.nih.gov/label/4831",
+   "read": "2026-12-19",
+   "query": "red yeast rice",
+   "brand": "Sundown Naturals",
+   "name": "Red Yeast Rice",
+   "text": "Red Yeast Rice powder. Other ingredients: Gelatin, Rice Flour, Vegetable Magnesium Stearate, Silica.",
+   "expect": [
+    "herbal"
+   ],
+   "review": [],
+   "note": "",
+   "half": "A"
+  },
+  {
+   "id": "dsld:308731",
+   "source": "NIH DSLD",
+   "url": "https://dsld.od.nih.gov/label/308731",
+   "read": "2026-12-19",
+   "query": "red yeast rice",
+   "brand": "Swanson",
+   "name": "Red Yeast Rice",
+   "text": "Red Yeast Rice. Other ingredients: Pullulan.",
+   "expect": [
+    "herbal"
+   ],
+   "review": [],
+   "note": "",
+   "half": "A"
+  },
+  {
+   "id": "dsld:5120",
+   "source": "NIH DSLD",
+   "url": "https://dsld.od.nih.gov/label/5120",
+   "read": "2026-12-19",
+   "query": "schisandra",
+   "brand": "Douglas Laboratories",
+   "name": "Schisandra Max-V",
+   "text": "Schisandra Herbal Extract (R-schisandrin), Schisandra. Other ingredients: Cellulose, Silica, Vegetable Stearate.",
+   "expect": [
+    "schisandra"
+   ],
+   "review": [],
+   "note": "",
+   "half": "A"
+  },
+  {
+   "id": "dsld:24355",
+   "source": "NIH DSLD",
+   "url": "https://dsld.od.nih.gov/label/24355",
+   "read": "2026-12-19",
+   "query": "schisandra",
+   "brand": "Herb Pharm",
+   "name": "Schisandra",
+   "text": "Schisandra. Other ingredients: certified organic Grain Alcohol, distilled Water, Schisandra extractives.",
+   "expect": [
+    "schisandra"
+   ],
+   "review": [
+    "alcohol_xr"
+   ],
+   "note": "alcohol as a tincture solvent",
+   "half": "B"
+  },
+  {
+   "id": "dsld:174618",
+   "source": "NIH DSLD",
+   "url": "https://dsld.od.nih.gov/label/174618",
+   "read": "2026-12-19",
+   "query": "schisandra",
+   "brand": "Herbalist & Alchemist",
+   "name": "Schisandra",
+   "text": "dried Schisandra berry extract. Other ingredients: Ethyl Alcohol, distilled Water, Vegetable Glycerin.",
+   "expect": [
+    "schisandra"
+   ],
+   "review": [
+    "alcohol_xr"
+   ],
+   "note": "alcohol as a tincture solvent",
+   "half": "B"
+  },
+  {
+   "id": "dsld:235708",
+   "source": "NIH DSLD",
+   "url": "https://dsld.od.nih.gov/label/235708",
+   "read": "2026-12-19",
+   "query": "goldenseal",
+   "brand": "Maui Medicinal",
+   "name": "Goldenseal",
+   "text": "Goldenseal. Other ingredients: organic Alcohol.",
+   "expect": [
+    "herbal"
+   ],
+   "review": [
+    "alcohol_xr"
+   ],
+   "note": "alcohol as a tincture solvent",
+   "half": "B"
+  },
+  {
+   "id": "dsld:12013",
+   "source": "NIH DSLD",
+   "url": "https://dsld.od.nih.gov/label/12013",
+   "read": "2026-12-19",
+   "query": "goldenseal",
+   "brand": "Whole Foods",
+   "name": "Echinacea & Goldenseal",
+   "text": "Echinacea Purpurea (Phenolic Compounds), Goldenseal (total Alkaloids). Other ingredients: Rice powder, Magnesium Stearate, Cellulose.",
+   "expect": [
+    "herbal"
+   ],
+   "review": [],
+   "note": "",
+   "half": "B"
+  },
+  {
+   "id": "dsld:46326",
+   "source": "NIH DSLD",
+   "url": "https://dsld.od.nih.gov/label/46326",
+   "read": "2026-12-19",
+   "query": "goldenseal",
+   "brand": "Herb Pharm",
+   "name": "Echinacea Goldenseal",
+   "text": "Proprietary Extract Blend, Echinacea, Goldenseal, Osha, Spilanthes, Yerba Santa, Horseradish, Ginger, Black Elderberry, Yarrow, Wild Indigo. Other ingredients: certified organic Cane Alcohol, distilled Water, Vegetable Glycerine.",
+   "expect": [
+    "herbal",
+    "ginger"
+   ],
+   "review": [
+    "alcohol_xr"
+   ],
+   "note": "alcohol as a tincture solvent",
+   "half": "B"
+  },
+  {
+   "id": "dsld:74185",
+   "source": "NIH DSLD",
+   "url": "https://dsld.od.nih.gov/label/74185",
+   "read": "2026-12-19",
+   "query": "licorice root",
+   "brand": "Host Defense Mushrooms",
+   "name": "Myco Shield Spray Licorice Root",
+   "text": "Proprietary Blend (Combination), fresh Agarikon (Fomitopsis officinalis) mycelium extract, fresh Reishi (Ganoderma lucidum s.l.) mycelium extract, fresh Chaga (Inonotus obliquus) mycelium extract, fresh Birch Polypore (Piptoporus betulinus) mycelium extract, fresh Turkey Tails (Trametes versicolor) mycelium extract, dried Licorice (Glycyrrhiza glabra) root extract. Other ingredients: Water, Alcohol, myceliated Brown Rice.",
+   "expect": [
+    "herbal"
+   ],
+   "review": [
+    "alcohol_xr"
+   ],
+   "note": "licorice root in a mushroom blend; alcohol as a solvent",
+   "half": "B"
+  },
+  {
+   "id": "dsld:80085",
+   "source": "NIH DSLD",
+   "url": "https://dsld.od.nih.gov/label/80085",
+   "read": "2026-12-19",
+   "query": "licorice root",
+   "brand": "Gaia Herbs",
+   "name": "Licorice Root",
+   "text": "Licorice root extract. Other ingredients: pure Vegetable Glycerin, Water.",
+   "expect": [
+    "herbal"
+   ],
+   "review": [],
+   "note": "",
+   "half": "B"
+  },
+  {
+   "id": "dsld:58590",
+   "source": "NIH DSLD",
+   "url": "https://dsld.od.nih.gov/label/58590",
+   "read": "2026-12-19",
+   "query": "licorice root",
+   "brand": "Herb Pharm",
+   "name": "Licorice",
+   "text": "Licorice root & stolon (Glycyrrhiza glabra) extract. Other ingredients: distilled Water, certified organic Cane Alcohol.",
+   "expect": [
+    "herbal"
+   ],
+   "review": [
+    "alcohol_xr"
+   ],
+   "note": "alcohol as a tincture solvent",
+   "half": "B"
+  },
+  {
+   "id": "dsld:33881",
+   "source": "NIH DSLD",
+   "url": "https://dsld.od.nih.gov/label/33881",
+   "read": "2026-12-19",
+   "query": "black cohosh",
+   "brand": "Vitanica",
+   "name": "Black Cohosh",
+   "text": "Black Cohosh root and rhizome extract (Total Triterpene Glycosides), Black Cohosh. Other ingredients: Vegetable Cellulose, Water.",
+   "expect": [
+    "herbal"
+   ],
+   "review": [],
+   "note": "",
+   "half": "B"
+  },
+  {
+   "id": "dsld:9880",
+   "source": "NIH DSLD",
+   "url": "https://dsld.od.nih.gov/label/9880",
+   "read": "2026-12-19",
+   "query": "black cohosh",
+   "brand": "Gaia Herbs Single Herbs",
+   "name": "Black Cohosh",
+   "text": "Calories, Alcohol Free Concentrated Extract Of, Black Cohosh root, Validated Full Spectrum Profile, Triterpene Glycosides. Other ingredients: Vegetable Glycerin, Soy Lecithin, Vegetable Cellulose.",
+   "expect": [
+    "herbal"
+   ],
+   "review": [],
+   "note": "",
+   "half": "B"
+  },
+  {
+   "id": "dsld:214838",
+   "source": "NIH DSLD",
+   "url": "https://dsld.od.nih.gov/label/214838",
+   "read": "2026-12-19",
+   "query": "black cohosh",
+   "brand": "Mason Natural",
+   "name": "Black Cohosh",
+   "text": "Black Cohosh (Triterpene Glycosides). Other ingredients: Cellulose, Gelatin, Maltodextrin, Magnesium Stearate, Silica.",
+   "expect": [
+    "herbal"
+   ],
+   "review": [],
+   "note": "",
+   "half": "A"
+  },
+  {
+   "id": "dsld:239231",
+   "source": "NIH DSLD",
+   "url": "https://dsld.od.nih.gov/label/239231",
+   "read": "2026-12-19",
+   "query": "hemp extract",
+   "brand": "Charlotte's Web Stanley Brothers",
+   "name": "Hemp Extract",
+   "text": "Calories, Total Fat, Hemp extract (Total Phytocannabinoids). Other ingredients: organic extra virgin Olive Oil, Vegetable Capsule (Hypromellose).",
+   "expect": [
+    "cbd"
+   ],
+   "review": [],
+   "note": "",
+   "half": "A"
+  },
+  {
+   "id": "dsld:239190",
+   "source": "NIH DSLD",
+   "url": "https://dsld.od.nih.gov/label/239190",
+   "read": "2026-12-19",
+   "query": "hemp extract",
+   "brand": "Charlotte's Web Stanley Brothers",
+   "name": "Hemp Extract Olive Oil",
+   "text": "Calories, Total Fat, Hemp extract, Total Phytocannabinoids. Other ingredients: organic extra virgin Olive Oil.",
+   "expect": [
+    "cbd"
+   ],
+   "review": [],
+   "note": "",
+   "half": "A"
+  },
+  {
+   "id": "dsld:239234",
+   "source": "NIH DSLD",
+   "url": "https://dsld.od.nih.gov/label/239234",
+   "read": "2026-12-19",
+   "query": "hemp extract",
+   "brand": "Charlotte's Web Stanley Brothers",
+   "name": "Full Spectrum Hemp Extract",
+   "text": "Calories, Total Fat, Hemp extract, Total Phytocannabinoids. Other ingredients: organic extra virgin Olive Oil, Vegetable Capsule (Hypromellose).",
+   "expect": [
+    "cbd"
+   ],
+   "review": [],
+   "note": "",
+   "half": "B"
+  },
+  {
+   "id": "dsld:28047",
+   "source": "NIH DSLD",
+   "url": "https://dsld.od.nih.gov/label/28047",
+   "read": "2026-12-19",
+   "query": "potassium chloride",
+   "brand": "NOW",
+   "name": "Potassium Chloride Powder",
+   "text": "Potassium (Potassium Chloride). Other ingredients: Magnesium Carbonate.",
+   "expect": [
+    "potassium_chloride"
+   ],
+   "review": [],
+   "note": "",
+   "half": "B"
+  },
+  {
+   "id": "dsld:23205",
+   "source": "NIH DSLD",
+   "url": "https://dsld.od.nih.gov/label/23205",
+   "read": "2026-12-19",
+   "query": "potassium chloride",
+   "brand": "PureBulk.com",
+   "name": "Potassium Chloride",
+   "text": "Potassium (Potassium Chloride). Other ingredients: None.",
+   "expect": [
+    "potassium_chloride"
+   ],
+   "review": [],
+   "note": "",
+   "half": "A"
+  },
+  {
+   "id": "dsld:1225",
+   "source": "NIH DSLD",
+   "url": "https://dsld.od.nih.gov/label/1225",
+   "read": "2026-12-19",
+   "query": "vitamin D3",
+   "brand": "Vitamin World",
+   "name": "Calcium With Vitamin D3",
+   "text": "Calories, Calories from Fat, Total Fat, Vitamin D (Cholecalciferol, Vitamin D3), Calcium (Calcium Carbonate). Other ingredients: Soybean Oil, Gelatin, Vegetable Glycerin, Soy Lecithin, Titanium Dioxide color.",
+   "expect": [],
+   "review": [],
+   "note": "",
+   "half": "A"
+  },
+  {
+   "id": "dsld:65059",
+   "source": "NIH DSLD",
+   "url": "https://dsld.od.nih.gov/label/65059",
+   "read": "2026-12-19",
+   "query": "vitamin D3",
+   "brand": "WeCare Naturally",
+   "name": "Vitamin D3",
+   "text": "Vitamin D (Vitamin D3). Other ingredients: Microcrystalline Cellulose, Hypromellose (derived from Cellulose) Capsule (Cellulose), Leucine, Silicon Dioxide, Vitamin E (D-Alpha-Tocopheryl).",
+   "expect": [],
+   "review": [],
+   "note": "",
+   "half": "B"
+  },
+  {
+   "id": "dsld:64567",
+   "source": "NIH DSLD",
+   "url": "https://dsld.od.nih.gov/label/64567",
+   "read": "2026-12-19",
+   "query": "fish oil",
+   "brand": "Harry & David",
+   "name": "Fish Oil",
+   "text": "Calories, Calories from Fat, Total Fat, Eicosapentaenoic Acid (Fish Oil), Docosahexaenoic Acid (Fish Oil). Other ingredients: Gelatin (Bovine), purified Water and Glycerin (vegetable source) gelcap, Mixed Tocopherols.",
+   "expect": [],
+   "review": [],
+   "note": "",
+   "half": "A"
+  },
+  {
+   "id": "dsld:264934",
+   "source": "NIH DSLD",
+   "url": "https://dsld.od.nih.gov/label/264934",
+   "read": "2026-12-19",
+   "query": "fish oil",
+   "brand": "Klaire Labs",
+   "name": "Marine Fish Oil",
+   "text": "Calories, Calories from Fat, Total Fat, Polyunsaturated Fat, Vitamin E (RRR-Alpha-Tocopherol), Fish Oil Concentrate (Anchovy, Mackerel, Sardine), Total Omega-3 Fatty Acids (Ethyl Esters), Eicosapentaenoic Acid Ethyl Ester, Docosahexaenoic Acid Ethyl Ester. Other ingredients: Gelatin, Glycerin, Water, natural Mixed Tocopherols.",
+   "expect": [],
+   "review": [],
+   "note": "",
+   "half": "A"
+  },
+  {
+   "id": "dsld:33919",
+   "source": "NIH DSLD",
+   "url": "https://dsld.od.nih.gov/label/33919",
+   "read": "2026-12-19",
+   "query": "magnesium glycinate",
+   "brand": "Vinco's",
+   "name": "Magnesium Glycinate",
+   "text": "Magnesium Glycinate, Magnesium (Magnesium Glycinate). Other ingredients: Xylitol.",
+   "expect": [],
+   "review": [],
+   "note": "",
+   "half": "B"
+  },
+  {
+   "id": "dsld:25018",
+   "source": "NIH DSLD",
+   "url": "https://dsld.od.nih.gov/label/25018",
+   "read": "2026-12-19",
+   "query": "magnesium glycinate",
+   "brand": "Metabolic Maintenance",
+   "name": "Magnesium Glycinate",
+   "text": "Vitamin C (Ascorbyl Palmitate), Magnesium (Magnesium Glycinate). Other ingredients: vegetarian capsule.",
+   "expect": [],
+   "review": [],
+   "note": "",
+   "half": "A"
+  },
+  {
+   "id": "dsld:202695",
+   "source": "NIH DSLD",
+   "url": "https://dsld.od.nih.gov/label/202695",
+   "read": "2026-12-19",
+   "query": "probiotic",
+   "brand": "Renew Life",
+   "name": "Prenatal Probiotic",
+   "text": "Vitamin C (L-Ascorbic Acid), Folate, Folic Acid, Iron (Ferrous Fumarate), Probiotic, Lactobacillus plantarum 299v. Other ingredients: Potato Starch, Vegetable capsule (Hypromellose), Potato Maltodextrin, Silicon Dioxide, Magnesium Stearate, Modified Cellulose.",
+   "expect": [],
+   "review": [],
+   "note": "",
+   "half": "A"
+  },
+  {
+   "id": "dsld:43750",
+   "source": "NIH DSLD",
+   "url": "https://dsld.od.nih.gov/label/43750",
+   "read": "2026-12-19",
+   "query": "probiotic",
+   "brand": "Trace Minerals Research",
+   "name": "Children's Chewable Probiotic Concord Grape",
+   "text": "Probiotic, Proprietary Blend, Lactobacillus acidophilus, Bifidobacterium animalis lactis, Bifidobacterium infantis, Bifidobacterium breve, Inulin (Blue Agave). Other ingredients: Xylitol, natural Grape flavor, Stearic Acid, Citric Acid, Silica, Magnesium Stearate, Stevia leaf extract.",
+   "expect": [],
+   "review": [],
+   "note": "",
+   "half": "B"
+  },
+  {
+   "id": "dsld:216782",
+   "source": "NIH DSLD",
+   "url": "https://dsld.od.nih.gov/label/216782",
+   "read": "2026-12-19",
+   "query": "melatonin",
+   "brand": "Village Vitality",
+   "name": "Sleep with Valerian & Melatonin",
+   "text": "Proprietary Blend, Valerian, Hops, fresh Skullcap, Passion Flower, Chamomile, fresh California Poppy, Melatonin. Other ingredients: non-GMO Soy Lecithin, Modified Vegetable Cellulose, Medium Chain Triglycerides.",
+   "expect": [
+    "herbal"
+   ],
+   "review": [],
+   "note": "",
+   "half": "A"
+  },
+  {
+   "id": "dsld:277770",
+   "source": "NIH DSLD",
+   "url": "https://dsld.od.nih.gov/label/277770",
+   "read": "2026-12-19",
+   "query": "melatonin",
+   "brand": "Pure Encapsulations",
+   "name": "Melatonin-SR",
+   "text": "MicroActive Melatonin (Melatonin). Other ingredients: Microcrystalline Cellulose, Vegetarian Capsule (Cellulose, Water), hypoallergenic Plant Fiber (Cellulose), Hydroxypropyl Methyl Cellulose, Sodium Alginate, Carnauba wax.",
+   "expect": [],
+   "review": [],
+   "note": "",
+   "half": "A"
+  },
+  {
+   "id": "dsld:29011",
+   "source": "NIH DSLD",
+   "url": "https://dsld.od.nih.gov/label/29011",
+   "read": "2026-12-19",
+   "query": "multivitamin",
+   "brand": "Amerifit",
+   "name": "Prenatal Multivitamin",
+   "text": "Vitamin A (Beta-Carotene), Vitamin C (Ascorbic Acid), Vitamin D3 (Cholecalciferol), Vitamin E (D-Alpha-Tocopheryl Acetate), Thiamine, Riboflavin, Niacin, Vitamin B6 (Pyridoxine Hydrochloride), Folate (Folic Acid), Vitamin B12, Biotin, Pantothenic Acid (D-Calcium Pantothenate), Calcium (Calcium Carbonate, Dicalcium Phosphate), Iron (Carbonyl Iron), Phosphorous (Dicalcium Phosphate), Iodine (Potassium Iodide), Magnesium (Magnesium Oxide), Zinc (Zinc Oxide), Copper (Copper Sulfate), Chromium (Chromium Dinicotinate Glycinate). Other ingredients: Beet powder, Croscarmellose Sodium, Stearic Acid, Hydroxypropylcellulose, Microcrystalline Cellulose, magnesium stearate, Silicon Dioxide, crosprovidone, hydroxypropyl methylcellose, Medium Chain Triglycerides, Inulin.",
+   "expect": [],
+   "review": [
+    "antacid"
+   ],
+   "note": "magnesium oxide in a multivitamin",
+   "half": "B"
+  },
+  {
+   "id": "dsld:59672",
+   "source": "NIH DSLD",
+   "url": "https://dsld.od.nih.gov/label/59672",
+   "read": "2026-12-19",
+   "query": "multivitamin",
+   "brand": "Vibrant Health",
+   "name": "Maximum Vibrance Vanilla Bean",
+   "text": "Calories, Calories from Fat, Total Fat, Saturated {Fat}, Polyunsaturated {Fat}, Monounsaturated {Fat}, Total Carbohydrates, Dietary Fiber, Sugar, Protein, Vitamin A (Plant Carotenoids), Vitamin C, Vitamin D3 (Lichen Oil), Vitamin E (D-Alpha-Tocopheryl Acetate), Vitamin K, Thiamine (Vitamin B1), Riboflavin, Nicotinic Acid, Pyridoxine, Folic Acid (Vitamin B9), Methylcobalamin (Vitamin B12), Biotin, Pantothenic Acid (Vitamin B5), Calcium, Iron, Phosphorus, Iodine, Magnesium, Zinc, Selenium, Copper, Manganese, Chromium, Sodium, Potassium, Silicon, Major Protein Components, Yellow Pea (Protein powder), sprouted Brown Rice (Protein pdr), Chlorella Protothecoides Algal (Protein powder), Spirulina powder, Concentrated Plant Nutrition, Oat Grass leaf powder, Chlorella cracked soft cell powder, Barley Grass leaf powder, Sunflower Lecithin powder, Barley Grass juice powder, Beet root juice pdr, Moringa leaf powder, Parsley leaf & stem powder, Zucchini (Cucurbita pepo) fruit powder, Brussels Sprout powder, Carrot juice powder, Carrot root powder, Green Cabbage powder, Kale leaf powder, Alfalfa sprouts powder, Apricot fruit powder, Ascophyllum nodosum seaweed pdr., Oat Grass juice powder, Broccoli sprouts pdr., Kamut Grass juice powder, Spinach leaf powder, Turmeric root powder, Kale sprouts powder, Super Fruits, Goji berry juice powder, Prune (Plum) powder, Raspberry fruit powder, Strawberry fruit powder, Acai fruit juice powder, Blackberry fruit powder, Blueberry fruit powder, Cranberry whole fruit powder, Papaya fruit juice powder, Peach fruit powder, Pear fruit powder, Certified Organic Vitamin & Mineral Concentrates, Camu-Camu (Vitamin C Extract), Multivitamin, certified organic Guava ext., certified organic Lemon ext., certified organic Amla ext., certified organic Sesbania ext., certified organic Holy Basil ext., certified organic Annatto ext., Orgen-Him, D-Alpha-Tocopheryl Acetate, Vitamin E, Bamboo (Silica), Guava (Zinc), Methylcobalamin (Vitamin B12), Mustard (Chromium), Black Mustard (Selenium), Antioxidant Life Preservers, Tomato fruit powder, Acai fruit 4:1 ext, Curcuminoids, Elderberry, Acerola (Vitamin C), Amla fruit powder, Pomegranate (Ellagic Acid), Cranberry (organic Acids), Ginkgo biloba std. ext. (Ginkgoflavonglycosides, Terpene Lactones), Goji (Polyphenols), Grape (OPCs, Polyphenols), Grape (Polyphenols), Green Tea (Catechins, EGCG, Polyphenols), Bilberry, Plum fruit (Polyphenols), Raspberry (Ellagic Acid), Lutein (Marigold), Astaxanthin (from 267 mg Phaffia rhodozyma Yeast), Liver Support, Carrot root 4:1 extract, Chicory root 4:1 extract, Dandelion root 4:1 extract, Liverwort (Anenome hepatica) whole plant powder, Gentian root 4:1 extract, Adaptogens, Holy Basil (Ursolic Acid), Eleutherococcus senticosus root extract (Eleutherosides), Suma (Pfaffia paniculata) root powder, Immune Support, Astragalus std. extract (Polysaccharides), Larch Arabinogalactans extract, Beta 1,3-1,6 Glucans 70% std. ext (Saccharomyces cerevisiae Yeast), Skeletal Support, Cissus quandrangularis (3-Ketosteroids), Lichen oil pdr., Vitamin D3 (Cholecalciferol), Boron, Calcium Fructoborate, Probiotics, Lactobacillus acidophilus HA-122, Lactobacillus rhamnosus HA-111, Lactobacillus rhamnosus B HA-114, Lactobacillus paracasei HA-108, Lactobacillus plantarum HA-119, Bifidobacterium breve HA-129, Bifidobacterium longum HA-135, Lactococcus lactis HA-136, Propionibacterium shermani HA-182, Bifidobacterium bifidum HA-132, Streptococcus thermophilus HA-110, Lactobacillus helveticus HA-128, Fiber, Fructo-oligosaccharides (Inulin powder, Oligofructose), Acacia gum giber, Apple whole fruit powder, Flaxseed pdr., Larch arabinogalactans extract, Enzymes & Tonics, Alpha-Galactosidase, Protease 4.5 (Aspergillus oryzae), Protease 6 (Aspergillus oryzae), Lipase (Aspergillus niger), Amylase (Aspergillus oryzae), Invertase (Saccharomyces cerevisiae), Cellulase (Trichoderma longibrachiatum), Ginger root powder, Cayenne Pepper powder, Palatability and Solubility Factors, Lo Han Guo (Magroside). Other ingredients: natural Vanilla flavor, natural Almond flavor, natural Mixed Berry flavor, Govanil natural Vanilla flavor.",
+   "expect": [
+    "turmeric",
+    "ginger",
+    "pomegranate",
+    "herbal",
+    "herbal_nkf"
+   ],
+   "review": [],
+   "note": "sprout powders are dried, so no sprouts flag",
+   "half": "B"
+  }
+ ]
+}

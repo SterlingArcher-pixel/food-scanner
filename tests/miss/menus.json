@@ -1,0 +1,2933 @@
+{
+ "profile": "all listed medications",
+ "items": [
+  {
+   "id": "clover:sours-cobblers:clover-club",
+   "source": "The Clover Club",
+   "url": "https://www.cloverclubny.com/evening-cocktails",
+   "read": "2026-12-19",
+   "section": "SOURS & COBBLERS",
+   "name": "CLOVER CLUB",
+   "text": "Gin, raspberry, dry vermouth, lemon, egg white",
+   "expect": [
+    "alcohol_xr",
+    "raw_egg"
+   ],
+   "review": [],
+   "note": "",
+   "half": "B"
+  },
+  {
+   "id": "clover:sours-cobblers:kentucky-punkin",
+   "source": "The Clover Club",
+   "url": "https://www.cloverclubny.com/evening-cocktails",
+   "read": "2026-12-19",
+   "section": "SOURS & COBBLERS",
+   "name": "KENTUCKY PUNKIN’",
+   "text": "Bourbon, spiced pumpkin butter, palo cortado sherry, lemon, Angostura bitters",
+   "expect": [
+    "alcohol_xr"
+   ],
+   "review": [],
+   "note": "",
+   "half": "B"
+  },
+  {
+   "id": "clover:sours-cobblers:port-of-call",
+   "source": "The Clover Club",
+   "url": "https://www.cloverclubny.com/evening-cocktails",
+   "read": "2026-12-19",
+   "section": "SOURS & COBBLERS",
+   "name": "PORT OF CALL",
+   "text": "Gin, ruby port, cinnamon, cranberry preserves, lemon, Jerry Thomas Decanter bitters",
+   "expect": [
+    "alcohol_xr"
+   ],
+   "review": [],
+   "note": "",
+   "half": "B"
+  },
+  {
+   "id": "clover:sours-cobblers:el-vaquero",
+   "source": "The Clover Club",
+   "url": "https://www.cloverclubny.com/evening-cocktails",
+   "read": "2026-12-19",
+   "section": "SOURS & COBBLERS",
+   "name": "EL VAQUERO",
+   "text": "Blanco tequila, jalapeño, pineapple, fino sherry, bergamot, lime",
+   "expect": [
+    "alcohol_xr"
+   ],
+   "review": [],
+   "note": "",
+   "half": "A"
+  },
+  {
+   "id": "clover:sours-cobblers:rice-rice-baby",
+   "source": "The Clover Club",
+   "url": "https://www.cloverclubny.com/evening-cocktails",
+   "read": "2026-12-19",
+   "section": "SOURS & COBBLERS",
+   "name": "RICE RICE BABY",
+   "text": "Horchata, Planteray Fiji, Ron Zacapa 23, East India sherry, green Chartreuse, cinnamon",
+   "expect": [
+    "alcohol_xr"
+   ],
+   "review": [],
+   "note": "",
+   "half": "B"
+  },
+  {
+   "id": "clover:sours-cobblers:side-saddle",
+   "source": "The Clover Club",
+   "url": "https://www.cloverclubny.com/evening-cocktails",
+   "read": "2026-12-19",
+   "section": "SOURS & COBBLERS",
+   "name": "SIDE SADDLE",
+   "text": "Mezcal, applejack, amontillado sherry, maple, ginger, lemon",
+   "expect": [
+    "alcohol_xr",
+    "ginger"
+   ],
+   "review": [],
+   "note": "",
+   "half": "A"
+  },
+  {
+   "id": "clover:royales-fizzes:clever-girl",
+   "source": "The Clover Club",
+   "url": "https://www.cloverclubny.com/evening-cocktails",
+   "read": "2026-12-19",
+   "section": "ROYALES & FIZZES",
+   "name": "CLEVER GIRL",
+   "text": "Old Tom gin, Prosecco, raspberry, blackberry, vanilla, lemon",
+   "expect": [
+    "alcohol_xr"
+   ],
+   "review": [],
+   "note": "",
+   "half": "B"
+  },
+  {
+   "id": "clover:royales-fizzes:nice-pear",
+   "source": "The Clover Club",
+   "url": "https://www.cloverclubny.com/evening-cocktails",
+   "read": "2026-12-19",
+   "section": "ROYALES & FIZZES",
+   "name": "NICE PEAR",
+   "text": "Peruvian Pisco, pear brandy, Moscato d’Asti,  falernum, lemon, aromatic bitters",
+   "expect": [
+    "alcohol_xr"
+   ],
+   "review": [],
+   "note": "",
+   "half": "B"
+  },
+  {
+   "id": "clover:royales-fizzes:maple-malt-fizz",
+   "source": "The Clover Club",
+   "url": "https://www.cloverclubny.com/evening-cocktails",
+   "read": "2026-12-19",
+   "section": "ROYALES & FIZZES",
+   "name": "MAPLE MALT FIZZ",
+   "text": "Butter-washed rum, acid-adjusted apple juice, maple, malted condensed milk, egg white, black walnut bitters, soda",
+   "expect": [
+    "alcohol_xr",
+    "raw_egg"
+   ],
+   "review": [
+    "unpasteurized"
+   ],
+   "note": "house apple juice may be fresh-pressed",
+   "half": "B"
+  },
+  {
+   "id": "clover:royales-fizzes:tokyo-tryst",
+   "source": "The Clover Club",
+   "url": "https://www.cloverclubny.com/evening-cocktails",
+   "read": "2026-12-19",
+   "section": "ROYALES & FIZZES",
+   "name": "TOKYO TRYST",
+   "text": "Toki Japanese Whisky, curaçao, mandarin shrub, lemon, soda",
+   "expect": [
+    "alcohol_xr",
+    "clementine"
+   ],
+   "review": [
+    "seville"
+   ],
+   "note": "curacao is made from bitter orange peel",
+   "half": "A"
+  },
+  {
+   "id": "clover:stirred-spirit-forward:clover-manhattan",
+   "source": "The Clover Club",
+   "url": "https://www.cloverclubny.com/evening-cocktails",
+   "read": "2026-12-19",
+   "section": "STIRRED & SPIRIT FORWARD",
+   "name": "CLOVER MANHATTAN",
+   "text": "Wild Turkey Rare Breed Bourbon, house sweet vermouth, cherry, Angostura bitters",
+   "expect": [
+    "alcohol_xr"
+   ],
+   "review": [],
+   "note": "",
+   "half": "B"
+  },
+  {
+   "id": "clover:stirred-spirit-forward:bonfire-old-fashioned",
+   "source": "The Clover Club",
+   "url": "https://www.cloverclubny.com/evening-cocktails",
+   "read": "2026-12-19",
+   "section": "STIRRED & SPIRIT FORWARD",
+   "name": "BONFIRE OLD FASHIONED",
+   "text": "Bulleit 10 year bourbon, Woodford Double Oaked bourbon, Braulio, vanilla, demerara, brûléed marshmallows",
+   "expect": [
+    "alcohol_xr"
+   ],
+   "review": [],
+   "note": "",
+   "half": "A"
+  },
+  {
+   "id": "clover:stirred-spirit-forward:lei-d-to-rest",
+   "source": "The Clover Club",
+   "url": "https://www.cloverclubny.com/evening-cocktails",
+   "read": "2026-12-19",
+   "section": "STIRRED & SPIRIT FORWARD",
+   "name": "LEI'D TO REST",
+   "text": "Aged rums, East India Sherry, cinnamon, falernum, Angostura and tiki bitters, absinthe rinse",
+   "expect": [
+    "alcohol_xr"
+   ],
+   "review": [],
+   "note": "",
+   "half": "B"
+  },
+  {
+   "id": "clover:stirred-spirit-forward:negroni-hunter",
+   "source": "The Clover Club",
+   "url": "https://www.cloverclubny.com/evening-cocktails",
+   "read": "2026-12-19",
+   "section": "STIRRED & SPIRIT FORWARD",
+   "name": "NEGRONI HUNTER",
+   "text": "Fords Gin, blanc vermouth, Luxardo bitter, Saler’s, Italicus, grapefruit bitters, pine tincture",
+   "expect": [
+    "alcohol_xr"
+   ],
+   "review": [
+    "grapefruit"
+   ],
+   "note": "grapefruit bitters, a few dashes",
+   "half": "A"
+  },
+  {
+   "id": "clover:martinis:gin-blossom",
+   "source": "The Clover Club",
+   "url": "https://www.cloverclubny.com/evening-cocktails",
+   "read": "2026-12-19",
+   "section": "MARTINIS...",
+   "name": "GIN BLOSSOM",
+   "text": "Gin, bianco vermouth, apricot eau de vie, orange bitters",
+   "expect": [
+    "alcohol_xr"
+   ],
+   "review": [],
+   "note": "",
+   "half": "B"
+  },
+  {
+   "id": "clover:martinis:express-yourself",
+   "source": "The Clover Club",
+   "url": "https://www.cloverclubny.com/evening-cocktails",
+   "read": "2026-12-19",
+   "section": "MARTINIS...",
+   "name": "EXPRESS YOURSELF",
+   "text": "Vodka, cacao rum, coffee liqueur, cold brew, cardamom",
+   "expect": [
+    "alcohol_xr"
+   ],
+   "review": [],
+   "note": "",
+   "half": "B"
+  },
+  {
+   "id": "clover:martinis:beehive-martinez",
+   "source": "The Clover Club",
+   "url": "https://www.cloverclubny.com/evening-cocktails",
+   "read": "2026-12-19",
+   "section": "MARTINIS...",
+   "name": "BEEHIVE MARTINEZ",
+   "text": "Barr Hill gin blend, Punt e Mes, maraschino, beeswax, Angostura and orange bitters.",
+   "expect": [
+    "alcohol_xr"
+   ],
+   "review": [],
+   "note": "",
+   "half": "A"
+  },
+  {
+   "id": "clover:martinis:filthy-martini",
+   "source": "The Clover Club",
+   "url": "https://www.cloverclubny.com/evening-cocktails",
+   "read": "2026-12-19",
+   "section": "MARTINIS...",
+   "name": "FILTHY MARTINI",
+   "text": "Ketel One Vodka, Empirical Olive, house olive brine",
+   "expect": [
+    "alcohol_xr"
+   ],
+   "review": [],
+   "note": "",
+   "half": "A"
+  },
+  {
+   "id": "clover:spirit-free:lucky-clover",
+   "source": "The Clover Club",
+   "url": "https://www.cloverclubny.com/evening-cocktails",
+   "read": "2026-12-19",
+   "section": "SPIRIT FREE",
+   "name": "LUCKY CLOVER",
+   "text": "Damrak 0.0, Fluère Bitter, raspberry, lemon, egg white",
+   "expect": [
+    "raw_egg"
+   ],
+   "review": [],
+   "note": "Damrak 0.0 is alcohol-free",
+   "half": "A"
+  },
+  {
+   "id": "clover:spirit-free:spice-horchata",
+   "source": "The Clover Club",
+   "url": "https://www.cloverclubny.com/evening-cocktails",
+   "read": "2026-12-19",
+   "section": "SPIRIT FREE",
+   "name": "SPICE HORCHATA",
+   "text": "Horchata, The Pathfinder amaro, Seedlip spice, cinnamon, nutmeg",
+   "expect": [],
+   "review": [],
+   "note": "Pathfinder and Seedlip are alcohol-free",
+   "half": "B"
+  },
+  {
+   "id": "clover:spirit-free:finto-negroni",
+   "source": "The Clover Club",
+   "url": "https://www.cloverclubny.com/evening-cocktails",
+   "read": "2026-12-19",
+   "section": "SPIRIT FREE",
+   "name": "FINTO NEGRONI",
+   "text": "Opius Rubedo, Damrak 0.0 Gin, Pathfinder amaro, n/a bitter",
+   "expect": [],
+   "review": [],
+   "note": "every part is alcohol-free",
+   "half": "B"
+  },
+  {
+   "id": "clover:spirit-free:modern-explorer",
+   "source": "The Clover Club",
+   "url": "https://www.cloverclubny.com/evening-cocktails",
+   "read": "2026-12-19",
+   "section": "SPIRIT FREE",
+   "name": "MODERN EXPLORER",
+   "text": "The Pathfinder amaro, lemon, grapefruit, black currant",
+   "expect": [
+    "grapefruit"
+   ],
+   "review": [],
+   "note": "Pathfinder is alcohol-free",
+   "half": "B"
+  },
+  {
+   "id": "clover:frozen:frozen-clover-club",
+   "source": "The Clover Club",
+   "url": "https://www.cloverclubny.com/evening-cocktails",
+   "read": "2026-12-19",
+   "section": "FROZEN",
+   "name": "FROZEN CLOVER CLUB",
+   "text": "Fords gin, raspberry, dry vermouth, lemon",
+   "expect": [
+    "alcohol_xr"
+   ],
+   "review": [],
+   "note": "",
+   "half": "B"
+  },
+  {
+   "id": "clover:frozen:brookyln-blizzard-coming-soon",
+   "source": "The Clover Club",
+   "url": "https://www.cloverclubny.com/evening-cocktails",
+   "read": "2026-12-19",
+   "section": "FROZEN",
+   "name": "BROOKYLN BLIZZARD (coming soon!)",
+   "text": "Vanilla Soft Serve with a pour over of our house Diplomatico Reserva Rum espresso martini",
+   "expect": [
+    "alcohol_xr"
+   ],
+   "review": [],
+   "note": "",
+   "half": "B"
+  },
+  {
+   "id": "mancora:entrada-appetizer:ceviche-de-pescado",
+   "source": "Mancora Peruvian Cuisine",
+   "url": "https://places.singleplatform.com/mancora-peruvian-cuisine-0/menu",
+   "read": "2026-12-19",
+   "section": "ENTRADA (APPETIZER)",
+   "name": "Ceviche de Pescado",
+   "text": "Fresh sliced mahi mahi, leche de tigre and lime. Served with glazed sweet potato, peruvian corn, seaweed and chulpe corn. Trozos frescos de mahi mahi, leche de tigre y limon. Acompanado de camote glaseado, choclo, yuyo y canchita",
+   "expect": [
+    "raw_fish"
+   ],
+   "review": [],
+   "note": "",
+   "half": "B"
+  },
+  {
+   "id": "mancora:entrada-appetizer:ceviche-mixto",
+   "source": "Mancora Peruvian Cuisine",
+   "url": "https://places.singleplatform.com/mancora-peruvian-cuisine-0/menu",
+   "read": "2026-12-19",
+   "section": "ENTRADA (APPETIZER)",
+   "name": "Ceviche Mixto",
+   "text": "Fresh sliced mahi mahi, shrimp, calamari, mussels with leche de tigre and lime. Served with glazed sweet potato, peruvian corn, seaweed and chulpe corn. Trozos frescos de mahi mahi, langostinos, calamar, choros con leche de tigre y limon. Acompanado de camote glaseado, choclo, yuyo y canchita",
+   "expect": [
+    "raw_fish"
+   ],
+   "review": [],
+   "note": "",
+   "half": "B"
+  },
+  {
+   "id": "mancora:entrada-appetizer:ceviche-mancora",
+   "source": "Mancora Peruvian Cuisine",
+   "url": "https://places.singleplatform.com/mancora-peruvian-cuisine-0/menu",
+   "read": "2026-12-19",
+   "section": "ENTRADA (APPETIZER)",
+   "name": "Ceviche Mancora",
+   "text": "Fresh sliced mahi mahi, shrimp, calamari, mussels, octopus with rocoto leche de tigre and lime. Served with glazed sweet potato, peruvian corn, seaweed, chulpe corn and plantain chips. Trozos frescos de mahi mahi, langostinos, calamar, choros, pulpo con leche de tigre al rocoto y limon. Acompanado de camote glaseado, choclo, yuyo, canchita y chifles",
+   "expect": [
+    "raw_fish"
+   ],
+   "review": [],
+   "note": "",
+   "half": "B"
+  },
+  {
+   "id": "mancora:antojitos-small-plates:salchipapas",
+   "source": "Mancora Peruvian Cuisine",
+   "url": "https://places.singleplatform.com/mancora-peruvian-cuisine-0/menu",
+   "read": "2026-12-19",
+   "section": "ANTOJITOS (SMALL PLATES)",
+   "name": "Salchipapas",
+   "text": "French fries and thinly sliced hot dogs topped with our variety of sauces. Papas fritas y hot dogs en laminas acompanado con nuestra variedad de salsas",
+   "expect": [],
+   "review": [
+    "deli_meat"
+   ],
+   "note": "hot dogs, fried",
+   "half": "A"
+  },
+  {
+   "id": "mancora:soups:parihuela-soup",
+   "source": "Mancora Peruvian Cuisine",
+   "url": "https://places.singleplatform.com/mancora-peruvian-cuisine-0/menu",
+   "read": "2026-12-19",
+   "section": "SOUPS",
+   "name": "Parihuela Soup",
+   "text": "Savory seafood and fish soup with classic peruvian flavors with king crab, mussels, calamari, shrimp and fish. Sabrosa sopa de mariscos y pescado con los clasicos sabores peruanos con king crab, choros, calamares, camarones y pescado",
+   "expect": [],
+   "review": [],
+   "note": "",
+   "half": "B"
+  },
+  {
+   "id": "mancora:soups:chupe-de-camarones",
+   "source": "Mancora Peruvian Cuisine",
+   "url": "https://places.singleplatform.com/mancora-peruvian-cuisine-0/menu",
+   "read": "2026-12-19",
+   "section": "SOUPS",
+   "name": "Chupe de Camarones",
+   "text": "Creamy shrimp soup with potatoes, pumpkin, egg and milk. Cremosa sopa a base de camarones, con papas, zapallo, huevo y un poco de leche",
+   "expect": [],
+   "review": [
+    "raw_egg"
+   ],
+   "note": "egg poached in the soup",
+   "half": "B"
+  },
+  {
+   "id": "mancora:causa-starter:spicy-tuna-causa",
+   "source": "Mancora Peruvian Cuisine",
+   "url": "https://places.singleplatform.com/mancora-peruvian-cuisine-0/menu",
+   "read": "2026-12-19",
+   "section": "CAUSA STARTER",
+   "name": "Spicy Tuna Causa",
+   "text": "Causa, rocoto or tuna, crispy causa",
+   "expect": [],
+   "review": [
+    "raw_fish"
+   ],
+   "note": "tuna in causa is often canned",
+   "half": "A"
+  },
+  {
+   "id": "mancora:causa-starter:crispy-causa",
+   "source": "Mancora Peruvian Cuisine",
+   "url": "https://places.singleplatform.com/mancora-peruvian-cuisine-0/menu",
+   "read": "2026-12-19",
+   "section": "CAUSA STARTER",
+   "name": "Crispy Causa",
+   "text": "Fried causa, ceviche clasico, scallions",
+   "expect": [
+    "raw_fish"
+   ],
+   "review": [],
+   "note": "comes with ceviche",
+   "half": "B"
+  },
+  {
+   "id": "mancora:tapas:ceviche-nikkei",
+   "source": "Mancora Peruvian Cuisine",
+   "url": "https://places.singleplatform.com/mancora-peruvian-cuisine-0/menu",
+   "read": "2026-12-19",
+   "section": "TAPAS",
+   "name": "Ceviche Nikkei",
+   "text": "Aji amarillo leche de tigre, tuna, sesame seeds, fried yuyo",
+   "expect": [
+    "raw_fish"
+   ],
+   "review": [],
+   "note": "",
+   "half": "A"
+  },
+  {
+   "id": "mancora:tapas:ceviche-mancora",
+   "source": "Mancora Peruvian Cuisine",
+   "url": "https://places.singleplatform.com/mancora-peruvian-cuisine-0/menu",
+   "read": "2026-12-19",
+   "section": "TAPAS",
+   "name": "Ceviche Mancora",
+   "text": "Rocoto leche de tigre, white fish or seafood, medley, chilies",
+   "expect": [
+    "raw_fish"
+   ],
+   "review": [],
+   "note": "",
+   "half": "A"
+  },
+  {
+   "id": "gallaghers:raw-bar:jumbo-shrimp-cocktail",
+   "source": "Gallaghers Steakhouse",
+   "url": "https://www.gallaghersnysteakhouse.com/menu/dinner/",
+   "read": "2026-12-19",
+   "section": "RAW BAR",
+   "name": "JUMBO SHRIMP COCKTAIL",
+   "text": "",
+   "expect": [],
+   "review": [],
+   "note": "",
+   "half": "B"
+  },
+  {
+   "id": "gallaghers:raw-bar:lobster-cocktail-1-pound",
+   "source": "Gallaghers Steakhouse",
+   "url": "https://www.gallaghersnysteakhouse.com/menu/dinner/",
+   "read": "2026-12-19",
+   "section": "RAW BAR",
+   "name": "LOBSTER COCKTAIL 1 POUND",
+   "text": "",
+   "expect": [],
+   "review": [],
+   "note": "",
+   "half": "A"
+  },
+  {
+   "id": "gallaghers:raw-bar:jumbo-lump-crab-cocktail",
+   "source": "Gallaghers Steakhouse",
+   "url": "https://www.gallaghersnysteakhouse.com/menu/dinner/",
+   "read": "2026-12-19",
+   "section": "RAW BAR",
+   "name": "JUMBO LUMP CRAB COCKTAIL",
+   "text": "",
+   "expect": [],
+   "review": [],
+   "note": "",
+   "half": "B"
+  },
+  {
+   "id": "gallaghers:raw-bar:littleneck-clams",
+   "source": "Gallaghers Steakhouse",
+   "url": "https://www.gallaghersnysteakhouse.com/menu/dinner/",
+   "read": "2026-12-19",
+   "section": "RAW BAR",
+   "name": "LITTLENECK CLAMS",
+   "text": "½ dozen",
+   "expect": [
+    "raw_fish"
+   ],
+   "review": [],
+   "note": "",
+   "half": "B"
+  },
+  {
+   "id": "gallaghers:raw-bar:seasonal-oysters",
+   "source": "Gallaghers Steakhouse",
+   "url": "https://www.gallaghersnysteakhouse.com/menu/dinner/",
+   "read": "2026-12-19",
+   "section": "RAW BAR",
+   "name": "SEASONAL OYSTERS",
+   "text": "½ dozen",
+   "expect": [
+    "raw_fish"
+   ],
+   "review": [],
+   "note": "",
+   "half": "B"
+  },
+  {
+   "id": "gallaghers:raw-bar:salmon-tartare",
+   "source": "Gallaghers Steakhouse",
+   "url": "https://www.gallaghersnysteakhouse.com/menu/dinner/",
+   "read": "2026-12-19",
+   "section": "RAW BAR",
+   "name": "SALMON TARTARE",
+   "text": "Cucumber lemon vinaigrette, fresno chili oil",
+   "expect": [
+    "raw_fish"
+   ],
+   "review": [],
+   "note": "",
+   "half": "B"
+  },
+  {
+   "id": "gallaghers:raw-bar:tuna-tartare",
+   "source": "Gallaghers Steakhouse",
+   "url": "https://www.gallaghersnysteakhouse.com/menu/dinner/",
+   "read": "2026-12-19",
+   "section": "RAW BAR",
+   "name": "TUNA TARTARE",
+   "text": "White soy, citrus avocado, daikon",
+   "expect": [
+    "raw_fish"
+   ],
+   "review": [],
+   "note": "",
+   "half": "B"
+  },
+  {
+   "id": "gallaghers:raw-bar:chilled-medley-of-seafood",
+   "source": "Gallaghers Steakhouse",
+   "url": "https://www.gallaghersnysteakhouse.com/menu/dinner/",
+   "read": "2026-12-19",
+   "section": "RAW BAR",
+   "name": "CHILLED MEDLEY OF SEAFOOD",
+   "text": "Maine lobster, jumbo shrimp, oysters, littleneck clams, jumbo lump crabmeat",
+   "expect": [
+    "raw_fish"
+   ],
+   "review": [],
+   "note": "raw oysters and clams",
+   "half": "B"
+  },
+  {
+   "id": "gallaghers:appetizers-salads:manhattan-clam-chowder",
+   "source": "Gallaghers Steakhouse",
+   "url": "https://www.gallaghersnysteakhouse.com/menu/dinner/",
+   "read": "2026-12-19",
+   "section": "APPETIZERS & SALADS",
+   "name": "MANHATTAN CLAM CHOWDER",
+   "text": "",
+   "expect": [],
+   "review": [],
+   "note": "",
+   "half": "A"
+  },
+  {
+   "id": "gallaghers:appetizers-salads:french-onion-soup",
+   "source": "Gallaghers Steakhouse",
+   "url": "https://www.gallaghersnysteakhouse.com/menu/dinner/",
+   "read": "2026-12-19",
+   "section": "APPETIZERS & SALADS",
+   "name": "FRENCH ONION SOUP",
+   "text": "Three-cheese crouton",
+   "expect": [],
+   "review": [],
+   "note": "",
+   "half": "B"
+  },
+  {
+   "id": "gallaghers:appetizers-salads:the-other-soup",
+   "source": "Gallaghers Steakhouse",
+   "url": "https://www.gallaghersnysteakhouse.com/menu/dinner/",
+   "read": "2026-12-19",
+   "section": "APPETIZERS & SALADS",
+   "name": "THE OTHER SOUP",
+   "text": "Market Price",
+   "expect": [],
+   "review": [],
+   "note": "",
+   "half": "B"
+  },
+  {
+   "id": "gallaghers:appetizers-salads:jumbo-lump-crab-cake",
+   "source": "Gallaghers Steakhouse",
+   "url": "https://www.gallaghersnysteakhouse.com/menu/dinner/",
+   "read": "2026-12-19",
+   "section": "APPETIZERS & SALADS",
+   "name": "JUMBO LUMP CRAB CAKE",
+   "text": "Cucumber salad, remoulade",
+   "expect": [],
+   "review": [
+    "raw_egg"
+   ],
+   "note": "remoulade",
+   "half": "B"
+  },
+  {
+   "id": "gallaghers:appetizers-salads:baked-clams-oreganata",
+   "source": "Gallaghers Steakhouse",
+   "url": "https://www.gallaghersnysteakhouse.com/menu/dinner/",
+   "read": "2026-12-19",
+   "section": "APPETIZERS & SALADS",
+   "name": "BAKED CLAMS OREGANATA",
+   "text": "",
+   "expect": [],
+   "review": [],
+   "note": "",
+   "half": "A"
+  },
+  {
+   "id": "gallaghers:appetizers-salads:baked-clams-casino",
+   "source": "Gallaghers Steakhouse",
+   "url": "https://www.gallaghersnysteakhouse.com/menu/dinner/",
+   "read": "2026-12-19",
+   "section": "APPETIZERS & SALADS",
+   "name": "BAKED CLAMS CASINO",
+   "text": "",
+   "expect": [],
+   "review": [],
+   "note": "",
+   "half": "B"
+  },
+  {
+   "id": "gallaghers:appetizers-salads:steak-tartare",
+   "source": "Gallaghers Steakhouse",
+   "url": "https://www.gallaghersnysteakhouse.com/menu/dinner/",
+   "read": "2026-12-19",
+   "section": "APPETIZERS & SALADS",
+   "name": "STEAK TARTARE",
+   "text": "Cornichon, shallots, parsley",
+   "expect": [
+    "raw_meat"
+   ],
+   "review": [],
+   "note": "",
+   "half": "B"
+  },
+  {
+   "id": "gallaghers:appetizers-salads:burrata-coal-fired-peppers",
+   "source": "Gallaghers Steakhouse",
+   "url": "https://www.gallaghersnysteakhouse.com/menu/dinner/",
+   "read": "2026-12-19",
+   "section": "APPETIZERS & SALADS",
+   "name": "BURRATA & COAL-FIRED PEPPERS",
+   "text": "Roasted garlic oil, basil",
+   "expect": [],
+   "review": [
+    "soft_cheese"
+   ],
+   "note": "burrata",
+   "half": "B"
+  },
+  {
+   "id": "gallaghers:appetizers-salads:shrimp-lobster-dumplings",
+   "source": "Gallaghers Steakhouse",
+   "url": "https://www.gallaghersnysteakhouse.com/menu/dinner/",
+   "read": "2026-12-19",
+   "section": "APPETIZERS & SALADS",
+   "name": "SHRIMP & LOBSTER DUMPLINGS",
+   "text": "Soy ginger dipping sauce",
+   "expect": [
+    "ginger"
+   ],
+   "review": [],
+   "note": "",
+   "half": "A"
+  },
+  {
+   "id": "gallaghers:appetizers-salads:house-smoked-bacon",
+   "source": "Gallaghers Steakhouse",
+   "url": "https://www.gallaghersnysteakhouse.com/menu/dinner/",
+   "read": "2026-12-19",
+   "section": "APPETIZERS & SALADS",
+   "name": "HOUSE - SMOKED BACON",
+   "text": "Chipotle pineapple glaze",
+   "expect": [],
+   "review": [],
+   "note": "",
+   "half": "B"
+  },
+  {
+   "id": "gallaghers:appetizers-salads:beef-carpaccio",
+   "source": "Gallaghers Steakhouse",
+   "url": "https://www.gallaghersnysteakhouse.com/menu/dinner/",
+   "read": "2026-12-19",
+   "section": "APPETIZERS & SALADS",
+   "name": "BEEF CARPACCIO",
+   "text": "Arugula, parmesan, pickled shallots, lemon",
+   "expect": [
+    "raw_meat"
+   ],
+   "review": [],
+   "note": "",
+   "half": "B"
+  },
+  {
+   "id": "gallaghers:appetizers-salads:caesar",
+   "source": "Gallaghers Steakhouse",
+   "url": "https://www.gallaghersnysteakhouse.com/menu/dinner/",
+   "read": "2026-12-19",
+   "section": "APPETIZERS & SALADS",
+   "name": "CAESAR",
+   "text": "Romaine, garlic croutons, Grana Padano",
+   "expect": [
+    "raw_egg"
+   ],
+   "review": [],
+   "note": "",
+   "half": "A"
+  },
+  {
+   "id": "gallaghers:appetizers-salads:the-wedge",
+   "source": "Gallaghers Steakhouse",
+   "url": "https://www.gallaghersnysteakhouse.com/menu/dinner/",
+   "read": "2026-12-19",
+   "section": "APPETIZERS & SALADS",
+   "name": "THE WEDGE",
+   "text": "Iceberg, Roquefort cheese, smoked bacon, beefsteak tomato",
+   "expect": [
+    "soft_cheese"
+   ],
+   "review": [
+    "unpasteurized"
+   ],
+   "note": "Roquefort is made from raw milk",
+   "half": "B"
+  },
+  {
+   "id": "gallaghers:appetizers-salads:52nd-street-salad",
+   "source": "Gallaghers Steakhouse",
+   "url": "https://www.gallaghersnysteakhouse.com/menu/dinner/",
+   "read": "2026-12-19",
+   "section": "APPETIZERS & SALADS",
+   "name": "52ND STREET SALAD",
+   "text": "Shrimp, bacon, string beans, roasted red peppers. onions, tomato, red wine vinaigrette",
+   "expect": [],
+   "review": [],
+   "note": "",
+   "half": "A"
+  },
+  {
+   "id": "gallaghers:appetizers-salads:green-salad",
+   "source": "Gallaghers Steakhouse",
+   "url": "https://www.gallaghersnysteakhouse.com/menu/dinner/",
+   "read": "2026-12-19",
+   "section": "APPETIZERS & SALADS",
+   "name": "GREEN SALAD",
+   "text": "Dried cherries, goat cheese, pears, maple pecans, radish, red onions, maple vinaigrette",
+   "expect": [],
+   "review": [
+    "soft_cheese"
+   ],
+   "note": "goat cheese",
+   "half": "A"
+  },
+  {
+   "id": "gallaghers:appetizers-salads:beet-arugula",
+   "source": "Gallaghers Steakhouse",
+   "url": "https://www.gallaghersnysteakhouse.com/menu/dinner/",
+   "read": "2026-12-19",
+   "section": "APPETIZERS & SALADS",
+   "name": "BEET & ARUGULA",
+   "text": "Goat cheese, oranges, pistachios",
+   "expect": [],
+   "review": [
+    "soft_cheese"
+   ],
+   "note": "goat cheese",
+   "half": "B"
+  },
+  {
+   "id": "gallaghers:appetizers-salads:beefsteak-tomato-onion",
+   "source": "Gallaghers Steakhouse",
+   "url": "https://www.gallaghersnysteakhouse.com/menu/dinner/",
+   "read": "2026-12-19",
+   "section": "APPETIZERS & SALADS",
+   "name": "BEEFSTEAK TOMATO & ONION",
+   "text": "",
+   "expect": [],
+   "review": [],
+   "note": "",
+   "half": "A"
+  },
+  {
+   "id": "gallaghers:appetizers-salads:gorgonzola-salad",
+   "source": "Gallaghers Steakhouse",
+   "url": "https://www.gallaghersnysteakhouse.com/menu/dinner/",
+   "read": "2026-12-19",
+   "section": "APPETIZERS & SALADS",
+   "name": "GORGONZOLA SALAD",
+   "text": "Mixed Greens, onions, tomato, red wine vinaigrette",
+   "expect": [
+    "soft_cheese"
+   ],
+   "review": [],
+   "note": "",
+   "half": "B"
+  },
+  {
+   "id": "gallaghers:seafood:faroe-islands-salmon",
+   "source": "Gallaghers Steakhouse",
+   "url": "https://www.gallaghersnysteakhouse.com/menu/dinner/",
+   "read": "2026-12-19",
+   "section": "SEAFOOD",
+   "name": "FAROE ISLANDS SALMON",
+   "text": "Grilled or broiled",
+   "expect": [],
+   "review": [],
+   "note": "",
+   "half": "B"
+  },
+  {
+   "id": "gallaghers:seafood:swordfish",
+   "source": "Gallaghers Steakhouse",
+   "url": "https://www.gallaghersnysteakhouse.com/menu/dinner/",
+   "read": "2026-12-19",
+   "section": "SEAFOOD",
+   "name": "SWORDFISH",
+   "text": "Grilled or broiled",
+   "expect": [],
+   "review": [],
+   "note": "",
+   "half": "B"
+  },
+  {
+   "id": "gallaghers:seafood:sesame-crusted-tuna-steak",
+   "source": "Gallaghers Steakhouse",
+   "url": "https://www.gallaghersnysteakhouse.com/menu/dinner/",
+   "read": "2026-12-19",
+   "section": "SEAFOOD",
+   "name": "SESAME CRUSTED TUNA STEAK",
+   "text": "Miso-mirin sauce",
+   "expect": [
+    "raw_fish"
+   ],
+   "review": [
+    "alcohol_xr"
+   ],
+   "note": "seared tuna is usually rare; mirin in a cooked sauce",
+   "half": "B"
+  },
+  {
+   "id": "gallaghers:seafood:imported-fresh-dover-sole",
+   "source": "Gallaghers Steakhouse",
+   "url": "https://www.gallaghersnysteakhouse.com/menu/dinner/",
+   "read": "2026-12-19",
+   "section": "SEAFOOD",
+   "name": "IMPORTED FRESH DOVER SOLE",
+   "text": "",
+   "expect": [],
+   "review": [],
+   "note": "",
+   "half": "A"
+  },
+  {
+   "id": "gallaghers:seafood:jumbo-shrimp",
+   "source": "Gallaghers Steakhouse",
+   "url": "https://www.gallaghersnysteakhouse.com/menu/dinner/",
+   "read": "2026-12-19",
+   "section": "SEAFOOD",
+   "name": "JUMBO SHRIMP",
+   "text": "Grilled, fried, or scampi",
+   "expect": [],
+   "review": [],
+   "note": "",
+   "half": "B"
+  },
+  {
+   "id": "gallaghers:seafood:jumbo-maine-lobster",
+   "source": "Gallaghers Steakhouse",
+   "url": "https://www.gallaghersnysteakhouse.com/menu/dinner/",
+   "read": "2026-12-19",
+   "section": "SEAFOOD",
+   "name": "JUMBO MAINE LOBSTER",
+   "text": "Steamed or broiled",
+   "expect": [],
+   "review": [],
+   "note": "",
+   "half": "A"
+  },
+  {
+   "id": "gallaghers:seafood:lobster-tail-with-8oz-filet-mignon",
+   "source": "Gallaghers Steakhouse",
+   "url": "https://www.gallaghersnysteakhouse.com/menu/dinner/",
+   "read": "2026-12-19",
+   "section": "SEAFOOD",
+   "name": "LOBSTER TAIL WITH 8OZ FILET MIGNON",
+   "text": "",
+   "expect": [],
+   "review": [
+    "raw_meat"
+   ],
+   "note": "steak doneness",
+   "half": "B"
+  },
+  {
+   "id": "gallaghers:specialties:grilled-chicken",
+   "source": "Gallaghers Steakhouse",
+   "url": "https://www.gallaghersnysteakhouse.com/menu/dinner/",
+   "read": "2026-12-19",
+   "section": "SPECIALTIES",
+   "name": "GRILLED ½ CHICKEN",
+   "text": "Couscous, lemon and olive oil",
+   "expect": [],
+   "review": [],
+   "note": "",
+   "half": "A"
+  },
+  {
+   "id": "gallaghers:specialties:veal-chop-parmigiana",
+   "source": "Gallaghers Steakhouse",
+   "url": "https://www.gallaghersnysteakhouse.com/menu/dinner/",
+   "read": "2026-12-19",
+   "section": "SPECIALTIES",
+   "name": "VEAL CHOP PARMIGIANA",
+   "text": "Fresh mozzarella, parmesan",
+   "expect": [],
+   "review": [],
+   "note": "",
+   "half": "A"
+  },
+  {
+   "id": "gallaghers:specialties:stuffed-jumbo-shrimp",
+   "source": "Gallaghers Steakhouse",
+   "url": "https://www.gallaghersnysteakhouse.com/menu/dinner/",
+   "read": "2026-12-19",
+   "section": "SPECIALTIES",
+   "name": "STUFFED JUMBO SHRIMP",
+   "text": "Crab stuffing, mustard butter sauce",
+   "expect": [],
+   "review": [],
+   "note": "",
+   "half": "A"
+  },
+  {
+   "id": "gallaghers:sides:hash-browns",
+   "source": "Gallaghers Steakhouse",
+   "url": "https://www.gallaghersnysteakhouse.com/menu/dinner/",
+   "read": "2026-12-19",
+   "section": "SIDES",
+   "name": "HASH BROWNS",
+   "text": "",
+   "expect": [],
+   "review": [],
+   "note": "",
+   "half": "B"
+  },
+  {
+   "id": "gallaghers:sides:baked-potato",
+   "source": "Gallaghers Steakhouse",
+   "url": "https://www.gallaghersnysteakhouse.com/menu/dinner/",
+   "read": "2026-12-19",
+   "section": "SIDES",
+   "name": "BAKED POTATO",
+   "text": "",
+   "expect": [],
+   "review": [],
+   "note": "",
+   "half": "A"
+  },
+  {
+   "id": "gallaghers:sides:french-fries",
+   "source": "Gallaghers Steakhouse",
+   "url": "https://www.gallaghersnysteakhouse.com/menu/dinner/",
+   "read": "2026-12-19",
+   "section": "SIDES",
+   "name": "FRENCH FRIES",
+   "text": "",
+   "expect": [],
+   "review": [],
+   "note": "",
+   "half": "B"
+  },
+  {
+   "id": "gallaghers:sides:mashed-potatoes",
+   "source": "Gallaghers Steakhouse",
+   "url": "https://www.gallaghersnysteakhouse.com/menu/dinner/",
+   "read": "2026-12-19",
+   "section": "SIDES",
+   "name": "MASHED POTATOES",
+   "text": "",
+   "expect": [],
+   "review": [],
+   "note": "",
+   "half": "B"
+  },
+  {
+   "id": "gallaghers:sides:mac-cheese",
+   "source": "Gallaghers Steakhouse",
+   "url": "https://www.gallaghersnysteakhouse.com/menu/dinner/",
+   "read": "2026-12-19",
+   "section": "SIDES",
+   "name": "MAC & CHEESE",
+   "text": "",
+   "expect": [],
+   "review": [],
+   "note": "",
+   "half": "A"
+  },
+  {
+   "id": "gallaghers:sides:onion-rings",
+   "source": "Gallaghers Steakhouse",
+   "url": "https://www.gallaghersnysteakhouse.com/menu/dinner/",
+   "read": "2026-12-19",
+   "section": "SIDES",
+   "name": "ONION RINGS",
+   "text": "",
+   "expect": [],
+   "review": [],
+   "note": "",
+   "half": "A"
+  },
+  {
+   "id": "gallaghers:sides:saut-ed-onions",
+   "source": "Gallaghers Steakhouse",
+   "url": "https://www.gallaghersnysteakhouse.com/menu/dinner/",
+   "read": "2026-12-19",
+   "section": "SIDES",
+   "name": "SAUTÉED ONIONS",
+   "text": "",
+   "expect": [],
+   "review": [],
+   "note": "",
+   "half": "B"
+  },
+  {
+   "id": "gallaghers:sides:saut-ed-mushrooms",
+   "source": "Gallaghers Steakhouse",
+   "url": "https://www.gallaghersnysteakhouse.com/menu/dinner/",
+   "read": "2026-12-19",
+   "section": "SIDES",
+   "name": "SAUTÉED MUSHROOMS",
+   "text": "",
+   "expect": [],
+   "review": [],
+   "note": "",
+   "half": "A"
+  },
+  {
+   "id": "gallaghers:sides:creamed-spinach",
+   "source": "Gallaghers Steakhouse",
+   "url": "https://www.gallaghersnysteakhouse.com/menu/dinner/",
+   "read": "2026-12-19",
+   "section": "SIDES",
+   "name": "CREAMED SPINACH",
+   "text": "",
+   "expect": [],
+   "review": [],
+   "note": "",
+   "half": "B"
+  },
+  {
+   "id": "gallaghers:sides:broccoli",
+   "source": "Gallaghers Steakhouse",
+   "url": "https://www.gallaghersnysteakhouse.com/menu/dinner/",
+   "read": "2026-12-19",
+   "section": "SIDES",
+   "name": "BROCCOLI",
+   "text": "",
+   "expect": [],
+   "review": [],
+   "note": "",
+   "half": "A"
+  },
+  {
+   "id": "gallaghers:sides:curried-cauliflower",
+   "source": "Gallaghers Steakhouse",
+   "url": "https://www.gallaghersnysteakhouse.com/menu/dinner/",
+   "read": "2026-12-19",
+   "section": "SIDES",
+   "name": "CURRIED CAULIFLOWER",
+   "text": "Pinenuts & raisins",
+   "expect": [],
+   "review": [
+    "turmeric"
+   ],
+   "note": "curry powder usually has turmeric",
+   "half": "B"
+  },
+  {
+   "id": "gallaghers:sides:asparagus",
+   "source": "Gallaghers Steakhouse",
+   "url": "https://www.gallaghersnysteakhouse.com/menu/dinner/",
+   "read": "2026-12-19",
+   "section": "SIDES",
+   "name": "ASPARAGUS",
+   "text": "",
+   "expect": [],
+   "review": [],
+   "note": "",
+   "half": "A"
+  },
+  {
+   "id": "gallaghers:sides:spinach",
+   "source": "Gallaghers Steakhouse",
+   "url": "https://www.gallaghersnysteakhouse.com/menu/dinner/",
+   "read": "2026-12-19",
+   "section": "SIDES",
+   "name": "SPINACH",
+   "text": "Steamed or sautéed",
+   "expect": [],
+   "review": [],
+   "note": "",
+   "half": "B"
+  },
+  {
+   "id": "gallaghers:sides:broccoli-rabe",
+   "source": "Gallaghers Steakhouse",
+   "url": "https://www.gallaghersnysteakhouse.com/menu/dinner/",
+   "read": "2026-12-19",
+   "section": "SIDES",
+   "name": "BROCCOLI RABE",
+   "text": "",
+   "expect": [],
+   "review": [],
+   "note": "",
+   "half": "B"
+  },
+  {
+   "id": "gallaghers:sides:crispy-charred-brussels-sprouts",
+   "source": "Gallaghers Steakhouse",
+   "url": "https://www.gallaghersnysteakhouse.com/menu/dinner/",
+   "read": "2026-12-19",
+   "section": "SIDES",
+   "name": "CRISPY CHARRED BRUSSELS SPROUTS",
+   "text": "",
+   "expect": [],
+   "review": [],
+   "note": "Brussels sprouts are not raw sprouts",
+   "half": "A"
+  },
+  {
+   "id": "sarabeths:fruity-beginnings:four-flowers-juice",
+   "source": "Sarabeth's Central Park South",
+   "url": "https://www.sarabethsrestaurants.com/menu/brunch-central-park-south/",
+   "read": "2026-12-19",
+   "section": "Fruity Beginnings",
+   "name": "FOUR FLOWERS JUICE",
+   "text": "orange, fresh pineapple, banana & pomegranate juice",
+   "expect": [
+    "pomegranate"
+   ],
+   "review": [
+    "unpasteurized"
+   ],
+   "note": "fresh juice may be unpasteurized",
+   "half": "A"
+  },
+  {
+   "id": "sarabeths:fruity-beginnings:sarabeth-s-vita-verde",
+   "source": "Sarabeth's Central Park South",
+   "url": "https://www.sarabethsrestaurants.com/menu/brunch-central-park-south/",
+   "read": "2026-12-19",
+   "section": "Fruity Beginnings",
+   "name": "SARABETH’S VITA VERDE",
+   "text": "apple, cucumber, celery, kale, lemon, ginger, spinach",
+   "expect": [
+    "ginger"
+   ],
+   "review": [
+    "unpasteurized"
+   ],
+   "note": "fresh juice may be unpasteurized",
+   "half": "A"
+  },
+  {
+   "id": "sarabeths:fruity-beginnings:cold-pressed-orange-or-grapefruit-juice",
+   "source": "Sarabeth's Central Park South",
+   "url": "https://www.sarabethsrestaurants.com/menu/brunch-central-park-south/",
+   "read": "2026-12-19",
+   "section": "Fruity Beginnings",
+   "name": "COLD PRESSED ORANGE OR GRAPEFRUIT JUICE",
+   "text": "",
+   "expect": [
+    "grapefruit"
+   ],
+   "review": [
+    "unpasteurized"
+   ],
+   "note": "cold-pressed juice may be unpasteurized",
+   "half": "B"
+  },
+  {
+   "id": "sarabeths:fruity-beginnings:morning-fruit-bowl",
+   "source": "Sarabeth's Central Park South",
+   "url": "https://www.sarabethsrestaurants.com/menu/brunch-central-park-south/",
+   "read": "2026-12-19",
+   "section": "Fruity Beginnings",
+   "name": "MORNING FRUIT BOWL",
+   "text": "grapefruit, orange, sliced banana, & strawberries",
+   "expect": [
+    "grapefruit"
+   ],
+   "review": [],
+   "note": "",
+   "half": "A"
+  },
+  {
+   "id": "sarabeths:light-breakfast:apple-cinnamon-granola",
+   "source": "Sarabeth's Central Park South",
+   "url": "https://www.sarabethsrestaurants.com/menu/brunch-central-park-south/",
+   "read": "2026-12-19",
+   "section": "Light Breakfast",
+   "name": "APPLE CINNAMON GRANOLA",
+   "text": "greek yogurt, golden raisins, coconut, almonds, banana",
+   "expect": [],
+   "review": [],
+   "note": "",
+   "half": "B"
+  },
+  {
+   "id": "sarabeths:light-breakfast:breakfast-bowl",
+   "source": "Sarabeth's Central Park South",
+   "url": "https://www.sarabethsrestaurants.com/menu/brunch-central-park-south/",
+   "read": "2026-12-19",
+   "section": "Light Breakfast",
+   "name": "BREAKFAST BOWL",
+   "text": "smoked salmon, quinoa, avocado, pickled onions, pepitas, cherry tomato",
+   "expect": [
+    "smoked_fish"
+   ],
+   "review": [],
+   "note": "",
+   "half": "A"
+  },
+  {
+   "id": "sarabeths:light-breakfast:signature-avocado-toast",
+   "source": "Sarabeth's Central Park South",
+   "url": "https://www.sarabethsrestaurants.com/menu/brunch-central-park-south/",
+   "read": "2026-12-19",
+   "section": "Light Breakfast",
+   "name": "SIGNATURE AVOCADO TOAST",
+   "text": "heirloom cherry tomato, burrata, pepitas, petite market greens",
+   "expect": [],
+   "review": [
+    "soft_cheese"
+   ],
+   "note": "burrata",
+   "half": "A"
+  },
+  {
+   "id": "sarabeths:popovers:wild-mushroom-scramble",
+   "source": "Sarabeth's Central Park South",
+   "url": "https://www.sarabethsrestaurants.com/menu/brunch-central-park-south/",
+   "read": "2026-12-19",
+   "section": "Popovers",
+   "name": "WILD MUSHROOM SCRAMBLE",
+   "text": "boursin cheese, truffle oil, chives",
+   "expect": [],
+   "review": [
+    "raw_egg",
+    "soft_cheese"
+   ],
+   "note": "soft scramble; Boursin cooked in",
+   "half": "B"
+  },
+  {
+   "id": "sarabeths:popovers:goldie-lox-scramble",
+   "source": "Sarabeth's Central Park South",
+   "url": "https://www.sarabethsrestaurants.com/menu/brunch-central-park-south/",
+   "read": "2026-12-19",
+   "section": "Popovers",
+   "name": "GOLDIE LOX SCRAMBLE",
+   "text": "smoked salmon, cream cheese",
+   "expect": [],
+   "review": [
+    "raw_egg",
+    "smoked_fish"
+   ],
+   "note": "lox cooked into a scramble",
+   "half": "A"
+  },
+  {
+   "id": "sarabeths:popovers:green-white-scramble",
+   "source": "Sarabeth's Central Park South",
+   "url": "https://www.sarabethsrestaurants.com/menu/brunch-central-park-south/",
+   "read": "2026-12-19",
+   "section": "Popovers",
+   "name": "GREEN & WHITE SCRAMBLE",
+   "text": "scallions, cream cheese",
+   "expect": [],
+   "review": [
+    "raw_egg"
+   ],
+   "note": "soft scramble",
+   "half": "B"
+  },
+  {
+   "id": "sarabeths:popovers:wild-blueberry-popovers",
+   "source": "Sarabeth's Central Park South",
+   "url": "https://www.sarabethsrestaurants.com/menu/brunch-central-park-south/",
+   "read": "2026-12-19",
+   "section": "Popovers",
+   "name": "WILD BLUEBERRY POPOVERS",
+   "text": "earl grey cream cheese frosting",
+   "expect": [],
+   "review": [],
+   "note": "",
+   "half": "A"
+  },
+  {
+   "id": "sarabeths:extraordinary-eggs-omelettes:spinach-goat-cheese-omelette",
+   "source": "Sarabeth's Central Park South",
+   "url": "https://www.sarabethsrestaurants.com/menu/brunch-central-park-south/",
+   "read": "2026-12-19",
+   "section": "Extraordinary Eggs & Omelettes",
+   "name": "SPINACH & GOAT CHEESE OMELETTE",
+   "text": "",
+   "expect": [],
+   "review": [
+    "soft_cheese"
+   ],
+   "note": "goat cheese, cooked",
+   "half": "A"
+  },
+  {
+   "id": "sarabeths:extraordinary-eggs-omelettes:sarabeth-s-quiche",
+   "source": "Sarabeth's Central Park South",
+   "url": "https://www.sarabethsrestaurants.com/menu/brunch-central-park-south/",
+   "read": "2026-12-19",
+   "section": "Extraordinary Eggs & Omelettes",
+   "name": "SARABETH'S QUICHE",
+   "text": "*not served with additional muffin. leeks, ham, potato, gruyère",
+   "expect": [],
+   "review": [],
+   "note": "",
+   "half": "A"
+  },
+  {
+   "id": "sarabeths:extraordinary-eggs-omelettes:garden-omelette",
+   "source": "Sarabeth's Central Park South",
+   "url": "https://www.sarabethsrestaurants.com/menu/brunch-central-park-south/",
+   "read": "2026-12-19",
+   "section": "Extraordinary Eggs & Omelettes",
+   "name": "GARDEN OMELETTE",
+   "text": "peas, zucchini, mushrooms, cheddar",
+   "expect": [],
+   "review": [],
+   "note": "",
+   "half": "B"
+  },
+  {
+   "id": "sarabeths:extraordinary-eggs-omelettes:farmer-s-omelette",
+   "source": "Sarabeth's Central Park South",
+   "url": "https://www.sarabethsrestaurants.com/menu/brunch-central-park-south/",
+   "read": "2026-12-19",
+   "section": "Extraordinary Eggs & Omelettes",
+   "name": "FARMER'S OMELETTE",
+   "text": "leeks, ham, potato, gruyère",
+   "expect": [],
+   "review": [],
+   "note": "",
+   "half": "B"
+  },
+  {
+   "id": "sarabeths:extraordinary-eggs-omelettes:classic-ham-benedict",
+   "source": "Sarabeth's Central Park South",
+   "url": "https://www.sarabethsrestaurants.com/menu/brunch-central-park-south/",
+   "read": "2026-12-19",
+   "section": "Extraordinary Eggs & Omelettes",
+   "name": "CLASSIC HAM BENEDICT",
+   "text": "*not served with additional muffin. canadian bacon, hollandaise, peppers, chives",
+   "expect": [
+    "raw_egg"
+   ],
+   "review": [],
+   "note": "",
+   "half": "A"
+  },
+  {
+   "id": "sarabeths:extraordinary-eggs-omelettes:smoked-salmon-benedict",
+   "source": "Sarabeth's Central Park South",
+   "url": "https://www.sarabethsrestaurants.com/menu/brunch-central-park-south/",
+   "read": "2026-12-19",
+   "section": "Extraordinary Eggs & Omelettes",
+   "name": "SMOKED SALMON BENEDICT",
+   "text": "*not served with additional muffin hollandaise, peppers, chives",
+   "expect": [
+    "raw_egg",
+    "smoked_fish"
+   ],
+   "review": [],
+   "note": "",
+   "half": "B"
+  },
+  {
+   "id": "sarabeths:extraordinary-eggs-omelettes:2-eggs-any-style",
+   "source": "Sarabeth's Central Park South",
+   "url": "https://www.sarabethsrestaurants.com/menu/brunch-central-park-south/",
+   "read": "2026-12-19",
+   "section": "Extraordinary Eggs & Omelettes",
+   "name": "2 EGGS ANY STYLE",
+   "text": "served with local greens & toast. choice of chicken sausage or applewood smoked bacon",
+   "expect": [],
+   "review": [
+    "raw_egg"
+   ],
+   "note": "depends on the style ordered",
+   "half": "A"
+  },
+  {
+   "id": "sarabeths:sweet-breakfast:fat-fluffy-french-toast",
+   "source": "Sarabeth's Central Park South",
+   "url": "https://www.sarabethsrestaurants.com/menu/brunch-central-park-south/",
+   "read": "2026-12-19",
+   "section": "Sweet Breakfast",
+   "name": "FAT & FLUFFY FRENCH TOAST",
+   "text": "strawberries",
+   "expect": [],
+   "review": [],
+   "note": "",
+   "half": "B"
+  },
+  {
+   "id": "sarabeths:sweet-breakfast:lemon-ricotta-pancakes",
+   "source": "Sarabeth's Central Park South",
+   "url": "https://www.sarabethsrestaurants.com/menu/brunch-central-park-south/",
+   "read": "2026-12-19",
+   "section": "Sweet Breakfast",
+   "name": "LEMON & RICOTTA PANCAKES",
+   "text": "blackberries",
+   "expect": [],
+   "review": [],
+   "note": "",
+   "half": "B"
+  },
+  {
+   "id": "sarabeths:sweet-breakfast:buttermilk-pancakes",
+   "source": "Sarabeth's Central Park South",
+   "url": "https://www.sarabethsrestaurants.com/menu/brunch-central-park-south/",
+   "read": "2026-12-19",
+   "section": "Sweet Breakfast",
+   "name": "BUTTERMILK PANCAKES",
+   "text": "strawberries",
+   "expect": [],
+   "review": [],
+   "note": "",
+   "half": "A"
+  },
+  {
+   "id": "sarabeths:appetizers:velvety-tomato-soup",
+   "source": "Sarabeth's Central Park South",
+   "url": "https://www.sarabethsrestaurants.com/menu/brunch-central-park-south/",
+   "read": "2026-12-19",
+   "section": "Appetizers",
+   "name": "VELVETY TOMATO SOUP",
+   "text": "cheddar cheese, dill",
+   "expect": [],
+   "review": [],
+   "note": "",
+   "half": "B"
+  },
+  {
+   "id": "sarabeths:appetizers:crab-guacamole",
+   "source": "Sarabeth's Central Park South",
+   "url": "https://www.sarabethsrestaurants.com/menu/brunch-central-park-south/",
+   "read": "2026-12-19",
+   "section": "Appetizers",
+   "name": "CRAB & GUACAMOLE",
+   "text": "housemade chips",
+   "expect": [],
+   "review": [],
+   "note": "",
+   "half": "A"
+  },
+  {
+   "id": "sarabeths:appetizers:deviled-eggs",
+   "source": "Sarabeth's Central Park South",
+   "url": "https://www.sarabethsrestaurants.com/menu/brunch-central-park-south/",
+   "read": "2026-12-19",
+   "section": "Appetizers",
+   "name": "DEVILED EGGS",
+   "text": "capers, cornichon, parsley",
+   "expect": [],
+   "review": [
+    "deli_salad"
+   ],
+   "note": "made in-house, like egg salad",
+   "half": "B"
+  },
+  {
+   "id": "sarabeths:appetizers:short-rib-tater-tots",
+   "source": "Sarabeth's Central Park South",
+   "url": "https://www.sarabethsrestaurants.com/menu/brunch-central-park-south/",
+   "read": "2026-12-19",
+   "section": "Appetizers",
+   "name": "SHORT RIB TATER TOTS",
+   "text": "chipotle aioli",
+   "expect": [],
+   "review": [
+    "raw_egg"
+   ],
+   "note": "aioli",
+   "half": "B"
+  },
+  {
+   "id": "sarabeths:appetizers:jumbo-shrimp-cocktail",
+   "source": "Sarabeth's Central Park South",
+   "url": "https://www.sarabethsrestaurants.com/menu/brunch-central-park-south/",
+   "read": "2026-12-19",
+   "section": "Appetizers",
+   "name": "JUMBO SHRIMP COCKTAIL",
+   "text": "atomic horseradish, cocktail sauce, lemon",
+   "expect": [],
+   "review": [],
+   "note": "",
+   "half": "B"
+  },
+  {
+   "id": "sarabeths:salads:five-lettuce-caesar",
+   "source": "Sarabeth's Central Park South",
+   "url": "https://www.sarabethsrestaurants.com/menu/brunch-central-park-south/",
+   "read": "2026-12-19",
+   "section": "Salads",
+   "name": "FIVE LETTUCE CAESAR",
+   "text": "shaved parmesan, garlic & herb croutons",
+   "expect": [
+    "raw_egg"
+   ],
+   "review": [],
+   "note": "",
+   "half": "B"
+  },
+  {
+   "id": "sarabeths:salads:sarabeth-s-chopped-salad",
+   "source": "Sarabeth's Central Park South",
+   "url": "https://www.sarabethsrestaurants.com/menu/brunch-central-park-south/",
+   "read": "2026-12-19",
+   "section": "Salads",
+   "name": "SARABETH'S CHOPPED SALAD",
+   "text": "market vegetables, feta cheese, lemon vinaigrette",
+   "expect": [
+    "soft_cheese"
+   ],
+   "review": [],
+   "note": "feta is named in the USDA booklet",
+   "half": "A"
+  },
+  {
+   "id": "sarabeths:salads:power-bowl",
+   "source": "Sarabeth's Central Park South",
+   "url": "https://www.sarabethsrestaurants.com/menu/brunch-central-park-south/",
+   "read": "2026-12-19",
+   "section": "Salads",
+   "name": "POWER BOWL",
+   "text": "shredded kale, quinoa, pistachios, apples, beets, goat cheese, sherry shallot vinaigrette Add avocado 6, grilled chicken 8, salmon 14, steak 15",
+   "expect": [],
+   "review": [
+    "soft_cheese",
+    "alcohol_xr"
+   ],
+   "note": "goat cheese; sherry in a dressing",
+   "half": "A"
+  },
+  {
+   "id": "sarabeths:salads:seafood-cobb-salad",
+   "source": "Sarabeth's Central Park South",
+   "url": "https://www.sarabethsrestaurants.com/menu/brunch-central-park-south/",
+   "read": "2026-12-19",
+   "section": "Salads",
+   "name": "SEAFOOD COBB SALAD",
+   "text": "maine lobster, crab meat, shrimp, avocado, bacon, egg, tomato, onion, blue cheese",
+   "expect": [
+    "soft_cheese"
+   ],
+   "review": [],
+   "note": "blue cheese",
+   "half": "A"
+  },
+  {
+   "id": "sarabeths:entr-es:classic-lobster-roll",
+   "source": "Sarabeth's Central Park South",
+   "url": "https://www.sarabethsrestaurants.com/menu/brunch-central-park-south/",
+   "read": "2026-12-19",
+   "section": "Entrées",
+   "name": "CLASSIC LOBSTER ROLL",
+   "text": "remoulade, slaw, chips",
+   "expect": [],
+   "review": [
+    "deli_salad",
+    "raw_egg"
+   ],
+   "note": "house slaw and lobster salad; remoulade",
+   "half": "A"
+  },
+  {
+   "id": "sarabeths:entr-es:adult-grilled-cheese",
+   "source": "Sarabeth's Central Park South",
+   "url": "https://www.sarabethsrestaurants.com/menu/brunch-central-park-south/",
+   "read": "2026-12-19",
+   "section": "Entrées",
+   "name": "ADULT GRILLED CHEESE",
+   "text": "3 cheeses, pretzel bread, housemade pickles, tomato soup",
+   "expect": [],
+   "review": [],
+   "note": "",
+   "half": "A"
+  },
+  {
+   "id": "sarabeths:entr-es:one-great-burger",
+   "source": "Sarabeth's Central Park South",
+   "url": "https://www.sarabethsrestaurants.com/menu/brunch-central-park-south/",
+   "read": "2026-12-19",
+   "section": "Entrées",
+   "name": "ONE GREAT BURGER",
+   "text": "aged cheddar, bacon, pickled green tomatoes, sautéed onions, jalapeño marmalade, house cut French fries",
+   "expect": [
+    "raw_meat"
+   ],
+   "review": [],
+   "note": "jalapeno marmalade is not Seville orange",
+   "half": "A"
+  },
+  {
+   "id": "sarabeths:entr-es:prime-rib-french-dip",
+   "source": "Sarabeth's Central Park South",
+   "url": "https://www.sarabethsrestaurants.com/menu/brunch-central-park-south/",
+   "read": "2026-12-19",
+   "section": "Entrées",
+   "name": "PRIME RIB “FRENCH DIP”",
+   "text": "caramelized onion, gruyere, horseradish cream, au jus, house cut French fries",
+   "expect": [],
+   "review": [
+    "raw_meat"
+   ],
+   "note": "prime rib doneness",
+   "half": "A"
+  },
+  {
+   "id": "sarabeths:entr-es:steak-frites",
+   "source": "Sarabeth's Central Park South",
+   "url": "https://www.sarabethsrestaurants.com/menu/brunch-central-park-south/",
+   "read": "2026-12-19",
+   "section": "Entrées",
+   "name": "STEAK FRITES",
+   "text": "house cut french fries, béarnaise sauce",
+   "expect": [
+    "raw_egg"
+   ],
+   "review": [
+    "raw_meat"
+   ],
+   "note": "bearnaise is an egg-yolk sauce; steak doneness",
+   "half": "A"
+  },
+  {
+   "id": "sarabeths:sides:three-pepper-home-fries",
+   "source": "Sarabeth's Central Park South",
+   "url": "https://www.sarabethsrestaurants.com/menu/brunch-central-park-south/",
+   "read": "2026-12-19",
+   "section": "Sides",
+   "name": "THREE PEPPER HOME FRIES",
+   "text": "",
+   "expect": [],
+   "review": [],
+   "note": "",
+   "half": "B"
+  },
+  {
+   "id": "sarabeths:sides:applewood-smoked-bacon",
+   "source": "Sarabeth's Central Park South",
+   "url": "https://www.sarabethsrestaurants.com/menu/brunch-central-park-south/",
+   "read": "2026-12-19",
+   "section": "Sides",
+   "name": "APPLEWOOD SMOKED BACON",
+   "text": "",
+   "expect": [],
+   "review": [],
+   "note": "",
+   "half": "B"
+  },
+  {
+   "id": "sarabeths:sides:chicken-apple-sausage",
+   "source": "Sarabeth's Central Park South",
+   "url": "https://www.sarabethsrestaurants.com/menu/brunch-central-park-south/",
+   "read": "2026-12-19",
+   "section": "Sides",
+   "name": "CHICKEN & APPLE SAUSAGE",
+   "text": "",
+   "expect": [],
+   "review": [],
+   "note": "",
+   "half": "A"
+  },
+  {
+   "id": "sarabeths:sides:truffle-fries",
+   "source": "Sarabeth's Central Park South",
+   "url": "https://www.sarabethsrestaurants.com/menu/brunch-central-park-south/",
+   "read": "2026-12-19",
+   "section": "Sides",
+   "name": "TRUFFLE FRIES",
+   "text": "",
+   "expect": [],
+   "review": [],
+   "note": "",
+   "half": "A"
+  },
+  {
+   "id": "sarabeths:sides:basket-of-sarabeth-s-muffins-legendary-preserves",
+   "source": "Sarabeth's Central Park South",
+   "url": "https://www.sarabethsrestaurants.com/menu/brunch-central-park-south/",
+   "read": "2026-12-19",
+   "section": "Sides",
+   "name": "BASKET OF SARABETH'S MUFFINS & LEGENDARY PRESERVES",
+   "text": "",
+   "expect": [],
+   "review": [],
+   "note": "",
+   "half": "A"
+  },
+  {
+   "id": "sarabeths:sides:smoked-salmon-cps",
+   "source": "Sarabeth's Central Park South",
+   "url": "https://www.sarabethsrestaurants.com/menu/brunch-central-park-south/",
+   "read": "2026-12-19",
+   "section": "Sides",
+   "name": "SMOKED SALMON CPS",
+   "text": "",
+   "expect": [
+    "smoked_fish"
+   ],
+   "review": [],
+   "note": "",
+   "half": "B"
+  },
+  {
+   "id": "sarabeths:sides:1-2-avocado-cps",
+   "source": "Sarabeth's Central Park South",
+   "url": "https://www.sarabethsrestaurants.com/menu/brunch-central-park-south/",
+   "read": "2026-12-19",
+   "section": "Sides",
+   "name": "1/2 AVOCADO CPS",
+   "text": "",
+   "expect": [],
+   "review": [],
+   "note": "",
+   "half": "B"
+  },
+  {
+   "id": "lobsterplace:starters:hamachi-crudo",
+   "source": "Lobster Place Sushi Bar",
+   "url": "https://www.lobsterplace.com/menu/sushi-bar/",
+   "read": "2026-12-19",
+   "section": "STARTERS",
+   "name": "HAMACHI CRUDO",
+   "text": "Ponzu, jalapeno",
+   "expect": [
+    "raw_fish"
+   ],
+   "review": [],
+   "note": "",
+   "half": "A"
+  },
+  {
+   "id": "lobsterplace:starters:oroshi-soba",
+   "source": "Lobster Place Sushi Bar",
+   "url": "https://www.lobsterplace.com/menu/sushi-bar/",
+   "read": "2026-12-19",
+   "section": "STARTERS",
+   "name": "OROSHI SOBA",
+   "text": "Sea-salt seaweed, scallion, soy dashi broth & fresh grated ginger",
+   "expect": [
+    "ginger"
+   ],
+   "review": [],
+   "note": "",
+   "half": "B"
+  },
+  {
+   "id": "lobsterplace:starters:spicy-crunch-bombs",
+   "source": "Lobster Place Sushi Bar",
+   "url": "https://www.lobsterplace.com/menu/sushi-bar/",
+   "read": "2026-12-19",
+   "section": "STARTERS",
+   "name": "SPICY CRUNCH BOMBS",
+   "text": "Spicy tuna, avocado, tempura flakes, spicy mayo, eel sauce, ikura, micro cilantro, & crispy wontons.",
+   "expect": [
+    "raw_fish"
+   ],
+   "review": [
+    "raw_egg"
+   ],
+   "note": "spicy mayo",
+   "half": "B"
+  },
+  {
+   "id": "lobsterplace:starters:gyoza",
+   "source": "Lobster Place Sushi Bar",
+   "url": "https://www.lobsterplace.com/menu/sushi-bar/",
+   "read": "2026-12-19",
+   "section": "STARTERS",
+   "name": "GYOZA",
+   "text": "Pork dumpling w/ soy ginger (5pcs)",
+   "expect": [
+    "ginger"
+   ],
+   "review": [],
+   "note": "",
+   "half": "B"
+  },
+  {
+   "id": "lobsterplace:starters:shumai",
+   "source": "Lobster Place Sushi Bar",
+   "url": "https://www.lobsterplace.com/menu/sushi-bar/",
+   "read": "2026-12-19",
+   "section": "STARTERS",
+   "name": "SHUMAI",
+   "text": "shrimp dumpling w/ soy vinegar(4pcs)",
+   "expect": [],
+   "review": [],
+   "note": "",
+   "half": "A"
+  },
+  {
+   "id": "lobsterplace:starters:miso-soup",
+   "source": "Lobster Place Sushi Bar",
+   "url": "https://www.lobsterplace.com/menu/sushi-bar/",
+   "read": "2026-12-19",
+   "section": "STARTERS",
+   "name": "MISO SOUP",
+   "text": "Miso, dashi, tofu, wakame",
+   "expect": [],
+   "review": [],
+   "note": "",
+   "half": "B"
+  },
+  {
+   "id": "lobsterplace:starters:edamame-served-cold",
+   "source": "Lobster Place Sushi Bar",
+   "url": "https://www.lobsterplace.com/menu/sushi-bar/",
+   "read": "2026-12-19",
+   "section": "STARTERS",
+   "name": "EDAMAME *SERVED COLD*",
+   "text": "Japanese soybean, sea salt",
+   "expect": [],
+   "review": [],
+   "note": "",
+   "half": "A"
+  },
+  {
+   "id": "lobsterplace:starters:seaweed-salad",
+   "source": "Lobster Place Sushi Bar",
+   "url": "https://www.lobsterplace.com/menu/sushi-bar/",
+   "read": "2026-12-19",
+   "section": "STARTERS",
+   "name": "SEAWEED SALAD",
+   "text": "Wakame, sesame seeds",
+   "expect": [],
+   "review": [],
+   "note": "",
+   "half": "B"
+  },
+  {
+   "id": "lobsterplace:live-specialties:hotate",
+   "source": "Lobster Place Sushi Bar",
+   "url": "https://www.lobsterplace.com/menu/sushi-bar/",
+   "read": "2026-12-19",
+   "section": "LIVE SPECIALTIES",
+   "name": "HOTATE",
+   "text": "Diver Scallop, Ikura, Cucumber, Yuzu",
+   "expect": [
+    "raw_fish"
+   ],
+   "review": [],
+   "note": "",
+   "half": "B"
+  },
+  {
+   "id": "lobsterplace:live-specialties:uni",
+   "source": "Lobster Place Sushi Bar",
+   "url": "https://www.lobsterplace.com/menu/sushi-bar/",
+   "read": "2026-12-19",
+   "section": "LIVE SPECIALTIES",
+   "name": "UNI",
+   "text": "Sea Urchin, Ikura, Quail Egg, Shiso",
+   "expect": [
+    "raw_fish",
+    "raw_egg"
+   ],
+   "review": [],
+   "note": "raw quail egg",
+   "half": "A"
+  },
+  {
+   "id": "lobsterplace:maki:vegetable-roll",
+   "source": "Lobster Place Sushi Bar",
+   "url": "https://www.lobsterplace.com/menu/sushi-bar/",
+   "read": "2026-12-19",
+   "section": "MAKI",
+   "name": "VEGETABLE ROLL",
+   "text": "",
+   "expect": [],
+   "review": [],
+   "note": "",
+   "half": "A"
+  },
+  {
+   "id": "lobsterplace:maki:california-roll",
+   "source": "Lobster Place Sushi Bar",
+   "url": "https://www.lobsterplace.com/menu/sushi-bar/",
+   "read": "2026-12-19",
+   "section": "MAKI",
+   "name": "CALIFORNIA ROLL",
+   "text": "",
+   "expect": [],
+   "review": [
+    "raw_fish"
+   ],
+   "note": "often topped with masago roe",
+   "half": "B"
+  },
+  {
+   "id": "lobsterplace:maki:tuna-roll",
+   "source": "Lobster Place Sushi Bar",
+   "url": "https://www.lobsterplace.com/menu/sushi-bar/",
+   "read": "2026-12-19",
+   "section": "MAKI",
+   "name": "TUNA ROLL",
+   "text": "",
+   "expect": [
+    "raw_fish"
+   ],
+   "review": [],
+   "note": "",
+   "half": "B"
+  },
+  {
+   "id": "lobsterplace:maki:salmon-roll",
+   "source": "Lobster Place Sushi Bar",
+   "url": "https://www.lobsterplace.com/menu/sushi-bar/",
+   "read": "2026-12-19",
+   "section": "MAKI",
+   "name": "SALMON ROLL",
+   "text": "",
+   "expect": [
+    "raw_fish"
+   ],
+   "review": [],
+   "note": "",
+   "half": "B"
+  },
+  {
+   "id": "lobsterplace:maki:salmon-avocado-roll",
+   "source": "Lobster Place Sushi Bar",
+   "url": "https://www.lobsterplace.com/menu/sushi-bar/",
+   "read": "2026-12-19",
+   "section": "MAKI",
+   "name": "SALMON AVOCADO ROLL",
+   "text": "",
+   "expect": [
+    "raw_fish"
+   ],
+   "review": [],
+   "note": "",
+   "half": "B"
+  },
+  {
+   "id": "lobsterplace:maki:yellowtail-scallion-roll",
+   "source": "Lobster Place Sushi Bar",
+   "url": "https://www.lobsterplace.com/menu/sushi-bar/",
+   "read": "2026-12-19",
+   "section": "MAKI",
+   "name": "YELLOWTAIL SCALLION ROLL",
+   "text": "",
+   "expect": [
+    "raw_fish"
+   ],
+   "review": [],
+   "note": "",
+   "half": "B"
+  },
+  {
+   "id": "lobsterplace:maki:eel-roll",
+   "source": "Lobster Place Sushi Bar",
+   "url": "https://www.lobsterplace.com/menu/sushi-bar/",
+   "read": "2026-12-19",
+   "section": "MAKI",
+   "name": "EEL ROLL",
+   "text": "",
+   "expect": [],
+   "review": [],
+   "note": "eel is cooked",
+   "half": "B"
+  },
+  {
+   "id": "lobsterplace:maki:spicy-tuna-roll",
+   "source": "Lobster Place Sushi Bar",
+   "url": "https://www.lobsterplace.com/menu/sushi-bar/",
+   "read": "2026-12-19",
+   "section": "MAKI",
+   "name": "SPICY TUNA ROLL",
+   "text": "",
+   "expect": [
+    "raw_fish"
+   ],
+   "review": [],
+   "note": "",
+   "half": "A"
+  },
+  {
+   "id": "lobsterplace:maki:spicy-salmon-roll",
+   "source": "Lobster Place Sushi Bar",
+   "url": "https://www.lobsterplace.com/menu/sushi-bar/",
+   "read": "2026-12-19",
+   "section": "MAKI",
+   "name": "SPICY SALMON ROLL",
+   "text": "",
+   "expect": [
+    "raw_fish"
+   ],
+   "review": [],
+   "note": "",
+   "half": "A"
+  },
+  {
+   "id": "lobsterplace:maki:rainbow-roll",
+   "source": "Lobster Place Sushi Bar",
+   "url": "https://www.lobsterplace.com/menu/sushi-bar/",
+   "read": "2026-12-19",
+   "section": "MAKI",
+   "name": "RAINBOW ROLL",
+   "text": "Tuna, salmon & avocado over a Cali roll",
+   "expect": [
+    "raw_fish"
+   ],
+   "review": [],
+   "note": "",
+   "half": "B"
+  },
+  {
+   "id": "lobsterplace:maki:shrimp-tempura-roll",
+   "source": "Lobster Place Sushi Bar",
+   "url": "https://www.lobsterplace.com/menu/sushi-bar/",
+   "read": "2026-12-19",
+   "section": "MAKI",
+   "name": "SHRIMP TEMPURA ROLL",
+   "text": "Tempura fried shrimp, cucumber, avocado, masago, eel sauce",
+   "expect": [],
+   "review": [
+    "raw_fish"
+   ],
+   "note": "masago roe",
+   "half": "B"
+  },
+  {
+   "id": "lobsterplace:maki:spider-roll",
+   "source": "Lobster Place Sushi Bar",
+   "url": "https://www.lobsterplace.com/menu/sushi-bar/",
+   "read": "2026-12-19",
+   "section": "MAKI",
+   "name": "SPIDER ROLL",
+   "text": "Fried Soft shell crab, cucumber, avocado, masago, eel sauce, spicy sauce",
+   "expect": [],
+   "review": [
+    "raw_fish"
+   ],
+   "note": "masago roe",
+   "half": "A"
+  },
+  {
+   "id": "lobsterplace:maki:spicy-lobster-roll",
+   "source": "Lobster Place Sushi Bar",
+   "url": "https://www.lobsterplace.com/menu/sushi-bar/",
+   "read": "2026-12-19",
+   "section": "MAKI",
+   "name": "SPICY LOBSTER ROLL",
+   "text": "Lobster meat, avocado, tobiko, spicy sauce",
+   "expect": [],
+   "review": [
+    "raw_fish"
+   ],
+   "note": "tobiko roe",
+   "half": "B"
+  },
+  {
+   "id": "lobsterplace:maki:california-red-crab-roll",
+   "source": "Lobster Place Sushi Bar",
+   "url": "https://www.lobsterplace.com/menu/sushi-bar/",
+   "read": "2026-12-19",
+   "section": "MAKI",
+   "name": "CALIFORNIA RED CRAB ROLL",
+   "text": "Red crab meat, cucumber, avocado, spicy sauce",
+   "expect": [],
+   "review": [],
+   "note": "cooked crab",
+   "half": "A"
+  },
+  {
+   "id": "lobsterplace:maki:yellowtail-shiso-roll",
+   "source": "Lobster Place Sushi Bar",
+   "url": "https://www.lobsterplace.com/menu/sushi-bar/",
+   "read": "2026-12-19",
+   "section": "MAKI",
+   "name": "YELLOWTAIL SHISO ROLL",
+   "text": "Hamachi wrapped over a cucumber, avocado, kani roll w/ jalapeno, shiso & ponzu sauce",
+   "expect": [
+    "raw_fish"
+   ],
+   "review": [],
+   "note": "",
+   "half": "A"
+  },
+  {
+   "id": "lobsterplace:maki:tataki-toro-roll",
+   "source": "Lobster Place Sushi Bar",
+   "url": "https://www.lobsterplace.com/menu/sushi-bar/",
+   "read": "2026-12-19",
+   "section": "MAKI",
+   "name": "TATAKI TORO ROLL",
+   "text": "Tuna belly wrapped over a tuna avocado roll w/ nigiri sauce",
+   "expect": [
+    "raw_fish"
+   ],
+   "review": [],
+   "note": "",
+   "half": "A"
+  },
+  {
+   "id": "lobsterplace:donburi:hokkaido-don",
+   "source": "Lobster Place Sushi Bar",
+   "url": "https://www.lobsterplace.com/menu/sushi-bar/",
+   "read": "2026-12-19",
+   "section": "DONBURI",
+   "name": "HOKKAIDO DON",
+   "text": "Salmon belly, squid, ebi, uni, bonito-soy sauce",
+   "expect": [
+    "raw_fish"
+   ],
+   "review": [],
+   "note": "",
+   "half": "A"
+  },
+  {
+   "id": "lobsterplace:donburi:negi-toro-don",
+   "source": "Lobster Place Sushi Bar",
+   "url": "https://www.lobsterplace.com/menu/sushi-bar/",
+   "read": "2026-12-19",
+   "section": "DONBURI",
+   "name": "NEGI TORO DON",
+   "text": "Chopped tuna belly, nori, scallion, nigiri sauce",
+   "expect": [
+    "raw_fish"
+   ],
+   "review": [],
+   "note": "",
+   "half": "A"
+  },
+  {
+   "id": "lobsterplace:donburi:bara-chirashi",
+   "source": "Lobster Place Sushi Bar",
+   "url": "https://www.lobsterplace.com/menu/sushi-bar/",
+   "read": "2026-12-19",
+   "section": "DONBURI",
+   "name": "BARA CHIRASHI",
+   "text": "Tuna, salmon, yellowtail, cucumber, avocado, jalapeno, chili soy sauce",
+   "expect": [
+    "raw_fish"
+   ],
+   "review": [],
+   "note": "",
+   "half": "A"
+  },
+  {
+   "id": "lobsterplace:donburi:sake-ikura-don",
+   "source": "Lobster Place Sushi Bar",
+   "url": "https://www.lobsterplace.com/menu/sushi-bar/",
+   "read": "2026-12-19",
+   "section": "DONBURI",
+   "name": "SAKE IKURA DON",
+   "text": "Salmon sashimi, salmon roe, shiso leaf, furikake, nori",
+   "expect": [
+    "raw_fish"
+   ],
+   "review": [],
+   "note": "",
+   "half": "B"
+  },
+  {
+   "id": "bengaltiger:curries:madras",
+   "source": "Bengal Tiger Cuisine of India",
+   "url": "https://places.singleplatform.com/bengal-tiger-east/menu",
+   "read": "2026-12-19",
+   "section": "CURRIES",
+   "name": "Madras",
+   "text": "A subtly-balanced tomato-based curry with sautéed tomato chunks, garlic, spices and red chili flavor.",
+   "expect": [],
+   "review": [
+    "turmeric",
+    "ginger"
+   ],
+   "note": "spices not named; turmeric and ginger are typical",
+   "half": "A"
+  },
+  {
+   "id": "bengaltiger:curries:karahi",
+   "source": "Bengal Tiger Cuisine of India",
+   "url": "https://places.singleplatform.com/bengal-tiger-east/menu",
+   "read": "2026-12-19",
+   "section": "CURRIES",
+   "name": "Karahi",
+   "text": "A thick tomato-based sauce with sautéed sliced onions, tomatoes, garlic, slivered ginger, and garam masala.",
+   "expect": [
+    "ginger"
+   ],
+   "review": [
+    "turmeric"
+   ],
+   "note": "",
+   "half": "A"
+  },
+  {
+   "id": "bengaltiger:curries:phaal",
+   "source": "Bengal Tiger Cuisine of India",
+   "url": "https://places.singleplatform.com/bengal-tiger-east/menu",
+   "read": "2026-12-19",
+   "section": "CURRIES",
+   "name": "Phaal",
+   "text": "A spicy tomato curry with traditional indian spices and touch of onion flavor. Very hot.",
+   "expect": [],
+   "review": [
+    "turmeric",
+    "ginger"
+   ],
+   "note": "spices not named; turmeric and ginger are typical",
+   "half": "A"
+  },
+  {
+   "id": "bengaltiger:curries:vindaloo",
+   "source": "Bengal Tiger Cuisine of India",
+   "url": "https://places.singleplatform.com/bengal-tiger-east/menu",
+   "read": "2026-12-19",
+   "section": "CURRIES",
+   "name": "Vindaloo",
+   "text": "A traditional curry from goa with onion and tomato-based sauce cooked with potatoes and spices (best served medium and above).",
+   "expect": [],
+   "review": [
+    "turmeric",
+    "ginger"
+   ],
+   "note": "spices not named; turmeric and ginger are typical",
+   "half": "A"
+  },
+  {
+   "id": "bengaltiger:curries:rogan-josh",
+   "source": "Bengal Tiger Cuisine of India",
+   "url": "https://places.singleplatform.com/bengal-tiger-east/menu",
+   "read": "2026-12-19",
+   "section": "CURRIES",
+   "name": "Rogan Josh",
+   "text": "An onion and tomato-based slightly oily curry with fresh diced tomato, onion, bell pepper, garlic, cilantro, and spices.",
+   "expect": [],
+   "review": [
+    "turmeric",
+    "ginger"
+   ],
+   "note": "spices not named; turmeric and ginger are typical",
+   "half": "A"
+  },
+  {
+   "id": "bengaltiger:curries:balti-wala",
+   "source": "Bengal Tiger Cuisine of India",
+   "url": "https://places.singleplatform.com/bengal-tiger-east/menu",
+   "read": "2026-12-19",
+   "section": "CURRIES",
+   "name": "Balti Wala",
+   "text": "Balti wala is a curry of tomatoes, onions, mixed indian pickles, and spices. Served in a traditional, decorative metal bucket called a balti. Previously \"achar wala\" (served medium and above).",
+   "expect": [],
+   "review": [
+    "turmeric",
+    "ginger"
+   ],
+   "note": "spices not named; turmeric and ginger are typical",
+   "half": "A"
+  },
+  {
+   "id": "bengaltiger:curries:bhuna",
+   "source": "Bengal Tiger Cuisine of India",
+   "url": "https://places.singleplatform.com/bengal-tiger-east/menu",
+   "read": "2026-12-19",
+   "section": "CURRIES",
+   "name": "Bhuna",
+   "text": "Bhuna is one of the chef's favorite dishes. Thick and chunky home-style curry of onion-based sauce with sautéed onions, tomatoes, green chili, cilantro, and spices.",
+   "expect": [],
+   "review": [
+    "turmeric",
+    "ginger"
+   ],
+   "note": "spices not named; turmeric and ginger are typical",
+   "half": "A"
+  },
+  {
+   "id": "bengaltiger:curries:jalfrazie",
+   "source": "Bengal Tiger Cuisine of India",
+   "url": "https://places.singleplatform.com/bengal-tiger-east/menu",
+   "read": "2026-12-19",
+   "section": "CURRIES",
+   "name": "Jalfrazie",
+   "text": "A thick brown curry with stir-fried bell peppers, garlic, tomatoes, and onions.",
+   "expect": [],
+   "review": [
+    "turmeric",
+    "ginger"
+   ],
+   "note": "spices not named; turmeric and ginger are typical",
+   "half": "A"
+  },
+  {
+   "id": "bengaltiger:curries:dansak",
+   "source": "Bengal Tiger Cuisine of India",
+   "url": "https://places.singleplatform.com/bengal-tiger-east/menu",
+   "read": "2026-12-19",
+   "section": "CURRIES",
+   "name": "Dansak",
+   "text": "Dansak is a chickpea curry cooked with slivers of sautéed garlic and turmeric.",
+   "expect": [
+    "turmeric"
+   ],
+   "review": [
+    "ginger"
+   ],
+   "note": "",
+   "half": "A"
+  },
+  {
+   "id": "bengaltiger:curries:saag-wala",
+   "source": "Bengal Tiger Cuisine of India",
+   "url": "https://places.singleplatform.com/bengal-tiger-east/menu",
+   "read": "2026-12-19",
+   "section": "CURRIES",
+   "name": "Saag Wala",
+   "text": "Creamed chopped spinach, sautéed diced onions, garlic, bay leaves, cardamom and spices.",
+   "expect": [],
+   "review": [
+    "turmeric",
+    "ginger"
+   ],
+   "note": "spices not named; turmeric and ginger are typical",
+   "half": "A"
+  },
+  {
+   "id": "bengaltiger:curries:mango-wala",
+   "source": "Bengal Tiger Cuisine of India",
+   "url": "https://places.singleplatform.com/bengal-tiger-east/menu",
+   "read": "2026-12-19",
+   "section": "CURRIES",
+   "name": "Mango Wala",
+   "text": "Chef's special fusion sauce with mango purée, cream, and spices.",
+   "expect": [],
+   "review": [
+    "turmeric",
+    "ginger"
+   ],
+   "note": "spices not named; turmeric and ginger are typical",
+   "half": "A"
+  },
+  {
+   "id": "bengaltiger:curries:kashmir-wala",
+   "source": "Bengal Tiger Cuisine of India",
+   "url": "https://places.singleplatform.com/bengal-tiger-east/menu",
+   "read": "2026-12-19",
+   "section": "CURRIES",
+   "name": "Kashmir wala",
+   "text": "Mixed in creamy curry of pineapple, raisins and nuts.",
+   "expect": [],
+   "review": [
+    "turmeric",
+    "ginger"
+   ],
+   "note": "spices not named; turmeric and ginger are typical",
+   "half": "B"
+  },
+  {
+   "id": "bengaltiger:curries:tikka-masala",
+   "source": "Bengal Tiger Cuisine of India",
+   "url": "https://places.singleplatform.com/bengal-tiger-east/menu",
+   "read": "2026-12-19",
+   "section": "CURRIES",
+   "name": "Tikka Masala",
+   "text": "Chunks of marinated boneless meat roasted in a tandoor then cooked in an exotic curry of onions, tomatoes and cream. (only available in non-vegetarian options).",
+   "expect": [],
+   "review": [
+    "turmeric",
+    "ginger"
+   ],
+   "note": "spices not named; turmeric and ginger are typical",
+   "half": "A"
+  },
+  {
+   "id": "bengaltiger:curries:korma-wala",
+   "source": "Bengal Tiger Cuisine of India",
+   "url": "https://places.singleplatform.com/bengal-tiger-east/menu",
+   "read": "2026-12-19",
+   "section": "CURRIES",
+   "name": "Korma Wala",
+   "text": "A delicate curry of homemade cashew nut butter, cream, saffron, slivered ginger and spices.",
+   "expect": [
+    "ginger"
+   ],
+   "review": [
+    "turmeric"
+   ],
+   "note": "",
+   "half": "A"
+  },
+  {
+   "id": "bengaltiger:curries:garlic-wala",
+   "source": "Bengal Tiger Cuisine of India",
+   "url": "https://places.singleplatform.com/bengal-tiger-east/menu",
+   "read": "2026-12-19",
+   "section": "CURRIES",
+   "name": "Garlic Wala",
+   "text": "Garlic wala - chef's special creamy fusion garlic sauce with indian spices.",
+   "expect": [],
+   "review": [
+    "turmeric",
+    "ginger"
+   ],
+   "note": "spices not named; turmeric and ginger are typical",
+   "half": "A"
+  },
+  {
+   "id": "bengaltiger:curries:coco-wala",
+   "source": "Bengal Tiger Cuisine of India",
+   "url": "https://places.singleplatform.com/bengal-tiger-east/menu",
+   "read": "2026-12-19",
+   "section": "CURRIES",
+   "name": "Coco wala",
+   "text": "Coco wala is a delicately flavored curry with coconut milk, cilantro, and garnish of shredded coconut.",
+   "expect": [],
+   "review": [
+    "turmeric",
+    "ginger"
+   ],
+   "note": "spices not named; turmeric and ginger are typical",
+   "half": "A"
+  },
+  {
+   "id": "bengaltiger:specialties:butter-chicken",
+   "source": "Bengal Tiger Cuisine of India",
+   "url": "https://places.singleplatform.com/bengal-tiger-east/menu",
+   "read": "2026-12-19",
+   "section": "SPECIALTIES",
+   "name": "Butter Chicken",
+   "text": "Marinated boneless chicken breast roasted in tandoor and then hand-sliced and cooked in rich and creamy tomato curry.",
+   "expect": [],
+   "review": [
+    "turmeric",
+    "ginger"
+   ],
+   "note": "spices not named; turmeric and ginger are typical",
+   "half": "B"
+  },
+  {
+   "id": "bengaltiger:specialties:tikka-saag",
+   "source": "Bengal Tiger Cuisine of India",
+   "url": "https://places.singleplatform.com/bengal-tiger-east/menu",
+   "read": "2026-12-19",
+   "section": "SPECIALTIES",
+   "name": "Tikka Saag",
+   "text": "Tandoori-style chicken or lamb served in curry of creamed chopped spinach, sautéed diced onions, garlic, bay leaves, cardamom and other spices.",
+   "expect": [],
+   "review": [
+    "turmeric",
+    "ginger"
+   ],
+   "note": "spices not named; turmeric and ginger are typical",
+   "half": "A"
+  },
+  {
+   "id": "bengaltiger:specialties:baingan-curry",
+   "source": "Bengal Tiger Cuisine of India",
+   "url": "https://places.singleplatform.com/bengal-tiger-east/menu",
+   "read": "2026-12-19",
+   "section": "SPECIALTIES",
+   "name": "Baingan Curry",
+   "text": "Chicken or lamb served in curry served in homemade tomato based sauce with roasted whole indian eggplant, diced onion, garlic, green chili, garam masala and garnished with cilantro.",
+   "expect": [],
+   "review": [
+    "turmeric",
+    "ginger"
+   ],
+   "note": "spices not named; turmeric and ginger are typical",
+   "half": "B"
+  },
+  {
+   "id": "bengaltiger:specialties:lamb-pasanda",
+   "source": "Bengal Tiger Cuisine of India",
+   "url": "https://places.singleplatform.com/bengal-tiger-east/menu",
+   "read": "2026-12-19",
+   "section": "SPECIALTIES",
+   "name": "Lamb Pasanda",
+   "text": "Chef's special recipe; green curry made with homemade yogurt, fresh garlic-ginger paste, green chili and cilantro. Served medium and above.",
+   "expect": [
+    "ginger"
+   ],
+   "review": [
+    "turmeric"
+   ],
+   "note": "",
+   "half": "A"
+  },
+  {
+   "id": "bengaltiger:specialties:prawns-pathiea",
+   "source": "Bengal Tiger Cuisine of India",
+   "url": "https://places.singleplatform.com/bengal-tiger-east/menu",
+   "read": "2026-12-19",
+   "section": "SPECIALTIES",
+   "name": "Prawns Pathiea",
+   "text": "Sweet & sour prawns sautéed with ginger, garlic, diced onion and tomatoes.",
+   "expect": [
+    "ginger"
+   ],
+   "review": [
+    "turmeric"
+   ],
+   "note": "",
+   "half": "B"
+  },
+  {
+   "id": "bengaltiger:specialties:arvi-curry",
+   "source": "Bengal Tiger Cuisine of India",
+   "url": "https://places.singleplatform.com/bengal-tiger-east/menu",
+   "read": "2026-12-19",
+   "section": "SPECIALTIES",
+   "name": "Arvi Curry",
+   "text": "Traditional bengali dish made of boiled peeled taro cut into chunks and served in an onion-based sauce with sautéed diced onion, green chili, and spices. Available with fish or prawns.",
+   "expect": [],
+   "review": [
+    "turmeric",
+    "ginger"
+   ],
+   "note": "spices not named; turmeric and ginger are typical",
+   "half": "B"
+  },
+  {
+   "id": "bengaltiger:specialties:biryani",
+   "source": "Bengal Tiger Cuisine of India",
+   "url": "https://places.singleplatform.com/bengal-tiger-east/menu",
+   "read": "2026-12-19",
+   "section": "SPECIALTIES",
+   "name": "Biryani",
+   "text": "Biryani is a traditional curried basmati rice garnished with nuts and raisins. Served with homemade raita.",
+   "expect": [],
+   "review": [
+    "turmeric",
+    "ginger"
+   ],
+   "note": "spices not named; turmeric and ginger are typical",
+   "half": "B"
+  },
+  {
+   "id": "bengaltiger:specialties:goat-curry",
+   "source": "Bengal Tiger Cuisine of India",
+   "url": "https://places.singleplatform.com/bengal-tiger-east/menu",
+   "read": "2026-12-19",
+   "section": "SPECIALTIES",
+   "name": "Goat Curry",
+   "text": "Thick and chunky home-style curry of onion-based sauce with sauteed onions, tomatoes, green chili, cilantro, and spices.",
+   "expect": [],
+   "review": [
+    "turmeric",
+    "ginger"
+   ],
+   "note": "spices not named; turmeric and ginger are typical",
+   "half": "A"
+  },
+  {
+   "id": "bengaltiger:vegetarian-vegan:alu-muttar-paneer",
+   "source": "Bengal Tiger Cuisine of India",
+   "url": "https://places.singleplatform.com/bengal-tiger-east/menu",
+   "read": "2026-12-19",
+   "section": "VEGETARIAN & VEGAN",
+   "name": "Alu Muttar Paneer",
+   "text": "Homemade cheese with potatoes and peas served in creamy masala sauce.",
+   "expect": [],
+   "review": [
+    "turmeric",
+    "ginger",
+    "queso_fresco",
+    "soft_cheese"
+   ],
+   "note": "paneer cooked in sauce",
+   "half": "B"
+  },
+  {
+   "id": "bengaltiger:vegetarian-vegan:malai-kofta",
+   "source": "Bengal Tiger Cuisine of India",
+   "url": "https://places.singleplatform.com/bengal-tiger-east/menu",
+   "read": "2026-12-19",
+   "section": "VEGETARIAN & VEGAN",
+   "name": "Malai Kofta",
+   "text": "Shredded paneer, zucchini, carrot, and potato shaped into a ball, breaded in specially spiced chickpea flour and fried, then served in homemade masala sauce with a touch of cream.",
+   "expect": [],
+   "review": [
+    "turmeric",
+    "ginger",
+    "queso_fresco",
+    "soft_cheese"
+   ],
+   "note": "paneer, fried",
+   "half": "B"
+  },
+  {
+   "id": "bengaltiger:vegetarian-vegan:shahi-paneer",
+   "source": "Bengal Tiger Cuisine of India",
+   "url": "https://places.singleplatform.com/bengal-tiger-east/menu",
+   "read": "2026-12-19",
+   "section": "VEGETARIAN & VEGAN",
+   "name": "Shahi Paneer",
+   "text": "Homemade cheese cooked in exotic, creamy masala curry.",
+   "expect": [],
+   "review": [
+    "turmeric",
+    "ginger",
+    "queso_fresco",
+    "soft_cheese"
+   ],
+   "note": "paneer cooked in sauce",
+   "half": "A"
+  },
+  {
+   "id": "bengaltiger:vegetarian-vegan:paneer-bhurji",
+   "source": "Bengal Tiger Cuisine of India",
+   "url": "https://places.singleplatform.com/bengal-tiger-east/menu",
+   "read": "2026-12-19",
+   "section": "VEGETARIAN & VEGAN",
+   "name": "Paneer bhurji",
+   "text": "Homemade cheese, sliced mushrooms, and peas sautéed with diced garlic, onions, and bell peppers with traditional indian spices.",
+   "expect": [],
+   "review": [
+    "turmeric",
+    "ginger",
+    "queso_fresco",
+    "soft_cheese"
+   ],
+   "note": "paneer, sauteed",
+   "half": "B"
+  },
+  {
+   "id": "bengaltiger:vegetarian-vegan:benjoin-burani",
+   "source": "Bengal Tiger Cuisine of India",
+   "url": "https://places.singleplatform.com/bengal-tiger-east/menu",
+   "read": "2026-12-19",
+   "section": "VEGETARIAN & VEGAN",
+   "name": "Benjoin Burani",
+   "text": "Roasted eggplant cooked with tomato, sliced onion and garlic. Served with naan.",
+   "expect": [],
+   "review": [
+    "turmeric",
+    "ginger"
+   ],
+   "note": "spices not named; turmeric and ginger are typical",
+   "half": "A"
+  },
+  {
+   "id": "bengaltiger:vegetarian-vegan:dal-makhani",
+   "source": "Bengal Tiger Cuisine of India",
+   "url": "https://places.singleplatform.com/bengal-tiger-east/menu",
+   "read": "2026-12-19",
+   "section": "VEGETARIAN & VEGAN",
+   "name": "Dal Makhani",
+   "text": "Lentils cooked with diced onion, tomato, garlic, ginger, spices, and finished with a touch of cream. Also available without cream as vegan \"tarka dal\".",
+   "expect": [
+    "ginger"
+   ],
+   "review": [
+    "turmeric"
+   ],
+   "note": "",
+   "half": "A"
+  },
+  {
+   "id": "bengaltiger:vegetarian-vegan:masala-curry",
+   "source": "Bengal Tiger Cuisine of India",
+   "url": "https://places.singleplatform.com/bengal-tiger-east/menu",
+   "read": "2026-12-19",
+   "section": "VEGETARIAN & VEGAN",
+   "name": "Masala Curry",
+   "text": "Cooked with diced onion and tomato in homemade tomato-based sauce and garnished with cilantro. Customized to complement each vegetable selection. Available in (dairy-free) okra, chana, channa alu, gobi, alu gobi.",
+   "expect": [],
+   "review": [
+    "turmeric",
+    "ginger"
+   ],
+   "note": "spices not named; turmeric and ginger are typical",
+   "half": "A"
+  },
+  {
+   "id": "bengaltiger:vegetarian-vegan:bhaji",
+   "source": "Bengal Tiger Cuisine of India",
+   "url": "https://places.singleplatform.com/bengal-tiger-east/menu",
+   "read": "2026-12-19",
+   "section": "VEGETARIAN & VEGAN",
+   "name": "Bhaji",
+   "text": "Vegetable stir-fry with diced onion, garlic, green chili and touch of turmeric. Available options: baingan alu, mushroom, saag, french-cut green beans, karela alu (bitter melon & potato).",
+   "expect": [
+    "turmeric"
+   ],
+   "review": [
+    "ginger"
+   ],
+   "note": "",
+   "half": "B"
+  },
+  {
+   "id": "bengaltiger:vegetarian-vegan:benjoin-bhartha",
+   "source": "Bengal Tiger Cuisine of India",
+   "url": "https://places.singleplatform.com/bengal-tiger-east/menu",
+   "read": "2026-12-19",
+   "section": "VEGETARIAN & VEGAN",
+   "name": "Benjoin Bhartha",
+   "text": "Mashed, skinned eggplant in homemade onion-based sauce with sautéed diced onions, tomatoes, green peas, garam masala and garnished with cilantro.",
+   "expect": [],
+   "review": [
+    "turmeric",
+    "ginger"
+   ],
+   "note": "spices not named; turmeric and ginger are typical",
+   "half": "B"
+  },
+  {
+   "id": "bengaltiger:vegetarian-vegan:benjoin-curry",
+   "source": "Bengal Tiger Cuisine of India",
+   "url": "https://places.singleplatform.com/bengal-tiger-east/menu",
+   "read": "2026-12-19",
+   "section": "VEGETARIAN & VEGAN",
+   "name": "Benjoin Curry",
+   "text": "Skin-on chunks of roasted eggplant served in homemade tomato-based sauce with diced onion, garlic, garam masala and garnished with cilantro.",
+   "expect": [],
+   "review": [
+    "turmeric",
+    "ginger"
+   ],
+   "note": "spices not named; turmeric and ginger are typical",
+   "half": "A"
+  },
+  {
+   "id": "bengaltiger:drinks:mango-lassi",
+   "source": "Bengal Tiger Cuisine of India",
+   "url": "https://places.singleplatform.com/bengal-tiger-east/menu",
+   "read": "2026-12-19",
+   "section": "DRINKS",
+   "name": "Mango Lassi",
+   "text": "A refreshing drink made with yogurt and mango; smooth, creamy, and absolutely heavenly.",
+   "expect": [],
+   "review": [],
+   "note": "",
+   "half": "B"
+  },
+  {
+   "id": "bengaltiger:drinks:sweet-or-salty-lassi",
+   "source": "Bengal Tiger Cuisine of India",
+   "url": "https://places.singleplatform.com/bengal-tiger-east/menu",
+   "read": "2026-12-19",
+   "section": "DRINKS",
+   "name": "Sweet or Salty Lassi",
+   "text": "This form of lassi is prepared by blending yogurt with water and adding sugar and other spices. Salt can be substituted in place of sugar. The resulting beverage is known as salted lassi.",
+   "expect": [],
+   "review": [],
+   "note": "",
+   "half": "B"
+  },
+  {
+   "id": "bengaltiger:drinks:masala-chai",
+   "source": "Bengal Tiger Cuisine of India",
+   "url": "https://places.singleplatform.com/bengal-tiger-east/menu",
+   "read": "2026-12-19",
+   "section": "DRINKS",
+   "name": "Masala Chai",
+   "text": "A flavored tea beverage made by brewing black tea with a mixture of aromatic indian spices and herbs. Enjoy it hot or iced.",
+   "expect": [],
+   "review": [
+    "ginger"
+   ],
+   "note": "chai spice usually has ginger",
+   "half": "B"
+  },
+  {
+   "id": "bengaltiger:drinks:coconut-water",
+   "source": "Bengal Tiger Cuisine of India",
+   "url": "https://places.singleplatform.com/bengal-tiger-east/menu",
+   "read": "2026-12-19",
+   "section": "DRINKS",
+   "name": "Coconut Water",
+   "text": "The water from young green coconuts. Delicious over ice.",
+   "expect": [],
+   "review": [],
+   "note": "",
+   "half": "B"
+  },
+  {
+   "id": "bengaltiger:drinks:juices-by-the-glass",
+   "source": "Bengal Tiger Cuisine of India",
+   "url": "https://places.singleplatform.com/bengal-tiger-east/menu",
+   "read": "2026-12-19",
+   "section": "DRINKS",
+   "name": "Juices (By The Glass)",
+   "text": "Choose from mango, apple, or orange.",
+   "expect": [],
+   "review": [],
+   "note": "",
+   "half": "A"
+  },
+  {
+   "id": "bengaltiger:drinks:tea-or-coffee",
+   "source": "Bengal Tiger Cuisine of India",
+   "url": "https://places.singleplatform.com/bengal-tiger-east/menu",
+   "read": "2026-12-19",
+   "section": "DRINKS",
+   "name": "Tea or coffee",
+   "text": "Tea - enjoy it hot or iced | coffee - freshly brewed.",
+   "expect": [],
+   "review": [],
+   "note": "",
+   "half": "B"
+  },
+  {
+   "id": "bengaltiger:drinks:sparkling-water",
+   "source": "Bengal Tiger Cuisine of India",
+   "url": "https://places.singleplatform.com/bengal-tiger-east/menu",
+   "read": "2026-12-19",
+   "section": "DRINKS",
+   "name": "Sparkling Water",
+   "text": "Served refreshing, over ice.",
+   "expect": [],
+   "review": [],
+   "note": "",
+   "half": "B"
+  },
+  {
+   "id": "bengaltiger:drinks:soft-drinks",
+   "source": "Bengal Tiger Cuisine of India",
+   "url": "https://places.singleplatform.com/bengal-tiger-east/menu",
+   "read": "2026-12-19",
+   "section": "DRINKS",
+   "name": "Soft Drinks",
+   "text": "Soft drinks - choose from coke, sprite, and lemonade.",
+   "expect": [],
+   "review": [],
+   "note": "",
+   "half": "A"
+  }
+ ]
+}
