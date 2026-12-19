@@ -1,6 +1,6 @@
 import type { Evidence, Mode } from "@/lib/rules/types";
 
-export type ResultState = "empty" | "needs_ingredients" | "flags" | "no_flags" | "name_only";
+export type ResultState = "empty" | "needs_ingredients" | "flags" | "no_flags" | "name_only" | "cant_tell";
 
 /** Wording that sits on a package without being an ingredient: storage, cooking and date lines. */
 const NOT_INGREDIENTS: RegExp[] = [
@@ -36,11 +36,13 @@ export function ingredientsChecked(text: string, ingredientsRead = true): boolea
 
 /**
  * What the result area should say. "No flags found" is only for something that was checked:
- * a product needs an ingredient list, and a dish needs more than its name.
+ * a product needs an ingredient list, and a dish needs more than its name. A meal photo is never checked in
+ * that sense, because what is mixed in and how it was cooked don't show, so it can only end as "can't tell".
  */
 export function resultState(mode: Mode, name: string, text: string, flagCount: number, ingredientsRead = true): ResultState {
   if (!name.trim() && !text.trim()) return "empty";
   if (flagCount > 0) return "flags";
+  if (mode === "meal") return "cant_tell";
   if (mode === "product") return ingredientsChecked(text, ingredientsRead) ? "no_flags" : "needs_ingredients";
   return text.trim() ? "no_flags" : "name_only";
 }

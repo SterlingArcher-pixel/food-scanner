@@ -1,7 +1,10 @@
 export type MedId = "tac" | "tacxr" | "cyc" | "sir" | "evr" | "myc" | "oth";
-export type Mode = "product" | "menu";
+export type Mode = "product" | "menu" | "meal";
+/** What the typed-entry panel can be set to. A meal only ever comes from a photo. */
+export type EntryMode = Exclude<Mode, "meal">;
 export type Level = "avoid" | "check" | "ask";
-export type Evidence = "label" | "name" | "category" | "menu" | "typical" | "ai";
+/** The last three are for a meal photo: named in the dish name, seen on the plate, or seen but not certain. */
+export type Evidence = "label" | "name" | "category" | "menu" | "typical" | "ai" | "dish" | "seen" | "unsure";
 export type Verdict = "avoid" | "check" | "none";
 
 export interface Source {
@@ -14,6 +17,11 @@ export interface Source {
 
 export interface Rule {
   id: string;
+  /**
+   * The id of another rule about the same food, where two rules exist because two medications have different sources.
+   * Claude, the typical-recipe list and a photo sighting name the food by that one id, and it reaches whichever rule is on.
+   */
+  sameAs?: string;
   kind: "drug" | "food" | "team";
   label: string;
   /** Level when the ingredient is printed. A likely, unprinted ingredient always shows as "ask". */
@@ -49,10 +57,20 @@ export interface Hint {
   why: string;
 }
 
+/** Something the photo reader named on a plate. `sure` is false when it could be this or something that looks like it. */
+export interface Sighting {
+  concept: string;
+  sure: boolean;
+  /** What the reader saw, in a few words. */
+  what: string;
+}
+
 export interface Item {
   name: string;
   text: string;
   hints?: Hint[];
+  /** What a photo of the plate showed. Used for meals only. */
+  seen?: Sighting[];
   /** Rules that the product's Open Food Facts categories point at. Used for packaged products only. */
   tagged?: { concept: string; name: string }[];
 }

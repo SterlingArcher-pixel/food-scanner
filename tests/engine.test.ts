@@ -208,3 +208,12 @@ test("a care-team entry never hides a flag an FDA label is behind", () => {
   expect(ids).toContain("team:grapefruit");
   expect(ids.some((id) => !id.startsWith("team:"))).toBe(true);
 });
+
+test("the vocabulary sent to Claude names each food once, even where two rules cover it", () => {
+  const ids = builtInConcepts().map((c) => c.id);
+  expect(ids).toContain("grapefruit");
+  expect(ids).not.toContain("grapefruit_label");
+  expect(ids).not.toContain("sjw_label");
+  expect(ids).not.toContain("potassium_chloride_cyc");
+  expect(new Set(builtInConcepts().map((c) => c.ai)).size).toBe(ids.length);
+});

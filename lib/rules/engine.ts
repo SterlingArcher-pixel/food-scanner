@@ -114,9 +114,15 @@ export function activeRules(p: Profile): Rule[] {
   return RULES.filter((r) => applies(r, p.meds)).concat(teamRules(p.team));
 }
 
-/** The built-in ingredient vocabulary sent to Claude. Never filtered by, or extended from, the profile. */
+/** The name a food goes by outside the rule list: its own id, or the id of the rule it shares the food with. */
+const concept = (r: Rule): string => r.sameAs || r.id;
+
+/**
+ * The built-in ingredient vocabulary sent to Claude. Never filtered by, or extended from, the profile.
+ * A food that two rules cover is listed once, so Claude's answer reaches whichever of them is on.
+ */
 export function builtInConcepts(): { id: string; ai: string }[] {
-  return RULES.map((r) => ({ id: r.id, ai: r.ai }));
+  return RULES.filter((r) => !r.sameAs).map((r) => ({ id: r.id, ai: r.ai }));
 }
 
 function medNames(rule: Rule, meds: MedId[]): string {
@@ -232,35 +238,48 @@ export function checkItem(item: Item, rules: Rule[], prof: Profile, mode: Mode):
 
     const ht = findAll(nText, r);
     if (ht.length) {
-      ev = mode === "product" ? "label" : "menu";
+      ev = mode === "product" ? "label" : mode === "meal" ? "dish" : "menu";
       matched = segment(text, ht[0].i, ht[0].len);
       spot = { inText: true, i: ht[0].i, end: ht[0].i + ht[0].len };
     } else {
       const hn = findAll(nName, r);
       if (hn.length) {
-        ev = mode === "product" ? "name" : "menu";
+        ev = mode === "product" ? "name" : mode === "meal" ? "dish" : "menu";
         matched = name.slice(hn[0].i, hn[0].i + hn[0].len);
         spot = { inText: false, i: hn[0].i, end: hn[0].i + hn[0].len };
       }
     }
+    if (!ev && mode === "meal") {
+      // Nothing in the dish's name says it, but the photo reader named it on the plate. A sure sighting counts as found.
+      // One the reader couldn't settle, sprouts or microgreens, becomes a question and never more than that.
+      const sightings = (item.seen || []).filter((s) => s && s.concept === concept(r));
+      const sighting = sightings.find((s) => s.sure) || sightings[0];
+      if (sighting) {
+        ev = sighting.sure ? "seen" : "unsure";
+        matched = String(sighting.what || "").slice(0, 80);
+        if (!sighting.sure) level = "ask";
+      }
+    }
     if (!ev && mode === "product") {
       // Nothing on the product itself says it, but volunteers filed it under a category that does.
-      const tag = (item.tagged || []).find((t) => t && t.concept === r.id);
+      const tag = (item.tagged || []).find((t) => t && t.concept === concept(r));
       if (tag) {
         ev = "category";
         matched = tag.name;
       }
     }
-    if (!ev && mode === "menu") {
-      const inf = INFER.find((x) => x.id === r.id && x.re.test(all) && !(x.not && x.not.test(all)));
-      const hint = (item.hints || []).find((h) => h && h.concept === r.id);
-      if (inf) {
-        ev = "typical";
-        inferWhy = inf.why;
-        level = "ask";
-      } else if (hint) {
-        ev = "ai";
-        inferWhy = String(hint.why || "").slice(0, 200);
+    if (mode !== "product" && (!ev || ev === "seen" || ev === "unsure")) {
+      const inf = INFER.find((x) => x.id === concept(r) && x.re.test(all) && !(x.not && x.not.test(all)));
+      const hint = (item.hints || []).find((h) => h && h.concept === concept(r));
+      const reason = inf ? inf.why : hint ? String(hint.why || "").slice(0, 200) : "";
+      if (ev === "seen") {
+        // Plainly on the plate already. The usual recipe's reason is kept beside it, because it says what a photo can't.
+        inferWhy = reason;
+      } else if (inf || hint) {
+        // Also what stands when the photo only showed a look-alike: the recipe says more than "could be".
+        ev = inf ? "typical" : "ai";
+        matched = "";
+        inferWhy = reason;
         level = "ask";
       }
     }
@@ -289,7 +308,7 @@ export function checkItem(item: Item, rules: Rule[], prof: Profile, mode: Mode):
       labelNote,
       safer: r.safer || "",
       swapNote: r.swapNote || "",
-      ask: mode === "menu" && r.ask ? r.ask : "",
+      ask: mode !== "product" && r.ask ? r.ask : "",
       sources: sourcesFor(r, prof.meds),
     };
     flags.push(flag);

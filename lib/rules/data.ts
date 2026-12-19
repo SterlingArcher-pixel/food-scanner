@@ -71,7 +71,7 @@ export const RULES: Rule[] = [
   {id:"potassium_chloride", kind:"drug", label:"Potassium chloride (potassium salt)", action:"check", meds:["tac"], terms:["potassium chloride","potassium salt"],
    why:"UCLA's kidney program says tacrolimus can make potassium build up and tells patients to limit it. Potassium chloride is a salt substitute that adds potassium, and labels may call it potassium salt. The amount varies widely between products, so ask your team how much potassium is OK for you.",
    ask:"Is this made with a salt substitute?", src:["ucla","kcl"], ai:"potassium chloride, also labeled potassium salt, as used in salt substitutes and reduced-sodium foods"},
-  {id:"potassium_chloride_cyc", kind:"drug", label:"Potassium chloride (potassium salt)", action:"check", meds:["cyc"], terms:["potassium chloride","potassium salt"],
+  {id:"potassium_chloride_cyc", sameAs:"potassium_chloride", kind:"drug", label:"Potassium chloride (potassium salt)", action:"check", meds:["cyc"], terms:["potassium chloride","potassium salt"],
    why:"The FDA label for cyclosporine warns that the drug can raise potassium and advises caution with potassium-rich diets. Potassium chloride is a salt substitute that adds potassium, and labels may call it potassium salt. The amount varies widely between products, so ask your team how much potassium is OK for you.",
    ask:"Is this made with a salt substitute?", src:["cycLabel","kcl"], ai:"potassium chloride, also labeled potassium salt, as used in salt substitutes and reduced-sodium foods"},
   /* Medication rules: supplements and herbals */
@@ -88,14 +88,14 @@ export const RULES: Rule[] = [
   {id:"alcohol_xr", kind:"drug", label:"Alcohol", action:"avoid", meds:["tacxr"], terms:ALCOHOL_TERMS, notAfter:ALCOHOL_NOT_AFTER, notBefore:ALCOHOL_NOT_BEFORE,
    why:"The FDA labels for Envarsus XR and Astagraf XL say to avoid alcoholic drinks. Alcohol may change how fast the drug is released.",
    ask:"Is this a drink, or is the alcohol cooked into the dish?", src:["envLabel","astLabel"], ai:"an alcoholic drink such as beer, wine, a cocktail or spirits"},
-  {id:"grapefruit_label", kind:"drug", label:"Grapefruit", action:"avoid", meds:["evr"], unless:CNI, terms:GRAPEFRUIT_TERMS,
+  {id:"grapefruit_label", sameAs:"grapefruit", kind:"drug", label:"Grapefruit", action:"avoid", meds:["evr"], unless:CNI, terms:GRAPEFRUIT_TERMS,
    why:"The FDA label for {med} says to avoid grapefruit and grapefruit juice during treatment.",
    ask:"Is there grapefruit or grapefruit juice in this?", src:["evrLabel"], ai:"grapefruit or grapefruit juice"},
   {id:"sjw", kind:"drug", label:"St. John's wort", action:"avoid", meds:CNI,
    terms:SJW_TERMS,
    why:"Transplant centers say to avoid St. John's wort with {med}. Studies of tacrolimus and cyclosporine found it lowers the drug level in the blood, which risks rejection.",
    swapNote:HERBAL_SWAP, ask:"Does this contain St. John's wort?", src:["tch","sjwTac","sjwCyc","tacLabel","cycLabel","sirLabel"], ai:"St. John's wort (Hypericum)"},
-  {id:"sjw_label", kind:"drug", label:"St. John's wort", action:"check", meds:["evr"], unless:CNI, terms:SJW_TERMS,
+  {id:"sjw_label", sameAs:"sjw", kind:"drug", label:"St. John's wort", action:"check", meds:["evr"], unless:CNI, terms:SJW_TERMS,
    why:"The Medication Guide for {med} lists St. John's wort among the things to tell your doctor you take.",
    ask:"Does this contain St. John's wort?", src:["evrLabel"], ai:"St. John's wort (Hypericum)"},
   {id:"schisandra", kind:"drug", label:"Schisandra", action:"avoid", meds:CNI, terms:["schisandra","shisandra","schizandra","wuweizi","magnolia fruit","magnolia berry"],
@@ -195,4 +195,4 @@ export const SAMPLES: {
   ]
 };
 
-export const EVIDENCE: Record<Evidence, string> = {label:"Confirmed from label", name:"From the product name", category:"From its Open Food Facts category", menu:"Stated on the menu", typical:"Likely, from the typical recipe", ai:"Likely, per Claude's read"};
+export const EVIDENCE: Record<Evidence, string> = {label:"Confirmed from label", name:"From the product name", category:"From its Open Food Facts category", menu:"Stated on the menu", typical:"Likely, from the typical recipe", ai:"Likely, per Claude's read", dish:"From the dish name", seen:"Seen in the photo", unsure:"Not sure from the photo"};
