@@ -4,13 +4,14 @@ import { expect, test } from "vitest";
 import Hero from "@/components/Hero";
 
 const render = (props: { busy?: boolean; status?: string; photo?: ReactNode } = {}) =>
-  renderToStaticMarkup(createElement(Hero, { chip: "Tacrolimus", busy: false, onScan: () => {}, ...props }));
+  renderToStaticMarkup(createElement(Hero, { chip: "Tacrolimus", busy: false, onScan: () => {}, onProfile: () => {}, ...props }));
 
-test("the header names the app, links the profile chip to the profile, and offers one Scan button", () => {
+test("the header names the app, has a button that reopens the profile questions, and offers one Scan button", () => {
   const html = render();
   expect(html).toMatch(/<h1[^>]*>Food scanner<\/h1>/);
-  expect(html).toMatch(/<a[^>]*href="#profile"[^>]*>.*Tacrolimus.*<\/a>/);
-  expect(html.match(/<button/g)).toHaveLength(1);
+  expect(html).toMatch(/<button[^>]*class="hero__chip"[^>]*>.*Change your answers: .*Tacrolimus<\/button>/);
+  expect(html.match(/<button/g)).toHaveLength(2);
+  expect(html.match(/class="scanbtn"/g)).toHaveLength(1);
   expect(html).toMatch(/<button[^>]*class="scanbtn"[^>]*>.*Scan.*<\/button>/);
   expect(html).toMatch(/<a[^>]*href="#entry"[^>]*>Type it in<\/a>/);
 });

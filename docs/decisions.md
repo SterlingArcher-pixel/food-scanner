@@ -94,6 +94,20 @@ Written for the owner. The design is in `docs/superpowers/specs/`, the plan in `
 - **New look.** The font is Plus Jakarta Sans, still loaded from Google with a stylesheet link. The dark theme was carried over with its own colors.
 - **New look.** Checked at 320, 375 and 1280 pixels wide, light and dark, in desktop Chrome with a phone-sized window. Not checked: a real phone, and the camera on a real device.
 
+## First-time setup and a shorter rule set
+
+- **Setup.** A first visit opens on a welcome screen and two questions, one per screen: which medications, then whether the care team gave a food list. The answers are saved when the person taps Finish. Before, the same questions sat in a profile card at the bottom of the main screen. Cost if wrong: one more screen before a first scan. "Skip for now" is on the welcome screen for that reason, and skipping leaves the food-safety rules on.
+- **Setup.** The answers still stay on the phone. No route receives them, and the screen says so before the first question.
+- **Setup.** The server can't know whether a visit is the first, so it sends the welcome screen and the scanner together. A short script in the page head reads the phone's saved answers and marks a first visit, and CSS shows one screen or the other before anything is painted. The script must decide exactly as the app does; a test runs both on the same cases. If saved answers can't be read at all, the welcome screen shows. Cost if wrong: a returning visitor with blocked storage sees the welcome screen each time and can skip it.
+- **Setup.** The button at the top right of the main screen reopens the two questions with the saved answers filled in. Changes are saved on Finish; Back from the first question leaves them as they were. The profile card is gone from the main screen.
+- **Rules page.** "How it decides", the rules table, the sources and the limits moved from the bottom of the main screen to their own page at /rules, linked from the main screen and from the last setup screen. The safety notice stays on the main screen. Cost if wrong: someone who wants a rule's source list has one more tap; each flag still names its own source on the card.
+- **Wide screens.** The main screen is one column at every width now that the profile card is gone.
+- **Shorter list.** The medication list is down to the transplant drugs: tacrolimus, extended-release tacrolimus, cyclosporine, sirolimus, everolimus, mycophenolate, and "Mine isn't listed". Methotrexate, upadacitinib and TNF blockers were removed. What went with them: the methotrexate alcohol flag, upadacitinib's grapefruit flag, and the Listeria note that showed on deli-type foods for someone on a TNF blocker. A saved profile that named one of the three loses that entry on load and keeps the rest. Cost if wrong: someone on one of those drugs gets food-safety rules only, the same as "Mine isn't listed".
+- **Ask your team.** "Avoid" on a medication flag now needs an FDA drug label behind it. Nine medication rules rest on a transplant center's handout alone, and they show as "Ask your team": pomegranate, Seville orange, star fruit, the juices on a center's avoid list, the herbal products on a center's avoid list, pomelo, clementine and tangerine, turmeric, and ginger. The first five showed as "Avoid" before. Each of those five now says in its own text that it comes from hospital handouts. Cost if wrong: a center that does tell its patients to avoid one of these has it shown one level softer here; the care-team list is where a person records what their own center said, and those entries show as Avoid.
+- **Ask your team.** When a food is on the person's own care-team list, its handout flag is dropped and the care-team card is the one shown. Otherwise the same food got an "Avoid" card and an "Ask your team" card side by side. A flag an FDA label or CDC is behind is never dropped this way.
+- **Left as it was.** Schisandra shows as "Avoid" for tacrolimus, cyclosporine and sirolimus. Only the tacrolimus label names it. For someone on cyclosporine or sirolimus alone, the card's one source is the Texas Children's sheet, so by the rule above it would be "Ask your team". It was not among the five flags the owner approved changing, so it stays until he decides.
+- **Checked.** At 320, 375 and 1280 pixels wide, light and dark, in desktop Chrome with a phone-sized window: first visit, finishing, skipping, coming back, reopening the questions, the rules page, and Tab and Enter through the first screens. Not checked: a real phone.
+
 ## Deferred items
 
 Small things found in review or live testing and left for later.
@@ -110,3 +124,5 @@ Small things found in review or live testing and left for later.
 - From the Texas Children's sheet, still not flagged: its named sodas by brand, "citrus-flavored beverages" in general, and ginger and garlic as supplements (garlic is in too many foods to match by word).
 - A drink whose label says only "natural flavors" shows "No flags found". It should say the label can't settle it.
 - Baricitinib (Olumiant) and Myfortic labels haven't been read.
+- Schisandra for cyclosporine and sirolimus: "Avoid" with a handout as its only visible source. See "Left as it was" above.
+- The label-review sheet still lists the methotrexate and upadacitinib rows as built; both rules were removed with the shorter medication list.

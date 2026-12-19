@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { SETUP_BOOT_SCRIPT } from "@/lib/setup";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -16,8 +17,11 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en">
+    // The script below may mark this element before React takes over, which React would otherwise report as a mismatch.
+    <html lang="en" suppressHydrationWarning>
       <head>
+        {/* Decides before the first paint whether to show the first-time welcome or the scanner. It reads this phone's saved answers and sends nothing. */}
+        <script dangerouslySetInnerHTML={{ __html: SETUP_BOOT_SCRIPT }} />
         {/* Loaded by the browser at view time. next/font would fetch at build time, which the build machine may not allow. */}
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />

@@ -23,7 +23,7 @@ button,input,textarea{font:inherit;color:inherit}
 .card{background:var(--surface);border:2px solid var(--line);border-radius:24px;padding:18px}
 .hint{color:var(--muted);font-size:13.5px;font-weight:400}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-#entry,#profile{scroll-margin-top:12px}
+#entry{scroll-margin-top:12px}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
 
 /* ---------- Header: the name, the profile chip, and the ways to start ---------- */
@@ -31,7 +31,7 @@ button,input,textarea{font:inherit;color:inherit}
 .hero__band :focus-visible{outline-color:#FFFFFF}
 .hero__row{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .hero h1{flex:none;font-size:clamp(26px,4vw,34px);letter-spacing:-.02em}
-.hero__chip{min-width:0;padding:0 16px;border-radius:999px;background:#FFFFFF;color:#0B1640;font-weight:700;font-size:14px;line-height:44px;text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hero__chip{min-width:0;border:0;cursor:pointer;font-family:inherit;padding:0 16px;border-radius:999px;background:#FFFFFF;color:#0B1640;font-weight:700;font-size:14px;line-height:44px;text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* The words stay on the blue part of the band at every width, where white text is easy to read. */
 .hero__tag{margin-top:6px;max-width:calc(70% - 10px);font-size:16px;color:var(--hero-sub);text-wrap:balance}
 .hero__actions{display:grid;justify-items:center;gap:14px;margin-top:-68px}
@@ -47,20 +47,17 @@ button,input,textarea{font:inherit;color:inherit}
 
 /* ---------- Page ---------- */
 .notice{margin-top:18px;padding:12px 16px;border-radius:18px;background:var(--tint);font-size:14px}
-.grid{display:grid;grid-template-columns:minmax(0,1fr);gap:22px;padding-top:20px;padding-bottom:8px;align-items:start}
-@media (min-width:861px){.grid{grid-template-columns:minmax(0,1fr) minmax(0,340px)}}
-.work{display:grid;gap:24px;min-width:0}
+/* One column at every width. On a wide screen it stays narrow enough to read. */
+main.wrap>.notice,main.wrap>.work{max-width:760px;margin-left:auto;margin-right:auto}
+.work{display:grid;gap:24px;min-width:0;padding-top:20px}
+.rules-link{text-align:center;padding:0 0 20px}
+.rules-link a,.setup__link{display:inline-flex;align-items:center;min-height:44px;font-weight:700}
+.setup__link{align-self:flex-start}
 .card__head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
 
-/* ---------- Profile and form controls ---------- */
-.meds{border:0;padding:0;margin:0 0 14px;min-width:0}
-.meds legend,.field{display:block;font-weight:700;font-size:14px;margin:0 0 6px;padding:0}
+/* ---------- Form controls ---------- */
+.field{display:block;font-weight:700;font-size:14px;margin:0 0 6px;padding:0}
 .field .hint{display:block}
-.med{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:12px;align-items:center;min-height:48px;padding:9px 12px;margin-bottom:8px;border:2px solid var(--line);border-radius:16px;cursor:pointer}
-.med input{grid-row:span 2;margin:0;width:22px;height:22px;accent-color:var(--accent-solid)}
-.med__name{font-weight:700}
-.med__brands{grid-column:2;color:var(--muted);font-size:13px}
-.med:has(input:checked){border-color:var(--accent-solid);background:var(--accent-soft)}
 textarea,input[type=text],input[type=password],input[inputmode=numeric]{display:block;width:100%;min-height:48px;padding:11px 13px;border:2px solid var(--line);border-radius:14px;background:var(--surface);color:var(--ink)}
 textarea{resize:vertical;line-height:1.45}
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 20px;border-radius:999px;border:0;background:var(--accent-solid);color:var(--accent-ink);font-family:inherit;font-weight:700;font-size:15px;text-align:center;cursor:pointer}
@@ -69,7 +66,6 @@ textarea{resize:vertical;line-height:1.45}
 button[disabled]{opacity:.5;pointer-events:none}
 .status{margin-top:8px;padding:10px 14px;border-radius:14px;background:var(--tint);font-size:14px;font-weight:600}
 .status:empty{display:none}
-.privacy{margin-top:12px;padding-top:12px;border-top:2px solid var(--line)}
 
 /* ---------- Type it in ---------- */
 .seg{display:inline-flex;padding:4px;border-radius:999px;background:var(--tint)}
@@ -144,9 +140,56 @@ button[disabled]{opacity:.5;pointer-events:none}
 .hit{border-top:2px solid var(--line);padding-top:8px;display:grid;gap:3px;overflow-wrap:anywhere}
 .hit__meta{font-size:13px;color:var(--muted)}
 
-/* ---------- How it decides ---------- */
+/* ---------- First-time setup: one question per screen ---------- */
+/* The server sends the welcome screen and the scanner together. A script in the page head marks a first visit, and these two lines show the right one before anything is painted. */
+html:not([data-setup]) .setup--boot{display:none}
+html[data-setup] .mainview{display:none}
+.setup{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
+.setup__band{background:linear-gradient(105deg,var(--hero-a) 0 70%,var(--hero-b) 70% 100%);color:var(--hero-ink);padding:22px 0 26px;border-radius:0 0 32px 32px}
+.setup__band :focus-visible{outline-color:#FFFFFF}
+.setup__brand{font:800 20px/1.2 var(--display);letter-spacing:-.01em}
+.pagehead{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.setup__body{flex:1;width:100%;max-width:560px;display:flex;flex-direction:column;gap:14px;padding-top:22px;padding-bottom:24px}
+.setup__body h1{font-size:27px;letter-spacing:-.02em}
+.setup__body h1:focus{outline:none}
+.setup__lead{font-size:17px}
+.setup .notice{margin-top:0;font-size:15px}
+.setup textarea{font-size:17px}
+.setup__steps{display:grid;gap:8px}
+.setup__stepno{font-weight:700;font-size:14px;color:var(--muted)}
+.setup__bar{display:flex;gap:8px}
+.setup__bar span{flex:1;height:8px;border-radius:999px;background:var(--tint)}
+.setup__bar .on{background:var(--accent-solid)}
+.setup__plan{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.setup__plan li{display:flex;gap:12px;align-items:center;padding:14px;border-radius:18px;background:var(--surface);border:2px solid var(--line)}
+.setup__plan b{display:block;font-size:17px;font-weight:700}
+.setup__plan .hint{display:block;font-size:14.5px}
+.setup__num{flex:none;width:36px;height:36px;border-radius:50%;background:var(--accent-soft);color:var(--accent);font-weight:800;display:flex;align-items:center;justify-content:center}
+.opts{display:grid;gap:8px}
+.opt{display:flex;gap:14px;align-items:center;min-height:62px;padding:8px 14px;border-radius:18px;background:var(--surface);border:2px solid var(--line);cursor:pointer}
+.opt input{flex:none;width:26px;height:26px;margin:0;accent-color:var(--accent-solid)}
+.opt:has(input:checked){border-color:var(--accent-solid);background:var(--accent-soft)}
+.opt:has(input:focus-visible){outline:3px solid var(--accent-solid);outline-offset:2px}
+.opt__text{display:flex;flex-direction:column;min-width:0}
+.opt__name{font-weight:700;font-size:17px;line-height:1.25}
+.opt__sub{font-size:14px;color:var(--muted);line-height:1.3}
+.setup__foot{margin-top:auto;padding-top:10px;display:flex;gap:10px}
+.setup__foot .grow{flex:1}
+.setup__foot--stack{flex-direction:column;align-items:stretch;gap:12px;text-align:center}
+.setup__foot--stack .scanbtn{align-self:center}
+.setup__cap{font-weight:700;font-size:17px}
+.btn--big{min-height:56px;padding:0 24px;font-size:17px;font-weight:800}
+.linkbtn{align-self:center;min-height:44px;padding:0 12px;border:0;background:none;color:var(--accent);font-family:inherit;font-weight:700;font-size:16px;text-decoration:underline;text-underline-offset:2px;cursor:pointer}
+.summary{padding:4px 16px;border-radius:22px;background:var(--surface);border:2px solid var(--line)}
+.summary__row{display:flex;flex-direction:column;padding:12px 0}
+.summary__row+.summary__row{border-top:2px solid var(--line)}
+.summary__row b{font-size:17px;font-weight:700}
+.summary__row .hint{font-size:14.5px}
+
+/* ---------- Rules and sources page ---------- */
 .about{padding-top:32px;padding-bottom:40px;display:grid;grid-template-columns:minmax(0,1fr);gap:24px}
 .about>*,.work>*{min-width:0}
+.about h1{font-size:27px;letter-spacing:-.02em}
 .lede{max-width:65ch;margin-top:8px;font-size:17px}
 .steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:14px}
 @media (max-width:760px){.steps{grid-template-columns:minmax(0,1fr)}}

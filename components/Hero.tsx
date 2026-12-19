@@ -6,6 +6,7 @@ export default function Hero({
   chip,
   busy,
   onScan,
+  onProfile,
   photo,
   status,
   note,
@@ -15,6 +16,8 @@ export default function Hero({
   busy: boolean;
   /** Opens the barcode camera. */
   onScan: () => void;
+  /** Reopens the profile questions. */
+  onProfile: () => void;
   /** The photo action. Left out when photo reading is off. */
   photo?: ReactNode;
   status?: string;
@@ -26,10 +29,10 @@ export default function Hero({
         <div className="wrap">
           <div className="hero__row">
             <h1>Food scanner</h1>
-            <a className="hero__chip" href="#profile">
-              <span className="sr">Profile: </span>
+            <button type="button" className="hero__chip" onClick={onProfile}>
+              <span className="sr">Change your answers: </span>
               {chip}
-            </a>
+            </button>
           </div>
           <p className="hero__tag">What are you about to eat?</p>
         </div>

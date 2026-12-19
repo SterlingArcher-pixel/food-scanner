@@ -1,17 +1,17 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import Link from "next/link";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import BarcodeEntry from "@/components/BarcodeEntry";
 import Hero from "@/components/Hero";
 import { CameraIcon } from "@/components/Icons";
 import OutbreakStrip, { type OutbreakState } from "@/components/OutbreakStrip";
 import PasscodePrompt from "@/components/PasscodePrompt";
 import PhotoButton from "@/components/PhotoButton";
-import ProfilePanel from "@/components/ProfilePanel";
 import RecallStrip, { type RecallState } from "@/components/RecallStrip";
 import Results from "@/components/Results";
-import RulesTable, { SourceList } from "@/components/RulesTable";
 import ScanPanel from "@/components/ScanPanel";
+import Setup from "@/components/Setup";
 import type { ScanResult } from "@/lib/claude";
 import { MENU_MAX_LINES, MENU_PHOTO_DISHES } from "@/lib/limits";
 import { resizeToJpeg } from "@/lib/image";
@@ -27,22 +27,16 @@ import { SAMPLES } from "@/lib/rules/data";
 import { activeRules, checkItem, norm, parseMenu } from "@/lib/rules/engine";
 import type { Hint, ItemResult, Mode, Profile } from "@/lib/rules/types";
 import { menuOverflow, mergeHints, productResult, scanToProduct, type ProductFields } from "@/lib/scan-apply";
-import { loadPasscode, loadProfile, savePasscode, saveProfile } from "@/lib/storage";
+import { needsSetup } from "@/lib/setup";
+import { loadPasscode, loadProfile, loadSetupDone, savePasscode, saveProfile, saveSetupDone } from "@/lib/storage";
+import { useInBrowser } from "@/lib/use-in-browser";
 
 type Pending = { kind: "photo"; file: File } | { kind: "infer" };
 
 const EMPTY_PRODUCT: ProductFields = { brand: "", name: "", text: "" };
 const EMPTY_PROFILE: Profile = { meds: [], team: "" };
 
-const noSubscribe = () => () => {};
-/** False on the server and during the first browser render, true after. Saved values can only be read once it is true. */
-function useInBrowser(): boolean {
-  return useSyncExternalStore(
-    noSubscribe,
-    () => true,
-    () => false,
-  );
-}
+const nothing = () => {};
 
 // When the server couldn't check a source, the phone asks that source itself. USDA turns away cloud servers but allows web pages.
 const browserReaders = createBrowserReaders();
@@ -89,6 +83,10 @@ export default function Scanner() {
   const [profileEdit, setProfileEdit] = useState<Profile | null>(null);
   const savedProfile = useMemo(() => (inBrowser ? loadProfile() : EMPTY_PROFILE), [inBrowser]);
   const profile = profileEdit ?? savedProfile;
+  // The first-time questions open by themselves on a first visit. "edit" is the same questions, reopened from the header.
+  const savedSetupDone = useMemo(() => (inBrowser ? loadSetupDone() : false), [inBrowser]);
+  const [setup, setSetup] = useState<"edit" | "closed" | null>(null);
+  const showSetup = setup === "closed" ? null : (setup ?? (inBrowser && needsSetup(savedProfile, savedSetupDone) ? "first" : null));
   const [mode, setMode] = useState<Mode>("product");
   const [product, setProduct] = useState<ProductFields>(EMPTY_PRODUCT);
   const [offUrl, setOffUrl] = useState("");
@@ -303,6 +301,15 @@ export default function Scanner() {
     else void sendInfer(passcode);
   };
 
+  const openCamera = () => {
+    // The barcode form lives in the product view, so a scan started from a menu switches back to it.
+    if (mode !== "product") {
+      setMode("product");
+      setStatus("");
+    }
+    setCamera(true);
+  };
+
   const rules = useMemo(() => activeRules(profile), [profile]);
   const displayName = [product.brand.trim(), product.name.trim()].filter(Boolean).join(" ");
   const dishes = mode === "menu" ? parseMenu(menuText) : [];
@@ -351,57 +358,76 @@ export default function Scanner() {
       </div>
     ) : null;
 
+  if (showSetup) {
+    return (
+      <Setup
+        key={showSetup}
+        profile={profile}
+        firstTime={showSetup === "first"}
+        onSave={(p) => {
+          updateProfile(p);
+          saveSetupDone();
+        }}
+        onSkip={() => {
+          saveSetupDone();
+          setSetup("closed");
+        }}
+        onClose={() => setSetup("closed")}
+        onScan={() => {
+          setSetup("closed");
+          openCamera();
+        }}
+      />
+    );
+  }
+
   return (
     <>
-      <Hero
-        chip={profileChip(profile)}
-        busy={busy}
-        onScan={() => {
-          // The barcode form lives in the product view, so a scan started from a menu switches back to it.
-          if (mode !== "product") {
-            setMode("product");
-            setStatus("");
+      {/* Until the phone has said whether this is a first visit, both screens are on the page and CSS shows one of them. */}
+      {!inBrowser && <Setup boot profile={EMPTY_PROFILE} firstTime onSave={nothing} onSkip={nothing} onClose={nothing} onScan={nothing} />}
+      <div className={inBrowser ? undefined : "mainview"}>
+        <Hero
+          chip={profileChip(profile)}
+          busy={busy}
+          onScan={openCamera}
+          onProfile={() => setSetup("edit")}
+          photo={
+            photo ? (
+              <PhotoButton
+                id="scan-photo"
+                label="Take a photo"
+                className="act"
+                icon={<CameraIcon />}
+                disabled={busy}
+                onFile={(file) => withPasscode({ kind: "photo", file })}
+              />
+            ) : undefined
           }
-          setCamera(true);
-        }}
-        photo={
-          photo ? (
-            <PhotoButton
-              id="scan-photo"
-              label="Take a photo"
-              className="act"
-              icon={<CameraIcon />}
-              disabled={busy}
-              onFile={(file) => withPasscode({ kind: "photo", file })}
-            />
-          ) : undefined
-        }
-        status={status}
-        note={
-          <>
-            {photo && (
-              <p className="hint">
-                A photo can be of a label or a menu. Photos go to Claude to be read and aren&apos;t stored. Your profile is never sent.
-              </p>
-            )}
-            {photo === false && (
-              <p className="hint">
-                {photoReason === "weak_passcode"
-                  ? "Photo reading is off: the passcode set for this site is shorter than 12 characters."
-                  : "Photo reading isn't switched on for this site yet."}
-              </p>
-            )}
-          </>
-        }
-      />
+          status={status}
+          note={
+            <>
+              {photo && (
+                <p className="hint">
+                  A photo can be of a label or a menu. Photos go to Claude to be read and aren&apos;t stored. Your profile is never sent.
+                </p>
+              )}
+              {photo === false && (
+                <p className="hint">
+                  {photoReason === "weak_passcode"
+                    ? "Photo reading is off: the passcode set for this site is shorter than 12 characters."
+                    : "Photo reading isn't switched on for this site yet."}
+                </p>
+              )}
+            </>
+          }
+        />
 
-      <main className="wrap">
-        <p className="notice">
-          <strong>Not medical advice.</strong> The rules are a starter set drawn from CDC, FDA and transplant-center
-          guidance, and no dietitian has reviewed them yet. A result of No flags found never means safe, because
-          storage and handling don&apos;t show on a label. Your care team&apos;s instructions come first.
-        </p>
-        <div className="grid">
+        <main className="wrap">
+          <p className="notice">
+            <strong>Not medical advice.</strong> The rules are a starter set drawn from CDC, FDA and transplant-center
+            guidance, and no dietitian has reviewed them yet. A result of No flags found never means safe, because
+            storage and handling don&apos;t show on a label. Your care team&apos;s instructions come first.
+          </p>
           <div className="work">
             <Results mode={mode} results={results} profile={profile} rules={rules} strips={strips} ingredientsRead={ingredientsRead}
               onPhoto={photo ? () => document.getElementById("scan-photo")?.click() : undefined}
@@ -461,46 +487,12 @@ export default function Scanner() {
                 ) : undefined
               }
             />
+            <p className="rules-link">
+              <Link href="/rules">See every rule and where it comes from</Link>
+            </p>
           </div>
-          <ProfilePanel profile={profile} onChange={updateProfile} />
-        </div>
-      </main>
-
-      <section className="about wrap">
-        <div>
-          <h2>How it decides</h2>
-          <p className="lede">
-            Scan a barcode, a label or a menu. It flags foods that interact with your medication or carry a higher
-            infection risk, and it shows the source of every rule.
-          </p>
-          <div className="steps">
-            <div className="step">
-              <span className="n">Step 1</span>
-              <b>Reads the product</b>A barcode pulls the ingredient list from Open Food Facts, or from USDA FoodData
-              Central when Open Food Facts has none. A photo is read by
-              Claude. You can correct either before you rely on the result.
-            </div>
-            <div className="step">
-              <span className="n">Step 2</span>
-              <b>Matches a fixed rule list</b>Claude only names ingredients. It never decides what&apos;s risky. A fixed
-              list built from official guidance does the flagging.
-            </div>
-            <div className="step">
-              <span className="n">Step 3</span>
-              <b>Shows its work</b>Every flag names its source and how sure the match is. Recall and outbreak results
-              link to the agency&apos;s own page and say when they were checked.
-            </div>
-          </div>
-        </div>
-        <RulesTable profile={profile} />
-        <SourceList />
-        <p className="limits">
-          <strong>Limits:</strong> recall lists aren&apos;t keyed by barcode, so a recall result is a possible match and
-          you compare the lot code yourself. CDC&apos;s list of notices doesn&apos;t say which outbreaks have ended, so
-          notices from the last six months are shown. Open Food
-          Facts is volunteer-maintained and has gaps. Drug-to-drug interactions are out of scope on purpose.
-        </p>
-      </section>
+        </main>
+      </div>
 
       {prompt && (
         <PasscodePrompt

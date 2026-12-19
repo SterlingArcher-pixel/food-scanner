@@ -1,0 +1,72 @@
+"use client";
+
+import Link from "next/link";
+import RulesTable, { SourceList } from "@/components/RulesTable";
+import { useSavedProfile } from "@/lib/use-saved-profile";
+
+/** How the app decides, every rule and every source. Kept off the main screen so that screen stays short. */
+export default function RulesPage() {
+  // The profile is read from this phone only to mark which rules are on for it.
+  const profile = useSavedProfile();
+  return (
+    <>
+      <header className="setup__band">
+        <div className="wrap pagehead">
+          <span className="setup__brand">Food scanner</span>
+          <Link className="hero__chip" href="/">
+            Back to the scanner
+          </Link>
+        </div>
+      </header>
+      <main className="about wrap">
+        <div>
+          <h1>How it decides</h1>
+          <p className="lede">
+            Scan a barcode, a label or a menu. It flags foods that interact with your medication or carry a higher
+            infection risk, and it shows the source of every rule.
+          </p>
+          <div className="steps">
+            <div className="step">
+              <span className="n">Step 1</span>
+              <b>Reads the product</b>A barcode pulls the ingredient list from Open Food Facts, or from USDA FoodData
+              Central when Open Food Facts has none. A photo is read by Claude. You can correct either before you rely
+              on the result.
+            </div>
+            <div className="step">
+              <span className="n">Step 2</span>
+              <b>Matches a fixed rule list</b>Claude only names ingredients. It never decides what&apos;s risky. A fixed
+              list built from official guidance does the flagging.
+            </div>
+            <div className="step">
+              <span className="n">Step 3</span>
+              <b>Shows its work</b>Every flag names its source and how sure the match is. Recall and outbreak results
+              link to the agency&apos;s own page and say when they were checked.
+            </div>
+          </div>
+        </div>
+        <div>
+          <h2>What the three levels mean</h2>
+          <ul className="srcs">
+            <li>
+              <b>Avoid:</b> an FDA drug label or CDC says to avoid it.
+            </li>
+            <li>
+              <b>Check:</b> an FDA drug label or CDC says to take care, such as watching the amount or the timing.
+            </li>
+            <li>
+              <b>Ask your team:</b> a transplant center&apos;s handout lists it, and centers differ.
+            </li>
+          </ul>
+        </div>
+        <RulesTable profile={profile} />
+        <SourceList />
+        <p className="limits">
+          <strong>Limits:</strong> recall lists aren&apos;t keyed by barcode, so a recall result is a possible match and
+          you compare the lot code yourself. CDC&apos;s list of notices doesn&apos;t say which outbreaks have ended, so
+          notices from the last six months are shown. Open Food Facts is volunteer-maintained and has gaps.
+          Drug-to-drug interactions are out of scope on purpose.
+        </p>
+      </main>
+    </>
+  );
+}

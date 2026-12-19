@@ -1,0 +1,80 @@
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { expect, test } from "vitest";
+import Setup, { type SetupStep } from "@/components/Setup";
+import type { Profile } from "@/lib/rules/types";
+
+const none: Profile = { meds: [], team: "" };
+const render = (initialStep: SetupStep, profile: Profile = none, firstTime = true) =>
+  renderToStaticMarkup(
+    createElement(Setup, { profile, firstTime, initialStep, onSave: () => {}, onSkip: () => {}, onClose: () => {}, onScan: () => {} }),
+  );
+const count = (html: string, re: RegExp) => (html.match(re) || []).length;
+
+test("the welcome screen says what is coming, that answers stay on the phone, and lets a first-time visitor skip", () => {
+  const html = render("welcome");
+  expect(html).toMatch(/<h1[^>]*>Let&#x27;s set up what to check for you<\/h1>/);
+  expect(html).toContain("Two quick questions");
+  expect(html).toContain("Your answers stay on this phone");
+  expect(html).toMatch(/<button[^>]*>Get started<\/button>/);
+  expect(html).toMatch(/<button[^>]*>Skip for now<\/button>/);
+  expect(html).toContain("the app checks food-safety rules only");
+});
+
+test("the medications step offers the six transplant medications by drug and brand name, plus one for anything else", () => {
+  const html = render("meds", { meds: ["tac", "myc"], team: "" });
+  expect(html).toContain("Step 1 of 2");
+  expect(html).toMatch(/<h1[^>]*>Which of these do you take\?<\/h1>/);
+  expect(count(html, /<input type="checkbox"/g)).toBe(7);
+  for (const word of ["Tacrolimus", "Prograf", "Envarsus XR", "Neoral", "Rapamune", "Zortress", "CellCept", "Mine isn&#x27;t listed", "still checks food-safety rules"]) {
+    expect(html, word).toContain(word);
+  }
+  for (const gone of ["Methotrexate", "Rinvoq", "Humira"]) expect(html, gone).not.toContain(gone);
+  expect(html).toMatch(/<input type="checkbox" id="setup-tac"[^>]*checked=""/);
+  expect(html).toMatch(/<input type="checkbox" id="setup-myc"[^>]*checked=""/);
+  expect(html).not.toMatch(/<input type="checkbox" id="setup-cyc"[^>]*checked=""/);
+  expect(html).toMatch(/<button[^>]*>Back<\/button>/);
+  expect(html).toMatch(/<button[^>]*>Next<\/button>/);
+});
+
+test("the care-team step asks one question and only shows the list box after a yes", () => {
+  const blank = render("team");
+  expect(blank).toContain("Step 2 of 2");
+  expect(blank).toMatch(/<h1[^>]*>Did your care team give you a list of foods to avoid\?<\/h1>/);
+  expect(count(blank, /<input type="radio"/g)).toBe(2);
+  expect(blank).not.toContain("<textarea");
+  const filled = render("team", { meds: ["tac"], team: "Raw sprouts\nPomegranate" }, false);
+  expect(filled).toMatch(/<input type="radio"[^>]*id="setup-list-yes"[^>]*checked=""/);
+  expect(filled).toMatch(/<textarea[^>]*>Raw sprouts\nPomegranate<\/textarea>/);
+  expect(filled).toMatch(/<button[^>]*>Finish<\/button>/);
+});
+
+test("the last screen sums up what will be checked, repeats the safety line and offers the Scan button", () => {
+  const html = render("done", { meds: ["tac", "myc"], team: "Raw sprouts\nPomegranate\nSoft-serve ice cream" });
+  expect(html).toMatch(/<h1[^>]*>You&#x27;re set up<\/h1>/);
+  expect(html).toContain("Tacrolimus and Mycophenolate mofetil");
+  expect(html).toContain("15 medication rules");
+  expect(html).toContain("13 rules from CDC guidance");
+  expect(html).toContain("3 foods");
+  expect(html).toMatch(/<a[^>]*href="\/rules"[^>]*>See every rule and where it comes from<\/a>/);
+  expect(html).toContain("Not medical advice.");
+  expect(html).toContain("No flags found never means safe");
+  expect(html).toMatch(/<button[^>]*class="scanbtn"[^>]*>.*Scan.*<\/button>/);
+  expect(html).toContain("Scan your first food");
+});
+
+test("the last screen is plain about it when no medication was chosen, and leaves out an empty care-team list", () => {
+  const html = render("done");
+  expect(html).toContain("No medication chosen");
+  expect(html).toContain("Medication rules are off");
+  expect(html).not.toContain("Your care team&#x27;s list");
+  const other = render("done", { meds: ["oth"], team: "" });
+  expect(other).toContain("Your medication isn&#x27;t listed");
+  expect(other).toContain("Medication rules are off");
+});
+
+test("opened later from the main screen, setup starts at the questions and has no skip", () => {
+  const html = render("meds", { meds: ["tac"], team: "" }, false);
+  expect(html).not.toContain("Skip for now");
+  expect(render("done", { meds: ["tac"], team: "" }, false)).not.toContain("Scan your first food");
+});
