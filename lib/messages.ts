@@ -1,11 +1,19 @@
 /* Plain copy for lookup and photo outcomes. An outage is never worded as a missing product. */
 
-export type LookupOutcome = "bad_code" | "unreachable" | "not_found" | "no_ingredients" | "other_language" | "found" | "found_usda";
+export type LookupOutcome = "bad_code" | "unreachable" | "not_found" | "no_ingredients" | "other_language" | "found" | "found_usda" | "found_dsld";
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
-/** `listed` is the date of a USDA listing, YYYY-MM-DD, for the found_usda outcome. */
-export function lookupMessage(kind: LookupOutcome, listed = ""): string {
+const monthYear = (listed: string) => {
+  const m = listed.match(/^(\d{4})-(\d{2})/);
+  return m && MONTHS[Number(m[2]) - 1] ? `${MONTHS[Number(m[2]) - 1]} ${m[1]}` : "";
+};
+
+/**
+ * `listed` is the date of a USDA listing or an NIH label entry, YYYY-MM-DD.
+ * `offMarket` is true when NIH marks a supplement label as no longer sold.
+ */
+export function lookupMessage(kind: LookupOutcome, listed = "", offMarket = false): string {
   switch (kind) {
     case "bad_code":
       return "That doesn't look like a barcode. Check the digits.";
@@ -20,11 +28,24 @@ export function lookupMessage(kind: LookupOutcome, listed = ""): string {
     case "found":
       return "Found it. Check the ingredients below against the package.";
     case "found_usda": {
-      const m = listed.match(/^(\d{4})-(\d{2})/);
-      const when = m && MONTHS[Number(m[2]) - 1] ? `, listed ${MONTHS[Number(m[2]) - 1]} ${m[1]}` : "";
+      const when = monthYear(listed) ? `, listed ${monthYear(listed)}` : "";
       return `Open Food Facts had no ingredient list for this, so the one below is from USDA FoodData Central${when}. Recipes change. Check it against the package.`;
     }
+    case "found_dsld": {
+      const when = monthYear(listed) ? `, entered ${monthYear(listed)}` : "";
+      const gone = offMarket ? " NIH lists this label as off the market." : "";
+      return `Found it in NIH's Dietary Supplement Label Database${when}.${gone} It records what the label said then, and NIH doesn't check it. Check the ingredients below against the bottle.`;
+    }
   }
+}
+
+/** The line under the form: which service the ingredient list came from, and why to check it against the product. */
+export function sourceNote(source?: "usda" | "dsld"): { site: string; caution: string } {
+  if (source === "usda") return { site: "USDA FoodData Central", caution: "The maker supplied it and it can be out of date, so check it against the package." };
+  if (source === "dsld") {
+    return { site: "NIH's Dietary Supplement Label Database", caution: "It records what a label said and NIH doesn't check it, so check it against the bottle." };
+  }
+  return { site: "Open Food Facts", caution: "Volunteers maintain it, so check it against the package." };
 }
 
 export function photoErrorMessage(code: string): string {

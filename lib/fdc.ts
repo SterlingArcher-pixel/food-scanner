@@ -89,5 +89,6 @@ export function withUsda(off: ProductInfo, fdc: FdcProduct | null): ProductInfo 
     url: fdc.url,
     source: "usda",
     listed: fdc.listed,
+    ...(off.tagged ? { tagged: off.tagged } : {}),
   };
 }

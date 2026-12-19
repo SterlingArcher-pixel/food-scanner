@@ -243,6 +243,14 @@ export function checkItem(item: Item, rules: Rule[], prof: Profile, mode: Mode):
         spot = { inText: false, i: hn[0].i, end: hn[0].i + hn[0].len };
       }
     }
+    if (!ev && mode === "product") {
+      // Nothing on the product itself says it, but volunteers filed it under a category that does.
+      const tag = (item.tagged || []).find((t) => t && t.concept === r.id);
+      if (tag) {
+        ev = "category";
+        matched = tag.name;
+      }
+    }
     if (!ev && mode === "menu") {
       const inf = INFER.find((x) => x.id === r.id && x.re.test(all) && !(x.not && x.not.test(all)));
       const hint = (item.hints || []).find((h) => h && h.concept === r.id);

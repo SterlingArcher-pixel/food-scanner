@@ -195,4 +195,4 @@ export const SAMPLES: {
   ]
 };
 
-export const EVIDENCE: Record<Evidence, string> = {label:"Confirmed from label", name:"From the product name", menu:"Stated on the menu", typical:"Likely, from the typical recipe", ai:"Likely, per Claude's read"};
+export const EVIDENCE: Record<Evidence, string> = {label:"Confirmed from label", name:"From the product name", category:"From its Open Food Facts category", menu:"Stated on the menu", typical:"Likely, from the typical recipe", ai:"Likely, per Claude's read"};

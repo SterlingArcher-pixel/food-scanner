@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { lookupMessage, photoErrorMessage } from "@/lib/messages";
+import { lookupMessage, photoErrorMessage, sourceNote } from "@/lib/messages";
 
 test("every barcode lookup outcome has its own plain message", () => {
   expect(lookupMessage("bad_code")).toBe("That doesn't look like a barcode. Check the digits.");
@@ -16,6 +16,25 @@ test("every barcode lookup outcome has its own plain message", () => {
   expect(lookupMessage("other_language")).toBe(
     "Open Food Facts has this product, but its ingredient list isn't in English, so the rules can't read it. Photograph the label or type the ingredients.",
   );
+});
+
+test("a supplement found in NIH's label database says where it came from, how old it is, and that NIH doesn't check it", () => {
+  expect(lookupMessage("found_dsld", "2014-06-25")).toBe(
+    "Found it in NIH's Dietary Supplement Label Database, entered Jun 2014. It records what the label said then, and NIH doesn't check it. Check the ingredients below against the bottle.",
+  );
+  expect(lookupMessage("found_dsld", "")).toBe(
+    "Found it in NIH's Dietary Supplement Label Database. It records what the label said then, and NIH doesn't check it. Check the ingredients below against the bottle.",
+  );
+  expect(lookupMessage("found_dsld", "2014-06-25", true)).toMatch(/entered Jun 2014\. NIH lists this label as off the market\. It records/);
+});
+
+test("the line under the form names the source the ingredient list came from and why to double-check it", () => {
+  expect(sourceNote()).toEqual({ site: "Open Food Facts", caution: "Volunteers maintain it, so check it against the package." });
+  expect(sourceNote("usda")).toEqual({ site: "USDA FoodData Central", caution: "The maker supplied it and it can be out of date, so check it against the package." });
+  expect(sourceNote("dsld")).toEqual({
+    site: "NIH's Dietary Supplement Label Database",
+    caution: "It records what a label said and NIH doesn't check it, so check it against the bottle.",
+  });
 });
 
 test("an outage is never worded as a missing product", () => {

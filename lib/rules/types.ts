@@ -1,7 +1,7 @@
 export type MedId = "tac" | "tacxr" | "cyc" | "sir" | "evr" | "myc" | "oth";
 export type Mode = "product" | "menu";
 export type Level = "avoid" | "check" | "ask";
-export type Evidence = "label" | "name" | "menu" | "typical" | "ai";
+export type Evidence = "label" | "name" | "category" | "menu" | "typical" | "ai";
 export type Verdict = "avoid" | "check" | "none";
 
 export interface Source {
@@ -53,6 +53,8 @@ export interface Item {
   name: string;
   text: string;
   hints?: Hint[];
+  /** Rules that the product's Open Food Facts categories point at. Used for packaged products only. */
+  tagged?: { concept: string; name: string }[];
 }
 
 export interface Flag {

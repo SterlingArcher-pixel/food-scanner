@@ -8,11 +8,14 @@ export interface LookupResult {
   product?: ProductInfo;
 }
 
-type ServerAnswer = ProductInfo & { usda?: "found" | "none" | "error" | "not_asked" };
+type ServerAnswer = ProductInfo & { usda?: "found" | "none" | "error" | "not_asked"; nih?: "found" | "none" | "error" };
+
+const outcomeFor = (p: ProductInfo): LookupOutcome => (p.source === "usda" ? "found_usda" : p.source === "dsld" ? "found_dsld" : "found");
 
 /**
- * Ask the app's server for the product. If it comes back without an ingredient list, and the server didn't get
- * an answer from USDA itself, the phone asks USDA directly with the public demo key. An outage on both sides is
+ * Ask the app's server for the product. The server looks in Open Food Facts, then USDA, then NIH's supplement labels.
+ * If it comes back without an ingredient list, and the server didn't get an answer from USDA itself, the phone asks
+ * USDA directly with the public demo key. An outage on both sides is
  * reported as an outage, never as a product that doesn't exist.
  */
 export async function lookupProduct(raw: string, fetchImpl: typeof fetch = fetch): Promise<LookupResult> {
@@ -27,7 +30,7 @@ export async function lookupProduct(raw: string, fetchImpl: typeof fetch = fetch
   } catch {
     // the server couldn't be reached; the phone can still ask USDA
   }
-  if (server && server.status === "found") return { outcome: server.source === "usda" ? "found_usda" : "found", product: server };
+  if (server && server.status === "found") return { outcome: outcomeFor(server), product: server };
   const usdaAnswered = server?.usda === "found" || server?.usda === "none";
   if (!usdaAnswered) {
     try {

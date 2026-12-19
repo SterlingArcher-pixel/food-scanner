@@ -30,3 +30,14 @@ test("a dish with only a name is name-only, not no flags", () => {
   expect(resultState("menu", "Steak Tartare", "", 1)).toBe("flags");
   expect(resultState("menu", "Pancakes", "buttermilk, maple syrup", 0)).toBe("no_flags");
 });
+
+test("with no ingredient list, the note says where the flags did come from", async () => {
+  const { noListNote } = await import("@/lib/result-state");
+  expect(noListNote(["name"])).toBe("These flags come from the name alone. No ingredient list was checked. Add it or photograph the label.");
+  expect(noListNote(["category"])).toBe(
+    "These flags come from the product's Open Food Facts category alone. No ingredient list was checked. Add it or photograph the label.",
+  );
+  expect(noListNote(["name", "category"])).toBe(
+    "These flags come from the name and the product's Open Food Facts category. No ingredient list was checked. Add it or photograph the label.",
+  );
+});

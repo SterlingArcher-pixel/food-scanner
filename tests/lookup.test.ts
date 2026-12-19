@@ -60,3 +60,10 @@ test("when the server can't be reached, USDA can still answer; if it can't eithe
   const down = world(() => json({ error: "unreachable" }, 502), () => json({}, 503));
   expect(await lookupProduct("028400199148", down.fetchImpl)).toEqual({ outcome: "unreachable" });
 });
+
+test("a supplement the server found in NIH's label database is reported as coming from there", async () => {
+  const nih = { status: "found", code: "708118010804", name: "St. John's Wort", brand: "Vitanica", ingredients: "St. John's wort flower extract.", url: "https://dsld.od.nih.gov/label/33884", source: "dsld", listed: "2014-06-25", usda: "none", nih: "found" };
+  const w = world(() => json(nih), () => json(usdaHit));
+  expect(await lookupProduct("708118010804", w.fetchImpl)).toEqual({ outcome: "found_dsld", product: nih });
+  expect(w.asked).toEqual(["server"]);
+});

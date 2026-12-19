@@ -9,6 +9,10 @@ test("the rules page holds what left the main screen: how it decides, every rule
   for (const part of ["How it decides", "Rules in this app", "Sources", "Limits:"]) expect(html, part).toContain(part);
   expect(html).toMatch(/<a[^>]*href="\/"[^>]*>Back to the scanner<\/a>/);
 });
+test("the page names all three places a barcode is looked up, and what each one is", () => {
+  for (const part of ["Open Food Facts", "USDA FoodData Central", "NIH&#x27;s Dietary Supplement Label Database"]) expect(html, part).toContain(part);
+  expect(html).toContain("NIH records what a supplement label says and doesn&#x27;t check it");
+});
 test("the rules table names the three levels a printed ingredient can get", () => {
   for (const level of [">Avoid<", ">Check<", ">Ask your team<"]) expect(html, level).toContain(level);
   expect(html).not.toContain("Methotrexate");

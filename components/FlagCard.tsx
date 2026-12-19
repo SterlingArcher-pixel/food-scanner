@@ -22,9 +22,11 @@ export default function FlagCard({ flag: f }: { flag: Flag }) {
         <div className="flag__title">{f.rule.label}</div>
         {f.matched && (
           <p>
-            Found: <mark>{f.matched}</mark>
+            {f.evidence === "category" ? "Open Food Facts lists it under: " : "Found: "}
+            <mark>{f.matched}</mark>
           </p>
         )}
+        {f.evidence === "category" && <p>Volunteers file products there, so check the package itself.</p>}
         {f.inferWhy && <p>{f.inferWhy}</p>}
         <p>{f.why}</p>
         {f.labelNote && <p>{f.labelNote}</p>}

@@ -37,9 +37,29 @@ export function scanToProduct(
  * Check a product. The brand is part of what's shown, but only the product name and its text go to the rules:
  * a brand called Sprouts is not a food.
  */
-export function productResult(fields: ProductFields, rules: Rule[], profile: Profile): ItemResult {
-  const result = checkItem({ name: fields.name.trim(), text: fields.text }, rules, profile, "product");
+export function productResult(
+  fields: ProductFields,
+  rules: Rule[],
+  profile: Profile,
+  /** Rules the looked-up product's Open Food Facts categories point at. */
+  tagged: { concept: string; name: string }[] = [],
+): ItemResult {
+  const result = checkItem({ name: fields.name.trim(), text: fields.text, tagged }, rules, profile, "product");
   return { ...result, name: [fields.brand.trim(), fields.name.trim()].filter(Boolean).join(" ") };
+}
+
+/** The category tags a barcode lookup returned, with the product name they came with. */
+export interface HeldTags {
+  name: string;
+  hits: { concept: string; name: string }[];
+}
+
+/**
+ * The tags that apply to what is on screen now. They came with one product, so they apply only while the name
+ * field still holds that product's name. Type or photograph a different product and they stop applying.
+ */
+export function tagsFor(held: HeldTags | null, name: string): { concept: string; name: string }[] {
+  return held && held.name.trim() === name.trim() ? held.hits : [];
 }
 
 /** Add new likely-ingredient hints to the ones already held. Nothing found earlier is dropped. */

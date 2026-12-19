@@ -14,7 +14,7 @@ it. "No flags found" never means safe.
 | Feature | Needs |
 | --- | --- |
 | Flags from typed or pasted text | Nothing |
-| Barcode lookup (Open Food Facts) | Nothing |
+| Barcode lookup (Open Food Facts, then USDA, then NIH supplement labels) | Nothing. `FDC_API_KEY` is optional and lets the server ask USDA |
 | Recall check (FDA and USDA) | Nothing. `OPENFDA_API_KEY` is optional and raises FDA's limit |
 | CDC outbreak notices | Nothing |
 | Reading a label or menu photo, and likely-ingredient guesses | `ANTHROPIC_API_KEY` and a `SCAN_PASSCODE` of 12 characters or more |
@@ -48,8 +48,8 @@ Node.js 22 or newer.
   Rules run in the browser, so the medication profile never leaves the phone.
 - `lib/product.ts`, `lib/recalls/` and `lib/outbreaks.ts` parse and match the
   outside data. They are pure functions with tests in `tests/`.
-- `app/api/` has the server routes that call Open Food Facts, openFDA, USDA
-  FSIS, CDC and Claude.
+- `app/api/` has the server routes that call Open Food Facts, USDA FoodData
+  Central, NIH's supplement label database, openFDA, USDA FSIS, CDC and Claude.
 - `components/` is the screen.
 
 ## Honest limits
@@ -74,6 +74,15 @@ Node.js 22 or newer.
   https://fdc.nal.usda.gov/api-key-signup) to let the server ask; without it
   the phone asks with USDA's demo key, which allows 30 lookups an hour and 50
   a day from one address.
+- When neither has an ingredient list, the app looks in NIH's Dietary
+  Supplement Label Database, which needs no key. NIH records what a supplement
+  label says and does not check it. The app uses a label only when its own
+  barcode is the scanned one, leaves the label's cautions out of what the
+  rules read, and shows the month NIH entered it.
+- Open Food Facts also files products under categories. A short table in
+  `lib/rules/off-tags.ts` maps a few of them to food-safety rules, so a
+  product filed under "Smoked fishes" is flagged even when its name doesn't
+  say so. A tag can add a flag and never removes one.
 - The food rules only read English. A product whose ingredients are on file in
   another language is treated as having no ingredients yet.
 - Open Food Facts is volunteer-maintained and has gaps. Photograph the label

@@ -28,9 +28,9 @@ export default function RulesPage() {
           <div className="steps">
             <div className="step">
               <span className="n">Step 1</span>
-              <b>Reads the product</b>A barcode pulls the ingredient list from Open Food Facts, or from USDA FoodData
-              Central when Open Food Facts has none. A photo is read by Claude. You can correct either before you rely
-              on the result.
+              <b>Reads the product</b>A barcode pulls the ingredient list from Open Food Facts, then from USDA FoodData
+              Central, then, for supplements and herbal products, from NIH&apos;s Dietary Supplement Label Database. A
+              photo is read by Claude. You can correct either before you rely on the result.
             </div>
             <div className="step">
               <span className="n">Step 2</span>
@@ -63,7 +63,8 @@ export default function RulesPage() {
         <p className="limits">
           <strong>Limits:</strong> recall lists aren&apos;t keyed by barcode, so a recall result is a possible match and
           you compare the lot code yourself. CDC&apos;s list of notices doesn&apos;t say which outbreaks have ended, so
-          notices from the last six months are shown. Open Food Facts is volunteer-maintained and has gaps.
+          notices from the last six months are shown. Open Food Facts is volunteer-maintained and has gaps. NIH records
+          what a supplement label says and doesn&apos;t check it, and a label there can be years old.
           Drug-to-drug interactions are out of scope on purpose.
         </p>
       </main>

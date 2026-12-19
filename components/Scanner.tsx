@@ -16,7 +16,7 @@ import type { ScanResult } from "@/lib/claude";
 import { MENU_MAX_LINES, MENU_PHOTO_DISHES } from "@/lib/limits";
 import { resizeToJpeg } from "@/lib/image";
 import { lookupProduct } from "@/lib/lookup";
-import { lookupMessage, photoErrorMessage } from "@/lib/messages";
+import { lookupMessage, photoErrorMessage, sourceNote } from "@/lib/messages";
 import { CDC_PAGE, cdcNotices } from "@/lib/outbreaks";
 import { profileChip } from "@/lib/profile-label";
 import { createBrowserReaders, fillFromBrowser } from "@/lib/recalls/browser-fallback";
@@ -26,7 +26,7 @@ import { ingredientsChecked } from "@/lib/result-state";
 import { SAMPLES } from "@/lib/rules/data";
 import { activeRules, checkItem, norm, parseMenu } from "@/lib/rules/engine";
 import type { Hint, ItemResult, Mode, Profile } from "@/lib/rules/types";
-import { menuOverflow, mergeHints, productResult, scanToProduct, type ProductFields } from "@/lib/scan-apply";
+import { menuOverflow, mergeHints, productResult, scanToProduct, tagsFor, type HeldTags, type ProductFields } from "@/lib/scan-apply";
 import { needsSetup } from "@/lib/setup";
 import { loadPasscode, loadProfile, loadSetupDone, savePasscode, saveProfile, saveSetupDone } from "@/lib/storage";
 import { useInBrowser } from "@/lib/use-in-browser";
@@ -90,7 +90,9 @@ export default function Scanner() {
   const [mode, setMode] = useState<Mode>("product");
   const [product, setProduct] = useState<ProductFields>(EMPTY_PRODUCT);
   const [offUrl, setOffUrl] = useState("");
-  const [fromUsda, setFromUsda] = useState(false);
+  // Where the looked-up ingredient list came from, and the rules its Open Food Facts categories point at.
+  const [source, setSource] = useState<"usda" | "dsld" | undefined>(undefined);
+  const [tagged, setTagged] = useState<HeldTags | null>(null);
   const [menuText, setMenuText] = useState("");
   const [hints, setHints] = useState<Record<string, Hint[]>>({});
   const [pick, setPick] = useState<{ product: string | null; menu: string | null }>({ product: null, menu: null });
@@ -174,17 +176,19 @@ export default function Scanner() {
     setProduct(EMPTY_PRODUCT);
     setUnread(null);
     setOffUrl("");
-    setFromUsda(false);
+    setSource(undefined);
+    setTagged(null);
     setPick((k) => ({ ...k, product: null }));
     try {
       const found = await lookupProduct(code);
       if (found.product) {
         setProduct({ brand: found.product.brand, name: found.product.name, text: found.product.ingredients });
         setOffUrl(found.product.url);
-        setFromUsda(found.product.source === "usda");
+        setSource(found.product.source);
+        setTagged(found.product.tagged ? { name: found.product.name, hits: found.product.tagged } : null);
         void checkRecallsFor(found.product.brand, found.product.name);
       }
-      setStatus(lookupMessage(found.outcome, found.product?.listed));
+      setStatus(lookupMessage(found.outcome, found.product?.listed, found.product?.offMarket));
     } catch {
       setStatus(lookupMessage("unreachable"));
     } finally {
@@ -317,7 +321,7 @@ export default function Scanner() {
   const results: ItemResult[] =
     mode === "product"
       ? displayName || product.text.trim()
-        ? [productResult(product, rules, profile)]
+        ? [productResult(product, rules, profile, tagsFor(tagged, product.name))]
         : []
       : dishes.map((d) => checkItem({ ...d, hints: hints[norm(d.name)] || [] }, rules, profile, "menu"));
   // False while the box holds only what a photo read without an ingredient list.
@@ -480,9 +484,9 @@ export default function Scanner() {
                   <p className="source-line">
                     From{" "}
                     <a href={offUrl} target="_blank" rel="noreferrer">
-                      {fromUsda ? "USDA FoodData Central" : "Open Food Facts"}
+                      {sourceNote(source).site}
                     </a>
-                    . Volunteers maintain it, so check it against the package.
+                    . {sourceNote(source).caution}
                   </p>
                 ) : undefined
               }

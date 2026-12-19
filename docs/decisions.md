@@ -109,6 +109,19 @@ Written for the owner. The design is in `docs/superpowers/specs/`, the plan in `
 - **Left as it was.** Schisandra shows as "Avoid" for tacrolimus, cyclosporine and sirolimus. Only the tacrolimus label names it. For someone on cyclosporine or sirolimus alone, the card's one source is the Texas Children's sheet, so by the rule above it would be "Ask your team". It was not among the five flags the owner approved changing, so it stays until he decides.
 - **Checked.** At 320, 375 and 1280 pixels wide, light and dark, in desktop Chrome with a phone-sized window: first visit, finishing, skipping, coming back, reopening the questions, the rules page, and Tab and Enter through the first screens. Not checked: a real phone.
 
+## More data: category tags and supplement labels
+
+- **Category tags.** Open Food Facts files each product under categories and labels. A short table maps the ones that mean the same thing as a food-safety rule (smoked fish, unpasteurised cheese and raw milk, fresh sprouts, pâté and meat spreads, ham and cooked sausages, camembert, brie and blue cheese, deli salads, tartare and carpaccio) to that rule. A product filed there gets the rule's flag even when its name and ingredient list don't say it. The card says "From its Open Food Facts category", names the category, and says volunteers file products there.
+- **Category tags.** They work in one direction. A tag can add a flag. A missing tag never removes one and never makes a product count as checked. Wider families were left out where they hold things the rule doesn't mean: "Prepared meats" also holds raw sausage and bacon, the sushi category holds rolls with no raw fish, and canned or dried sprouts are not raw sprouts. Cost if wrong: a product a volunteer misfiled gets a flag it shouldn't, at the rule's own level, with the category shown as the reason.
+- **Category tags.** The tags belong to the product the barcode found. They stop applying when the name on screen is changed to something else, so they can't follow a different product typed over the old one.
+- **Category tags.** The tag ids were taken from the names in Open Food Facts' own taxonomy files. They have not been checked against live products, because this workspace can't reach Open Food Facts. An id that is wrong never matches, which leaves the product as it was before.
+- **Supplement labels.** NIH's Dietary Supplement Label Database is the third place a barcode is looked up, after Open Food Facts and USDA, and only when neither has an ingredient list. It needs no key. Open Food Facts and USDA carry few supplements and herbal products, which is where St. John's wort, Schisandra, CBD and the herbal "Ask your team" rules apply.
+- **Supplement labels.** NIH's search reads every field of a label, so a number can match something other than the barcode. Each hit's label is opened, and it is used only when its own barcode is the scanned one. A stock code with letters in it is not treated as a barcode.
+- **Supplement labels.** Only what the label lists as being in the product goes to the rules: the active ingredients with their forms, the parts of a blend, and the other ingredients. The label's cautions and claims are left out. A caution that says "do not take with grapefruit juice" would otherwise raise a grapefruit flag on a product with no grapefruit in it.
+- **Supplement labels.** NIH records what a label says and does not check it, and a label can be years old. The message gives the month NIH entered it, says when NIH marks it off the market, and says to check the bottle. Cost if wrong: a formula that has changed since is checked in its old form.
+- **Order and outages.** The search stops at the first ingredient list. An outage at any of the three is logged and reported as an outage. Only when nothing answered at all does the phone hear "couldn't reach", and it never hears "not found" on the strength of a service that was down.
+- **Checked.** That a barcode search finds the right NIH label was confirmed on one real label (St. John's Wort, Vitanica) by reading NIH's API directly. The screens were checked at 320 and 375 pixels with stand-in answers. Not checked: a live lookup through the app, on a preview or the live site.
+
 ## Deferred items
 
 Small things found in review or live testing and left for later.
@@ -124,6 +137,9 @@ Small things found in review or live testing and left for later.
 - The product and photo routes still don't log why they failed (recalls and outbreaks now do).
 - From the Texas Children's sheet, still not flagged: its named sodas by brand, "citrus-flavored beverages" in general, and ginger and garlic as supplements (garlic is in too many foods to match by word).
 - A drink whose label says only "natural flavors" shows "No flags found". It should say the label can't settle it.
+- Open Food Facts allows 15 product lookups a minute from one address, and this server makes them for every visitor. Answers are kept for 24 hours, but a busy day could still hit the limit; the result would read as an outage.
+- A barcode that is in none of the three services now costs up to four calls before the phone hears "not found".
+- Still unused free sources: DailyMed label history (to date each medication rule), RxNorm brand names (built into the app, not looked up live), MedlinePlus pages, and USDA FoodKeeper storage times.
 - Baricitinib (Olumiant) and Myfortic labels haven't been read.
 - Schisandra for cyclosporine and sirolimus: "Avoid" with a handout as its only visible source. See "Left as it was" above.
 - The label-review sheet still lists the methotrexate and upadacitinib rows as built; both rules were removed with the shorter medication list.

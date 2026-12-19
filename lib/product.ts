@@ -1,4 +1,5 @@
 /* Barcode handling and Open Food Facts product parsing. */
+import { tagHits, type Tagged } from "@/lib/rules/off-tags";
 
 export interface ProductInfo {
   /** other_language: an ingredient list exists, but not in English, so the rules can't read it. */
@@ -8,15 +9,19 @@ export interface ProductInfo {
   brand: string;
   ingredients: string;
   url: string;
-  /** Set when the ingredient list came from USDA FoodData Central instead of Open Food Facts. */
-  source?: "usda";
-  /** The date USDA published that listing, YYYY-MM-DD. */
+  /** Set when the ingredient list came from USDA FoodData Central or NIH's supplement label database instead of Open Food Facts. */
+  source?: "usda" | "dsld";
+  /** The date that listing was published or entered, YYYY-MM-DD. */
   listed?: string;
+  /** Set when NIH marks the supplement label as no longer on the market. */
+  offMarket?: true;
+  /** Food-safety rules that the product's Open Food Facts categories and labels point at. */
+  tagged?: Tagged[];
 }
 
 const OFF_API = "https://world.openfoodfacts.org/api/v3/product/";
 const OFF_PAGE = "https://world.openfoodfacts.org/product/";
-const OFF_FIELDS = "product_name,brands,ingredients_text,ingredients_text_en,ingredients_lc,lc,lang";
+const OFF_FIELDS = "product_name,brands,ingredients_text,ingredients_text_en,ingredients_lc,lc,lang,categories_tags,labels_tags";
 export const OFF_USER_AGENT = "food-scanner/0.1 (personal project)";
 
 /** Digits only, after dropping spaces and hyphens. Valid barcode lengths are 8, 12, 13 and 14. */
@@ -69,7 +74,18 @@ export function parseOffProduct(code: string, json: unknown): ProductInfo {
   if (!product || typeof product !== "object" || (!name && !brand && !english && !main)) {
     return { status: "not_found", code, name: "", brand: "", ingredients: "", url };
   }
-  return { status: foreign ? "other_language" : ingredients ? "found" : "no_ingredients", code, name, brand, ingredients, url };
+  const categories = Array.isArray(product.categories_tags) ? product.categories_tags : [];
+  const labels = Array.isArray(product.labels_tags) ? product.labels_tags : [];
+  const tagged = tagHits([...categories, ...labels]);
+  return {
+    status: foreign ? "other_language" : ingredients ? "found" : "no_ingredients",
+    code,
+    name,
+    brand,
+    ingredients,
+    url,
+    ...(tagged.length ? { tagged } : {}),
+  };
 }
 
 /**

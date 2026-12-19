@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import FlagCard from "@/components/FlagCard";
-import { ingredientsChecked, resultState } from "@/lib/result-state";
+import { ingredientsChecked, noListNote, resultState } from "@/lib/result-state";
 import { checkedFor } from "@/lib/profile-label";
 import type { ItemResult, Mode, Profile, Rule } from "@/lib/rules/types";
 
@@ -29,7 +29,7 @@ function ItemCard({ mode, r, ingredientsRead, onPhoto }: { mode: Mode; r: ItemRe
         <p className="item__note">No ingredients on file yet. Add them or photograph the label.</p>
       )}
       {nameFlagsOnly && (
-        <p className="item__note">These flags come from the name alone. No ingredient list was checked. Add it or photograph the label.</p>
+        <p className="item__note">{noListNote(r.flags.map((f) => f.evidence))}</p>
       )}
       {(state === "needs_ingredients" || nameFlagsOnly) && onPhoto && (
         <div>

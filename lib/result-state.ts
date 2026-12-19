@@ -1,4 +1,4 @@
-import type { Mode } from "@/lib/rules/types";
+import type { Evidence, Mode } from "@/lib/rules/types";
 
 export type ResultState = "empty" | "needs_ingredients" | "flags" | "no_flags" | "name_only";
 
@@ -43,4 +43,12 @@ export function resultState(mode: Mode, name: string, text: string, flagCount: n
   if (flagCount > 0) return "flags";
   if (mode === "product") return ingredientsChecked(text, ingredientsRead) ? "no_flags" : "needs_ingredients";
   return text.trim() ? "no_flags" : "name_only";
+}
+
+/** The note under a product whose flags were raised without an ingredient list: where they came from instead. */
+export function noListNote(evidence: Evidence[]): string {
+  const category = evidence.includes("category");
+  const name = evidence.some((e) => e !== "category");
+  const from = category && name ? "the name and the product's Open Food Facts category" : category ? "the product's Open Food Facts category alone" : "the name alone";
+  return `These flags come from ${from}. No ingredient list was checked. Add it or photograph the label.`;
 }
