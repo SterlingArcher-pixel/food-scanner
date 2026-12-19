@@ -127,6 +127,20 @@ button[disabled]{opacity:.5;pointer-events:none}
 .item__note{font-size:14px;color:var(--muted)}
 .empty{padding:18px;border:2px dashed var(--line);border-radius:22px;color:var(--muted)}
 
+/* ---------- A photo of a meal ---------- */
+.meal>p{font-size:15px}
+.meal__actions{display:flex;flex-wrap:wrap;gap:10px}
+.meal__actions .btn{flex:1 1 170px}
+.meal__form{display:grid;gap:10px}
+.meal__form .btn{justify-self:start}
+.meal__change{display:inline-flex;align-items:center;min-height:44px;padding:0;border:0;background:none;color:var(--accent);font-weight:700;font-size:14.5px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.meal__part{display:grid;gap:10px}
+.meal__h{margin:0;font:800 16px/1.2 var(--display);letter-spacing:-.01em}
+.blind{padding:16px;border-radius:22px;background:var(--tint)}
+.blind ul{margin:0;padding-left:20px;display:grid;gap:6px;font-size:15px}
+.blind p{font-size:14px;color:var(--muted)}
+.item__name:focus{outline:none}
+
 /* ---------- Recalls and outbreak notices ---------- */
 .strips{display:grid;gap:10px}
 .strip{display:grid;gap:8px;min-width:0;padding:12px 14px;border-radius:18px;border:2px solid transparent;background:var(--tint);font-size:14.5px}

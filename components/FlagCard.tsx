@@ -7,8 +7,19 @@ const TAB = { avoid: "Avoid", check: "Check", ask: "Ask" } as const;
 const levelWord = (f: Flag) => (f.level === "check" && f.rule.handout ? "Ask your team" : TAB[f.level]);
 const ICON = { avoid: <AvoidIcon />, check: <CheckIcon />, ask: <AskIcon /> } as const;
 
+/** How a card introduces the words it matched. A photo sighting says so, and an unsure one says it only could be. */
+const found = (f: Flag) =>
+  f.evidence === "category" ? "Open Food Facts lists it under: " : f.evidence === "seen" ? "Seen: " : f.evidence === "unsure" ? "Could be: " : "Found: ";
+
 /** One flag: a round marker, the level in words, then what was found and why it matters. */
-export default function FlagCard({ flag: f }: { flag: Flag }) {
+export default function FlagCard({
+  flag: f,
+  askLabel = "Ask your server: ",
+}: {
+  flag: Flag;
+  /** Who the question is for. A plate already served may not have a server to ask. */
+  askLabel?: string;
+}) {
   return (
     <div className={"flag " + (f.level === "avoid" ? "flag--avoid" : "flag--check") + (f.level === "ask" ? " flag--ask" : "")}>
       <div className="flag__tab" aria-hidden="true">
@@ -22,11 +33,13 @@ export default function FlagCard({ flag: f }: { flag: Flag }) {
         <div className="flag__title">{f.rule.label}</div>
         {f.matched && (
           <p>
-            {f.evidence === "category" ? "Open Food Facts lists it under: " : "Found: "}
+            {found(f)}
             <mark>{f.matched}</mark>
           </p>
         )}
         {f.evidence === "category" && <p>Volunteers file products there, so check the package itself.</p>}
+        {f.evidence === "seen" && <p>Claude read this from the photo. Check it against your plate.</p>}
+        {f.evidence === "unsure" && <p>The photo isn&apos;t clear enough to tell which.</p>}
         {f.inferWhy && <p>{f.inferWhy}</p>}
         <p>{f.why}</p>
         {f.labelNote && <p>{f.labelNote}</p>}
@@ -44,7 +57,7 @@ export default function FlagCard({ flag: f }: { flag: Flag }) {
         )}
         {f.ask && (
           <p>
-            <b>Ask your server: </b>
+            <b>{askLabel}</b>
             {f.ask}
           </p>
         )}

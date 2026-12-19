@@ -21,3 +21,10 @@ test("the food-safety rules are for anyone with a weakened immune system, on a m
   expect(html).toContain("Everyone with a weakened immune system");
   expect(html).not.toContain("Everyone on an immunosuppressant");
 });
+
+test("the rules page says what a photo of a meal can and can't show", () => {
+  const html = renderToStaticMarkup(createElement(RulesPage));
+  expect(html).toContain("a menu or a plate of food");
+  expect(html).toContain("A photo of a meal shows only what is on top");
+  expect(html).toContain("never ends as No flags found");
+});

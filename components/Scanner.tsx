@@ -5,6 +5,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import BarcodeEntry from "@/components/BarcodeEntry";
 import Hero from "@/components/Hero";
 import { CameraIcon } from "@/components/Icons";
+import MealCard from "@/components/MealCard";
 import OutbreakStrip, { type OutbreakState } from "@/components/OutbreakStrip";
 import PasscodePrompt from "@/components/PasscodePrompt";
 import PhotoButton from "@/components/PhotoButton";
@@ -16,6 +17,7 @@ import type { ScanResult } from "@/lib/claude";
 import { MENU_MAX_LINES, MENU_PHOTO_DISHES } from "@/lib/limits";
 import { resizeToJpeg } from "@/lib/image";
 import { lookupProduct } from "@/lib/lookup";
+import { mealBlindSpots, mealItem, mealReduce, scanToMeal, type MealState } from "@/lib/meal";
 import { lookupMessage, photoErrorMessage, sourceNote } from "@/lib/messages";
 import { CDC_PAGE, cdcNotices } from "@/lib/outbreaks";
 import { profileChip } from "@/lib/profile-label";
@@ -25,7 +27,7 @@ import { canMatch } from "@/lib/recalls/match";
 import { ingredientsChecked } from "@/lib/result-state";
 import { SAMPLES } from "@/lib/rules/data";
 import { activeRules, checkItem, norm, parseMenu } from "@/lib/rules/engine";
-import type { Hint, ItemResult, Mode, Profile } from "@/lib/rules/types";
+import type { EntryMode, Hint, ItemResult, Profile } from "@/lib/rules/types";
 import { menuOverflow, mergeHints, productResult, scanToProduct, tagsFor, type HeldTags, type ProductFields } from "@/lib/scan-apply";
 import { needsSetup } from "@/lib/setup";
 import { loadPasscode, loadProfile, loadSetupDone, savePasscode, saveProfile, saveSetupDone } from "@/lib/storage";
@@ -87,7 +89,11 @@ export default function Scanner() {
   const savedSetupDone = useMemo(() => (inBrowser ? loadSetupDone() : false), [inBrowser]);
   const [setup, setSetup] = useState<"edit" | "closed" | null>(null);
   const showSetup = setup === "closed" ? null : (setup ?? (inBrowser && needsSetup(savedProfile, savedSetupDone) ? "first" : null));
-  const [mode, setMode] = useState<Mode>("product");
+  const [mode, setMode] = useState<EntryMode>("product");
+  // A photo of a plate. While it is set, its card stands in for the typed product or menu in the results.
+  const [meal, setMeal] = useState<MealState | null>(null);
+  // Counts meal photos, so each one gets a fresh card and focus isn't moved by what the last one was doing.
+  const [mealNo, setMealNo] = useState(0);
   const [product, setProduct] = useState<ProductFields>(EMPTY_PRODUCT);
   const [offUrl, setOffUrl] = useState("");
   // Where the looked-up ingredient list came from, and the rules its Open Food Facts categories point at.
@@ -173,6 +179,7 @@ export default function Scanner() {
     setStatus("Looking up the barcode.");
     // Clear the last product first, so an old result can't be mistaken for this one.
     setMode("product");
+    setMeal(null);
     setProduct(EMPTY_PRODUCT);
     setUnread(null);
     setOffUrl("");
@@ -200,6 +207,7 @@ export default function Scanner() {
     if (scan.kind === "product") {
       // A photo of only the ingredient panel names no product, so one a barcode already found is kept.
       const read = scanToProduct(scan, product);
+      setMeal(null);
       setMode("product");
       setProduct(read.fields);
       setUnread(read.ingredientsRead ? null : read.fields.text);
@@ -210,6 +218,7 @@ export default function Scanner() {
     } else if (scan.kind === "menu") {
       const next: Record<string, Hint[]> = {};
       for (const it of scan.items) if (it.likely.length) next[norm(it.name)] = it.likely;
+      setMeal(null);
       setMode("menu");
       setMenuText(scan.items.map((it) => (it.text ? it.name + " - " + it.text : it.name)).join("\n"));
       setHints(next);
@@ -219,8 +228,14 @@ export default function Scanner() {
           ? `Read the first ${MENU_PHOTO_DISHES} dishes. The photo had more, and those weren't read. Photograph the rest separately.`
           : `Read ${scan.items.length} ${scan.items.length === 1 ? "dish" : "dishes"}. Check the list below against the menu.`,
       );
+    } else if (scan.kind === "meal") {
+      // Nothing is checked yet. The dish is confirmed first, because its name raises things a photo can't show.
+      const read = scanToMeal(scan);
+      setMeal(read.meal);
+      setMealNo((n) => n + 1);
+      setStatus(read.status);
     } else {
-      setStatus("That photo didn't look like a food label or a menu. Try another, or type the text.");
+      setStatus("That photo didn't look like a food label, a menu or a plate of food. Try another, or type the text.");
     }
   };
 
@@ -318,8 +333,13 @@ export default function Scanner() {
   const displayName = [product.brand.trim(), product.name.trim()].filter(Boolean).join(" ");
   const dishes = mode === "menu" ? parseMenu(menuText) : [];
   const leftOut = mode === "menu" ? menuOverflow(menuText) : 0;
-  const results: ItemResult[] =
-    mode === "product"
+  const mealDish = meal ? mealItem(meal) : null;
+  const mealResult = mealDish ? checkItem(mealDish, rules, profile, "meal") : null;
+  const results: ItemResult[] = meal
+    ? mealResult
+      ? [mealResult]
+      : []
+    : mode === "product"
       ? displayName || product.text.trim()
         ? [productResult(product, rules, profile, tagsFor(tagged, product.name))]
         : []
@@ -330,21 +350,24 @@ export default function Scanner() {
 
   const recallState: RecallState = recalls.key === recallKey(product.brand, product.name) ? recalls.state : { status: "idle" };
   // The brand is left out here too: a brand name is not a food.
-  const outbreakEntries =
-    mode === "product"
+  const outbreakEntries = meal
+    ? mealDish
+      ? [{ label: mealDish.name, name: mealDish.name, text: mealDish.text }]
+      : []
+    : mode === "product"
       ? [{ label: displayName || "This product", name: product.name, text: product.text }]
       : dishes.map((d) => ({ label: d.name, name: d.name, text: d.text }));
 
   const strips =
     results.length > 0 ? (
       <div className="strips">
-        {leftOut > 0 && (
+        {!meal && leftOut > 0 && (
           <p className="item__note">
             Only the first {MENU_MAX_LINES} lines of this menu were checked. {leftOut} more {leftOut === 1 ? "line was" : "lines were"} left out.
             Check the rest separately.
           </p>
         )}
-        {mode === "product" && displayName && (
+        {!meal && mode === "product" && displayName && (
           <RecallStrip
             state={recallState}
             time={recallState.status === "done" ? fmtTime(recallState.checkedAt) : ""}
@@ -356,7 +379,7 @@ export default function Scanner() {
           state={outbreaks}
           time={outbreaks.status === "done" ? fmtTime(outbreaks.checkedAt) : ""}
           entries={outbreakEntries}
-          nameOnly={mode === "product" && !productChecked}
+          nameOnly={!meal && mode === "product" && !productChecked}
           onCheck={retryOutbreaks}
         />
       </div>
@@ -412,7 +435,8 @@ export default function Scanner() {
             <>
               {photo && (
                 <p className="hint">
-                  A photo can be of a label or a menu. Photos go to Claude to be read and aren&apos;t stored. Your profile is never sent.
+                  A photo can be of a label, a menu or a plate of food. Keep other people out of the shot. Photos go to Claude to be read
+                  and aren&apos;t stored. Your profile is never sent.
                 </p>
               )}
               {photo === false && (
@@ -433,23 +457,41 @@ export default function Scanner() {
             storage and handling don&apos;t show on a label. Your care team&apos;s instructions come first.
           </p>
           <div className="work">
-            <Results mode={mode} results={results} profile={profile} rules={rules} strips={strips} ingredientsRead={ingredientsRead}
+            <Results mode={meal ? "meal" : mode} results={results} profile={profile} rules={rules} strips={strips} ingredientsRead={ingredientsRead}
               onPhoto={photo ? () => document.getElementById("scan-photo")?.click() : undefined}
+              meal={
+                meal ? (
+                  <MealCard
+                    key={mealNo}
+                    meal={meal}
+                    result={mealResult}
+                    blind={mealResult ? mealBlindSpots(rules, mealResult.flags) : []}
+                    onAction={(a) => {
+                      const next = mealReduce(meal, a);
+                      setMeal(next);
+                      if (next.step !== meal.step) setStatus(next.step === "done" ? "Checked the photo and the dish name. The result is below." : "");
+                    }}
+                  />
+                ) : undefined
+              }
             />
             <ScanPanel
               mode={mode}
               onMode={(m) => {
                 setMode(m);
+                setMeal(null);
                 setStatus("");
               }}
               product={product}
               onProduct={(p) => {
                 setProduct(p);
+                setMeal(null);
                 setPick((k) => ({ ...k, product: null }));
               }}
               menuText={menuText}
               onMenuText={(t) => {
                 setMenuText(t);
+                setMeal(null);
                 setPick((k) => ({ ...k, menu: null }));
               }}
               pick={pick}
@@ -457,6 +499,7 @@ export default function Scanner() {
                 const s = SAMPLES.product.find((x) => x.id === id);
                 if (!s) return;
                 setProduct({ brand: "", name: s.name, text: s.text });
+                setMeal(null);
                 setUnread(null);
                 setOffUrl("");
                 setStatus("");
@@ -466,6 +509,7 @@ export default function Scanner() {
                 const s = SAMPLES.menu.find((x) => x.id === id);
                 if (!s) return;
                 setMenuText(s.text);
+                setMeal(null);
                 setHints({});
                 setStatus("");
                 setPick((k) => ({ ...k, menu: id }));

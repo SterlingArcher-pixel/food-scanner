@@ -22,7 +22,7 @@ export default function RulesPage() {
         <div>
           <h1>How it decides</h1>
           <p className="lede">
-            Scan a barcode, a label or a menu. It flags foods that interact with your medication or carry a higher
+            Scan a barcode, a label, a menu or a plate of food. It flags foods that interact with your medication or carry a higher
             infection risk, and it shows the source of every rule.
           </p>
           <div className="steps">
@@ -64,7 +64,9 @@ export default function RulesPage() {
           <strong>Limits:</strong> recall lists aren&apos;t keyed by barcode, so a recall result is a possible match and
           you compare the lot code yourself. CDC&apos;s list of notices doesn&apos;t say which outbreaks have ended, so
           notices from the last six months are shown. Open Food Facts is volunteer-maintained and has gaps. NIH records
-          what a supplement label says and doesn&apos;t check it, and a label there can be years old.
+          what a supplement label says and doesn&apos;t check it, and a label there can be years old. A photo of a meal
+          shows only what is on top. It can&apos;t show what is mixed in, whether cheese or juice is pasteurized, or
+          whether food is cooked through, so a meal photo asks for the dish&apos;s name and never ends as No flags found.
           Drug-to-drug interactions are out of scope on purpose.
         </p>
       </main>

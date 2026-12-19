@@ -69,6 +69,7 @@ export default function Results({
   strips,
   ingredientsRead = true,
   onPhoto,
+  meal,
 }: {
   mode: Mode;
   results: ItemResult[];
@@ -79,6 +80,8 @@ export default function Results({
   ingredientsRead?: boolean;
   /** Opens the photo picker. Offered on a product whose ingredient list is missing, when photo reading is on. */
   onPhoto?: () => void;
+  /** A meal photo's own card. When set, it stands in for the list of items. */
+  meal?: ReactNode;
 }) {
   // "No flags" in the tally is only for items that were checked beyond their name.
   const n = { avoid: 0, check: 0, none: 0, unchecked: 0 };
@@ -109,16 +112,18 @@ export default function Results({
         {basis}
       </p>
       <div className="items" id="items">
-        {results.length === 0 && (
+        {meal}
+        {!meal && results.length === 0 && (
           <p className="empty">
             {mode === "product"
               ? "Scan a barcode, photograph a label, or type the ingredients to check a product."
               : "Type or photograph a menu to check it."}
           </p>
         )}
-        {results.map((r, i) => (
-          <ItemCard mode={mode} r={r} ingredientsRead={ingredientsRead} onPhoto={mode === "product" ? onPhoto : undefined} key={i + r.name} />
-        ))}
+        {!meal &&
+          results.map((r, i) => (
+            <ItemCard mode={mode} r={r} ingredientsRead={ingredientsRead} onPhoto={mode === "product" ? onPhoto : undefined} key={i + r.name} />
+          ))}
         {strips}
       </div>
     </section>

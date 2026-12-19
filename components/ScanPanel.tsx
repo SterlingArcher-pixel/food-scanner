@@ -2,7 +2,7 @@
 
 import type { ReactNode } from "react";
 import { SAMPLES } from "@/lib/rules/data";
-import type { Mode } from "@/lib/rules/types";
+import type { EntryMode } from "@/lib/rules/types";
 import type { ProductFields } from "@/lib/scan-apply";
 
 
@@ -21,8 +21,8 @@ export default function ScanPanel({
   status,
   note,
 }: {
-  mode: Mode;
-  onMode: (m: Mode) => void;
+  mode: EntryMode;
+  onMode: (m: EntryMode) => void;
   product: ProductFields;
   onProduct: (p: ProductFields) => void;
   menuText: string;

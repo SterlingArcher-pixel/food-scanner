@@ -17,7 +17,7 @@ it. "No flags found" never means safe.
 | Barcode lookup (Open Food Facts, then USDA, then NIH supplement labels) | Nothing. `FDC_API_KEY` is optional and lets the server ask USDA |
 | Recall check (FDA and USDA) | Nothing. `OPENFDA_API_KEY` is optional and raises FDA's limit |
 | CDC outbreak notices | Nothing |
-| Reading a label or menu photo, and likely-ingredient guesses | `ANTHROPIC_API_KEY` and a `SCAN_PASSCODE` of 12 characters or more |
+| Reading a label, menu or meal photo, and likely-ingredient guesses | `ANTHROPIC_API_KEY` and a `SCAN_PASSCODE` of 12 characters or more |
 
 See `.env.example` for the variables. Add secrets in Vercel yourself, under
 Project > Settings > Environment Variables, then redeploy.
@@ -87,5 +87,8 @@ Node.js 22 or newer.
   another language is treated as having no ingredients yet.
 - Open Food Facts is volunteer-maintained and has gaps. Photograph the label
   when a product is missing.
+- A photo of a meal shows only what is on top. The app asks for the dish's
+  name before it checks anything, lists what a photo can't show, and never
+  ends a meal as "No flags found".
 
 Design and build plan: `docs/superpowers/`.
