@@ -80,6 +80,20 @@ Written for the owner. The design is in `docs/superpowers/specs/`, the plan in `
 - **Label review.** The alcohol flags match drinks by word and skip foods that only carry the word (wine vinegar, bourbon vanilla, vodka sauce, root beer, braised in wine). Cost if wrong: a dish that lists wine or spirits as an ingredient with no cooking word shows "Avoid" on extended-release tacrolimus, and a drink sold under a name the list doesn't hold gets no flag.
 - **Label review.** Folic acid for methotrexate was not built. Enriched flour lists folic acid, so the flag would fire on most bread, pasta and cereal, and the label's advice runs in opposite directions depending on why the drug is taken.
 
+## The new look
+
+- **New look.** The owner chose this design from mockups: a header split between electric blue and turquoise, one large lime Scan button, and white cards on a pale blue page. Red and amber are kept for flags. Lime and turquoise never appear inside a result, and "No flags found" stays gray, so no color on the page can read as an all-clear. Rules, data and routes are unchanged.
+- **New look.** On a phone the page now runs header, safety notice, results, typed entry, profile. Before, it ran profile, entry, results. Cost if wrong: someone who types has to scroll past the results to reach the form, and a first-time visitor reaches the profile last. The header chip links to the profile and says "Add medications" until one is chosen.
+- **New look.** The header's Scan button opens the barcode camera, and the form's own "Scan with camera" button is gone. A scan started from the menu view switches back to the product view. Cost if wrong: someone who looks for the camera inside the form doesn't find it there.
+- **New look.** "Take a photo" sits in the header with the privacy line under it. The typed-entry panel is named "Type it in", the same words as the header link that jumps to it.
+- **New look.** A status message shows under the header, where a screen reader announces it, and again beside the form as a silent copy for someone working there. Cost if wrong: two places to keep in step if the wording ever differs.
+- **New look.** The safety notice keeps its full wording and stays above the results. Its box is a neutral tint, not amber, so it doesn't look like a Check flag. Cost if wrong: it reads less like a warning than the amber box did.
+- **New look.** The header chip shows the chosen medication, or a count when there are several. Cost if wrong: the medication name is at the top of every screen, where someone nearby or a shared screenshot can see it. The results line already named it.
+- **New look.** A flag is a white card with a round marker: a stop shape for Avoid, a triangle for Check, a question mark for Ask. The level is also written out, so color is never the only cue. Ask keeps Check's amber, as before.
+- **New look.** On a wide screen the profile sits on the right, so the order on screen matches the order a keyboard or screen reader moves through.
+- **New look.** The font is Plus Jakarta Sans, still loaded from Google with a stylesheet link. The dark theme was carried over with its own colors.
+- **New look.** Checked at 320, 375 and 1280 pixels wide, light and dark, in desktop Chrome with a phone-sized window. Not checked: a real phone, and the camera on a real device.
+
 ## Deferred items
 
 Small things found in review or live testing and left for later.

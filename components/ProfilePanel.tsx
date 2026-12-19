@@ -21,7 +21,7 @@ export default function ProfilePanel({ profile, onChange }: { profile: Profile; 
     onChange({ ...profile, meds: MEDS.map((m) => m.id).filter((m) => (m === id ? on : profile.meds.includes(m))) });
 
   return (
-    <aside className="card profile" aria-labelledby="h-profile">
+    <aside className="card profile" id="profile" aria-labelledby="h-profile">
       <div className="card__head">
         <h2 id="h-profile">Your profile</h2>
       </div>

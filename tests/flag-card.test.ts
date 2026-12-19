@@ -22,3 +22,14 @@ test("a food-safety flag still shows its safer choice and no swap caution", () =
   expect(html).toContain("Safer choice: ");
   expect(html).not.toContain("Before you swap");
 });
+test("a flag names its level in words, beside an icon that screen readers skip", () => {
+  const html = card("Juice", "grapefruit juice");
+  expect(html).toMatch(/<span class="flag__level">Avoid<\/span>/);
+  expect(html).toMatch(/<div class="flag__tab" aria-hidden="true"><svg/);
+});
+test("a likely ingredient on a menu shows as Ask, with its own marker", () => {
+  const flag = checkItem({ name: "Caesar salad", text: "" }, activeRules(tac), tac, "menu").flags[0];
+  const html = renderToStaticMarkup(createElement(FlagCard, { flag }));
+  expect(html).toMatch(/<span class="flag__level">Ask<\/span>/);
+  expect(html).toContain("flag--ask");
+});

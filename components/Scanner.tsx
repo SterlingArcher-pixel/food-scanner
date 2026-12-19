@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import BarcodeEntry from "@/components/BarcodeEntry";
+import Hero from "@/components/Hero";
+import { CameraIcon } from "@/components/Icons";
 import OutbreakStrip, { type OutbreakState } from "@/components/OutbreakStrip";
 import PasscodePrompt from "@/components/PasscodePrompt";
 import PhotoButton from "@/components/PhotoButton";
@@ -16,6 +18,7 @@ import { resizeToJpeg } from "@/lib/image";
 import { lookupProduct } from "@/lib/lookup";
 import { lookupMessage, photoErrorMessage } from "@/lib/messages";
 import { CDC_PAGE, cdcNotices } from "@/lib/outbreaks";
+import { profileChip } from "@/lib/profile-label";
 import { createBrowserReaders, fillFromBrowser } from "@/lib/recalls/browser-fallback";
 import type { SourceResult } from "@/lib/recalls/match";
 import { canMatch } from "@/lib/recalls/match";
@@ -102,6 +105,8 @@ export default function Scanner() {
   const passcode = passcodeEdit ?? savedPasscode;
   const [prompt, setPrompt] = useState<{ pending: Pending; message?: string } | null>(null);
   const [busy, setBusy] = useState(false);
+  // Opened by the header's Scan button. The barcode form owns the camera, because a scanned code goes through its lookup.
+  const [camera, setCamera] = useState(false);
   const [status, setStatus] = useState("");
   const [recalls, setRecalls] = useState<{ key: string; state: RecallState }>({ key: "", state: { status: "idle" } });
   const [outbreaks, setOutbreaks] = useState<OutbreakState>({ status: "loading" });
@@ -348,80 +353,104 @@ export default function Scanner() {
 
   return (
     <>
-      <header className="top wrap">
-        <div className="top__row">
-          <h1>Immunosuppressant food scanner</h1>
-        </div>
-        <p className="lede">
-          Scan a barcode, a label or a menu. It flags foods that interact with your medication or carry a higher
-          infection risk, and it shows the source of every rule.
-        </p>
+      <Hero
+        chip={profileChip(profile)}
+        busy={busy}
+        onScan={() => {
+          // The barcode form lives in the product view, so a scan started from a menu switches back to it.
+          if (mode !== "product") {
+            setMode("product");
+            setStatus("");
+          }
+          setCamera(true);
+        }}
+        photo={
+          photo ? (
+            <PhotoButton
+              id="scan-photo"
+              label="Take a photo"
+              className="act"
+              icon={<CameraIcon />}
+              disabled={busy}
+              onFile={(file) => withPasscode({ kind: "photo", file })}
+            />
+          ) : undefined
+        }
+        status={status}
+        note={
+          <>
+            {photo && (
+              <p className="hint">
+                A photo can be of a label or a menu. Photos go to Claude to be read and aren&apos;t stored. Your profile is never sent.
+              </p>
+            )}
+            {photo === false && (
+              <p className="hint">
+                {photoReason === "weak_passcode"
+                  ? "Photo reading is off: the passcode set for this site is shorter than 12 characters."
+                  : "Photo reading isn't switched on for this site yet."}
+              </p>
+            )}
+          </>
+        }
+      />
+
+      <main className="wrap">
         <p className="notice">
           <strong>Not medical advice.</strong> The rules are a starter set drawn from CDC, FDA and transplant-center
           guidance, and no dietitian has reviewed them yet. A result of No flags found never means safe, because
           storage and handling don&apos;t show on a label. Your care team&apos;s instructions come first.
         </p>
-      </header>
-
-      <main className="wrap grid">
-        <ProfilePanel profile={profile} onChange={updateProfile} />
-        <div className="work">
-          <ScanPanel
-            mode={mode}
-            onMode={(m) => {
-              setMode(m);
-              setStatus("");
-            }}
-            product={product}
-            onProduct={(p) => {
-              setProduct(p);
-              setPick((k) => ({ ...k, product: null }));
-            }}
-            menuText={menuText}
-            onMenuText={(t) => {
-              setMenuText(t);
-              setPick((k) => ({ ...k, menu: null }));
-            }}
-            pick={pick}
-            onPickProduct={(id) => {
-              const s = SAMPLES.product.find((x) => x.id === id);
-              if (!s) return;
-              setProduct({ brand: "", name: s.name, text: s.text });
-              setUnread(null);
-              setOffUrl("");
-              setStatus("");
-              setPick((k) => ({ ...k, product: id }));
-            }}
-            onPickMenu={(id) => {
-              const s = SAMPLES.menu.find((x) => x.id === id);
-              if (!s) return;
-              setMenuText(s.text);
-              setHints({});
-              setStatus("");
-              setPick((k) => ({ ...k, menu: id }));
-            }}
-            barcode={<BarcodeEntry busy={busy} onLookup={(code) => void lookup(code)} />}
-            actions={
-              photo ? (
-                <>
-                  <PhotoButton
-                    id="scan-photo"
-                    label="Read a label or menu from a photo"
-                    disabled={busy}
-                    onFile={(file) => withPasscode({ kind: "photo", file })}
-                  />
-                  {mode === "menu" && (
-                    <button type="button" className="btn btn--ghost" disabled={busy} onClick={() => withPasscode({ kind: "infer" })}>
-                      Ask Claude what&apos;s likely in each dish
-                    </button>
-                  )}
-                </>
-              ) : undefined
-            }
-            status={status}
-            note={
-              <>
-                {mode === "product" && offUrl && (
+        <div className="grid">
+          <div className="work">
+            <Results mode={mode} results={results} profile={profile} rules={rules} strips={strips} ingredientsRead={ingredientsRead}
+              onPhoto={photo ? () => document.getElementById("scan-photo")?.click() : undefined}
+            />
+            <ScanPanel
+              mode={mode}
+              onMode={(m) => {
+                setMode(m);
+                setStatus("");
+              }}
+              product={product}
+              onProduct={(p) => {
+                setProduct(p);
+                setPick((k) => ({ ...k, product: null }));
+              }}
+              menuText={menuText}
+              onMenuText={(t) => {
+                setMenuText(t);
+                setPick((k) => ({ ...k, menu: null }));
+              }}
+              pick={pick}
+              onPickProduct={(id) => {
+                const s = SAMPLES.product.find((x) => x.id === id);
+                if (!s) return;
+                setProduct({ brand: "", name: s.name, text: s.text });
+                setUnread(null);
+                setOffUrl("");
+                setStatus("");
+                setPick((k) => ({ ...k, product: id }));
+              }}
+              onPickMenu={(id) => {
+                const s = SAMPLES.menu.find((x) => x.id === id);
+                if (!s) return;
+                setMenuText(s.text);
+                setHints({});
+                setStatus("");
+                setPick((k) => ({ ...k, menu: id }));
+              }}
+              barcode={<BarcodeEntry busy={busy} camera={camera} onCamera={setCamera} onLookup={(code) => void lookup(code)} />}
+              actions={
+                photo && mode === "menu" ? (
+                  <button type="button" className="btn btn--ghost" disabled={busy} onClick={() => withPasscode({ kind: "infer" })}>
+                    Ask Claude what&apos;s likely in each dish
+                  </button>
+                ) : undefined
+              }
+              status={status}
+              note={
+                mode === "product" && offUrl ? (
                   <p className="source-line">
                     From{" "}
                     <a href={offUrl} target="_blank" rel="noreferrer">
@@ -429,41 +458,35 @@ export default function Scanner() {
                     </a>
                     . Volunteers maintain it, so check it against the package.
                   </p>
-                )}
-                {photo === false && (
-                  <p className="hint foot">
-                    {photoReason === "weak_passcode"
-                      ? "Photo reading is off: the passcode set for this site is shorter than 12 characters."
-                      : "Photo reading isn't switched on for this site yet."}
-                  </p>
-                )}
-                {photo && <p className="hint foot">Photos go to Claude to be read and aren&apos;t stored. Your profile is never sent.</p>}
-              </>
-            }
-          />
-          <Results mode={mode} results={results} profile={profile} rules={rules} strips={strips} ingredientsRead={ingredientsRead}
-            onPhoto={photo ? () => document.getElementById("scan-photo")?.click() : undefined}
-          />
+                ) : undefined
+              }
+            />
+          </div>
+          <ProfilePanel profile={profile} onChange={updateProfile} />
         </div>
       </main>
 
       <section className="about wrap">
         <div>
           <h2>How it decides</h2>
+          <p className="lede">
+            Scan a barcode, a label or a menu. It flags foods that interact with your medication or carry a higher
+            infection risk, and it shows the source of every rule.
+          </p>
           <div className="steps">
             <div className="step">
-              <span className="n">STEP 1</span>
+              <span className="n">Step 1</span>
               <b>Reads the product</b>A barcode pulls the ingredient list from Open Food Facts, or from USDA FoodData
               Central when Open Food Facts has none. A photo is read by
               Claude. You can correct either before you rely on the result.
             </div>
             <div className="step">
-              <span className="n">STEP 2</span>
+              <span className="n">Step 2</span>
               <b>Matches a fixed rule list</b>Claude only names ingredients. It never decides what&apos;s risky. A fixed
               list built from official guidance does the flagging.
             </div>
             <div className="step">
-              <span className="n">STEP 3</span>
+              <span className="n">Step 3</span>
               <b>Shows its work</b>Every flag names its source and how sure the match is. Recall and outbreak results
               link to the agency&apos;s own page and say when they were checked.
             </div>

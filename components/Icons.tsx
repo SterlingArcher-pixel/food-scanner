@@ -1,0 +1,63 @@
+/** Small drawings that sit beside a word. The word carries the meaning, so screen readers skip these. */
+const line = {
+  "aria-hidden": true,
+  viewBox: "0 0 24 24",
+  fill: "none",
+  stroke: "currentColor",
+  strokeLinecap: "round",
+  strokeLinejoin: "round",
+} as const;
+
+export function BarcodeIcon() {
+  return (
+    <svg aria-hidden="true" width="30" height="25" viewBox="0 0 26 22" fill="currentColor">
+      <rect x="0" y="0" width="3" height="22" />
+      <rect x="5" y="0" width="1.5" height="22" />
+      <rect x="9" y="0" width="4" height="22" />
+      <rect x="15" y="0" width="1.5" height="22" />
+      <rect x="18.5" y="0" width="3" height="22" />
+      <rect x="24" y="0" width="2" height="22" />
+    </svg>
+  );
+}
+
+export function CameraIcon() {
+  return (
+    <svg {...line} width="22" height="22" strokeWidth="2.2">
+      <path d="M4 8h3l2-3h6l2 3h3v11H4z" />
+      <circle cx="12" cy="13" r="3.5" />
+    </svg>
+  );
+}
+
+/** A stop-sign shape with a bar. */
+export function AvoidIcon() {
+  return (
+    <svg {...line} width="24" height="24" strokeWidth="2.6">
+      <path d="M8 2h8l6 6v8l-6 6H8l-6-6V8z" />
+      <path d="M8 12h8" />
+    </svg>
+  );
+}
+
+/** A warning triangle. */
+export function CheckIcon() {
+  return (
+    <svg {...line} width="24" height="24" strokeWidth="2.6">
+      <path d="M12 3l10 18H2z" />
+      <path d="M12 10v5" />
+      <path d="M12 18.2v.1" />
+    </svg>
+  );
+}
+
+/** A question mark in a circle. */
+export function AskIcon() {
+  return (
+    <svg {...line} width="24" height="24" strokeWidth="2.6">
+      <circle cx="12" cy="12" r="10" />
+      <path d="M9.2 9.3a2.9 2.9 0 1 1 4.3 2.5c-.9.5-1.5 1.1-1.5 2.2" />
+      <path d="M12 17.6v.1" />
+    </svg>
+  );
+}

@@ -36,9 +36,9 @@ export default function ScanPanel({
   note?: ReactNode;
 }) {
   return (
-    <section className="card scan" aria-labelledby="h-scan">
+    <section className="card scan" id="entry" aria-labelledby="h-scan">
       <div className="card__head">
-        <h2 id="h-scan">Scan</h2>
+        <h2 id="h-scan">Type it in</h2>
         <div className="seg" role="radiogroup" aria-label="What are you scanning">
           <input type="radio" className="sr" name="mode" id="mode-product" checked={mode === "product"} onChange={() => onMode("product")} />
           <label htmlFor="mode-product">Product</label>
@@ -95,8 +95,9 @@ export default function ScanPanel({
       </div>
 
       {actions && <div className="actions">{actions}</div>}
+      {/* The header announces each message. This copy is for someone working down here, so it isn't read out twice. */}
       {status && (
-        <p className="status" role="status">
+        <p className="status" aria-hidden="true">
           {status}
         </p>
       )}

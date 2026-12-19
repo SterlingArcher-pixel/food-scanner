@@ -1,18 +1,23 @@
+import { AskIcon, AvoidIcon, CheckIcon } from "@/components/Icons";
 import { EVIDENCE } from "@/lib/rules/data";
 import type { Flag } from "@/lib/rules/types";
 
 const TAB = { avoid: "Avoid", check: "Check", ask: "Ask" } as const;
+const ICON = { avoid: <AvoidIcon />, check: <CheckIcon />, ask: <AskIcon /> } as const;
 
-/** One flag, drawn like a pharmacy warning sticker. */
+/** One flag: a round marker, the level in words, then what was found and why it matters. */
 export default function FlagCard({ flag: f }: { flag: Flag }) {
   return (
-    <div className={"flag " + (f.level === "avoid" ? "flag--avoid" : "flag--check")}>
-      <div className="flag__tab">{TAB[f.level]}</div>
+    <div className={"flag " + (f.level === "avoid" ? "flag--avoid" : "flag--check") + (f.level === "ask" ? " flag--ask" : "")}>
+      <div className="flag__tab" aria-hidden="true">
+        {ICON[f.level]}
+      </div>
       <div className="flag__body">
         <div className="flag__head">
-          <span className="flag__title">{f.rule.label}</span>
+          <span className="flag__level">{TAB[f.level]}</span>
           <span className="conf">{EVIDENCE[f.evidence]}</span>
         </div>
+        <div className="flag__title">{f.rule.label}</div>
         {f.matched && (
           <p>
             Found: <mark>{f.matched}</mark>

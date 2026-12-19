@@ -5,10 +5,20 @@ import BarcodeCamera from "@/components/BarcodeCamera";
 import { lookupMessage } from "@/lib/messages";
 import { normalizeCode } from "@/lib/product";
 
-export default function BarcodeEntry({ busy, onLookup }: { busy: boolean; onLookup: (code: string) => void }) {
+/** The typed barcode number. The camera is opened from the header's Scan button, and reads into the same lookup. */
+export default function BarcodeEntry({
+  busy,
+  camera,
+  onCamera,
+  onLookup,
+}: {
+  busy: boolean;
+  camera: boolean;
+  onCamera: (open: boolean) => void;
+  onLookup: (code: string) => void;
+}) {
   const [value, setValue] = useState("");
   const [error, setError] = useState("");
-  const [camera, setCamera] = useState(false);
 
   const submit = (raw: string) => {
     const code = normalizeCode(raw);
@@ -29,7 +39,7 @@ export default function BarcodeEntry({ busy, onLookup }: { busy: boolean; onLook
       }}
     >
       <label className="field" htmlFor="barcode">
-        Barcode number
+        Barcode number <span className="hint">The digits under the bars</span>
       </label>
       <div className="row">
         <div className="grow">
@@ -37,16 +47,12 @@ export default function BarcodeEntry({ busy, onLookup }: { busy: boolean; onLook
             id="barcode"
             inputMode="numeric"
             autoComplete="off"
-            placeholder="The digits under the bars"
             value={value}
             onChange={(e) => setValue(e.target.value)}
           />
         </div>
         <button type="submit" className="btn" disabled={busy}>
           Look up
-        </button>
-        <button type="button" className="btn btn--ghost" disabled={busy} onClick={() => setCamera(true)}>
-          Scan with camera
         </button>
       </div>
       {error && (
@@ -57,10 +63,10 @@ export default function BarcodeEntry({ busy, onLookup }: { busy: boolean; onLook
       {camera && (
         <BarcodeCamera
           onCode={(code) => {
-            setCamera(false);
+            onCamera(false);
             submit(code);
           }}
-          onClose={() => setCamera(false)}
+          onClose={() => onCamera(false)}
         />
       )}
     </form>
