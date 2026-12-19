@@ -37,6 +37,12 @@ export interface Rule {
   notBefore?: RegExp;
   /** Like notBefore, for one term only, keyed by the term as written in `terms`. */
   termNotBefore?: Record<string, RegExp>;
+  /**
+   * The rule is about amount: it fires only where the food is the main ingredient. On a package that means a supplement,
+   * the food as the first ingredient, or a product name matching `name` (a shot, tea, powder or the root itself).
+   * On a menu or a plate, printed words and sightings are ignored and only a typical-recipe line (a drink made from it) counts.
+   */
+  doseOnly?: { name: RegExp };
   why: string;
   safer?: string;
   /** A caution about swapping this food for a similar one. Used where the sources name nothing that is OK in its place. */

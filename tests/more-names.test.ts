@@ -98,8 +98,9 @@ test("medication rules: more drinks and dishes known by their recipe", () => {
   for (const n of ["Mary Pickford", "Monkey Gland", "Jack Rose", "Fesenjan", "Muhammara", "Chiles en nogada"]) typical(n, "pomegranate");
   for (const n of ["Cochinita pibil", "Mojo pork", "Lechon asado"]) typical(n, "seville");
   for (const n of ["Ambrosia salad", "Chinese chicken salad"]) typical(n, "clementine");
-  for (const n of ["Chicken tikka masala", "Lamb korma", "Chicken biryani", "Dal makhani", "Beef rendang"]) typical(n, "turmeric");
-  for (const n of ["Moscow mule", "Kentucky mule", "Dark and stormy", "Horse's Neck"]) typical(n, "ginger");
+  // Turmeric and ginger are guessed only for drinks made mostly of them; curries and mules no longer are (tests/turmeric-dose.test.ts).
+  for (const n of ["Turmeric shot", "Golden milk", "Turmeric latte"]) typical(n, "turmeric");
+  for (const n of ["Ginger shot", "Fresh ginger juice", "Ginger tea"]) typical(n, "ginger");
   // Someone with no listed medication sees none of these.
   expect(ids("Hemingway Special")).toEqual([]);
   // An apple variety is not a fruit salad, and spiced tea is not a curry.

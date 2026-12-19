@@ -61,6 +61,15 @@ function findAll(text: string, rule: Rule): Hit[] {
   return hits;
 }
 
+/** Words that mark an ingredient list as a supplement label rather than a food. Takes normalized text. */
+const SUPPLEMENT_TEXT =
+  /other ingredients|supplement facts|(?:^|[^a-z])(?:capsules?|softgels?|tablets?|caplets?|gumm(?:y|ies)|tinctures?|lozenges?)(?:[^a-z]|$)|\d\s?(?:mg|mcg)(?:[^a-z]|$)|standardi[sz]ed|curcuminoids?|bioperine|piperine/;
+
+/** True when the match at i is in the first item of an ingredient list: nothing but words before it. */
+function firstItem(text: string, i: number): boolean {
+  return !/[,;]/.test(text.slice(0, i).replace(/^.*ingredients?\s*:\s*/, ""));
+}
+
 function segment(orig: string, i: number, len: number): string {
   const stop = /[,;()\[\]\n:.]/;
   let a = i;
@@ -270,20 +279,23 @@ export function checkItem(item: Item, rules: Rule[], prof: Profile, mode: Mode):
     let labelNote = "";
     let spot: { inText: boolean; i: number; end: number } | null = null;
 
-    const ht = findAll(nText, r);
+    // A rule about amount reads printed words only on a package, and there only where the food is the main ingredient.
+    const dose = r.doseOnly;
+    const mainByName = !!dose && mode === "product" && (SUPPLEMENT_TEXT.test(all) || dose.name.test(nName));
+    const ht = findAll(nText, r).filter((h) => !dose || (mode === "product" && (mainByName || firstItem(nText, h.i))));
     if (ht.length) {
       ev = mode === "product" ? "label" : mode === "meal" ? "dish" : "menu";
       matched = segment(text, ht[0].i, ht[0].len);
       spot = { inText: true, i: ht[0].i, end: ht[0].i + ht[0].len };
     } else {
-      const hn = findAll(nName, r);
+      const hn = dose && !mainByName ? [] : findAll(nName, r);
       if (hn.length) {
         ev = mode === "product" ? "name" : mode === "meal" ? "dish" : "menu";
         matched = name.slice(hn[0].i, hn[0].i + hn[0].len);
         spot = { inText: false, i: hn[0].i, end: hn[0].i + hn[0].len };
       }
     }
-    if (!ev && mode === "meal") {
+    if (!ev && mode === "meal" && !dose) {
       // Nothing in the dish's name says it, but the photo reader named it on the plate. A sure sighting counts as found.
       // One the reader couldn't settle, sprouts or microgreens, becomes a question and never more than that.
       const sightings = (item.seen || []).filter((s) => s && s.concept === concept(r));
@@ -304,7 +316,7 @@ export function checkItem(item: Item, rules: Rule[], prof: Profile, mode: Mode):
     }
     if (mode !== "product" && (!ev || ev === "seen" || ev === "unsure")) {
       const inf = INFER.find((x) => x.id === concept(r) && x.re.test(all) && !(x.not && x.not.test(all)));
-      const hint = (item.hints || []).find((h) => h && h.concept === concept(r));
+      const hint = dose ? undefined : (item.hints || []).find((h) => h && h.concept === concept(r));
       const reason = inf ? inf.why : hint ? String(hint.why || "").slice(0, 200) : "";
       if (ev === "seen") {
         // Plainly on the plate already. The usual recipe's reason is kept beside it, because it says what a photo can't.

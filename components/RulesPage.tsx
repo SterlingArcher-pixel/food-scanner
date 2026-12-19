@@ -65,6 +65,11 @@ export default function RulesPage() {
               <b>Ask your team:</b> a transplant center&apos;s handout or the National Kidney Foundation&apos;s list names it, and centers
               differ.
             </li>
+            <li>
+              <b>Turmeric and ginger</b> are flagged only where they are the main ingredient: a supplement, a shot, juice or
+              tea, or the spice or root itself. UCLA says to limit them without saying how much, and the published case of high
+              tacrolimus levels followed a large daily amount, so a dish seasoned with them is not flagged.
+            </li>
           </ul>
         </div>
         <p>

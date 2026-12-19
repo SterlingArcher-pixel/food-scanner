@@ -195,9 +195,23 @@ The last row is on items the fixes were made from, so it says nothing about food
 
 **Left as it is.** A non-alcoholic "Finto Negroni" (Opius Rubedo, Damrak 0.0 gin, Pathfinder amaro) still raises the alcohol flag from its name. The app can't know those brands are alcohol-free, and a rule that drops the flag whenever a line mentions "0.0" would also drop it for a real cocktail with one alcohol-free part.
 
-**For a reviewer.** 156 calls are listed in the report with what the app did. The biggest: the app asks about turmeric on 32 curries whose spices aren't named, because most curry blends contain it. Whether a person on tacrolimus should be asked about every curry is a clinical call.
+**For a reviewer.** The first report left 156 calls to a reviewer. The biggest was that the app asked about turmeric on 32 curries whose spices weren't named. That was settled on 19 December (see "Turmeric and ginger: by amount"), and the turmeric and ginger answers on every item except supplement labels were changed to match; each changed item says so in the report. 83 calls remain.
 
 **What this doesn't cover.** No photos were read, so Claude's reading was not tested. Fifteen USDA searches (coleslaw, chicken salad, cookie dough, alfalfa sprouts, caesar dressing, grapefruit and pomegranate juice, orange marmalade, enoki, and cheddar, mozzarella, orange juice, canned tuna, mayonnaise and chicken noodle soup as controls) were stopped by the shared demo key's rate limit and never run. All menus are from US restaurants. One profile was used.
+
+## Turmeric and ginger: by amount
+
+UCLA's kidney program lists turmeric and ginger under "Foods to Limit" with tacrolimus, in the same row as grapefruit, and gives no amount. Until 19 December 2026 the app flagged them wherever they appeared, and guessed turmeric in every curry. In the miss test that meant 32 curries, dumplings with a ginger dipping sauce, yellow mustard and a cheese colored with turmeric, all asking "Ask your team".
+
+What the evidence says about amount:
+
+- A 2017 case report (PubMed 28104136) describes a liver transplant patient whose tacrolimus level rose to 29.9 ng/mL, with kidney injury, after a recent high-dose intake of turmeric with his food. Summaries of the case put it at 15 or more spoonfuls a day.
+- A 2023 case report in the European Journal of Hospital Pharmacy (Boissiere and others, "Spice-drug interactions") gave a kidney transplant patient on tacrolimus 10 g a day of turmeric, then curry, then ginger, for four days each, and saw no change in tacrolimus levels. The authors call the effect negligible but say more study is needed.
+- The other evidence is a rat study (Egashira and others, 2012) in which turmeric and ginger juice raised tacrolimus levels.
+
+So the rule now fires only where turmeric or ginger is the main ingredient: a supplement (the label says "other ingredients", capsules, mg, standardized, curcuminoids), the first ingredient on a label, a product named as a shot, juice, tea, powder, root or the spice itself, or a menu drink made mostly of it (a turmeric or ginger shot, juice, tonic or tea, golden milk). A dish seasoned with them, a sauce, a drink like a Moscow mule, and turmeric used as a color are not flagged. A meal photo no longer lists them as a blind spot.
+
+This is a judgment call made on the evidence above. It is not a clinical review, and a transplant pharmacist may draw the line differently, for example for someone who cooks with turmeric every day. The flag text says why it fired and still sends the person to their team.
 
 ## Deferred items
 
@@ -221,3 +235,4 @@ Small things found in review or live testing and left for later.
 - Schisandra for cyclosporine and sirolimus: "Avoid" with a handout as its only visible source. See "Left as it was" above.
 - The label-review sheet still lists the methotrexate and upadacitinib rows as built; both rules were removed with the shorter medication list.
 - The miss test still lacks the fifteen USDA label searches the demo key's rate limit stopped; run them with a real key and add the results as a new fresh set.
+- Turmeric and ginger now fire only as a main ingredient. Have a transplant pharmacist confirm that line, or move it.

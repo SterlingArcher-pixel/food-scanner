@@ -86,12 +86,12 @@
    "name": "SIDE SADDLE",
    "text": "Mezcal, applejack, amontillado sherry, maple, ginger, lemon",
    "expect": [
-    "alcohol_xr",
-    "ginger"
+    "alcohol_xr"
    ],
    "review": [],
    "note": "",
-   "half": "A"
+   "half": "A",
+   "changed": "Turmeric and ginger answers removed on 19 Dec 2026, when the app changed to flag them only where they are the main ingredient (supplement, shot, tea, or the spice itself), not as seasoning or color."
   },
   {
    "id": "clover:royales-fizzes:clever-girl",
@@ -747,12 +747,11 @@
    "section": "APPETIZERS & SALADS",
    "name": "SHRIMP & LOBSTER DUMPLINGS",
    "text": "Soy ginger dipping sauce",
-   "expect": [
-    "ginger"
-   ],
+   "expect": [],
    "review": [],
    "note": "",
-   "half": "A"
+   "half": "A",
+   "changed": "Turmeric and ginger answers removed on 19 Dec 2026, when the app changed to flag them only where they are the main ingredient (supplement, shot, tea, or the spice itself), not as seasoning or color."
   },
   {
    "id": "gallaghers:appetizers-salads:house-smoked-bacon",
@@ -1160,11 +1159,10 @@
    "name": "CURRIED CAULIFLOWER",
    "text": "Pinenuts & raisins",
    "expect": [],
-   "review": [
-    "turmeric"
-   ],
+   "review": [],
    "note": "curry powder usually has turmeric",
-   "half": "B"
+   "half": "B",
+   "changed": "Turmeric and ginger answers removed on 19 Dec 2026, when the app changed to flag them only where they are the main ingredient (supplement, shot, tea, or the spice itself), not as seasoning or color."
   },
   {
    "id": "gallaghers:sides:asparagus",
@@ -1243,14 +1241,13 @@
    "section": "Fruity Beginnings",
    "name": "SARABETH’S VITA VERDE",
    "text": "apple, cucumber, celery, kale, lemon, ginger, spinach",
-   "expect": [
-    "ginger"
-   ],
+   "expect": [],
    "review": [
     "unpasteurized"
    ],
    "note": "fresh juice may be unpasteurized",
-   "half": "A"
+   "half": "A",
+   "changed": "Turmeric and ginger answers removed on 19 Dec 2026, when the app changed to flag them only where they are the main ingredient (supplement, shot, tea, or the spice itself), not as seasoning or color."
   },
   {
    "id": "sarabeths:fruity-beginnings:cold-pressed-orange-or-grapefruit-juice",
@@ -1847,12 +1844,11 @@
    "section": "STARTERS",
    "name": "OROSHI SOBA",
    "text": "Sea-salt seaweed, scallion, soy dashi broth & fresh grated ginger",
-   "expect": [
-    "ginger"
-   ],
+   "expect": [],
    "review": [],
    "note": "",
-   "half": "B"
+   "half": "B",
+   "changed": "Turmeric and ginger answers removed on 19 Dec 2026, when the app changed to flag them only where they are the main ingredient (supplement, shot, tea, or the spice itself), not as seasoning or color."
   },
   {
    "id": "lobsterplace:starters:spicy-crunch-bombs",
@@ -1879,12 +1875,11 @@
    "section": "STARTERS",
    "name": "GYOZA",
    "text": "Pork dumpling w/ soy ginger (5pcs)",
-   "expect": [
-    "ginger"
-   ],
+   "expect": [],
    "review": [],
    "note": "",
-   "half": "B"
+   "half": "B",
+   "changed": "Turmeric and ginger answers removed on 19 Dec 2026, when the app changed to flag them only where they are the main ingredient (supplement, shot, tea, or the spice itself), not as seasoning or color."
   },
   {
    "id": "lobsterplace:starters:shumai",
@@ -2272,12 +2267,10 @@
    "name": "Madras",
    "text": "A subtly-balanced tomato-based curry with sautéed tomato chunks, garlic, spices and red chili flavor.",
    "expect": [],
-   "review": [
-    "turmeric",
-    "ginger"
-   ],
+   "review": [],
    "note": "spices not named; turmeric and ginger are typical",
-   "half": "A"
+   "half": "A",
+   "changed": "Turmeric and ginger answers removed on 19 Dec 2026, when the app changed to flag them only where they are the main ingredient (supplement, shot, tea, or the spice itself), not as seasoning or color."
   },
   {
    "id": "bengaltiger:curries:karahi",
@@ -2287,14 +2280,11 @@
    "section": "CURRIES",
    "name": "Karahi",
    "text": "A thick tomato-based sauce with sautéed sliced onions, tomatoes, garlic, slivered ginger, and garam masala.",
-   "expect": [
-    "ginger"
-   ],
-   "review": [
-    "turmeric"
-   ],
+   "expect": [],
+   "review": [],
    "note": "",
-   "half": "A"
+   "half": "A",
+   "changed": "Turmeric and ginger answers removed on 19 Dec 2026, when the app changed to flag them only where they are the main ingredient (supplement, shot, tea, or the spice itself), not as seasoning or color."
   },
   {
    "id": "bengaltiger:curries:phaal",
@@ -2305,12 +2295,10 @@
    "name": "Phaal",
    "text": "A spicy tomato curry with traditional indian spices and touch of onion flavor. Very hot.",
    "expect": [],
-   "review": [
-    "turmeric",
-    "ginger"
-   ],
+   "review": [],
    "note": "spices not named; turmeric and ginger are typical",
-   "half": "A"
+   "half": "A",
+   "changed": "Turmeric and ginger answers removed on 19 Dec 2026, when the app changed to flag them only where they are the main ingredient (supplement, shot, tea, or the spice itself), not as seasoning or color."
   },
   {
    "id": "bengaltiger:curries:vindaloo",
@@ -2321,12 +2309,10 @@
    "name": "Vindaloo",
    "text": "A traditional curry from goa with onion and tomato-based sauce cooked with potatoes and spices (best served medium and above).",
    "expect": [],
-   "review": [
-    "turmeric",
-    "ginger"
-   ],
+   "review": [],
    "note": "spices not named; turmeric and ginger are typical",
-   "half": "A"
+   "half": "A",
+   "changed": "Turmeric and ginger answers removed on 19 Dec 2026, when the app changed to flag them only where they are the main ingredient (supplement, shot, tea, or the spice itself), not as seasoning or color."
   },
   {
    "id": "bengaltiger:curries:rogan-josh",
@@ -2337,12 +2323,10 @@
    "name": "Rogan Josh",
    "text": "An onion and tomato-based slightly oily curry with fresh diced tomato, onion, bell pepper, garlic, cilantro, and spices.",
    "expect": [],
-   "review": [
-    "turmeric",
-    "ginger"
-   ],
+   "review": [],
    "note": "spices not named; turmeric and ginger are typical",
-   "half": "A"
+   "half": "A",
+   "changed": "Turmeric and ginger answers removed on 19 Dec 2026, when the app changed to flag them only where they are the main ingredient (supplement, shot, tea, or the spice itself), not as seasoning or color."
   },
   {
    "id": "bengaltiger:curries:balti-wala",
@@ -2353,12 +2337,10 @@
    "name": "Balti Wala",
    "text": "Balti wala is a curry of tomatoes, onions, mixed indian pickles, and spices. Served in a traditional, decorative metal bucket called a balti. Previously \"achar wala\" (served medium and above).",
    "expect": [],
-   "review": [
-    "turmeric",
-    "ginger"
-   ],
+   "review": [],
    "note": "spices not named; turmeric and ginger are typical",
-   "half": "A"
+   "half": "A",
+   "changed": "Turmeric and ginger answers removed on 19 Dec 2026, when the app changed to flag them only where they are the main ingredient (supplement, shot, tea, or the spice itself), not as seasoning or color."
   },
   {
    "id": "bengaltiger:curries:bhuna",
@@ -2369,12 +2351,10 @@
    "name": "Bhuna",
    "text": "Bhuna is one of the chef's favorite dishes. Thick and chunky home-style curry of onion-based sauce with sautéed onions, tomatoes, green chili, cilantro, and spices.",
    "expect": [],
-   "review": [
-    "turmeric",
-    "ginger"
-   ],
+   "review": [],
    "note": "spices not named; turmeric and ginger are typical",
-   "half": "A"
+   "half": "A",
+   "changed": "Turmeric and ginger answers removed on 19 Dec 2026, when the app changed to flag them only where they are the main ingredient (supplement, shot, tea, or the spice itself), not as seasoning or color."
   },
   {
    "id": "bengaltiger:curries:jalfrazie",
@@ -2385,12 +2365,10 @@
    "name": "Jalfrazie",
    "text": "A thick brown curry with stir-fried bell peppers, garlic, tomatoes, and onions.",
    "expect": [],
-   "review": [
-    "turmeric",
-    "ginger"
-   ],
+   "review": [],
    "note": "spices not named; turmeric and ginger are typical",
-   "half": "A"
+   "half": "A",
+   "changed": "Turmeric and ginger answers removed on 19 Dec 2026, when the app changed to flag them only where they are the main ingredient (supplement, shot, tea, or the spice itself), not as seasoning or color."
   },
   {
    "id": "bengaltiger:curries:dansak",
@@ -2400,14 +2378,11 @@
    "section": "CURRIES",
    "name": "Dansak",
    "text": "Dansak is a chickpea curry cooked with slivers of sautéed garlic and turmeric.",
-   "expect": [
-    "turmeric"
-   ],
-   "review": [
-    "ginger"
-   ],
+   "expect": [],
+   "review": [],
    "note": "",
-   "half": "A"
+   "half": "A",
+   "changed": "Turmeric and ginger answers removed on 19 Dec 2026, when the app changed to flag them only where they are the main ingredient (supplement, shot, tea, or the spice itself), not as seasoning or color."
   },
   {
    "id": "bengaltiger:curries:saag-wala",
@@ -2418,12 +2393,10 @@
    "name": "Saag Wala",
    "text": "Creamed chopped spinach, sautéed diced onions, garlic, bay leaves, cardamom and spices.",
    "expect": [],
-   "review": [
-    "turmeric",
-    "ginger"
-   ],
+   "review": [],
    "note": "spices not named; turmeric and ginger are typical",
-   "half": "A"
+   "half": "A",
+   "changed": "Turmeric and ginger answers removed on 19 Dec 2026, when the app changed to flag them only where they are the main ingredient (supplement, shot, tea, or the spice itself), not as seasoning or color."
   },
   {
    "id": "bengaltiger:curries:mango-wala",
@@ -2434,12 +2407,10 @@
    "name": "Mango Wala",
    "text": "Chef's special fusion sauce with mango purée, cream, and spices.",
    "expect": [],
-   "review": [
-    "turmeric",
-    "ginger"
-   ],
+   "review": [],
    "note": "spices not named; turmeric and ginger are typical",
-   "half": "A"
+   "half": "A",
+   "changed": "Turmeric and ginger answers removed on 19 Dec 2026, when the app changed to flag them only where they are the main ingredient (supplement, shot, tea, or the spice itself), not as seasoning or color."
   },
   {
    "id": "bengaltiger:curries:kashmir-wala",
@@ -2450,12 +2421,10 @@
    "name": "Kashmir wala",
    "text": "Mixed in creamy curry of pineapple, raisins and nuts.",
    "expect": [],
-   "review": [
-    "turmeric",
-    "ginger"
-   ],
+   "review": [],
    "note": "spices not named; turmeric and ginger are typical",
-   "half": "B"
+   "half": "B",
+   "changed": "Turmeric and ginger answers removed on 19 Dec 2026, when the app changed to flag them only where they are the main ingredient (supplement, shot, tea, or the spice itself), not as seasoning or color."
   },
   {
    "id": "bengaltiger:curries:tikka-masala",
@@ -2466,12 +2435,10 @@
    "name": "Tikka Masala",
    "text": "Chunks of marinated boneless meat roasted in a tandoor then cooked in an exotic curry of onions, tomatoes and cream. (only available in non-vegetarian options).",
    "expect": [],
-   "review": [
-    "turmeric",
-    "ginger"
-   ],
+   "review": [],
    "note": "spices not named; turmeric and ginger are typical",
-   "half": "A"
+   "half": "A",
+   "changed": "Turmeric and ginger answers removed on 19 Dec 2026, when the app changed to flag them only where they are the main ingredient (supplement, shot, tea, or the spice itself), not as seasoning or color."
   },
   {
    "id": "bengaltiger:curries:korma-wala",
@@ -2481,14 +2448,11 @@
    "section": "CURRIES",
    "name": "Korma Wala",
    "text": "A delicate curry of homemade cashew nut butter, cream, saffron, slivered ginger and spices.",
-   "expect": [
-    "ginger"
-   ],
-   "review": [
-    "turmeric"
-   ],
+   "expect": [],
+   "review": [],
    "note": "",
-   "half": "A"
+   "half": "A",
+   "changed": "Turmeric and ginger answers removed on 19 Dec 2026, when the app changed to flag them only where they are the main ingredient (supplement, shot, tea, or the spice itself), not as seasoning or color."
   },
   {
    "id": "bengaltiger:curries:garlic-wala",
@@ -2499,12 +2463,10 @@
    "name": "Garlic Wala",
    "text": "Garlic wala - chef's special creamy fusion garlic sauce with indian spices.",
    "expect": [],
-   "review": [
-    "turmeric",
-    "ginger"
-   ],
+   "review": [],
    "note": "spices not named; turmeric and ginger are typical",
-   "half": "A"
+   "half": "A",
+   "changed": "Turmeric and ginger answers removed on 19 Dec 2026, when the app changed to flag them only where they are the main ingredient (supplement, shot, tea, or the spice itself), not as seasoning or color."
   },
   {
    "id": "bengaltiger:curries:coco-wala",
@@ -2515,12 +2477,10 @@
    "name": "Coco wala",
    "text": "Coco wala is a delicately flavored curry with coconut milk, cilantro, and garnish of shredded coconut.",
    "expect": [],
-   "review": [
-    "turmeric",
-    "ginger"
-   ],
+   "review": [],
    "note": "spices not named; turmeric and ginger are typical",
-   "half": "A"
+   "half": "A",
+   "changed": "Turmeric and ginger answers removed on 19 Dec 2026, when the app changed to flag them only where they are the main ingredient (supplement, shot, tea, or the spice itself), not as seasoning or color."
   },
   {
    "id": "bengaltiger:specialties:butter-chicken",
@@ -2531,12 +2491,10 @@
    "name": "Butter Chicken",
    "text": "Marinated boneless chicken breast roasted in tandoor and then hand-sliced and cooked in rich and creamy tomato curry.",
    "expect": [],
-   "review": [
-    "turmeric",
-    "ginger"
-   ],
+   "review": [],
    "note": "spices not named; turmeric and ginger are typical",
-   "half": "B"
+   "half": "B",
+   "changed": "Turmeric and ginger answers removed on 19 Dec 2026, when the app changed to flag them only where they are the main ingredient (supplement, shot, tea, or the spice itself), not as seasoning or color."
   },
   {
    "id": "bengaltiger:specialties:tikka-saag",
@@ -2547,12 +2505,10 @@
    "name": "Tikka Saag",
    "text": "Tandoori-style chicken or lamb served in curry of creamed chopped spinach, sautéed diced onions, garlic, bay leaves, cardamom and other spices.",
    "expect": [],
-   "review": [
-    "turmeric",
-    "ginger"
-   ],
+   "review": [],
    "note": "spices not named; turmeric and ginger are typical",
-   "half": "A"
+   "half": "A",
+   "changed": "Turmeric and ginger answers removed on 19 Dec 2026, when the app changed to flag them only where they are the main ingredient (supplement, shot, tea, or the spice itself), not as seasoning or color."
   },
   {
    "id": "bengaltiger:specialties:baingan-curry",
@@ -2563,12 +2519,10 @@
    "name": "Baingan Curry",
    "text": "Chicken or lamb served in curry served in homemade tomato based sauce with roasted whole indian eggplant, diced onion, garlic, green chili, garam masala and garnished with cilantro.",
    "expect": [],
-   "review": [
-    "turmeric",
-    "ginger"
-   ],
+   "review": [],
    "note": "spices not named; turmeric and ginger are typical",
-   "half": "B"
+   "half": "B",
+   "changed": "Turmeric and ginger answers removed on 19 Dec 2026, when the app changed to flag them only where they are the main ingredient (supplement, shot, tea, or the spice itself), not as seasoning or color."
   },
   {
    "id": "bengaltiger:specialties:lamb-pasanda",
@@ -2578,14 +2532,11 @@
    "section": "SPECIALTIES",
    "name": "Lamb Pasanda",
    "text": "Chef's special recipe; green curry made with homemade yogurt, fresh garlic-ginger paste, green chili and cilantro. Served medium and above.",
-   "expect": [
-    "ginger"
-   ],
-   "review": [
-    "turmeric"
-   ],
+   "expect": [],
+   "review": [],
    "note": "",
-   "half": "A"
+   "half": "A",
+   "changed": "Turmeric and ginger answers removed on 19 Dec 2026, when the app changed to flag them only where they are the main ingredient (supplement, shot, tea, or the spice itself), not as seasoning or color."
   },
   {
    "id": "bengaltiger:specialties:prawns-pathiea",
@@ -2595,14 +2546,11 @@
    "section": "SPECIALTIES",
    "name": "Prawns Pathiea",
    "text": "Sweet & sour prawns sautéed with ginger, garlic, diced onion and tomatoes.",
-   "expect": [
-    "ginger"
-   ],
-   "review": [
-    "turmeric"
-   ],
+   "expect": [],
+   "review": [],
    "note": "",
-   "half": "B"
+   "half": "B",
+   "changed": "Turmeric and ginger answers removed on 19 Dec 2026, when the app changed to flag them only where they are the main ingredient (supplement, shot, tea, or the spice itself), not as seasoning or color."
   },
   {
    "id": "bengaltiger:specialties:arvi-curry",
@@ -2613,12 +2561,10 @@
    "name": "Arvi Curry",
    "text": "Traditional bengali dish made of boiled peeled taro cut into chunks and served in an onion-based sauce with sautéed diced onion, green chili, and spices. Available with fish or prawns.",
    "expect": [],
-   "review": [
-    "turmeric",
-    "ginger"
-   ],
+   "review": [],
    "note": "spices not named; turmeric and ginger are typical",
-   "half": "B"
+   "half": "B",
+   "changed": "Turmeric and ginger answers removed on 19 Dec 2026, when the app changed to flag them only where they are the main ingredient (supplement, shot, tea, or the spice itself), not as seasoning or color."
   },
   {
    "id": "bengaltiger:specialties:biryani",
@@ -2629,12 +2575,10 @@
    "name": "Biryani",
    "text": "Biryani is a traditional curried basmati rice garnished with nuts and raisins. Served with homemade raita.",
    "expect": [],
-   "review": [
-    "turmeric",
-    "ginger"
-   ],
+   "review": [],
    "note": "spices not named; turmeric and ginger are typical",
-   "half": "B"
+   "half": "B",
+   "changed": "Turmeric and ginger answers removed on 19 Dec 2026, when the app changed to flag them only where they are the main ingredient (supplement, shot, tea, or the spice itself), not as seasoning or color."
   },
   {
    "id": "bengaltiger:specialties:goat-curry",
@@ -2645,12 +2589,10 @@
    "name": "Goat Curry",
    "text": "Thick and chunky home-style curry of onion-based sauce with sauteed onions, tomatoes, green chili, cilantro, and spices.",
    "expect": [],
-   "review": [
-    "turmeric",
-    "ginger"
-   ],
+   "review": [],
    "note": "spices not named; turmeric and ginger are typical",
-   "half": "A"
+   "half": "A",
+   "changed": "Turmeric and ginger answers removed on 19 Dec 2026, when the app changed to flag them only where they are the main ingredient (supplement, shot, tea, or the spice itself), not as seasoning or color."
   },
   {
    "id": "bengaltiger:vegetarian-vegan:alu-muttar-paneer",
@@ -2662,13 +2604,12 @@
    "text": "Homemade cheese with potatoes and peas served in creamy masala sauce.",
    "expect": [],
    "review": [
-    "turmeric",
-    "ginger",
     "queso_fresco",
     "soft_cheese"
    ],
    "note": "paneer cooked in sauce",
-   "half": "B"
+   "half": "B",
+   "changed": "Turmeric and ginger answers removed on 19 Dec 2026, when the app changed to flag them only where they are the main ingredient (supplement, shot, tea, or the spice itself), not as seasoning or color."
   },
   {
    "id": "bengaltiger:vegetarian-vegan:malai-kofta",
@@ -2680,13 +2621,12 @@
    "text": "Shredded paneer, zucchini, carrot, and potato shaped into a ball, breaded in specially spiced chickpea flour and fried, then served in homemade masala sauce with a touch of cream.",
    "expect": [],
    "review": [
-    "turmeric",
-    "ginger",
     "queso_fresco",
     "soft_cheese"
    ],
    "note": "paneer, fried",
-   "half": "B"
+   "half": "B",
+   "changed": "Turmeric and ginger answers removed on 19 Dec 2026, when the app changed to flag them only where they are the main ingredient (supplement, shot, tea, or the spice itself), not as seasoning or color."
   },
   {
    "id": "bengaltiger:vegetarian-vegan:shahi-paneer",
@@ -2698,13 +2638,12 @@
    "text": "Homemade cheese cooked in exotic, creamy masala curry.",
    "expect": [],
    "review": [
-    "turmeric",
-    "ginger",
     "queso_fresco",
     "soft_cheese"
    ],
    "note": "paneer cooked in sauce",
-   "half": "A"
+   "half": "A",
+   "changed": "Turmeric and ginger answers removed on 19 Dec 2026, when the app changed to flag them only where they are the main ingredient (supplement, shot, tea, or the spice itself), not as seasoning or color."
   },
   {
    "id": "bengaltiger:vegetarian-vegan:paneer-bhurji",
@@ -2716,13 +2655,12 @@
    "text": "Homemade cheese, sliced mushrooms, and peas sautéed with diced garlic, onions, and bell peppers with traditional indian spices.",
    "expect": [],
    "review": [
-    "turmeric",
-    "ginger",
     "queso_fresco",
     "soft_cheese"
    ],
    "note": "paneer, sauteed",
-   "half": "B"
+   "half": "B",
+   "changed": "Turmeric and ginger answers removed on 19 Dec 2026, when the app changed to flag them only where they are the main ingredient (supplement, shot, tea, or the spice itself), not as seasoning or color."
   },
   {
    "id": "bengaltiger:vegetarian-vegan:benjoin-burani",
@@ -2733,12 +2671,10 @@
    "name": "Benjoin Burani",
    "text": "Roasted eggplant cooked with tomato, sliced onion and garlic. Served with naan.",
    "expect": [],
-   "review": [
-    "turmeric",
-    "ginger"
-   ],
+   "review": [],
    "note": "spices not named; turmeric and ginger are typical",
-   "half": "A"
+   "half": "A",
+   "changed": "Turmeric and ginger answers removed on 19 Dec 2026, when the app changed to flag them only where they are the main ingredient (supplement, shot, tea, or the spice itself), not as seasoning or color."
   },
   {
    "id": "bengaltiger:vegetarian-vegan:dal-makhani",
@@ -2748,14 +2684,11 @@
    "section": "VEGETARIAN & VEGAN",
    "name": "Dal Makhani",
    "text": "Lentils cooked with diced onion, tomato, garlic, ginger, spices, and finished with a touch of cream. Also available without cream as vegan \"tarka dal\".",
-   "expect": [
-    "ginger"
-   ],
-   "review": [
-    "turmeric"
-   ],
+   "expect": [],
+   "review": [],
    "note": "",
-   "half": "A"
+   "half": "A",
+   "changed": "Turmeric and ginger answers removed on 19 Dec 2026, when the app changed to flag them only where they are the main ingredient (supplement, shot, tea, or the spice itself), not as seasoning or color."
   },
   {
    "id": "bengaltiger:vegetarian-vegan:masala-curry",
@@ -2766,12 +2699,10 @@
    "name": "Masala Curry",
    "text": "Cooked with diced onion and tomato in homemade tomato-based sauce and garnished with cilantro. Customized to complement each vegetable selection. Available in (dairy-free) okra, chana, channa alu, gobi, alu gobi.",
    "expect": [],
-   "review": [
-    "turmeric",
-    "ginger"
-   ],
+   "review": [],
    "note": "spices not named; turmeric and ginger are typical",
-   "half": "A"
+   "half": "A",
+   "changed": "Turmeric and ginger answers removed on 19 Dec 2026, when the app changed to flag them only where they are the main ingredient (supplement, shot, tea, or the spice itself), not as seasoning or color."
   },
   {
    "id": "bengaltiger:vegetarian-vegan:bhaji",
@@ -2781,14 +2712,11 @@
    "section": "VEGETARIAN & VEGAN",
    "name": "Bhaji",
    "text": "Vegetable stir-fry with diced onion, garlic, green chili and touch of turmeric. Available options: baingan alu, mushroom, saag, french-cut green beans, karela alu (bitter melon & potato).",
-   "expect": [
-    "turmeric"
-   ],
-   "review": [
-    "ginger"
-   ],
+   "expect": [],
+   "review": [],
    "note": "",
-   "half": "B"
+   "half": "B",
+   "changed": "Turmeric and ginger answers removed on 19 Dec 2026, when the app changed to flag them only where they are the main ingredient (supplement, shot, tea, or the spice itself), not as seasoning or color."
   },
   {
    "id": "bengaltiger:vegetarian-vegan:benjoin-bhartha",
@@ -2799,12 +2727,10 @@
    "name": "Benjoin Bhartha",
    "text": "Mashed, skinned eggplant in homemade onion-based sauce with sautéed diced onions, tomatoes, green peas, garam masala and garnished with cilantro.",
    "expect": [],
-   "review": [
-    "turmeric",
-    "ginger"
-   ],
+   "review": [],
    "note": "spices not named; turmeric and ginger are typical",
-   "half": "B"
+   "half": "B",
+   "changed": "Turmeric and ginger answers removed on 19 Dec 2026, when the app changed to flag them only where they are the main ingredient (supplement, shot, tea, or the spice itself), not as seasoning or color."
   },
   {
    "id": "bengaltiger:vegetarian-vegan:benjoin-curry",
@@ -2815,12 +2741,10 @@
    "name": "Benjoin Curry",
    "text": "Skin-on chunks of roasted eggplant served in homemade tomato-based sauce with diced onion, garlic, garam masala and garnished with cilantro.",
    "expect": [],
-   "review": [
-    "turmeric",
-    "ginger"
-   ],
+   "review": [],
    "note": "spices not named; turmeric and ginger are typical",
-   "half": "A"
+   "half": "A",
+   "changed": "Turmeric and ginger answers removed on 19 Dec 2026, when the app changed to flag them only where they are the main ingredient (supplement, shot, tea, or the spice itself), not as seasoning or color."
   },
   {
    "id": "bengaltiger:drinks:mango-lassi",
@@ -2857,11 +2781,10 @@
    "name": "Masala Chai",
    "text": "A flavored tea beverage made by brewing black tea with a mixture of aromatic indian spices and herbs. Enjoy it hot or iced.",
    "expect": [],
-   "review": [
-    "ginger"
-   ],
+   "review": [],
    "note": "chai spice usually has ginger",
-   "half": "B"
+   "half": "B",
+   "changed": "Turmeric and ginger answers removed on 19 Dec 2026, when the app changed to flag them only where they are the main ingredient (supplement, shot, tea, or the spice itself), not as seasoning or color."
   },
   {
    "id": "bengaltiger:drinks:coconut-water",
@@ -3622,11 +3545,10 @@
    "name": "Roti Kang Kai",
    "text": "thai style pan sear roti served with full flavor chicken curry",
    "expect": [],
-   "review": [
-    "turmeric"
-   ],
+   "review": [],
    "note": "chicken curry",
-   "half": "C"
+   "half": "C",
+   "changed": "Turmeric and ginger answers removed on 19 Dec 2026, when the app changed to flag them only where they are the main ingredient (supplement, shot, tea, or the spice itself), not as seasoning or color."
   },
   {
    "id": "redgarlic:appetizer:vegetable-tempura",
@@ -3727,12 +3649,11 @@
    "section": "SALAD",
    "name": "Thai Salad",
    "text": "bed of crisp lettuce, grape tomatoes, tofu, and red onion served with our signature homemade peanut or ginger dressing",
-   "expect": [
-    "ginger"
-   ],
+   "expect": [],
    "review": [],
    "note": "",
-   "half": "C"
+   "half": "C",
+   "changed": "Turmeric and ginger answers removed on 19 Dec 2026, when the app changed to flag them only where they are the main ingredient (supplement, shot, tea, or the spice itself), not as seasoning or color."
   },
   {
    "id": "redgarlic:salad:somtum",
@@ -3768,12 +3689,11 @@
    "section": "SALAD",
    "name": "Namsod",
    "text": "minced chicken mixed with lime juice, shredded ginger, onions, hot peppers, lettuce topped roasted peanut",
-   "expect": [
-    "ginger"
-   ],
+   "expect": [],
    "review": [],
    "note": "",
-   "half": "C"
+   "half": "C",
+   "changed": "Turmeric and ginger answers removed on 19 Dec 2026, when the app changed to flag them only where they are the main ingredient (supplement, shot, tea, or the spice itself), not as seasoning or color."
   },
   {
    "id": "redgarlic:salad:nam-tok",
@@ -3863,12 +3783,11 @@
    "section": "ENTREE",
    "name": "Ginger",
    "text": "stir-fried fresh ginger, mushroom, bell pepper, pineapple, onions, carrot and scallion with our signature ginger sauce",
-   "expect": [
-    "ginger"
-   ],
+   "expect": [],
    "review": [],
    "note": "",
-   "half": "C"
+   "half": "C",
+   "changed": "Turmeric and ginger answers removed on 19 Dec 2026, when the app changed to flag them only where they are the main ingredient (supplement, shot, tea, or the spice itself), not as seasoning or color."
   },
   {
    "id": "redgarlic:entree:pad-prik",
@@ -3918,11 +3837,10 @@
    "name": "Prikking",
    "text": "sautéed white meat, fresh string beans with roasted thai red curry paste and flavored kaffir lime leaves",
    "expect": [],
-   "review": [
-    "turmeric"
-   ],
+   "review": [],
    "note": "red curry paste",
-   "half": "C"
+   "half": "C",
+   "changed": "Turmeric and ginger answers removed on 19 Dec 2026, when the app changed to flag them only where they are the main ingredient (supplement, shot, tea, or the spice itself), not as seasoning or color."
   },
   {
    "id": "redgarlic:entree:cashew-nuts",
@@ -3972,11 +3890,10 @@
    "name": "Red Curry",
    "text": "thai spice red curry with mix thai veggies finished with basil leaves",
    "expect": [],
-   "review": [
-    "turmeric"
-   ],
+   "review": [],
    "note": "",
-   "half": "C"
+   "half": "C",
+   "changed": "Turmeric and ginger answers removed on 19 Dec 2026, when the app changed to flag them only where they are the main ingredient (supplement, shot, tea, or the spice itself), not as seasoning or color."
   },
   {
    "id": "redgarlic:curry:panang-curry",
@@ -3987,11 +3904,10 @@
    "name": "Panang Curry",
    "text": "panang full flavor curry with bell peppers on bed of crispy green beans",
    "expect": [],
-   "review": [
-    "turmeric"
-   ],
+   "review": [],
    "note": "",
-   "half": "C"
+   "half": "C",
+   "changed": "Turmeric and ginger answers removed on 19 Dec 2026, when the app changed to flag them only where they are the main ingredient (supplement, shot, tea, or the spice itself), not as seasoning or color."
   },
   {
    "id": "redgarlic:curry:green-curry",
@@ -4002,11 +3918,10 @@
    "name": "Green Curry",
    "text": "thai fresh herb green curry with mix thai veggies finished with basil leaves",
    "expect": [],
-   "review": [
-    "turmeric"
-   ],
+   "review": [],
    "note": "",
-   "half": "C"
+   "half": "C",
+   "changed": "Turmeric and ginger answers removed on 19 Dec 2026, when the app changed to flag them only where they are the main ingredient (supplement, shot, tea, or the spice itself), not as seasoning or color."
   },
   {
    "id": "redgarlic:curry:massaman-curry",
@@ -4017,11 +3932,10 @@
    "name": "Massaman Curry",
    "text": "thailand southern curry style with onion, potato, cashew nuts, avocado and pinch of cucumber salad",
    "expect": [],
-   "review": [
-    "turmeric"
-   ],
+   "review": [],
    "note": "",
-   "half": "C"
+   "half": "C",
+   "changed": "Turmeric and ginger answers removed on 19 Dec 2026, when the app changed to flag them only where they are the main ingredient (supplement, shot, tea, or the spice itself), not as seasoning or color."
   },
   {
    "id": "redgarlic:noodles-and-fried-rice:pad-thai",
@@ -4099,11 +4013,10 @@
    "name": "Pineapple Fried Rice",
    "text": "thai style fried rice with curry powder, eggs, onion, bell pepper, tomato, and pineapple",
    "expect": [],
-   "review": [
-    "turmeric"
-   ],
+   "review": [],
    "note": "curry powder",
-   "half": "C"
+   "half": "C",
+   "changed": "Turmeric and ginger answers removed on 19 Dec 2026, when the app changed to flag them only where they are the main ingredient (supplement, shot, tea, or the spice itself), not as seasoning or color."
   },
   {
    "id": "redgarlic:chef-s-selections:siam-chicken",
@@ -4142,11 +4055,10 @@
    "name": "Green Asian White Fish",
    "text": "fried fillet asian white fish on bed of rich green curry veggies",
    "expect": [],
-   "review": [
-    "turmeric"
-   ],
+   "review": [],
    "note": "green curry",
-   "half": "C"
+   "half": "C",
+   "changed": "Turmeric and ginger answers removed on 19 Dec 2026, when the app changed to flag them only where they are the main ingredient (supplement, shot, tea, or the spice itself), not as seasoning or color."
   },
   {
    "id": "redgarlic:chef-s-selections:three-flavored-fish",
@@ -4184,11 +4096,11 @@
    "text": "roasted maple leaf duck breast topped on special sweet spicy curry and thai veggies on bed of crisp green beans",
    "expect": [],
    "review": [
-    "raw_meat",
-    "turmeric"
+    "raw_meat"
    ],
    "note": "duck breast doneness; curry",
-   "half": "C"
+   "half": "C",
+   "changed": "Turmeric and ginger answers removed on 19 Dec 2026, when the app changed to flag them only where they are the main ingredient (supplement, shot, tea, or the spice itself), not as seasoning or color."
   },
   {
    "id": "redgarlic:chef-s-selections:salmon-prikking",
@@ -4212,11 +4124,10 @@
    "name": "Seafood Panang",
    "text": "full flavor panang curry with lots of mussel, shrimp, scallop, and calamari on bed of crispy green bean",
    "expect": [],
-   "review": [
-    "turmeric"
-   ],
+   "review": [],
    "note": "",
-   "half": "C"
+   "half": "C",
+   "changed": "Turmeric and ginger answers removed on 19 Dec 2026, when the app changed to flag them only where they are the main ingredient (supplement, shot, tea, or the spice itself), not as seasoning or color."
   },
   {
    "id": "redgarlic:dessert:crispy-banana-puff",

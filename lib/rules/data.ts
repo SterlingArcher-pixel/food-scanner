@@ -9,6 +9,7 @@ export const SRC: Record<string, Source> = {
   ucla: {short:"UCLA Health kidney program", name:"UCLA Health CORE Kidney: tacrolimus interactions", url:"https://uclahealth.org/programs/core-kidney/patient-resources/nutrition/tacrolimus-interactions", only:["tac"]},
   sjwTac: {short:"Tacrolimus and St. John's wort study", name:"Study of St John's wort taken with tacrolimus by kidney transplant patients (PubMed)", url:"https://pubmed.ncbi.nlm.nih.gov/12637655/", only:["tac"]},
   sjwCyc: {short:"Cyclosporine and St. John's wort review", name:"Systematic review of St John's wort taken with cyclosporine (PubMed)", url:"https://pubmed.ncbi.nlm.nih.gov/11888457", only:["cyc"]},
+  turmericCase: {short:"Turmeric and tacrolimus case report", name:"Case report: probable interaction between turmeric and tacrolimus, with acute kidney injury, after a high daily intake of turmeric (PubMed)", url:"https://pubmed.ncbi.nlm.nih.gov/28104136/", only:["tac"]},
   tacLabel: {short:"FDA label for tacrolimus", name:"FDA prescribing information for Prograf (tacrolimus), sections 5.17 and 7.3", url:"https://www.accessdata.fda.gov/drugsatfda_docs/label/2023/050708s055,210115s007lbl.pdf", only:["tac"]},
   cycLabel: {short:"FDA label for cyclosporine", name:"FDA prescribing information for Neoral (cyclosporine)", url:"https://dailymed.nlm.nih.gov/dailymed/fda/fdaDrugXsl.cfm?setid=94461af3-11f1-4670-95d4-2965b9538ae3", only:["cyc"]},
   sirLabel: {short:"FDA label for sirolimus", name:"FDA prescribing information for sirolimus tablets", url:"https://dailymed.nlm.nih.gov/dailymed/fda/fdaDrugXsl.cfm?setid=5908cd1a-fc5a-462f-99ed-1d8983e253c9", only:["sir"]},
@@ -78,8 +79,15 @@ export const RULES: Rule[] = [
   {id:"listed_juice", kind:"drug", label:"Juice on a transplant center's avoid list", action:"check", handout:true, meds:CNI, terms:["noni","black mulberry juice","black raspberry juice","wild grape juice"],
    why:"Texas Children's transplant sheet lists noni, black mulberry, black raspberry and wild grape juice among the drinks to avoid with {med}." + HANDOUT,
    ask:"Is there noni, black mulberry, black raspberry or wild grape juice in this?", src:["tch"], ai:"noni, black mulberry, black raspberry or wild grape juice"},
-  {id:"turmeric", kind:"drug", label:"Turmeric", action:"check", handout:true, meds:["tac"], terms:["turmeric","curcumin","curcuma","haldi"], why:LIMIT, ask:"Is there turmeric in this, and how much?", src:["ucla"], ai:"turmeric"},
-  {id:"ginger", kind:"drug", label:"Ginger", action:"check", handout:true, meds:["tac"], terms:["ginger","zingiber","gingerbread","gingersnap","jengibre","gingembre"], why:LIMIT, ask:"Is there ginger in this, and how much?", src:["ucla"], ai:"ginger"},
+  /* Turmeric and ginger: UCLA says to limit them without saying how much. They are flagged where they are the main ingredient, not where they season food. */
+  {id:"turmeric", kind:"drug", label:"Turmeric", action:"check", handout:true, meds:["tac"], terms:["turmeric","curcumin","curcuma","haldi"],
+   doseOnly:{name:/(?<![a-z])(?:turmeric|curcum[a-z]*|haldi)(?![a-z])[^|]*?(?:shot|juice|tonic|elixir|extract|powder|root|paste|capsule|supplement|tablet|gumm|drops|tincture|concentrate|tea|latte)|(?:ground|organic|pure|fresh|dried|whole)\s+(?:turmeric|haldi)|curcumin|golden milk|^(?:turmeric|haldi)$/},
+   why:"UCLA's kidney program lists turmeric as a food to limit with tacrolimus, without saying how much. A published case of high tacrolimus levels followed a large daily amount of turmeric. This is flagged because turmeric is the main ingredient here, as in a supplement, shot or tea, or the spice itself. Ask your team how much is OK.",
+   ask:"How much turmeric is in this?", src:["ucla","turmericCase"], ai:"turmeric as a supplement, a shot, juice or tea, or the spice itself"},
+  {id:"ginger", kind:"drug", label:"Ginger", action:"check", handout:true, meds:["tac"], terms:["ginger","zingiber","gingerbread","gingersnap","jengibre","gingembre"],
+   doseOnly:{name:/(?<![a-z])ginger(?![a-z])[^|]*?(?:shot|juice|tonic|elixir|extract|powder|root|paste|capsule|supplement|tablet|gumm|drops|tincture|concentrate|tea|chews?)|(?:ground|organic|pure|fresh|dried|crystallized|candied)\s+ginger(?![a-z])|^ginger$/},
+   why:"UCLA's kidney program lists ginger as a food to limit with tacrolimus, without saying how much. This is flagged because ginger is the main ingredient here, as in a supplement, shot or tea, or the root itself. Ask your team how much is OK.",
+   ask:"How much ginger is in this?", src:["ucla"], ai:"ginger as a supplement, a shot, juice or tea, or the root itself"},
   {id:"potassium_chloride", kind:"drug", label:"Potassium chloride (potassium salt)", action:"check", meds:["tac"], terms:["potassium chloride","potassium salt"],
    why:"UCLA's kidney program says tacrolimus can make potassium build up and tells patients to limit it. Potassium chloride is a salt substitute that adds potassium, and labels may call it potassium salt. The amount varies widely between products, so ask your team how much potassium is OK for you.",
    ask:"Is this made with a salt substitute?", src:["ucla","kcl"], ai:"potassium chloride, also labeled potassium salt, as used in salt substitutes and reduced-sodium foods"},
@@ -224,12 +232,11 @@ export const INFER: { re: RegExp; not?: RegExp; id: string; why: string }[] = [
   {re:/cochinita pibil|pollo pibil|mojo criollo|mojo pork|mojo chicken|cuban mojo|lechon asado/, id:"seville", why:"The traditional marinade uses sour (Seville) orange juice."},
   {re:/ambrosia|chinese chicken salad|mandarin chicken salad/, not:/ambrosia apple/, id:"clementine", why:"Usually made with canned mandarin oranges."},
   {re:/pad thai|(^|[^a-z])pho([^a-z]|$)/, id:"sprouts", why:"Often served with raw bean sprouts."},
+  {re:/^[^|]*(?<![a-z])(?:turmeric|curcumin|haldi)(?![a-z])[^|]*(?:shot|juice|tonic|elixir|tea|latte|milk|lemonade)|golden milk|haldi doodh|(?<![a-z])jamu(?![a-z])|^(?=[^|]*(?:(?<![a-z])shots?(?![a-z])|tonic|elixir|wellness|immunity))(?=.*(?:turmeric|curcumin))/, id:"turmeric", why:"A drink made mostly of turmeric holds far more than a dish seasoned with it."},
+  {re:/^[^|]*(?<![a-z])ginger(?![a-z])[^|]*(?:shot|juice|tonic|elixir|(?<![a-z])tea(?![a-z]))|^(?=[^|]*(?:(?<![a-z])shots?(?![a-z])|tonic|elixir|wellness|immunity))(?=.*(?<![a-z])ginger(?![a-z]))/, id:"ginger", why:"A drink made mostly of ginger holds far more than a dish seasoned with it."},
   {re:/cobb|wedge salad|buffalo wing/, id:"soft_cheese", why:"Usually served with blue cheese."},
   {re:/cheese plate|cheese board|cheese course/, id:"soft_cheese", why:"Cheese boards usually include a soft or blue cheese."},
   {re:/(^|[^a-z])sopes?([^a-z]|$)|huarache|tlacoyo|chilaquiles|enfrijoladas/, id:"queso_fresco", why:"Usually topped with crumbled queso fresco or a similar fresh cheese."},
-  {re:/curry|golden milk/, id:"turmeric", why:"Most curry blends contain turmeric."},
-  {re:/tikka masala|chana masala|korma|vindaloo|biryani|tandoori|dal makhani|tadka dal|dal tadka|chana dal|masoor dal|dhal|daal|rendang|laksa|massaman|piccalilli|mulligatawny|kedgeree|yellow rice|arroz amarillo/, id:"turmeric", why:"Usually seasoned with turmeric."},
-  {re:/moscow mule|kentucky mule|mexican mule|irish mule|london mule|gin mule|tequila mule|bourbon mule|dark and stormy|dark 'n' stormy|dark n stormy|horse's neck/, id:"ginger", why:"This drink is made with ginger beer, ginger ale or fresh ginger."}
 ];
 
 export const SAMPLES: {

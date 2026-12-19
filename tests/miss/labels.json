@@ -181,14 +181,13 @@
    "brand": "CRACKER TOP",
    "name": "CHEDDAR & SALAMI PASTEURIZED PROCESS CHEESE WITH SALAMI, CHEDDAR & SALAMI",
    "text": "CULTURED PASTEURIZED MILK, WATER, SALAMI (BEEF, SALT, DEXTROSE, LACTIC ACID STARTER CULTURE, SPICES, NATURAL FLAVORINGS, GARLIC POWDER, SODIUM ASCORBATE, SODIUM NITRITE), SALT, SODIUM PHOSPHATE, SORBIC ACID (PRESERVATIVE), GARLIC POWDER, COLOR (PAPRIKA AND TURMERIC EXTRACT), ENZYMES.",
-   "expect": [
-    "turmeric"
-   ],
+   "expect": [],
    "review": [
     "deli_meat"
    ],
    "note": "salami inside a process cheese spread; turmeric is a colorant",
-   "half": "B"
+   "half": "B",
+   "changed": "Turmeric and ginger answers removed on 19 Dec 2026, when the app changed to flag them only where they are the main ingredient (supplement, shot, tea, or the spice itself), not as seasoning or color."
   },
   {
    "id": "fdc:1854823",

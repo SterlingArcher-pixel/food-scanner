@@ -1,12 +1,12 @@
 # Miss test
 
-All 394 items: 181 of 181 expected flags caught, 0 missed; 1 wrong flags; 223 of 224 items with nothing expected came back clean.
+All 394 items: 165 of 165 expected flags caught, 0 missed; 1 wrong flags; 238 of 239 items with nothing expected came back clean.
 
-- Half A: 73 of 73 expected flags caught, 0 missed; 0 wrong flags; 69 of 69 items with nothing expected came back clean.
-- Half B: 90 of 90 expected flags caught, 0 missed; 1 wrong flags; 64 of 65 items with nothing expected came back clean.
-- Fresh set C: 18 of 18 expected flags caught, 0 missed; 0 wrong flags; 90 of 90 items with nothing expected came back clean.
-- Labels: 79 of 79 expected flags caught, 0 missed; 0 wrong flags; 13 of 13 items with nothing expected came back clean.
-- Menu lines: 102 of 102 expected flags caught, 0 missed; 1 wrong flags; 210 of 211 items with nothing expected came back clean.
+- Half A: 65 of 65 expected flags caught, 0 missed; 0 wrong flags; 76 of 76 items with nothing expected came back clean.
+- Half B: 85 of 85 expected flags caught, 0 missed; 1 wrong flags; 69 of 70 items with nothing expected came back clean.
+- Fresh set C: 15 of 15 expected flags caught, 0 missed; 0 wrong flags; 93 of 93 items with nothing expected came back clean.
+- Labels: 78 of 78 expected flags caught, 0 missed; 0 wrong flags; 14 of 14 items with nothing expected came back clean.
+- Menu lines: 87 of 87 expected flags caught, 0 missed; 1 wrong flags; 224 of 225 items with nothing expected came back clean.
 
 ## Missed
 
@@ -17,7 +17,62 @@ All 394 items: 181 of 181 expected flags caught, 0 missed; 1 wrong flags; 223 of
 
 ## Expected answers changed after the first run
 
+- fdc:2395110: Turmeric and ginger answers removed on 19 Dec 2026, when the app changed to flag them only where they are the main ingredient (supplement, shot, tea, or the spice itself), not as seasoning or color.
+- clover:sours-cobblers:side-saddle: Turmeric and ginger answers removed on 19 Dec 2026, when the app changed to flag them only where they are the main ingredient (supplement, shot, tea, or the spice itself), not as seasoning or color.
+- gallaghers:appetizers-salads:shrimp-lobster-dumplings: Turmeric and ginger answers removed on 19 Dec 2026, when the app changed to flag them only where they are the main ingredient (supplement, shot, tea, or the spice itself), not as seasoning or color.
+- gallaghers:sides:curried-cauliflower: Turmeric and ginger answers removed on 19 Dec 2026, when the app changed to flag them only where they are the main ingredient (supplement, shot, tea, or the spice itself), not as seasoning or color.
+- sarabeths:fruity-beginnings:sarabeth-s-vita-verde: Turmeric and ginger answers removed on 19 Dec 2026, when the app changed to flag them only where they are the main ingredient (supplement, shot, tea, or the spice itself), not as seasoning or color.
 - sarabeths:salads:sarabeth-s-chopped-salad: Expected soft_cheese before the run, citing the USDA booklet. Changed to no flag: the rule cites CDC, which names pasteurized feta as a safer choice, and an earlier test already pins feta as unflagged on purpose.
+- lobsterplace:starters:oroshi-soba: Turmeric and ginger answers removed on 19 Dec 2026, when the app changed to flag them only where they are the main ingredient (supplement, shot, tea, or the spice itself), not as seasoning or color.
+- lobsterplace:starters:gyoza: Turmeric and ginger answers removed on 19 Dec 2026, when the app changed to flag them only where they are the main ingredient (supplement, shot, tea, or the spice itself), not as seasoning or color.
+- bengaltiger:curries:madras: Turmeric and ginger answers removed on 19 Dec 2026, when the app changed to flag them only where they are the main ingredient (supplement, shot, tea, or the spice itself), not as seasoning or color.
+- bengaltiger:curries:karahi: Turmeric and ginger answers removed on 19 Dec 2026, when the app changed to flag them only where they are the main ingredient (supplement, shot, tea, or the spice itself), not as seasoning or color.
+- bengaltiger:curries:phaal: Turmeric and ginger answers removed on 19 Dec 2026, when the app changed to flag them only where they are the main ingredient (supplement, shot, tea, or the spice itself), not as seasoning or color.
+- bengaltiger:curries:vindaloo: Turmeric and ginger answers removed on 19 Dec 2026, when the app changed to flag them only where they are the main ingredient (supplement, shot, tea, or the spice itself), not as seasoning or color.
+- bengaltiger:curries:rogan-josh: Turmeric and ginger answers removed on 19 Dec 2026, when the app changed to flag them only where they are the main ingredient (supplement, shot, tea, or the spice itself), not as seasoning or color.
+- bengaltiger:curries:balti-wala: Turmeric and ginger answers removed on 19 Dec 2026, when the app changed to flag them only where they are the main ingredient (supplement, shot, tea, or the spice itself), not as seasoning or color.
+- bengaltiger:curries:bhuna: Turmeric and ginger answers removed on 19 Dec 2026, when the app changed to flag them only where they are the main ingredient (supplement, shot, tea, or the spice itself), not as seasoning or color.
+- bengaltiger:curries:jalfrazie: Turmeric and ginger answers removed on 19 Dec 2026, when the app changed to flag them only where they are the main ingredient (supplement, shot, tea, or the spice itself), not as seasoning or color.
+- bengaltiger:curries:dansak: Turmeric and ginger answers removed on 19 Dec 2026, when the app changed to flag them only where they are the main ingredient (supplement, shot, tea, or the spice itself), not as seasoning or color.
+- bengaltiger:curries:saag-wala: Turmeric and ginger answers removed on 19 Dec 2026, when the app changed to flag them only where they are the main ingredient (supplement, shot, tea, or the spice itself), not as seasoning or color.
+- bengaltiger:curries:mango-wala: Turmeric and ginger answers removed on 19 Dec 2026, when the app changed to flag them only where they are the main ingredient (supplement, shot, tea, or the spice itself), not as seasoning or color.
+- bengaltiger:curries:kashmir-wala: Turmeric and ginger answers removed on 19 Dec 2026, when the app changed to flag them only where they are the main ingredient (supplement, shot, tea, or the spice itself), not as seasoning or color.
+- bengaltiger:curries:tikka-masala: Turmeric and ginger answers removed on 19 Dec 2026, when the app changed to flag them only where they are the main ingredient (supplement, shot, tea, or the spice itself), not as seasoning or color.
+- bengaltiger:curries:korma-wala: Turmeric and ginger answers removed on 19 Dec 2026, when the app changed to flag them only where they are the main ingredient (supplement, shot, tea, or the spice itself), not as seasoning or color.
+- bengaltiger:curries:garlic-wala: Turmeric and ginger answers removed on 19 Dec 2026, when the app changed to flag them only where they are the main ingredient (supplement, shot, tea, or the spice itself), not as seasoning or color.
+- bengaltiger:curries:coco-wala: Turmeric and ginger answers removed on 19 Dec 2026, when the app changed to flag them only where they are the main ingredient (supplement, shot, tea, or the spice itself), not as seasoning or color.
+- bengaltiger:specialties:butter-chicken: Turmeric and ginger answers removed on 19 Dec 2026, when the app changed to flag them only where they are the main ingredient (supplement, shot, tea, or the spice itself), not as seasoning or color.
+- bengaltiger:specialties:tikka-saag: Turmeric and ginger answers removed on 19 Dec 2026, when the app changed to flag them only where they are the main ingredient (supplement, shot, tea, or the spice itself), not as seasoning or color.
+- bengaltiger:specialties:baingan-curry: Turmeric and ginger answers removed on 19 Dec 2026, when the app changed to flag them only where they are the main ingredient (supplement, shot, tea, or the spice itself), not as seasoning or color.
+- bengaltiger:specialties:lamb-pasanda: Turmeric and ginger answers removed on 19 Dec 2026, when the app changed to flag them only where they are the main ingredient (supplement, shot, tea, or the spice itself), not as seasoning or color.
+- bengaltiger:specialties:prawns-pathiea: Turmeric and ginger answers removed on 19 Dec 2026, when the app changed to flag them only where they are the main ingredient (supplement, shot, tea, or the spice itself), not as seasoning or color.
+- bengaltiger:specialties:arvi-curry: Turmeric and ginger answers removed on 19 Dec 2026, when the app changed to flag them only where they are the main ingredient (supplement, shot, tea, or the spice itself), not as seasoning or color.
+- bengaltiger:specialties:biryani: Turmeric and ginger answers removed on 19 Dec 2026, when the app changed to flag them only where they are the main ingredient (supplement, shot, tea, or the spice itself), not as seasoning or color.
+- bengaltiger:specialties:goat-curry: Turmeric and ginger answers removed on 19 Dec 2026, when the app changed to flag them only where they are the main ingredient (supplement, shot, tea, or the spice itself), not as seasoning or color.
+- bengaltiger:vegetarian-vegan:alu-muttar-paneer: Turmeric and ginger answers removed on 19 Dec 2026, when the app changed to flag them only where they are the main ingredient (supplement, shot, tea, or the spice itself), not as seasoning or color.
+- bengaltiger:vegetarian-vegan:malai-kofta: Turmeric and ginger answers removed on 19 Dec 2026, when the app changed to flag them only where they are the main ingredient (supplement, shot, tea, or the spice itself), not as seasoning or color.
+- bengaltiger:vegetarian-vegan:shahi-paneer: Turmeric and ginger answers removed on 19 Dec 2026, when the app changed to flag them only where they are the main ingredient (supplement, shot, tea, or the spice itself), not as seasoning or color.
+- bengaltiger:vegetarian-vegan:paneer-bhurji: Turmeric and ginger answers removed on 19 Dec 2026, when the app changed to flag them only where they are the main ingredient (supplement, shot, tea, or the spice itself), not as seasoning or color.
+- bengaltiger:vegetarian-vegan:benjoin-burani: Turmeric and ginger answers removed on 19 Dec 2026, when the app changed to flag them only where they are the main ingredient (supplement, shot, tea, or the spice itself), not as seasoning or color.
+- bengaltiger:vegetarian-vegan:dal-makhani: Turmeric and ginger answers removed on 19 Dec 2026, when the app changed to flag them only where they are the main ingredient (supplement, shot, tea, or the spice itself), not as seasoning or color.
+- bengaltiger:vegetarian-vegan:masala-curry: Turmeric and ginger answers removed on 19 Dec 2026, when the app changed to flag them only where they are the main ingredient (supplement, shot, tea, or the spice itself), not as seasoning or color.
+- bengaltiger:vegetarian-vegan:bhaji: Turmeric and ginger answers removed on 19 Dec 2026, when the app changed to flag them only where they are the main ingredient (supplement, shot, tea, or the spice itself), not as seasoning or color.
+- bengaltiger:vegetarian-vegan:benjoin-bhartha: Turmeric and ginger answers removed on 19 Dec 2026, when the app changed to flag them only where they are the main ingredient (supplement, shot, tea, or the spice itself), not as seasoning or color.
+- bengaltiger:vegetarian-vegan:benjoin-curry: Turmeric and ginger answers removed on 19 Dec 2026, when the app changed to flag them only where they are the main ingredient (supplement, shot, tea, or the spice itself), not as seasoning or color.
+- bengaltiger:drinks:masala-chai: Turmeric and ginger answers removed on 19 Dec 2026, when the app changed to flag them only where they are the main ingredient (supplement, shot, tea, or the spice itself), not as seasoning or color.
+- redgarlic:appetizer:roti-kang-kai: Turmeric and ginger answers removed on 19 Dec 2026, when the app changed to flag them only where they are the main ingredient (supplement, shot, tea, or the spice itself), not as seasoning or color.
+- redgarlic:salad:thai-salad: Turmeric and ginger answers removed on 19 Dec 2026, when the app changed to flag them only where they are the main ingredient (supplement, shot, tea, or the spice itself), not as seasoning or color.
+- redgarlic:salad:namsod: Turmeric and ginger answers removed on 19 Dec 2026, when the app changed to flag them only where they are the main ingredient (supplement, shot, tea, or the spice itself), not as seasoning or color.
+- redgarlic:entree:ginger: Turmeric and ginger answers removed on 19 Dec 2026, when the app changed to flag them only where they are the main ingredient (supplement, shot, tea, or the spice itself), not as seasoning or color.
+- redgarlic:entree:prikking: Turmeric and ginger answers removed on 19 Dec 2026, when the app changed to flag them only where they are the main ingredient (supplement, shot, tea, or the spice itself), not as seasoning or color.
+- redgarlic:curry:red-curry: Turmeric and ginger answers removed on 19 Dec 2026, when the app changed to flag them only where they are the main ingredient (supplement, shot, tea, or the spice itself), not as seasoning or color.
+- redgarlic:curry:panang-curry: Turmeric and ginger answers removed on 19 Dec 2026, when the app changed to flag them only where they are the main ingredient (supplement, shot, tea, or the spice itself), not as seasoning or color.
+- redgarlic:curry:green-curry: Turmeric and ginger answers removed on 19 Dec 2026, when the app changed to flag them only where they are the main ingredient (supplement, shot, tea, or the spice itself), not as seasoning or color.
+- redgarlic:curry:massaman-curry: Turmeric and ginger answers removed on 19 Dec 2026, when the app changed to flag them only where they are the main ingredient (supplement, shot, tea, or the spice itself), not as seasoning or color.
+- redgarlic:noodles-and-fried-rice:pineapple-fried-rice: Turmeric and ginger answers removed on 19 Dec 2026, when the app changed to flag them only where they are the main ingredient (supplement, shot, tea, or the spice itself), not as seasoning or color.
+- redgarlic:chef-s-selections:green-asian-white-fish: Turmeric and ginger answers removed on 19 Dec 2026, when the app changed to flag them only where they are the main ingredient (supplement, shot, tea, or the spice itself), not as seasoning or color.
+- redgarlic:chef-s-selections:duck-curry: Turmeric and ginger answers removed on 19 Dec 2026, when the app changed to flag them only where they are the main ingredient (supplement, shot, tea, or the spice itself), not as seasoning or color.
+- redgarlic:chef-s-selections:seafood-panang: Turmeric and ginger answers removed on 19 Dec 2026, when the app changed to flag them only where they are the main ingredient (supplement, shot, tea, or the spice itself), not as seasoning or color.
 
 ## For a reviewer
 
@@ -59,7 +114,6 @@ What the app did on each call left to a reviewer.
 - gallaghers:appetizers-salads:beet-arugula **soft_cheese** not raised: BEET & ARUGULA (goat cheese)
 - gallaghers:seafood:sesame-crusted-tuna-steak **alcohol_xr** not raised: SESAME CRUSTED TUNA STEAK (seared tuna is usually rare; mirin in a cooked sauce)
 - gallaghers:seafood:lobster-tail-with-8oz-filet-mignon **raw_meat** not raised: LOBSTER TAIL WITH 8OZ FILET MIGNON (steak doneness)
-- gallaghers:sides:curried-cauliflower **turmeric** not raised: CURRIED CAULIFLOWER (curry powder usually has turmeric)
 - sarabeths:fruity-beginnings:four-flowers-juice **unpasteurized** not raised: FOUR FLOWERS JUICE (fresh juice may be unpasteurized)
 - sarabeths:fruity-beginnings:sarabeth-s-vita-verde **unpasteurized** not raised: SARABETH’S VITA VERDE (fresh juice may be unpasteurized)
 - sarabeths:fruity-beginnings:cold-pressed-orange-or-grapefruit-juice **unpasteurized** raised: COLD PRESSED ORANGE OR GRAPEFRUIT JUICE (cold-pressed juice may be unpasteurized)
@@ -84,76 +138,14 @@ What the app did on each call left to a reviewer.
 - lobsterplace:maki:shrimp-tempura-roll **raw_fish** not raised: SHRIMP TEMPURA ROLL (masago roe)
 - lobsterplace:maki:spider-roll **raw_fish** not raised: SPIDER ROLL (masago roe)
 - lobsterplace:maki:spicy-lobster-roll **raw_fish** not raised: SPICY LOBSTER ROLL (tobiko roe)
-- bengaltiger:curries:madras **turmeric** raised: Madras (spices not named; turmeric and ginger are typical)
-- bengaltiger:curries:madras **ginger** not raised: Madras (spices not named; turmeric and ginger are typical)
-- bengaltiger:curries:karahi **turmeric** not raised: Karahi
-- bengaltiger:curries:phaal **turmeric** raised: Phaal (spices not named; turmeric and ginger are typical)
-- bengaltiger:curries:phaal **ginger** not raised: Phaal (spices not named; turmeric and ginger are typical)
-- bengaltiger:curries:vindaloo **turmeric** raised: Vindaloo (spices not named; turmeric and ginger are typical)
-- bengaltiger:curries:vindaloo **ginger** not raised: Vindaloo (spices not named; turmeric and ginger are typical)
-- bengaltiger:curries:rogan-josh **turmeric** raised: Rogan Josh (spices not named; turmeric and ginger are typical)
-- bengaltiger:curries:rogan-josh **ginger** not raised: Rogan Josh (spices not named; turmeric and ginger are typical)
-- bengaltiger:curries:balti-wala **turmeric** raised: Balti Wala (spices not named; turmeric and ginger are typical)
-- bengaltiger:curries:balti-wala **ginger** not raised: Balti Wala (spices not named; turmeric and ginger are typical)
-- bengaltiger:curries:bhuna **turmeric** raised: Bhuna (spices not named; turmeric and ginger are typical)
-- bengaltiger:curries:bhuna **ginger** not raised: Bhuna (spices not named; turmeric and ginger are typical)
-- bengaltiger:curries:jalfrazie **turmeric** raised: Jalfrazie (spices not named; turmeric and ginger are typical)
-- bengaltiger:curries:jalfrazie **ginger** not raised: Jalfrazie (spices not named; turmeric and ginger are typical)
-- bengaltiger:curries:dansak **ginger** not raised: Dansak
-- bengaltiger:curries:saag-wala **turmeric** not raised: Saag Wala (spices not named; turmeric and ginger are typical)
-- bengaltiger:curries:saag-wala **ginger** not raised: Saag Wala (spices not named; turmeric and ginger are typical)
-- bengaltiger:curries:mango-wala **turmeric** not raised: Mango Wala (spices not named; turmeric and ginger are typical)
-- bengaltiger:curries:mango-wala **ginger** not raised: Mango Wala (spices not named; turmeric and ginger are typical)
-- bengaltiger:curries:kashmir-wala **turmeric** raised: Kashmir wala (spices not named; turmeric and ginger are typical)
-- bengaltiger:curries:kashmir-wala **ginger** not raised: Kashmir wala (spices not named; turmeric and ginger are typical)
-- bengaltiger:curries:tikka-masala **turmeric** raised: Tikka Masala (spices not named; turmeric and ginger are typical)
-- bengaltiger:curries:tikka-masala **ginger** not raised: Tikka Masala (spices not named; turmeric and ginger are typical)
-- bengaltiger:curries:korma-wala **turmeric** raised: Korma Wala
-- bengaltiger:curries:garlic-wala **turmeric** not raised: Garlic Wala (spices not named; turmeric and ginger are typical)
-- bengaltiger:curries:garlic-wala **ginger** not raised: Garlic Wala (spices not named; turmeric and ginger are typical)
-- bengaltiger:curries:coco-wala **turmeric** raised: Coco wala (spices not named; turmeric and ginger are typical)
-- bengaltiger:curries:coco-wala **ginger** not raised: Coco wala (spices not named; turmeric and ginger are typical)
-- bengaltiger:specialties:butter-chicken **turmeric** raised: Butter Chicken (spices not named; turmeric and ginger are typical)
-- bengaltiger:specialties:butter-chicken **ginger** not raised: Butter Chicken (spices not named; turmeric and ginger are typical)
-- bengaltiger:specialties:tikka-saag **turmeric** raised: Tikka Saag (spices not named; turmeric and ginger are typical)
-- bengaltiger:specialties:tikka-saag **ginger** not raised: Tikka Saag (spices not named; turmeric and ginger are typical)
-- bengaltiger:specialties:baingan-curry **turmeric** raised: Baingan Curry (spices not named; turmeric and ginger are typical)
-- bengaltiger:specialties:baingan-curry **ginger** not raised: Baingan Curry (spices not named; turmeric and ginger are typical)
-- bengaltiger:specialties:lamb-pasanda **turmeric** raised: Lamb Pasanda
-- bengaltiger:specialties:prawns-pathiea **turmeric** not raised: Prawns Pathiea
-- bengaltiger:specialties:arvi-curry **turmeric** raised: Arvi Curry (spices not named; turmeric and ginger are typical)
-- bengaltiger:specialties:arvi-curry **ginger** not raised: Arvi Curry (spices not named; turmeric and ginger are typical)
-- bengaltiger:specialties:biryani **turmeric** raised: Biryani (spices not named; turmeric and ginger are typical)
-- bengaltiger:specialties:biryani **ginger** not raised: Biryani (spices not named; turmeric and ginger are typical)
-- bengaltiger:specialties:goat-curry **turmeric** raised: Goat Curry (spices not named; turmeric and ginger are typical)
-- bengaltiger:specialties:goat-curry **ginger** not raised: Goat Curry (spices not named; turmeric and ginger are typical)
-- bengaltiger:vegetarian-vegan:alu-muttar-paneer **turmeric** not raised: Alu Muttar Paneer (paneer cooked in sauce)
-- bengaltiger:vegetarian-vegan:alu-muttar-paneer **ginger** not raised: Alu Muttar Paneer (paneer cooked in sauce)
 - bengaltiger:vegetarian-vegan:alu-muttar-paneer **queso_fresco** not raised: Alu Muttar Paneer (paneer cooked in sauce)
 - bengaltiger:vegetarian-vegan:alu-muttar-paneer **soft_cheese** not raised: Alu Muttar Paneer (paneer cooked in sauce)
-- bengaltiger:vegetarian-vegan:malai-kofta **turmeric** not raised: Malai Kofta (paneer, fried)
-- bengaltiger:vegetarian-vegan:malai-kofta **ginger** not raised: Malai Kofta (paneer, fried)
 - bengaltiger:vegetarian-vegan:malai-kofta **queso_fresco** not raised: Malai Kofta (paneer, fried)
 - bengaltiger:vegetarian-vegan:malai-kofta **soft_cheese** not raised: Malai Kofta (paneer, fried)
-- bengaltiger:vegetarian-vegan:shahi-paneer **turmeric** raised: Shahi Paneer (paneer cooked in sauce)
-- bengaltiger:vegetarian-vegan:shahi-paneer **ginger** not raised: Shahi Paneer (paneer cooked in sauce)
 - bengaltiger:vegetarian-vegan:shahi-paneer **queso_fresco** not raised: Shahi Paneer (paneer cooked in sauce)
 - bengaltiger:vegetarian-vegan:shahi-paneer **soft_cheese** not raised: Shahi Paneer (paneer cooked in sauce)
-- bengaltiger:vegetarian-vegan:paneer-bhurji **turmeric** not raised: Paneer bhurji (paneer, sauteed)
-- bengaltiger:vegetarian-vegan:paneer-bhurji **ginger** not raised: Paneer bhurji (paneer, sauteed)
 - bengaltiger:vegetarian-vegan:paneer-bhurji **queso_fresco** not raised: Paneer bhurji (paneer, sauteed)
 - bengaltiger:vegetarian-vegan:paneer-bhurji **soft_cheese** not raised: Paneer bhurji (paneer, sauteed)
-- bengaltiger:vegetarian-vegan:benjoin-burani **turmeric** not raised: Benjoin Burani (spices not named; turmeric and ginger are typical)
-- bengaltiger:vegetarian-vegan:benjoin-burani **ginger** not raised: Benjoin Burani (spices not named; turmeric and ginger are typical)
-- bengaltiger:vegetarian-vegan:dal-makhani **turmeric** raised: Dal Makhani
-- bengaltiger:vegetarian-vegan:masala-curry **turmeric** raised: Masala Curry (spices not named; turmeric and ginger are typical)
-- bengaltiger:vegetarian-vegan:masala-curry **ginger** not raised: Masala Curry (spices not named; turmeric and ginger are typical)
-- bengaltiger:vegetarian-vegan:bhaji **ginger** not raised: Bhaji
-- bengaltiger:vegetarian-vegan:benjoin-bhartha **turmeric** not raised: Benjoin Bhartha (spices not named; turmeric and ginger are typical)
-- bengaltiger:vegetarian-vegan:benjoin-bhartha **ginger** not raised: Benjoin Bhartha (spices not named; turmeric and ginger are typical)
-- bengaltiger:vegetarian-vegan:benjoin-curry **turmeric** raised: Benjoin Curry (spices not named; turmeric and ginger are typical)
-- bengaltiger:vegetarian-vegan:benjoin-curry **ginger** not raised: Benjoin Curry (spices not named; turmeric and ginger are typical)
-- bengaltiger:drinks:masala-chai **ginger** not raised: Masala Chai (chai spice usually has ginger)
 - schleps:boar-s-head-cold-sandwiches:roast-beef **deli_meat** not raised: Roast Beef (cold deli roast beef, sold medium rare; the section name says cold)
 - schleps:boar-s-head-cold-sandwiches:roast-beef **raw_meat** raised: Roast Beef (cold deli roast beef, sold medium rare; the section name says cold)
 - schleps:boar-s-head-cold-sandwiches:london-broil **deli_meat** not raised: London Broil (cold deli beef, sold medium rare)
@@ -165,17 +157,7 @@ What the app did on each call left to a reviewer.
 - schleps:franks:chicago-style **deli_meat** not raised: Chicago Style (a hot dog, but only the section says so)
 - schleps:franks:new-york-style **deli_meat** not raised: New York Style (a hot dog, but only the section says so)
 - schleps:salads:buffalo-chicken-cobb **deli_meat** not raised: Buffalo Chicken Cobb (blue cheese crumbles)
-- redgarlic:appetizer:roti-kang-kai **turmeric** raised: Roti Kang Kai (chicken curry)
 - redgarlic:salad:nam-tok **raw_meat** not raised: Nam Tok (grilled beef salad, often pink)
-- redgarlic:entree:prikking **turmeric** raised: Prikking (red curry paste)
-- redgarlic:curry:red-curry **turmeric** raised: Red Curry
-- redgarlic:curry:panang-curry **turmeric** raised: Panang Curry
-- redgarlic:curry:green-curry **turmeric** raised: Green Curry
-- redgarlic:curry:massaman-curry **turmeric** raised: Massaman Curry
-- redgarlic:noodles-and-fried-rice:pineapple-fried-rice **turmeric** raised: Pineapple Fried Rice (curry powder)
 - redgarlic:chef-s-selections:krapow-gai-kai-dow **raw_egg** not raised: Krapow Gai Kai Dow (Thai fried egg often has a runny yolk)
-- redgarlic:chef-s-selections:green-asian-white-fish **turmeric** raised: Green Asian White Fish (green curry)
 - redgarlic:chef-s-selections:duck-curry **raw_meat** raised: Duck Curry (duck breast doneness; curry)
-- redgarlic:chef-s-selections:duck-curry **turmeric** raised: Duck Curry (duck breast doneness; curry)
-- redgarlic:chef-s-selections:seafood-panang **turmeric** raised: Seafood Panang
 - redgarlic:dessert:homemade-ice-cream **raw_egg** not raised: Homemade Ice-cream (homemade ice cream may use raw egg)

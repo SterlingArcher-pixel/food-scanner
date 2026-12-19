@@ -74,7 +74,6 @@ const BLIND: { ids: string[]; text: (labels: string[]) => string }[] = [
   { ids: ["raw_egg"], text: () => "Raw egg in a dressing, sauce or dessert." },
   { ids: ["unpasteurized"], text: () => "Whether cheese, milk or juice is pasteurized." },
   { ids: ["raw_meat", "raw_fish"], text: () => "Whether meat, fish or shellfish is cooked through." },
-  { ids: ["turmeric", "ginger"], text: (labels) => `${orList(labels)} in a sauce or spice blend.` },
 ];
 
 export function mealBlindSpots(rules: Rule[], flags: Flag[]): string[] {
