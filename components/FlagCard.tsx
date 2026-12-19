@@ -3,6 +3,8 @@ import { EVIDENCE } from "@/lib/rules/data";
 import type { Flag } from "@/lib/rules/types";
 
 const TAB = { avoid: "Avoid", check: "Check", ask: "Ask" } as const;
+/** A printed ingredient that only a hospital handout lists: the reader's own team decides, so the card says to ask them. */
+const levelWord = (f: Flag) => (f.level === "check" && f.rule.handout ? "Ask your team" : TAB[f.level]);
 const ICON = { avoid: <AvoidIcon />, check: <CheckIcon />, ask: <AskIcon /> } as const;
 
 /** One flag: a round marker, the level in words, then what was found and why it matters. */
@@ -14,7 +16,7 @@ export default function FlagCard({ flag: f }: { flag: Flag }) {
       </div>
       <div className="flag__body">
         <div className="flag__head">
-          <span className="flag__level">{TAB[f.level]}</span>
+          <span className="flag__level">{levelWord(f)}</span>
           <span className="conf">{EVIDENCE[f.evidence]}</span>
         </div>
         <div className="flag__title">{f.rule.label}</div>
@@ -26,7 +28,6 @@ export default function FlagCard({ flag: f }: { flag: Flag }) {
         {f.inferWhy && <p>{f.inferWhy}</p>}
         <p>{f.why}</p>
         {f.labelNote && <p>{f.labelNote}</p>}
-        {f.extra && <p>{f.extra}</p>}
         {f.safer && (
           <p>
             <b>Safer choice: </b>

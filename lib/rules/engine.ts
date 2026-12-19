@@ -126,12 +126,11 @@ function medNames(rule: Rule, meds: MedId[]): string {
   return n.length ? n.join(" or ") : "this medication";
 }
 
-function sourcesFor(rule: Rule, meds: MedId[], extraTnf: boolean): Source[] {
+function sourcesFor(rule: Rule, meds: MedId[]): Source[] {
   const ids = rule.src.filter((k) => {
     const only = SRC[k].only;
     return !only || only.some((m) => has(meds, m));
   });
-  if (extraTnf) ids.push("tnf");
   return ids.map((k) => SRC[k]);
 }
 
@@ -219,7 +218,6 @@ export function checkItem(item: Item, rules: Rule[], prof: Profile, mode: Mode):
   const all = nName + " | " + nText;
   const flags: Flag[] = [];
   const notes: string[] = [];
-  const tnf = prof.meds.includes("tnf");
   const st = mode === "product" ? labelStatements(all) : {};
 
   for (const r of rules) {
@@ -268,10 +266,6 @@ export function checkItem(item: Item, rules: Rule[], prof: Profile, mode: Mode):
       }
     }
 
-    const extra =
-      r.listeria && tnf
-        ? "TNF blockers carry an FDA boxed warning that names Listeria infection, and this is one of the foods CDC links to Listeria."
-        : "";
     flags.push({
       rule: r,
       level,
@@ -280,11 +274,10 @@ export function checkItem(item: Item, rules: Rule[], prof: Profile, mode: Mode):
       inferWhy,
       why: r.why.replace("{med}", medNames(r, prof.meds)),
       labelNote,
-      extra,
       safer: r.safer || "",
       swapNote: r.swapNote || "",
       ask: mode === "menu" && r.ask ? r.ask : "",
-      sources: sourcesFor(r, prof.meds, !!extra),
+      sources: sourcesFor(r, prof.meds),
     });
   }
 

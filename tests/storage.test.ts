@@ -16,8 +16,13 @@ afterEach(() => {
 
 test("the profile round-trips through storage", () => {
   g.localStorage = fakeStorage();
-  saveProfile({ meds: ["tac", "tnf"], team: "kombucha" });
-  expect(loadProfile()).toEqual({ meds: ["tac", "tnf"], team: "kombucha" });
+  saveProfile({ meds: ["tac", "myc"], team: "kombucha" });
+  expect(loadProfile()).toEqual({ meds: ["tac", "myc"], team: "kombucha" });
+});
+
+test("a saved profile that names a medication the app no longer offers loads without it", () => {
+  g.localStorage = fakeStorage({ "fs.profile": JSON.stringify({ meds: ["tac", "mtx", "upa", "tnf"], team: "" }) });
+  expect(loadProfile()).toEqual({ meds: ["tac"], team: "" });
 });
 
 test("a missing, corrupt or tampered profile loads as empty or cleaned", () => {

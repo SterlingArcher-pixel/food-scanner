@@ -1,4 +1,4 @@
-export type MedId = "tac" | "tacxr" | "cyc" | "sir" | "evr" | "myc" | "mtx" | "upa" | "tnf" | "oth";
+export type MedId = "tac" | "tacxr" | "cyc" | "sir" | "evr" | "myc" | "oth";
 export type Mode = "product" | "menu";
 export type Level = "avoid" | "check" | "ask";
 export type Evidence = "label" | "name" | "menu" | "typical" | "ai";
@@ -35,7 +35,8 @@ export interface Rule {
   src: string[];
   /** How the concept is described to Claude. */
   ai: string;
-  listeria?: boolean;
+  /** Rests on a transplant center's handout alone, with no FDA label behind it. Shown as "Ask your team", never as Avoid. */
+  handout?: true;
 }
 
 export interface Profile {
@@ -62,7 +63,6 @@ export interface Flag {
   inferWhy: string;
   why: string;
   labelNote: string;
-  extra: string;
   safer: string;
   swapNote: string;
   ask: string;

@@ -57,7 +57,7 @@ export default function RulesTable({ profile }: { profile: Profile }) {
               return (
                 <tr key={r.id} className={active ? undefined : "off"}>
                   <td>{r.label}</td>
-                  <td>{r.action === "avoid" ? "Avoid" : "Check"}</td>
+                  <td>{r.action === "avoid" ? "Avoid" : r.handout ? "Ask your team" : "Check"}</td>
                   <td>{who}</td>
                   <td>
                     <SourceLinks ids={r.src} />

@@ -15,12 +15,34 @@ test("juice blend: grapefruit and pomegranate confirmed from the label", () => {
   expect(r.flags[0].matched).toBe("grapefruit juice concentrate");
   expect(r.statements).toEqual(["Pasteurized"]);
 });
-test("TNF profile: no medication flags, Listeria note on deli meat", () => {
-  const tnf: Profile = {meds:["tnf"], team:""};
-  expect(run({name:"Sunrise Citrus Blend juice", text:"grapefruit juice"}, tnf).verdict).toBe("none");
-  const f = run({name:"Oven Roasted Deli Turkey slices", text:"Turkey breast. Fully cooked. Keep refrigerated."}, tnf).flags[0];
+test("with a medication that isn't listed, medication flags stay off and food-safety flags stay on", () => {
+  const other: Profile = {meds:["oth"], team:""};
+  expect(run({name:"Sunrise Citrus Blend juice", text:"grapefruit juice"}, other).verdict).toBe("none");
+  const f = run({name:"Oven Roasted Deli Turkey slices", text:"Turkey breast. Fully cooked. Keep refrigerated."}, other).flags[0];
   expect(f.rule.id).toBe("deli_meat"); expect(f.level).toBe("check");
-  expect(f.extra).toContain("Listeria"); expect(f.labelNote).toContain("Fully cooked");
+  expect(f.labelNote).toContain("Fully cooked");
+});
+test("Avoid on a medication flag always rests on an FDA label, never on a hospital handout alone", () => {
+  const label = (id: string) => /Label$/.test(id);
+  for (const r of RULES.filter(r => r.kind === "drug")) {
+    if (r.action === "avoid") expect(r.src.some(label), r.id).toBe(true);
+    if (r.handout) {
+      expect(r.action, r.id).toBe("check");
+      expect(r.src.some(label), r.id).toBe(false);
+    }
+  }
+  expect(RULES.filter(r => r.handout).map(r => r.id).sort()).toEqual(
+    ["clementine","ginger","herbal","listed_juice","pomegranate","pomelo","seville","starfruit","turmeric"]);
+});
+test("a handout-only flag shows as a check and tells the reader to ask their team", () => {
+  const r = run({name:"Juice", text:"pomegranate juice"});
+  expect(r.verdict).toBe("check");
+  expect([r.flags[0].rule.id, r.flags[0].level]).toEqual(["pomegranate","check"]);
+  expect(r.flags[0].why).toContain("hospital handouts");
+  expect(r.flags[0].why).toContain("ask your team");
+  for (const text of ["star fruit", "seville orange", "noni juice", "ginseng root"]) {
+    expect(run({name:"Item", text}).flags[0].level, text).toBe("check");
+  }
 });
 test("word boundaries and negation", () => {
   const m = (line: string) => run(parseMenu(line)[0], tac, "menu").flags.map(f => f.rule.id);
@@ -125,7 +147,7 @@ test("plain oranges and Mandarin-style dishes are not flagged", () => {
 test("juices named on the Texas Children's sheet are flagged; the fruit as a food is not", () => {
   const f = run({name:"Superfruit blend", text:"Noni juice, black raspberry juice concentrate, wild grape juice, black mulberry juice"}).flags;
   expect(f.map(x => x.rule.id)).toEqual(["listed_juice"]);
-  expect(f[0].level).toBe("avoid");
+  expect(f[0].level).toBe("check"); // a hospital handout alone, so it shows as Ask your team
   expect(ids("Black raspberry yogurt", "Milk, black raspberries, sugar")).toEqual([]);
 });
 test("Latin, Spanish and French names reach the same rules", () => {

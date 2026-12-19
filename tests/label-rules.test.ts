@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import { activeRules, checkItem, parseMenu } from "@/lib/rules/engine";
-import { MEDS, RULES } from "@/lib/rules/data";
+import { MEDS, RULES, SRC } from "@/lib/rules/data";
 import { loadProfile, saveProfile } from "@/lib/storage";
 import type { MedId, Mode } from "@/lib/rules/types";
 
@@ -61,16 +61,16 @@ test("immediate-release tacrolimus gets no alcohol flag, and the extended-releas
   expect(flags(["tacxr"], "Juice", "grapefruit juice")[0].why).toContain("tacrolimus");
   expect(ids(["tacxr"], "Soup", "potassium salt")).toEqual(["potassium_chloride"]);
 });
-test("methotrexate gets alcohol as a check, sourced to its label", () => {
-  const prof = { meds: ["mtx"] as MedId[], team: "" };
-  const f = checkItem(parseMenu("Glass of red wine")[0], activeRules(prof), prof, "menu").flags;
-  expect(f.map(x => [x.rule.id, x.level])).toEqual([["alcohol_mtx", "check"]]);
-  expect(f[0].sources.map(s => s.short)).toEqual(["FDA label for methotrexate"]);
+test("methotrexate, upadacitinib and TNF blockers are no longer offered, and no rule or source is left for them", () => {
+  expect(MEDS.map(m => m.id)).toEqual(["tac", "tacxr", "cyc", "sir", "evr", "myc", "oth"]);
+  expect(RULES.some(r => r.id === "alcohol_mtx")).toBe(false);
+  for (const k of ["mtxLabel", "upaLabel", "tnf"]) expect(Object.keys(SRC), k).not.toContain(k);
+  for (const r of RULES) for (const k of r.src) expect(Object.keys(SRC), r.id).toContain(k);
 });
-test("everolimus and upadacitinib get grapefruit from their labels, without a second card beside tacrolimus", () => {
+test("everolimus gets grapefruit from its label, without a second card beside tacrolimus", () => {
   expect(flags(["evr"], "Juice", "grapefruit juice").map(x => [x.rule.id, x.level])).toEqual([["grapefruit_label", "avoid"]]);
   expect(sources(["evr"], "Juice", "grapefruit juice")).toEqual(["FDA label for everolimus"]);
-  expect(sources(["upa"], "Agua de toronja", "")).toEqual(["FDA label for upadacitinib"]);
+  expect(sources(["evr"], "Agua de toronja", "")).toEqual(["FDA label for everolimus"]);
   expect(ids(["tac", "evr"], "Juice", "grapefruit juice")).toEqual(["grapefruit"]);
 });
 test("everolimus gets St. John's wort as a check", () => {
@@ -92,5 +92,5 @@ test("every medication a rule names can be chosen and saved", () => {
   saveProfile({ meds: known, team: "" });
   expect(loadProfile().meds.slice().sort()).toEqual(known.slice().sort());
   delete g.localStorage;
-  expect(known).toEqual(expect.arrayContaining(["tacxr", "evr", "myc", "mtx", "upa"]));
+  expect(known).toEqual(expect.arrayContaining(["tacxr", "evr", "myc"]));
 });

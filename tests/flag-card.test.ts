@@ -33,3 +33,8 @@ test("a likely ingredient on a menu shows as Ask, with its own marker", () => {
   expect(html).toMatch(/<span class="flag__level">Ask<\/span>/);
   expect(html).toContain("flag--ask");
 });
+test("a flag that rests on a hospital handout is labelled Ask your team, not Avoid or Check", () => {
+  const html = card("Juice", "pomegranate juice");
+  expect(html).toMatch(/<span class="flag__level">Ask your team<\/span>/);
+  expect(html).toContain("flag--check");
+});

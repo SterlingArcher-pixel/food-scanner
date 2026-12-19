@@ -10,9 +10,6 @@ const BRANDS: Record<MedId, string> = {
   sir: "Rapamune",
   evr: "Zortress",
   myc: "CellCept",
-  mtx: "Trexall, Otrexup, Rasuvo",
-  upa: "Rinvoq",
-  tnf: "Humira, Remicade, Enbrel, Cimzia, Simponi",
   oth: "Food-safety rules only",
 };
 
