@@ -213,6 +213,24 @@ So the rule now fires only where turmeric or ginger is the main ingredient: a su
 
 This is a judgment call made on the evidence above. It is not a clinical review, and a transplant pharmacist may draw the line differently, for example for someone who cooks with turmeric every day. The flag text says why it fired and still sends the person to their team.
 
+## Reviewer calls settled
+
+After the turmeric change, 83 calls in the miss test were still left to a reviewer. On 19 December 2026, 67 of them were settled from a source or a standard recipe and moved into the score; 16 remain. Each one, with its reason, is in `tests/miss/report.md`.
+
+**What settled them.**
+
+- **Alcohol (13).** The FDA labels for Envarsus XR and Astagraf XL say to avoid alcoholic beverages, and no mention covers alcohol in food, medicines or supplements. So tinctures, wine cured into salami, Armagnac in pâté, mirin in a cooked sauce and sherry in a vinaigrette are not flagged. On a package, alcohol now counts only when it is the drink itself: in the name, as the first ingredient, or in an alcohol statement such as "5% alc/vol". The tinctures still get their herbal or schisandra flag.
+- **Cheese (22).** CDC's riskier list is soft cheese made from raw milk, and it lists pasteurized feta and mozzarella, and soft cheese heated until steaming, as safer. Goat cheese, burrata and Boursin are not flagged; paneer cooked in a sauce or fried is not flagged; queso fresco doesn't also need the soft-cheese flag, because its own rule already says Avoid; and blue cheese and Roquefort don't need a second "unpasteurized" flag, because the soft-cheese flag already asks.
+- **Eggs (11).** Remoulade and spicy mayo usually start from bottled mayonnaise; the app keeps asking only about house-made mayo and aioli. Scrambles and "2 eggs any style" are not flagged, since the diner picks. Now asked about: a Thai fried egg (kai dao), chupe, and homemade ice cream spelled "ice-cream", which the existing line missed.
+- **Raw fish (5).** CDC lists raw fish including sushi. Masago, tobiko and other fish roe on a roll now count; a California roll that lists no roe does not.
+- **Meat (7).** Steak with no doneness named is not flagged, since the diner picks. Nam tok and other Thai grilled beef salads are now asked about.
+- **Juice (2).** FDA needs no warning label on juice sold by the glass at juice bars and some restaurants. A juice line that mentions fresh fruit is now asked about; juice by the glass with no such word is not.
+- **Other (7).** Shelf-stable smoked fish and pâté still flag, because nothing on those labels says they're canned and the card names shelf-stable as the safer choice. Grapefruit bitters still flag, because grapefruit is an FDA-label avoid and the app doesn't judge safe amounts of it. Salami in a cheese spread and fried hot dogs still flag. A meatless deli roll and magnesium oxide in a multivitamin don't: CDC's list is deli meat, and the mycophenolate rule is about antacids.
+
+**Still open (6).** Green tea extract used as a preservative; curaçao (bitter orange peel) for the Seville orange rule; a bar's house apple juice; lox cooked into a scramble, which CDC calls safer but the app shows as Avoid; and whether deviled eggs or a lobster roll's slaw count as premade deli salads.
+
+**Needs the menu's context (10).** A deli's "Turkey", "Ham" and "Chicago Style" are cold cuts and hot dogs only because the section heading says so, and a house-pressed green juice that says neither juice nor fresh. The fix is to carry a menu's section heading into each line it covers, for both typed menus and photos.
+
 ## Deferred items
 
 Small things found in review or live testing and left for later.
@@ -236,3 +254,5 @@ Small things found in review or live testing and left for later.
 - The label-review sheet still lists the methotrexate and upadacitinib rows as built; both rules were removed with the shorter medication list.
 - The miss test still lacks the fifteen USDA label searches the demo key's rate limit stopped; run them with a real key and add the results as a new fresh set.
 - Turmeric and ginger now fire only as a main ingredient. Have a transplant pharmacist confirm that line, or move it.
+- Carry a menu's section heading ("Raw bar", "Franks", "Cold sandwiches") into each line it covers, for typed menus and photos. Ten reviewer calls wait on it.
+- Six reviewer calls are still open; see "Reviewer calls settled".

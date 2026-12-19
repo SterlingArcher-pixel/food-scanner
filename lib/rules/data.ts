@@ -50,7 +50,7 @@ const SJW_TERMS = ["st john's wort","st. john's wort","st johns wort","st. johns
 const ALCOHOL_TERMS = ["beer","wine","vodka","whiskey","whisky","bourbon","rum","gin","tequila","mezcal","brandy","cognac","liqueur","liquor","sake","champagne","prosecco","hard cider","hard seltzer","margarita","martini","mimosa","sangria","lager","pilsner","ipa","ale","stout","alc/vol","alcohol by volume","alcoholic",
   "negroni","mojito","daiquiri","mai tai","cosmopolitan","hot toddy","soju","vermouth","amaretto","absinthe","schnapps","aperol","campari","limoncello","michelada","shandy","radler","bellini","caipirinha","sherry","moscato","chardonnay","merlot","cabernet","pinot","riesling","zinfandel","malbec","sauvignon","shiraz","syrah","grappa","ouzo","pisco","cachaca","calvados","armagnac","paloma"];
 const ALCOHOL_NOT_AFTER = /(?:(?:^|[^a-z])(?:root|ginger|butter|non|virgin)[ -]?|(?:^|[^a-z])alla\s+|non[ -]?alcoholic\s+|alcohol[ -]free\s+|zero[ -]proof\s+|0\.5%\s+|(?:braised|cooked|simmered|steamed|poached|marinated|stewed|sauteed|deglazed) (?:in|with) (?:[a-z]+ )?)$/;
-const ALCOHOL_NOT_BEFORE = /^(?:'s(?![a-z])|[ -]?(?:vinegar|vinaigrette|dressing|vanilla|sauce|batter|braised|glaze|reduction|cake|raisin|extract|flavor|flavour|cheese|pizza|flatbread|marinated|butter|chicken|bbq|barbecue|caramel|street))/;
+const ALCOHOL_NOT_BEFORE = /^(?:'s(?![a-z])|[ -]?[a-z]+ (?:vineg|vinai|dress)|[ -]?(?:vinegar|vinaigrette|dressing|vanilla|sauce|batter|braised|glaze|reduction|cake|raisin|extract|flavor|flavour|cheese|pizza|flatbread|marinated|butter|chicken|bbq|barbecue|caramel|street))/;
 const LIMIT = "UCLA's kidney program lists this as a food to limit with tacrolimus. Centers differ, so ask your team how much is OK.";
 /* A medication flag says Avoid only when the drug's FDA label is behind it. A rule that rests on a hospital handout alone is a check,
    is marked handout, and shows as "Ask your team". */
@@ -107,6 +107,8 @@ export const RULES: Rule[] = [
   /* Medication rules: alcohol and label-only grapefruit */
   {id:"alcohol_xr", kind:"drug", label:"Alcohol", action:"avoid", meds:["tacxr"], terms:ALCOHOL_TERMS, notAfter:ALCOHOL_NOT_AFTER, notBefore:ALCOHOL_NOT_BEFORE,
    // On a sushi menu sake is salmon: sake nigiri, sake ikura don.
+   // The labels say alcoholic beverages. On a package that means the drink itself: alcohol in the name, as the first ingredient, or an alcohol statement. Wine cured into salami is not a drink.
+   doseOnly:{supplements:false, menu:"terms", anywhere:/alc\.?\s?\/\s?vol|alcohol by volume|\d+(?:\.\d+)?\s?% alc|\d+\s?proof/},
    termNotBefore:{sake:/^[ -]?(?:\|\s*)?(?:[a-z]+ )?(?:ikura|don|nigiri|sashimi|maki|roll|toro|belly|kama|onigiri|salmon|skin)(?![a-z])/},
    why:"The FDA labels for Envarsus XR and Astagraf XL say to avoid alcoholic drinks. Alcohol may change how fast the drug is released.",
    ask:"Is this a drink, or is the alcohol cooked into the dish?", src:["envLabel","astLabel"], ai:"an alcoholic drink such as beer, wine, a cocktail or spirits"},
@@ -202,15 +204,18 @@ export const INFER: { re: RegExp; not?: RegExp; id: string; why: string }[] = [
   {re:/^(?=.*egg whites?)(?=.*(?:bitters?|syrup|soda|(^|[^a-z])sour|fizz|flip|shaken|cocktail|mocktail|0\.0|amaro|liqueur|vermouth|(^|[^a-z])gin([^a-z]|$)|(^|[^a-z])rum([^a-z]|$)|whiske?y|bourbon|vodka|tequila|mezcal|pisco|brandy|cognac))/, id:"raw_egg", why:"Egg white shaken into a drink is raw."},
   {re:/^(?=.*quail eggs?)(?=.*(?:(^|[^a-z])uni([^a-z]|$)|sea urchin|sushi|nigiri|gunkan|shooter|ikura|tobiko|masago|tartare|yukhoe))/, not:/fried|cooked|boiled|deviled|pickled|scotch/, id:"raw_egg", why:"Quail egg on sushi or tartare is usually served raw."},
   {re:/pisco sour|clover club|ramos fizz|ramos gin fizz|new york sour|porto flip|whiskey sour|whisky sour/, not:/frozen|slush/, id:"raw_egg", why:"This drink is usually shaken with raw egg white, or made with a raw yolk."},
+  {re:/(?<![a-z])(?:kai ?da?o|kai ?dow|khai ?dao)(?![a-z])/, id:"raw_egg", why:"A Thai fried egg is usually served with a runny yolk."},
+  {re:/(?<![a-z])chupe(?![a-z])/, id:"raw_egg", why:"Chupe is traditionally finished with an egg poached in the soup, often left soft."},
   {re:/shakshuka|huevos rancheros|croque madame|loco moco|lyonnaise salad|salade lyonnaise|bibimbap/, id:"raw_egg", why:"Usually served with a runny egg."},
   {re:/ramen|tsukemen/, id:"raw_egg", why:"Usually topped with a soft-boiled egg."},
   {re:/sukiyaki|tamago kake/, id:"raw_egg", why:"Traditionally eaten with raw egg."},
   {re:/zabaglione|sabayon|semifreddo/, id:"raw_egg", why:"The classic recipe uses egg that is raw or only lightly cooked."},
-  {re:/homemade ice cream|house[- ]?made ice cream/, id:"raw_egg", why:"Homemade ice cream is often made with raw egg."},
+  {re:/home ?made ice[- ]?cream|house[- ]?made ice[- ]?cream/, id:"raw_egg", why:"Homemade ice cream is often made with raw egg."},
   {re:/sushi|maki|spicy tuna|rainbow roll|chirashi|hand roll|omakase|kaisen ?don|tekka ?don|(?:tuna|salmon|yellowtail|toro|albacore)(?: [a-z]+)? roll|hamachi/, id:"raw_fish", why:"Usually made with raw fish."},
   {re:/(^|[^a-z])uni([^a-z]|$)|sea urchin/, not:/pasta|butter|risotto|baked|grilled|cooked|roasted|linguine|spaghetti/, id:"raw_fish", why:"Sea urchin (uni) is usually served raw."},
   {re:/hotate|scallop (?:crudo|sashimi|nigiri)/, not:/grilled|seared|fried|baked|butter|cooked|roasted/, id:"raw_fish", why:"Hotate is scallop, usually served raw as sashimi."},
   {re:/littleneck|cherrystone|topneck/, not:/steamed|baked|fried|casino|oreganata|chowder|linguine|pasta|grilled|roasted|stuffed|broth|wine|garlic|cooked/, id:"raw_fish", why:"Littleneck and cherrystone clams are often served raw on the half shell."},
+  {re:/masago|tobiko|ikura|salmon roe|flying fish roe/, id:"raw_fish", why:"Fish roe on sushi is served raw."},
   {re:/seafood tower|shellfish tower|fruits de mer/, id:"raw_fish", why:"Usually built around raw oysters and clams."},
   {re:/tuna steak/, id:"raw_fish", why:"Tuna steaks are usually seared and left rare in the middle."},
   {re:/oyster/, not:/fried|grilled|rockefeller|baked|roasted|steamed|stew|chowder|po.?boy/, id:"raw_fish", why:"Oysters are usually served raw unless the menu says otherwise."},
@@ -220,11 +225,13 @@ export const INFER: { re: RegExp; not?: RegExp; id: string; why: string }[] = [
   {re:/burger|slider|patty melt/, not:/veggie|vegan|black bean|plant[- ]based|impossible|beyond|well[- ]done/, id:"raw_meat", why:"Burgers are often cooked to medium."},
   {re:/beef tataki|wagyu tataki|chicken tataki|venison tataki|duck tataki/, id:"raw_meat", why:"Tataki is seared on the outside and left raw in the middle."},
   {re:/prime rib|roast beef|beef wellington|duck breast|magret|rack of lamb|lamb chop/, id:"raw_meat", why:"Often served rare or medium rare."},
+  {re:/nam ?tok|waterfall beef|crying tiger|suea rong hai/, id:"raw_meat", why:"Thai grilled beef salads are usually made with beef left pink."},
   {re:/kitfo/, id:"raw_meat", why:"Kitfo is traditionally served raw or only warmed."},
   {re:/(?<!clover )club(?! soda)|italian sub|hoagie|charcuterie|antipasto|muffuletta|turkey sandwich|ham sandwich|ham and cheese|cubano|cuban sandwich|reuben|chef salad|ploughman|banh mi/, id:"deli_meat", why:"Usually built with cold deli meat."},
   {re:/banh mi/, id:"pate", why:"Traditionally spread with pâté."},
   {re:/fruit (salad|cup|plate|bowl)|seasonal fruit|fruit platter|fruit tray|fruit skewer|fruit kabob/, not:/ \| .*(?:apple|banana|berr|grape|kiwi|mango|orange|peach|pear|papaya|cherr|citrus|plum|fig|pomegranate|guava|lychee|clementine|tangerine)/, id:"melon", why:"Fruit cups usually include cut melon."},
   {re:/fresh[- ]squeezed|freshly squeezed|fresh[- ]pressed|cold[- ]pressed|fresh juice|house[- ]?made juice|pressed juice|green juice|wheatgrass/, id:"unpasteurized", why:"Fresh-squeezed juice is usually unpasteurized."},
+  {re:/^(?=[^|]*juice)(?=.*fresh)/, id:"unpasteurized", why:"Juice made with fresh fruit at a restaurant is often unpasteurized, and juice sold by the glass needs no warning label."},
   {re:/paloma|greyhound|salty dog|sea breeze|hemingway special|hemingway daiquiri|papa doble|brown derby|cantarito/, id:"grapefruit", why:"This drink is made with grapefruit juice or grapefruit soda."},
   {re:/tequila sunrise|shirley temple|grenadine|mary pickford|monkey gland|jack rose|roy rogers|dirty shirley/, id:"pomegranate", why:"Grenadine is traditionally pomegranate syrup, though many brands no longer use any."},
   {re:/fesenjan|fesenjoon|muhammara|chiles? en nogada/, id:"pomegranate", why:"Traditionally made with pomegranate molasses or seeds."},

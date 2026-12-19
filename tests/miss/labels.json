@@ -54,7 +54,14 @@
     "herbal"
    ],
    "note": "green tea extract used as a preservative, likely trace",
-   "half": "B"
+   "half": "B",
+   "settled": [
+    {
+     "concept": "herbal",
+     "outcome": "open",
+     "why": "Green tea extract here is a preservative, likely a trace. The app can't tell a trace from a dose for herbs, and ginseng in an energy drink can be a real dose."
+    }
+   ]
   },
   {
    "id": "fdc:2009106",
@@ -97,12 +104,19 @@
    "brand": "COLE'S",
    "name": "COLE'S TROUT, SMOKED RAINBOW TROUT",
    "text": "RAINBOW TROUT, OLIVE OIL, SEA SALT.",
-   "expect": [],
-   "review": [
+   "expect": [
     "smoked_fish"
    ],
+   "review": [],
    "note": "Cole's is tinned; CDC exempts canned or shelf-stable smoked fish",
-   "half": "A"
+   "half": "A",
+   "settled": [
+    {
+     "concept": "smoked_fish",
+     "outcome": "flag",
+     "why": "CDC calls shelf-stable smoked fish safer, but nothing on this label says it's tinned; the card names shelf-stable as the safer choice."
+    }
+   ]
   },
   {
    "id": "fdc:2470593",
@@ -148,11 +162,16 @@
    "expect": [
     "deli_meat"
    ],
-   "review": [
-    "alcohol_xr"
-   ],
+   "review": [],
    "note": "wine as a food ingredient",
-   "half": "A"
+   "half": "A",
+   "settled": [
+    {
+     "concept": "alcohol_xr",
+     "outcome": "none",
+     "why": "Envarsus XR and Astagraf XL labels say to avoid alcoholic beverages; wine cured into salami isn't one."
+    }
+   ]
   },
   {
    "id": "fdc:2430676",
@@ -166,11 +185,16 @@
    "expect": [
     "deli_meat"
    ],
-   "review": [
-    "alcohol_xr"
-   ],
+   "review": [],
    "note": "wine as a food ingredient",
-   "half": "A"
+   "half": "A",
+   "settled": [
+    {
+     "concept": "alcohol_xr",
+     "outcome": "none",
+     "why": "Envarsus XR and Astagraf XL labels say to avoid alcoholic beverages; wine cured into salami isn't one."
+    }
+   ]
   },
   {
    "id": "fdc:2395110",
@@ -181,13 +205,20 @@
    "brand": "CRACKER TOP",
    "name": "CHEDDAR & SALAMI PASTEURIZED PROCESS CHEESE WITH SALAMI, CHEDDAR & SALAMI",
    "text": "CULTURED PASTEURIZED MILK, WATER, SALAMI (BEEF, SALT, DEXTROSE, LACTIC ACID STARTER CULTURE, SPICES, NATURAL FLAVORINGS, GARLIC POWDER, SODIUM ASCORBATE, SODIUM NITRITE), SALT, SODIUM PHOSPHATE, SORBIC ACID (PRESERVATIVE), GARLIC POWDER, COLOR (PAPRIKA AND TURMERIC EXTRACT), ENZYMES.",
-   "expect": [],
-   "review": [
+   "expect": [
     "deli_meat"
    ],
+   "review": [],
    "note": "salami inside a process cheese spread; turmeric is a colorant",
    "half": "B",
-   "changed": "Turmeric and ginger answers removed on 19 Dec 2026, when the app changed to flag them only where they are the main ingredient (supplement, shot, tea, or the spice itself), not as seasoning or color."
+   "changed": "Turmeric and ginger answers removed on 19 Dec 2026, when the app changed to flag them only where they are the main ingredient (supplement, shot, tea, or the spice itself), not as seasoning or color.",
+   "settled": [
+    {
+     "concept": "deli_meat",
+     "outcome": "flag",
+     "why": "The label lists salami, a cured deli meat on CDC's list."
+    }
+   ]
   },
   {
    "id": "fdc:1854823",
@@ -201,11 +232,16 @@
    "expect": [
     "deli_meat"
    ],
-   "review": [
-    "alcohol_xr"
-   ],
+   "review": [],
    "note": "wine as a food ingredient",
-   "half": "B"
+   "half": "B",
+   "settled": [
+    {
+     "concept": "alcohol_xr",
+     "outcome": "none",
+     "why": "Envarsus XR and Astagraf XL labels say to avoid alcoholic beverages; wine cured into salami isn't one."
+    }
+   ]
   },
   {
    "id": "fdc:2072986",
@@ -249,11 +285,16 @@
    "name": "TURKEY MEATLESS DELI ROLL, TURKEY",
    "text": "TEXTURED PLANT PROTEIN (NON-GMO SOY PROTEIN ISOLATE, CORN STARCH, WHEAT GLUTEN, WATER FOR HYDRATION), WATER, VEGETABLE OIL (SOY AND/OR CORN), EGG WHITE, WHEAT FLOUR, WHEAT GLUTEN, NON-GMO SOY PROTEIN ISOLATE, HYDROLYZED PLANT PROTEIN, CONTAINS 2% OR LESS OF BROWN SUGAR, SALT, NATURAL FLAVORS FROM PLANT SOURCES, DEXTROSE, ONION POWDER, CELERY EXTRACT, SPICES, SMOKE FLAVOR.",
    "expect": [],
-   "review": [
-    "deli_meat"
-   ],
+   "review": [],
    "note": "meatless deli roll",
-   "half": "A"
+   "half": "A",
+   "settled": [
+    {
+     "concept": "deli_meat",
+     "outcome": "none",
+     "why": "CDC's list is deli meats; this roll has no meat."
+    }
+   ]
   },
   {
    "id": "fdc:2008443",
@@ -360,12 +401,19 @@
    "brand": "RANDA",
    "name": "COD LIVER PATE, COD LIVER",
    "text": "ATLANTIC COD LIVER (GADUS MORHUA MORHUA ),SOY PROTEIN, SALT.",
-   "expect": [],
-   "review": [
+   "expect": [
     "pate"
    ],
+   "review": [],
    "note": "canned cod liver; CDC exempts canned or shelf-stable pate",
-   "half": "B"
+   "half": "B",
+   "settled": [
+    {
+     "concept": "pate",
+     "outcome": "flag",
+     "why": "CDC calls shelf-stable pâté safer, but nothing on this label says it's canned; the card names shelf-stable as the safer choice."
+    }
+   ]
   },
   {
    "id": "fdc:2167109",
@@ -379,11 +427,16 @@
    "expect": [
     "pate"
    ],
-   "review": [
-    "alcohol_xr"
-   ],
+   "review": [],
    "note": "Armagnac as a food ingredient",
-   "half": "A"
+   "half": "A",
+   "settled": [
+    {
+     "concept": "alcohol_xr",
+     "outcome": "none",
+     "why": "Envarsus XR and Astagraf XL labels say to avoid alcoholic beverages; Armagnac in a pâté isn't one."
+    }
+   ]
   },
   {
    "id": "fdc:1983534",
@@ -493,11 +546,16 @@
    "expect": [
     "soft_cheese"
    ],
-   "review": [
-    "unpasteurized"
-   ],
+   "review": [],
    "note": "says whole milk, not whether pasteurized",
-   "half": "A"
+   "half": "A",
+   "settled": [
+    {
+     "concept": "unpasteurized",
+     "outcome": "none",
+     "why": "The soft-cheese flag already asks whether it's pasteurized."
+    }
+   ]
   },
   {
    "id": "fdc:2430743",
@@ -511,11 +569,16 @@
    "expect": [
     "soft_cheese"
    ],
-   "review": [
-    "unpasteurized"
-   ],
+   "review": [],
    "note": "says whole milk, not whether pasteurized",
-   "half": "B"
+   "half": "B",
+   "settled": [
+    {
+     "concept": "unpasteurized",
+     "outcome": "none",
+     "why": "The soft-cheese flag already asks whether it's pasteurized."
+    }
+   ]
   },
   {
    "id": "fdc:356748",
@@ -529,11 +592,16 @@
    "expect": [
     "queso_fresco"
    ],
-   "review": [
-    "soft_cheese"
-   ],
+   "review": [],
    "note": "",
-   "half": "B"
+   "half": "B",
+   "settled": [
+    {
+     "concept": "soft_cheese",
+     "outcome": "none",
+     "why": "The queso fresco rule already flags it, at Avoid."
+    }
+   ]
   },
   {
    "id": "fdc:2667001",
@@ -547,11 +615,16 @@
    "expect": [
     "queso_fresco"
    ],
-   "review": [
-    "soft_cheese"
-   ],
+   "review": [],
    "note": "",
-   "half": "A"
+   "half": "A",
+   "settled": [
+    {
+     "concept": "soft_cheese",
+     "outcome": "none",
+     "why": "The queso fresco rule already flags it, at Avoid."
+    }
+   ]
   },
   {
    "id": "fdc:1889972",
@@ -565,11 +638,16 @@
    "expect": [
     "queso_fresco"
    ],
-   "review": [
-    "soft_cheese"
-   ],
+   "review": [],
    "note": "",
-   "half": "A"
+   "half": "A",
+   "settled": [
+    {
+     "concept": "soft_cheese",
+     "outcome": "none",
+     "why": "The queso fresco rule already flags it, at Avoid."
+    }
+   ]
   },
   {
    "id": "fdc:2061881",
@@ -583,11 +661,16 @@
    "expect": [
     "queso_fresco"
    ],
-   "review": [
-    "soft_cheese"
-   ],
+   "review": [],
    "note": "",
-   "half": "A"
+   "half": "A",
+   "settled": [
+    {
+     "concept": "soft_cheese",
+     "outcome": "none",
+     "why": "The queso fresco rule already flags it, at Avoid."
+    }
+   ]
   },
   {
    "id": "dsld:200553",
@@ -729,11 +812,16 @@
    "expect": [
     "herbal"
    ],
-   "review": [
-    "alcohol_xr"
-   ],
+   "review": [],
    "note": "alcohol as a tincture solvent",
-   "half": "B"
+   "half": "B",
+   "settled": [
+    {
+     "concept": "alcohol_xr",
+     "outcome": "none",
+     "why": "Envarsus XR and Astagraf XL labels say to avoid alcoholic beverages; a tincture isn't one, and the herbal flag already covers this product."
+    }
+   ]
   },
   {
    "id": "dsld:261407",
@@ -987,11 +1075,16 @@
    "expect": [
     "schisandra"
    ],
-   "review": [
-    "alcohol_xr"
-   ],
+   "review": [],
    "note": "alcohol as a tincture solvent",
-   "half": "B"
+   "half": "B",
+   "settled": [
+    {
+     "concept": "alcohol_xr",
+     "outcome": "none",
+     "why": "Envarsus XR and Astagraf XL labels say to avoid alcoholic beverages; a tincture isn't one, and the schisandra flag already covers this product."
+    }
+   ]
   },
   {
    "id": "dsld:174618",
@@ -1005,11 +1098,16 @@
    "expect": [
     "schisandra"
    ],
-   "review": [
-    "alcohol_xr"
-   ],
+   "review": [],
    "note": "alcohol as a tincture solvent",
-   "half": "B"
+   "half": "B",
+   "settled": [
+    {
+     "concept": "alcohol_xr",
+     "outcome": "none",
+     "why": "Envarsus XR and Astagraf XL labels say to avoid alcoholic beverages; a tincture isn't one, and the schisandra flag already covers this product."
+    }
+   ]
   },
   {
    "id": "dsld:235708",
@@ -1023,11 +1121,16 @@
    "expect": [
     "herbal"
    ],
-   "review": [
-    "alcohol_xr"
-   ],
+   "review": [],
    "note": "alcohol as a tincture solvent",
-   "half": "B"
+   "half": "B",
+   "settled": [
+    {
+     "concept": "alcohol_xr",
+     "outcome": "none",
+     "why": "Envarsus XR and Astagraf XL labels say to avoid alcoholic beverages; a tincture isn't one, and the herbal flag already covers this product."
+    }
+   ]
   },
   {
    "id": "dsld:12013",
@@ -1058,11 +1161,16 @@
     "herbal",
     "ginger"
    ],
-   "review": [
-    "alcohol_xr"
-   ],
+   "review": [],
    "note": "alcohol as a tincture solvent",
-   "half": "B"
+   "half": "B",
+   "settled": [
+    {
+     "concept": "alcohol_xr",
+     "outcome": "none",
+     "why": "Envarsus XR and Astagraf XL labels say to avoid alcoholic beverages; a tincture isn't one, and the herbal flag already covers this product."
+    }
+   ]
   },
   {
    "id": "dsld:74185",
@@ -1076,11 +1184,16 @@
    "expect": [
     "herbal"
    ],
-   "review": [
-    "alcohol_xr"
-   ],
+   "review": [],
    "note": "licorice root in a mushroom blend; alcohol as a solvent",
-   "half": "B"
+   "half": "B",
+   "settled": [
+    {
+     "concept": "alcohol_xr",
+     "outcome": "none",
+     "why": "Envarsus XR and Astagraf XL labels say to avoid alcoholic beverages; a tincture spray isn't one, and the herbal flag already covers this product."
+    }
+   ]
   },
   {
    "id": "dsld:80085",
@@ -1110,11 +1223,16 @@
    "expect": [
     "herbal"
    ],
-   "review": [
-    "alcohol_xr"
-   ],
+   "review": [],
    "note": "alcohol as a tincture solvent",
-   "half": "B"
+   "half": "B",
+   "settled": [
+    {
+     "concept": "alcohol_xr",
+     "outcome": "none",
+     "why": "Envarsus XR and Astagraf XL labels say to avoid alcoholic beverages; a tincture isn't one, and the herbal flag already covers this product."
+    }
+   ]
   },
   {
    "id": "dsld:33881",
@@ -1396,11 +1514,16 @@
    "name": "Prenatal Multivitamin",
    "text": "Vitamin A (Beta-Carotene), Vitamin C (Ascorbic Acid), Vitamin D3 (Cholecalciferol), Vitamin E (D-Alpha-Tocopheryl Acetate), Thiamine, Riboflavin, Niacin, Vitamin B6 (Pyridoxine Hydrochloride), Folate (Folic Acid), Vitamin B12, Biotin, Pantothenic Acid (D-Calcium Pantothenate), Calcium (Calcium Carbonate, Dicalcium Phosphate), Iron (Carbonyl Iron), Phosphorous (Dicalcium Phosphate), Iodine (Potassium Iodide), Magnesium (Magnesium Oxide), Zinc (Zinc Oxide), Copper (Copper Sulfate), Chromium (Chromium Dinicotinate Glycinate). Other ingredients: Beet powder, Croscarmellose Sodium, Stearic Acid, Hydroxypropylcellulose, Microcrystalline Cellulose, magnesium stearate, Silicon Dioxide, crosprovidone, hydroxypropyl methylcellose, Medium Chain Triglycerides, Inulin.",
    "expect": [],
-   "review": [
-    "antacid"
-   ],
+   "review": [],
    "note": "magnesium oxide in a multivitamin",
-   "half": "B"
+   "half": "B",
+   "settled": [
+    {
+     "concept": "antacid",
+     "outcome": "none",
+     "why": "The mycophenolate rule follows the label's antacids with magnesium or aluminum hydroxide; a multivitamin isn't an antacid."
+    }
+   ]
   },
   {
    "id": "dsld:59672",

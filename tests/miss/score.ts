@@ -21,6 +21,8 @@ export interface MissItem {
   half: "A" | "B" | "C";
   /** Set when the expected answer was changed after the first run, with the reason. */
   changed?: string;
+  /** Reviewer calls settled from a source: flag and none moved into the score; context and open stay on the reviewer list. */
+  settled?: { concept: string; outcome: "flag" | "none" | "context" | "open"; why: string }[];
   section?: string;
   brand?: string;
   query?: string;
@@ -115,9 +117,16 @@ export function report(rows: Scored[]): string {
   for (const s of rows) for (const c of s.wrong) out.push(`- ${s.item.id} (${s.item.half}) **${c}**: ${s.item.name}${s.item.text ? " — " + s.item.text.slice(0, 140) : ""}`);
   out.push("", "## Expected answers changed after the first run", "");
   for (const s of rows) if (s.item.changed) out.push(`- ${s.item.id}: ${s.item.changed}`);
-  out.push("", "## For a reviewer", "", "What the app did on each call left to a reviewer.", "");
+  out.push("", "## Reviewer calls settled", "", "Each call that a source or a standard recipe settles. Flag and none are now scored.", "");
   for (const s of rows)
-    for (const c of s.item.review)
-      out.push(`- ${s.item.id} **${c}** ${s.fired.includes(c) ? "raised" : "not raised"}: ${s.item.name}${s.item.note ? " (" + s.item.note + ")" : ""}`);
+    for (const t of s.item.settled || [])
+      if (t.outcome === "flag" || t.outcome === "none") out.push(`- ${s.item.id} **${t.concept}** → ${t.outcome}: ${s.item.name}. ${t.why}`);
+  out.push("", "## For a reviewer", "", "What the app did on each call still left to a reviewer.", "");
+  for (const s of rows)
+    for (const c of s.item.review) {
+      const t = (s.item.settled || []).find((x) => x.concept === c);
+      const why = t ? (t.outcome === "context" ? "Needs context: " : "Open: ") + t.why : s.item.note;
+      out.push(`- ${s.item.id} **${c}** ${s.fired.includes(c) ? "raised" : "not raised"}: ${s.item.name}${why ? " (" + why + ")" : ""}`);
+    }
   return out.join("\n") + "\n";
 }

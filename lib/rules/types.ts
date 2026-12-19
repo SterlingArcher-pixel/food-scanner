@@ -40,9 +40,19 @@ export interface Rule {
   /**
    * The rule is about amount: it fires only where the food is the main ingredient. On a package that means a supplement,
    * the food as the first ingredient, or a product name matching `name` (a shot, tea, powder or the root itself).
-   * On a menu or a plate, printed words and sightings are ignored and only a typical-recipe line (a drink made from it) counts.
+   * On a menu or a plate, printed words and sightings are ignored and only a typical-recipe line (a drink made from it) counts,
+   * unless `menu` is "terms".
    */
-  doseOnly?: { name: RegExp };
+  doseOnly?: {
+    /** A product name that marks the food as the main thing. Without it, any match of the rule's words in the name counts. */
+    name?: RegExp;
+    /** Text anywhere on the package that marks it as the main thing, such as an alcohol statement. */
+    anywhere?: RegExp;
+    /** Whether a supplement label counts as the main thing. Default true. */
+    supplements?: boolean;
+    /** "terms": on a menu or a plate, printed words count as usual; only packages are held to the main-ingredient test. */
+    menu?: "terms";
+  };
   why: string;
   safer?: string;
   /** A caution about swapping this food for a similar one. Used where the sources name nothing that is OK in its place. */

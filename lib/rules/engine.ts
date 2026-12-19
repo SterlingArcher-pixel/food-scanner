@@ -281,21 +281,28 @@ export function checkItem(item: Item, rules: Rule[], prof: Profile, mode: Mode):
 
     // A rule about amount reads printed words only on a package, and there only where the food is the main ingredient.
     const dose = r.doseOnly;
-    const mainByName = !!dose && mode === "product" && (SUPPLEMENT_TEXT.test(all) || dose.name.test(nName));
-    const ht = findAll(nText, r).filter((h) => !dose || (mode === "product" && (mainByName || firstItem(nText, h.i))));
+    const onPackage = !!dose && mode === "product";
+    const mainByName =
+      onPackage &&
+      ((dose.supplements !== false && SUPPLEMENT_TEXT.test(all)) ||
+        (dose.name ? dose.name.test(nName) : findAll(nName, r).length > 0) ||
+        !!(dose.anywhere && dose.anywhere.test(all)));
+    // On a menu or a plate such a rule reads only its typical-recipe lines, unless it says printed words count there.
+    const inferOnly = !!dose && mode !== "product" && dose.menu !== "terms";
+    const ht = inferOnly ? [] : findAll(nText, r).filter((h) => !onPackage || mainByName || firstItem(nText, h.i));
     if (ht.length) {
       ev = mode === "product" ? "label" : mode === "meal" ? "dish" : "menu";
       matched = segment(text, ht[0].i, ht[0].len);
       spot = { inText: true, i: ht[0].i, end: ht[0].i + ht[0].len };
     } else {
-      const hn = dose && !mainByName ? [] : findAll(nName, r);
+      const hn = inferOnly || (onPackage && !mainByName) ? [] : findAll(nName, r);
       if (hn.length) {
         ev = mode === "product" ? "name" : mode === "meal" ? "dish" : "menu";
         matched = name.slice(hn[0].i, hn[0].i + hn[0].len);
         spot = { inText: false, i: hn[0].i, end: hn[0].i + hn[0].len };
       }
     }
-    if (!ev && mode === "meal" && !dose) {
+    if (!ev && mode === "meal" && !inferOnly) {
       // Nothing in the dish's name says it, but the photo reader named it on the plate. A sure sighting counts as found.
       // One the reader couldn't settle, sprouts or microgreens, becomes a question and never more than that.
       const sightings = (item.seen || []).filter((s) => s && s.concept === concept(r));
@@ -316,7 +323,7 @@ export function checkItem(item: Item, rules: Rule[], prof: Profile, mode: Mode):
     }
     if (mode !== "product" && (!ev || ev === "seen" || ev === "unsure")) {
       const inf = INFER.find((x) => x.id === concept(r) && x.re.test(all) && !(x.not && x.not.test(all)));
-      const hint = dose ? undefined : (item.hints || []).find((h) => h && h.concept === concept(r));
+      const hint = inferOnly ? undefined : (item.hints || []).find((h) => h && h.concept === concept(r));
       const reason = inf ? inf.why : hint ? String(hint.why || "").slice(0, 200) : "";
       if (ev === "seen") {
         // Plainly on the plate already. The usual recipe's reason is kept beside it, because it says what a photo can't.

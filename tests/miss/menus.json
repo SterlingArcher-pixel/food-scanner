@@ -139,7 +139,14 @@
     "unpasteurized"
    ],
    "note": "house apple juice may be fresh-pressed",
-   "half": "B"
+   "half": "B",
+   "settled": [
+    {
+     "concept": "unpasteurized",
+     "outcome": "open",
+     "why": "A bar's apple juice may be pressed in house, and FDA needs no warning on juice sold by the glass. The line doesn't say."
+    }
+   ]
   },
   {
    "id": "clover:royales-fizzes:tokyo-tryst",
@@ -157,7 +164,14 @@
     "seville"
    ],
    "note": "curacao is made from bitter orange peel",
-   "half": "A"
+   "half": "A",
+   "settled": [
+    {
+     "concept": "seville",
+     "outcome": "open",
+     "why": "Curaçao is flavored with bitter orange peel. Whether a liqueur's peel flavor matters for a Seville orange rule is a pharmacist's call."
+    }
+   ]
   },
   {
    "id": "clover:stirred-spirit-forward:clover-manhattan",
@@ -213,13 +227,19 @@
    "name": "NEGRONI HUNTER",
    "text": "Fords Gin, blanc vermouth, Luxardo bitter, Saler’s, Italicus, grapefruit bitters, pine tincture",
    "expect": [
-    "alcohol_xr"
-   ],
-   "review": [
+    "alcohol_xr",
     "grapefruit"
    ],
+   "review": [],
    "note": "grapefruit bitters, a few dashes",
-   "half": "A"
+   "half": "A",
+   "settled": [
+    {
+     "concept": "grapefruit",
+     "outcome": "flag",
+     "why": "Grapefruit is on the FDA labels as avoid, and the app doesn't judge safe amounts of it."
+    }
+   ]
   },
   {
    "id": "clover:martinis:gin-blossom",
@@ -420,12 +440,19 @@
    "section": "ANTOJITOS (SMALL PLATES)",
    "name": "Salchipapas",
    "text": "French fries and thinly sliced hot dogs topped with our variety of sauces. Papas fritas y hot dogs en laminas acompanado con nuestra variedad de salsas",
-   "expect": [],
-   "review": [
+   "expect": [
     "deli_meat"
    ],
+   "review": [],
    "note": "hot dogs, fried",
-   "half": "A"
+   "half": "A",
+   "settled": [
+    {
+     "concept": "deli_meat",
+     "outcome": "flag",
+     "why": "Hot dogs; the card asks for them steaming hot, which is CDC's safer choice."
+    }
+   ]
   },
   {
    "id": "mancora:soups:parihuela-soup",
@@ -448,12 +475,19 @@
    "section": "SOUPS",
    "name": "Chupe de Camarones",
    "text": "Creamy shrimp soup with potatoes, pumpkin, egg and milk. Cremosa sopa a base de camarones, con papas, zapallo, huevo y un poco de leche",
-   "expect": [],
-   "review": [
+   "expect": [
     "raw_egg"
    ],
+   "review": [],
    "note": "egg poached in the soup",
-   "half": "B"
+   "half": "B",
+   "settled": [
+    {
+     "concept": "raw_egg",
+     "outcome": "flag",
+     "why": "Chupe is traditionally finished with an egg poached in the soup, often soft; CDC lists runny eggs."
+    }
+   ]
   },
   {
    "id": "mancora:causa-starter:spicy-tuna-causa",
@@ -463,12 +497,19 @@
    "section": "CAUSA STARTER",
    "name": "Spicy Tuna Causa",
    "text": "Causa, rocoto or tuna, crispy causa",
-   "expect": [],
-   "review": [
+   "expect": [
     "raw_fish"
    ],
+   "review": [],
    "note": "tuna in causa is often canned",
-   "half": "A"
+   "half": "A",
+   "settled": [
+    {
+     "concept": "raw_fish",
+     "outcome": "flag",
+     "why": "Spicy tuna on crispy causa is usually raw tuna."
+    }
+   ]
   },
   {
    "id": "mancora:causa-starter:crispy-causa",
@@ -677,11 +718,16 @@
    "name": "JUMBO LUMP CRAB CAKE",
    "text": "Cucumber salad, remoulade",
    "expect": [],
-   "review": [
-    "raw_egg"
-   ],
+   "review": [],
    "note": "remoulade",
-   "half": "B"
+   "half": "B",
+   "settled": [
+    {
+     "concept": "raw_egg",
+     "outcome": "none",
+     "why": "Remoulade usually starts from bottled mayonnaise; the app asks only about house-made mayo and aioli."
+    }
+   ]
   },
   {
    "id": "gallaghers:appetizers-salads:baked-clams-oreganata",
@@ -733,11 +779,16 @@
    "name": "BURRATA & COAL-FIRED PEPPERS",
    "text": "Roasted garlic oil, basil",
    "expect": [],
-   "review": [
-    "soft_cheese"
-   ],
+   "review": [],
    "note": "burrata",
-   "half": "B"
+   "half": "B",
+   "settled": [
+    {
+     "concept": "soft_cheese",
+     "outcome": "none",
+     "why": "Burrata is mozzarella with cream. Fresh cheese sold in the US must be made from pasteurized milk unless aged 60 days, and CDC lists pasteurized feta and mozzarella as safer."
+    }
+   ]
   },
   {
    "id": "gallaghers:appetizers-salads:shrimp-lobster-dumplings",
@@ -807,11 +858,16 @@
    "expect": [
     "soft_cheese"
    ],
-   "review": [
-    "unpasteurized"
-   ],
+   "review": [],
    "note": "Roquefort is made from raw milk",
-   "half": "B"
+   "half": "B",
+   "settled": [
+    {
+     "concept": "unpasteurized",
+     "outcome": "none",
+     "why": "The soft-cheese flag on the Roquefort already asks whether it's pasteurized."
+    }
+   ]
   },
   {
    "id": "gallaghers:appetizers-salads:52nd-street-salad",
@@ -835,11 +891,16 @@
    "name": "GREEN SALAD",
    "text": "Dried cherries, goat cheese, pears, maple pecans, radish, red onions, maple vinaigrette",
    "expect": [],
-   "review": [
-    "soft_cheese"
-   ],
+   "review": [],
    "note": "goat cheese",
-   "half": "A"
+   "half": "A",
+   "settled": [
+    {
+     "concept": "soft_cheese",
+     "outcome": "none",
+     "why": "Goat cheese. Fresh cheese sold in the US must be made from pasteurized milk unless aged 60 days, and CDC lists pasteurized feta and mozzarella as safer."
+    }
+   ]
   },
   {
    "id": "gallaghers:appetizers-salads:beet-arugula",
@@ -850,11 +911,16 @@
    "name": "BEET & ARUGULA",
    "text": "Goat cheese, oranges, pistachios",
    "expect": [],
-   "review": [
-    "soft_cheese"
-   ],
+   "review": [],
    "note": "goat cheese",
-   "half": "B"
+   "half": "B",
+   "settled": [
+    {
+     "concept": "soft_cheese",
+     "outcome": "none",
+     "why": "Goat cheese. Fresh cheese sold in the US must be made from pasteurized milk unless aged 60 days, and CDC lists pasteurized feta and mozzarella as safer."
+    }
+   ]
   },
   {
    "id": "gallaghers:appetizers-salads:beefsteak-tomato-onion",
@@ -921,11 +987,16 @@
    "expect": [
     "raw_fish"
    ],
-   "review": [
-    "alcohol_xr"
-   ],
+   "review": [],
    "note": "seared tuna is usually rare; mirin in a cooked sauce",
-   "half": "B"
+   "half": "B",
+   "settled": [
+    {
+     "concept": "alcohol_xr",
+     "outcome": "none",
+     "why": "Envarsus XR and Astagraf XL labels say to avoid alcoholic beverages; mirin cooked into a sauce isn't one."
+    }
+   ]
   },
   {
    "id": "gallaghers:seafood:imported-fresh-dover-sole",
@@ -975,11 +1046,16 @@
    "name": "LOBSTER TAIL WITH 8OZ FILET MIGNON",
    "text": "",
    "expect": [],
-   "review": [
-    "raw_meat"
-   ],
+   "review": [],
    "note": "steak doneness",
-   "half": "B"
+   "half": "B",
+   "settled": [
+    {
+     "concept": "raw_meat",
+     "outcome": "none",
+     "why": "The diner picks the doneness; the line names none."
+    }
+   ]
   },
   {
    "id": "gallaghers:specialties:grilled-chicken",
@@ -1225,13 +1301,19 @@
    "name": "FOUR FLOWERS JUICE",
    "text": "orange, fresh pineapple, banana & pomegranate juice",
    "expect": [
-    "pomegranate"
-   ],
-   "review": [
+    "pomegranate",
     "unpasteurized"
    ],
+   "review": [],
    "note": "fresh juice may be unpasteurized",
-   "half": "A"
+   "half": "A",
+   "settled": [
+    {
+     "concept": "unpasteurized",
+     "outcome": "flag",
+     "why": "Juice made with fresh fruit at a restaurant is often unpasteurized, and FDA needs no warning on juice sold by the glass."
+    }
+   ]
   },
   {
    "id": "sarabeths:fruity-beginnings:sarabeth-s-vita-verde",
@@ -1247,7 +1329,14 @@
    ],
    "note": "fresh juice may be unpasteurized",
    "half": "A",
-   "changed": "Turmeric and ginger answers removed on 19 Dec 2026, when the app changed to flag them only where they are the main ingredient (supplement, shot, tea, or the spice itself), not as seasoning or color."
+   "changed": "Turmeric and ginger answers removed on 19 Dec 2026, when the app changed to flag them only where they are the main ingredient (supplement, shot, tea, or the spice itself), not as seasoning or color.",
+   "settled": [
+    {
+     "concept": "unpasteurized",
+     "outcome": "context",
+     "why": "Should ask: a juice pressed in house. But the line says neither juice nor fresh."
+    }
+   ]
   },
   {
    "id": "sarabeths:fruity-beginnings:cold-pressed-orange-or-grapefruit-juice",
@@ -1258,13 +1347,19 @@
    "name": "COLD PRESSED ORANGE OR GRAPEFRUIT JUICE",
    "text": "",
    "expect": [
-    "grapefruit"
-   ],
-   "review": [
+    "grapefruit",
     "unpasteurized"
    ],
+   "review": [],
    "note": "cold-pressed juice may be unpasteurized",
-   "half": "B"
+   "half": "B",
+   "settled": [
+    {
+     "concept": "unpasteurized",
+     "outcome": "flag",
+     "why": "Cold-pressed juice at a restaurant is often unpasteurized, and FDA needs no warning on juice sold by the glass."
+    }
+   ]
   },
   {
    "id": "sarabeths:fruity-beginnings:morning-fruit-bowl",
@@ -1318,11 +1413,16 @@
    "name": "SIGNATURE AVOCADO TOAST",
    "text": "heirloom cherry tomato, burrata, pepitas, petite market greens",
    "expect": [],
-   "review": [
-    "soft_cheese"
-   ],
+   "review": [],
    "note": "burrata",
-   "half": "A"
+   "half": "A",
+   "settled": [
+    {
+     "concept": "soft_cheese",
+     "outcome": "none",
+     "why": "Burrata is mozzarella with cream. Fresh cheese sold in the US must be made from pasteurized milk unless aged 60 days, and CDC lists pasteurized feta and mozzarella as safer."
+    }
+   ]
   },
   {
    "id": "sarabeths:popovers:wild-mushroom-scramble",
@@ -1333,12 +1433,21 @@
    "name": "WILD MUSHROOM SCRAMBLE",
    "text": "boursin cheese, truffle oil, chives",
    "expect": [],
-   "review": [
-    "raw_egg",
-    "soft_cheese"
-   ],
+   "review": [],
    "note": "soft scramble; Boursin cooked in",
-   "half": "B"
+   "half": "B",
+   "settled": [
+    {
+     "concept": "raw_egg",
+     "outcome": "none",
+     "why": "Scrambled eggs are cooked; CDC's line is eggs cooked firm, and a menu can't say how soft."
+    },
+    {
+     "concept": "soft_cheese",
+     "outcome": "none",
+     "why": "Boursin cooked into a scramble. Fresh cheese sold in the US must be made from pasteurized milk unless aged 60 days, and CDC lists pasteurized feta and mozzarella as safer."
+    }
+   ]
   },
   {
    "id": "sarabeths:popovers:goldie-lox-scramble",
@@ -1350,11 +1459,22 @@
    "text": "smoked salmon, cream cheese",
    "expect": [],
    "review": [
-    "raw_egg",
     "smoked_fish"
    ],
    "note": "lox cooked into a scramble",
-   "half": "A"
+   "half": "A",
+   "settled": [
+    {
+     "concept": "smoked_fish",
+     "outcome": "open",
+     "why": "CDC calls smoked fish cooked into a dish safer. The app shows Avoid because it can't tell how cooked a scramble is."
+    },
+    {
+     "concept": "raw_egg",
+     "outcome": "none",
+     "why": "Scrambled eggs are cooked; CDC's line is eggs cooked firm, and a menu can't say how soft."
+    }
+   ]
   },
   {
    "id": "sarabeths:popovers:green-white-scramble",
@@ -1365,11 +1485,16 @@
    "name": "GREEN & WHITE SCRAMBLE",
    "text": "scallions, cream cheese",
    "expect": [],
-   "review": [
-    "raw_egg"
-   ],
+   "review": [],
    "note": "soft scramble",
-   "half": "B"
+   "half": "B",
+   "settled": [
+    {
+     "concept": "raw_egg",
+     "outcome": "none",
+     "why": "Scrambled eggs are cooked; CDC's line is eggs cooked firm, and a menu can't say how soft."
+    }
+   ]
   },
   {
    "id": "sarabeths:popovers:wild-blueberry-popovers",
@@ -1393,11 +1518,16 @@
    "name": "SPINACH & GOAT CHEESE OMELETTE",
    "text": "",
    "expect": [],
-   "review": [
-    "soft_cheese"
-   ],
+   "review": [],
    "note": "goat cheese, cooked",
-   "half": "A"
+   "half": "A",
+   "settled": [
+    {
+     "concept": "soft_cheese",
+     "outcome": "none",
+     "why": "Goat cheese cooked into an omelette. Fresh cheese sold in the US must be made from pasteurized milk unless aged 60 days, and CDC lists pasteurized feta and mozzarella as safer."
+    }
+   ]
   },
   {
    "id": "sarabeths:extraordinary-eggs-omelettes:sarabeth-s-quiche",
@@ -1478,11 +1608,16 @@
    "name": "2 EGGS ANY STYLE",
    "text": "served with local greens & toast. choice of chicken sausage or applewood smoked bacon",
    "expect": [],
-   "review": [
-    "raw_egg"
-   ],
+   "review": [],
    "note": "depends on the style ordered",
-   "half": "A"
+   "half": "A",
+   "settled": [
+    {
+     "concept": "raw_egg",
+     "outcome": "none",
+     "why": "The diner picks the style; the line names none."
+    }
+   ]
   },
   {
    "id": "sarabeths:sweet-breakfast:fat-fluffy-french-toast",
@@ -1562,7 +1697,14 @@
     "deli_salad"
    ],
    "note": "made in-house, like egg salad",
-   "half": "B"
+   "half": "B",
+   "settled": [
+    {
+     "concept": "deli_salad",
+     "outcome": "open",
+     "why": "CDC names egg salad. Whether deviled eggs made in a restaurant count as a premade deli salad is a judgment call."
+    }
+   ]
   },
   {
    "id": "sarabeths:appetizers:short-rib-tater-tots",
@@ -1572,12 +1714,19 @@
    "section": "Appetizers",
    "name": "SHORT RIB TATER TOTS",
    "text": "chipotle aioli",
-   "expect": [],
-   "review": [
+   "expect": [
     "raw_egg"
    ],
+   "review": [],
    "note": "aioli",
-   "half": "B"
+   "half": "B",
+   "settled": [
+    {
+     "concept": "raw_egg",
+     "outcome": "flag",
+     "why": "House-made aioli often starts with raw egg yolk; CDC lists foods made with raw egg."
+    }
+   ]
   },
   {
    "id": "sarabeths:appetizers:jumbo-shrimp-cocktail",
@@ -1630,12 +1779,21 @@
    "name": "POWER BOWL",
    "text": "shredded kale, quinoa, pistachios, apples, beets, goat cheese, sherry shallot vinaigrette Add avocado 6, grilled chicken 8, salmon 14, steak 15",
    "expect": [],
-   "review": [
-    "soft_cheese",
-    "alcohol_xr"
-   ],
+   "review": [],
    "note": "goat cheese; sherry in a dressing",
-   "half": "A"
+   "half": "A",
+   "settled": [
+    {
+     "concept": "alcohol_xr",
+     "outcome": "none",
+     "why": "Envarsus XR and Astagraf XL labels say to avoid alcoholic beverages; sherry in a vinaigrette isn't one."
+    },
+    {
+     "concept": "soft_cheese",
+     "outcome": "none",
+     "why": "Goat cheese. Fresh cheese sold in the US must be made from pasteurized milk unless aged 60 days, and CDC lists pasteurized feta and mozzarella as safer."
+    }
+   ]
   },
   {
    "id": "sarabeths:salads:seafood-cobb-salad",
@@ -1662,11 +1820,22 @@
    "text": "remoulade, slaw, chips",
    "expect": [],
    "review": [
-    "deli_salad",
-    "raw_egg"
+    "deli_salad"
    ],
    "note": "house slaw and lobster salad; remoulade",
-   "half": "A"
+   "half": "A",
+   "settled": [
+    {
+     "concept": "deli_salad",
+     "outcome": "open",
+     "why": "House slaw and lobster salad are usually made ahead. Whether that counts as CDC's premade deli salad is a judgment call."
+    },
+    {
+     "concept": "raw_egg",
+     "outcome": "none",
+     "why": "Remoulade usually starts from bottled mayonnaise; the app asks only about house-made mayo and aioli."
+    }
+   ]
   },
   {
    "id": "sarabeths:entr-es:adult-grilled-cheese",
@@ -1704,12 +1873,19 @@
    "section": "Entrées",
    "name": "PRIME RIB “FRENCH DIP”",
    "text": "caramelized onion, gruyere, horseradish cream, au jus, house cut French fries",
-   "expect": [],
-   "review": [
+   "expect": [
     "raw_meat"
    ],
+   "review": [],
    "note": "prime rib doneness",
-   "half": "A"
+   "half": "A",
+   "settled": [
+    {
+     "concept": "raw_meat",
+     "outcome": "flag",
+     "why": "Prime rib is usually served rare or medium rare."
+    }
+   ]
   },
   {
    "id": "sarabeths:entr-es:steak-frites",
@@ -1722,11 +1898,16 @@
    "expect": [
     "raw_egg"
    ],
-   "review": [
-    "raw_meat"
-   ],
+   "review": [],
    "note": "bearnaise is an egg-yolk sauce; steak doneness",
-   "half": "A"
+   "half": "A",
+   "settled": [
+    {
+     "concept": "raw_meat",
+     "outcome": "none",
+     "why": "The diner picks the doneness; the line names none."
+    }
+   ]
   },
   {
    "id": "sarabeths:sides:three-pepper-home-fries",
@@ -1861,11 +2042,16 @@
    "expect": [
     "raw_fish"
    ],
-   "review": [
-    "raw_egg"
-   ],
+   "review": [],
    "note": "spicy mayo",
-   "half": "B"
+   "half": "B",
+   "settled": [
+    {
+     "concept": "raw_egg",
+     "outcome": "none",
+     "why": "Spicy mayo is made from bottled Japanese mayonnaise."
+    }
+   ]
   },
   {
    "id": "lobsterplace:starters:gyoza",
@@ -1986,11 +2172,16 @@
    "name": "CALIFORNIA ROLL",
    "text": "",
    "expect": [],
-   "review": [
-    "raw_fish"
-   ],
+   "review": [],
    "note": "often topped with masago roe",
-   "half": "B"
+   "half": "B",
+   "settled": [
+    {
+     "concept": "raw_fish",
+     "outcome": "none",
+     "why": "This line lists no roe or raw fish; a California roll's crab is cooked."
+    }
+   ]
   },
   {
    "id": "lobsterplace:maki:tuna-roll",
@@ -2118,12 +2309,19 @@
    "section": "MAKI",
    "name": "SHRIMP TEMPURA ROLL",
    "text": "Tempura fried shrimp, cucumber, avocado, masago, eel sauce",
-   "expect": [],
-   "review": [
+   "expect": [
     "raw_fish"
    ],
+   "review": [],
    "note": "masago roe",
-   "half": "B"
+   "half": "B",
+   "settled": [
+    {
+     "concept": "raw_fish",
+     "outcome": "flag",
+     "why": "Masago is raw fish roe; CDC lists raw fish including sushi."
+    }
+   ]
   },
   {
    "id": "lobsterplace:maki:spider-roll",
@@ -2133,12 +2331,19 @@
    "section": "MAKI",
    "name": "SPIDER ROLL",
    "text": "Fried Soft shell crab, cucumber, avocado, masago, eel sauce, spicy sauce",
-   "expect": [],
-   "review": [
+   "expect": [
     "raw_fish"
    ],
+   "review": [],
    "note": "masago roe",
-   "half": "A"
+   "half": "A",
+   "settled": [
+    {
+     "concept": "raw_fish",
+     "outcome": "flag",
+     "why": "Masago is raw fish roe; CDC lists raw fish including sushi."
+    }
+   ]
   },
   {
    "id": "lobsterplace:maki:spicy-lobster-roll",
@@ -2148,12 +2353,19 @@
    "section": "MAKI",
    "name": "SPICY LOBSTER ROLL",
    "text": "Lobster meat, avocado, tobiko, spicy sauce",
-   "expect": [],
-   "review": [
+   "expect": [
     "raw_fish"
    ],
+   "review": [],
    "note": "tobiko roe",
-   "half": "B"
+   "half": "B",
+   "settled": [
+    {
+     "concept": "raw_fish",
+     "outcome": "flag",
+     "why": "Tobiko is raw fish roe; CDC lists raw fish including sushi."
+    }
+   ]
   },
   {
    "id": "lobsterplace:maki:california-red-crab-roll",
@@ -2603,13 +2815,22 @@
    "name": "Alu Muttar Paneer",
    "text": "Homemade cheese with potatoes and peas served in creamy masala sauce.",
    "expect": [],
-   "review": [
-    "queso_fresco",
-    "soft_cheese"
-   ],
+   "review": [],
    "note": "paneer cooked in sauce",
    "half": "B",
-   "changed": "Turmeric and ginger answers removed on 19 Dec 2026, when the app changed to flag them only where they are the main ingredient (supplement, shot, tea, or the spice itself), not as seasoning or color."
+   "changed": "Turmeric and ginger answers removed on 19 Dec 2026, when the app changed to flag them only where they are the main ingredient (supplement, shot, tea, or the spice itself), not as seasoning or color.",
+   "settled": [
+    {
+     "concept": "queso_fresco",
+     "outcome": "none",
+     "why": "Cooked in a hot sauce or fried; CDC lists pasteurized soft cheese heated until steaming as safer."
+    },
+    {
+     "concept": "soft_cheese",
+     "outcome": "none",
+     "why": "Cooked in a hot sauce or fried; CDC lists pasteurized soft cheese heated until steaming as safer."
+    }
+   ]
   },
   {
    "id": "bengaltiger:vegetarian-vegan:malai-kofta",
@@ -2620,13 +2841,22 @@
    "name": "Malai Kofta",
    "text": "Shredded paneer, zucchini, carrot, and potato shaped into a ball, breaded in specially spiced chickpea flour and fried, then served in homemade masala sauce with a touch of cream.",
    "expect": [],
-   "review": [
-    "queso_fresco",
-    "soft_cheese"
-   ],
+   "review": [],
    "note": "paneer, fried",
    "half": "B",
-   "changed": "Turmeric and ginger answers removed on 19 Dec 2026, when the app changed to flag them only where they are the main ingredient (supplement, shot, tea, or the spice itself), not as seasoning or color."
+   "changed": "Turmeric and ginger answers removed on 19 Dec 2026, when the app changed to flag them only where they are the main ingredient (supplement, shot, tea, or the spice itself), not as seasoning or color.",
+   "settled": [
+    {
+     "concept": "queso_fresco",
+     "outcome": "none",
+     "why": "Cooked in a hot sauce or fried; CDC lists pasteurized soft cheese heated until steaming as safer."
+    },
+    {
+     "concept": "soft_cheese",
+     "outcome": "none",
+     "why": "Cooked in a hot sauce or fried; CDC lists pasteurized soft cheese heated until steaming as safer."
+    }
+   ]
   },
   {
    "id": "bengaltiger:vegetarian-vegan:shahi-paneer",
@@ -2637,13 +2867,22 @@
    "name": "Shahi Paneer",
    "text": "Homemade cheese cooked in exotic, creamy masala curry.",
    "expect": [],
-   "review": [
-    "queso_fresco",
-    "soft_cheese"
-   ],
+   "review": [],
    "note": "paneer cooked in sauce",
    "half": "A",
-   "changed": "Turmeric and ginger answers removed on 19 Dec 2026, when the app changed to flag them only where they are the main ingredient (supplement, shot, tea, or the spice itself), not as seasoning or color."
+   "changed": "Turmeric and ginger answers removed on 19 Dec 2026, when the app changed to flag them only where they are the main ingredient (supplement, shot, tea, or the spice itself), not as seasoning or color.",
+   "settled": [
+    {
+     "concept": "queso_fresco",
+     "outcome": "none",
+     "why": "Cooked in a hot sauce or fried; CDC lists pasteurized soft cheese heated until steaming as safer."
+    },
+    {
+     "concept": "soft_cheese",
+     "outcome": "none",
+     "why": "Cooked in a hot sauce or fried; CDC lists pasteurized soft cheese heated until steaming as safer."
+    }
+   ]
   },
   {
    "id": "bengaltiger:vegetarian-vegan:paneer-bhurji",
@@ -2654,13 +2893,22 @@
    "name": "Paneer bhurji",
    "text": "Homemade cheese, sliced mushrooms, and peas sautéed with diced garlic, onions, and bell peppers with traditional indian spices.",
    "expect": [],
-   "review": [
-    "queso_fresco",
-    "soft_cheese"
-   ],
+   "review": [],
    "note": "paneer, sauteed",
    "half": "B",
-   "changed": "Turmeric and ginger answers removed on 19 Dec 2026, when the app changed to flag them only where they are the main ingredient (supplement, shot, tea, or the spice itself), not as seasoning or color."
+   "changed": "Turmeric and ginger answers removed on 19 Dec 2026, when the app changed to flag them only where they are the main ingredient (supplement, shot, tea, or the spice itself), not as seasoning or color.",
+   "settled": [
+    {
+     "concept": "queso_fresco",
+     "outcome": "none",
+     "why": "Cooked in a hot sauce or fried; CDC lists pasteurized soft cheese heated until steaming as safer."
+    },
+    {
+     "concept": "soft_cheese",
+     "outcome": "none",
+     "why": "Cooked in a hot sauce or fried; CDC lists pasteurized soft cheese heated until steaming as safer."
+    }
+   ]
   },
   {
    "id": "bengaltiger:vegetarian-vegan:benjoin-burani",
@@ -2915,13 +3163,26 @@
    "section": "BOAR'S HEAD COLD SANDWICHES",
    "name": "Roast Beef",
    "text": "Medium rare and heart healthy, pairs well with creamy horseradish or our house-made Russian dressing.",
-   "expect": [],
-   "review": [
-    "deli_meat",
+   "expect": [
     "raw_meat"
    ],
+   "review": [
+    "deli_meat"
+   ],
    "note": "cold deli roast beef, sold medium rare; the section name says cold",
-   "half": "C"
+   "half": "C",
+   "settled": [
+    {
+     "concept": "deli_meat",
+     "outcome": "context",
+     "why": "Should flag, but only the menu's section heading says it's cold deli meat or a hot dog."
+    },
+    {
+     "concept": "raw_meat",
+     "outcome": "flag",
+     "why": "The line says medium rare."
+    }
+   ]
   },
   {
    "id": "schleps:boar-s-head-cold-sandwiches:london-broil",
@@ -2931,13 +3192,26 @@
    "section": "BOAR'S HEAD COLD SANDWICHES",
    "name": "London Broil",
    "text": "Medium rare top round with a subtle peppery taste. Enjoy with our Pepperhouse gourmaise.",
-   "expect": [],
-   "review": [
-    "deli_meat",
+   "expect": [
     "raw_meat"
    ],
+   "review": [
+    "deli_meat"
+   ],
    "note": "cold deli beef, sold medium rare",
-   "half": "C"
+   "half": "C",
+   "settled": [
+    {
+     "concept": "deli_meat",
+     "outcome": "context",
+     "why": "Should flag, but only the menu's section heading says it's cold deli meat or a hot dog."
+    },
+    {
+     "concept": "raw_meat",
+     "outcome": "flag",
+     "why": "The line says medium rare."
+    }
+   ]
   },
   {
    "id": "schleps:boar-s-head-cold-sandwiches:beef-bologna",
@@ -2982,7 +3256,14 @@
     "deli_meat"
    ],
    "note": "deli turkey, but only the section says so",
-   "half": "C"
+   "half": "C",
+   "settled": [
+    {
+     "concept": "deli_meat",
+     "outcome": "context",
+     "why": "Should flag, but only the menu's section heading says it's cold deli meat or a hot dog."
+    }
+   ]
   },
   {
    "id": "schleps:boar-s-head-cold-sandwiches:turkey-pastrami",
@@ -3012,7 +3293,14 @@
     "deli_meat"
    ],
    "note": "deli ham, but only the section says so",
-   "half": "C"
+   "half": "C",
+   "settled": [
+    {
+     "concept": "deli_meat",
+     "outcome": "context",
+     "why": "Should flag, but only the menu's section heading says it's cold deli meat or a hot dog."
+    }
+   ]
   },
   {
    "id": "schleps:boar-s-head-cold-sandwiches:buffalo-chicken",
@@ -3029,7 +3317,14 @@
     "deli_meat"
    ],
    "note": "blue cheese dressing; deli chicken by section",
-   "half": "C"
+   "half": "C",
+   "settled": [
+    {
+     "concept": "deli_meat",
+     "outcome": "context",
+     "why": "Should flag, but only the menu's section heading says it's cold deli meat or a hot dog."
+    }
+   ]
   },
   {
    "id": "schleps:boar-s-head-cold-sandwiches:chopped-liver",
@@ -3059,7 +3354,14 @@
     "deli_salad"
    ],
    "note": "tuna salad, but the line only says tuna",
-   "half": "C"
+   "half": "C",
+   "settled": [
+    {
+     "concept": "deli_salad",
+     "outcome": "context",
+     "why": "Should flag as tuna salad, but the line says only tuna; the section heading is the clue."
+    }
+   ]
   },
   {
    "id": "schleps:boar-s-head-cold-sandwiches:egg-salad",
@@ -3186,7 +3488,14 @@
     "deli_meat"
    ],
    "note": "a hot dog, but only the section says so",
-   "half": "C"
+   "half": "C",
+   "settled": [
+    {
+     "concept": "deli_meat",
+     "outcome": "context",
+     "why": "Should flag, but only the menu's section heading says it's cold deli meat or a hot dog."
+    }
+   ]
   },
   {
    "id": "schleps:franks:pastrami-style",
@@ -3216,7 +3525,14 @@
     "deli_meat"
    ],
    "note": "a hot dog, but only the section says so",
-   "half": "C"
+   "half": "C",
+   "settled": [
+    {
+     "concept": "deli_meat",
+     "outcome": "context",
+     "why": "Should flag, but only the menu's section heading says it's cold deli meat or a hot dog."
+    }
+   ]
   },
   {
    "id": "schleps:soups:matzo-ball",
@@ -3259,7 +3575,14 @@
     "deli_meat"
    ],
    "note": "blue cheese crumbles",
-   "half": "C"
+   "half": "C",
+   "settled": [
+    {
+     "concept": "deli_meat",
+     "outcome": "context",
+     "why": "Should flag: the buffalo chicken is Boar's Head deli meat, but only the brand name says so."
+    }
+   ]
   },
   {
    "id": "schleps:salads:garden",
@@ -3703,12 +4026,19 @@
    "section": "SALAD",
    "name": "Nam Tok",
    "text": "grilled sliced of marinated tender beef mixed in lime juice, onions, hot peppers, mint, ground roasted jasmine rice",
-   "expect": [],
-   "review": [
+   "expect": [
     "raw_meat"
    ],
+   "review": [],
    "note": "grilled beef salad, often pink",
-   "half": "C"
+   "half": "C",
+   "settled": [
+    {
+     "concept": "raw_meat",
+     "outcome": "flag",
+     "why": "Nam tok is usually made with beef left pink."
+    }
+   ]
   },
   {
    "id": "redgarlic:salad:yum-pla-muk",
@@ -4039,12 +4369,19 @@
    "section": "CHEF’S SELECTIONS",
    "name": "Krapow Gai Kai Dow",
    "text": "thai street food style spicy basil ground chicken served with crispy fried egg",
-   "expect": [],
-   "review": [
+   "expect": [
     "raw_egg"
    ],
+   "review": [],
    "note": "Thai fried egg often has a runny yolk",
-   "half": "C"
+   "half": "C",
+   "settled": [
+    {
+     "concept": "raw_egg",
+     "outcome": "flag",
+     "why": "A Thai fried egg (kai dao) is usually served with a runny yolk; CDC lists runny eggs."
+    }
+   ]
   },
   {
    "id": "redgarlic:chef-s-selections:green-asian-white-fish",
@@ -4094,13 +4431,20 @@
    "section": "CHEF’S SELECTIONS",
    "name": "Duck Curry",
    "text": "roasted maple leaf duck breast topped on special sweet spicy curry and thai veggies on bed of crisp green beans",
-   "expect": [],
-   "review": [
+   "expect": [
     "raw_meat"
    ],
+   "review": [],
    "note": "duck breast doneness; curry",
    "half": "C",
-   "changed": "Turmeric and ginger answers removed on 19 Dec 2026, when the app changed to flag them only where they are the main ingredient (supplement, shot, tea, or the spice itself), not as seasoning or color."
+   "changed": "Turmeric and ginger answers removed on 19 Dec 2026, when the app changed to flag them only where they are the main ingredient (supplement, shot, tea, or the spice itself), not as seasoning or color.",
+   "settled": [
+    {
+     "concept": "raw_meat",
+     "outcome": "flag",
+     "why": "Duck breast is usually served pink."
+    }
+   ]
   },
   {
    "id": "redgarlic:chef-s-selections:salmon-prikking",
@@ -4202,12 +4546,19 @@
    "section": "DESSERT",
    "name": "Homemade Ice-cream",
    "text": "thai tea ice-cream, thai coffee ice-cream, green tea ice-cream, or coconut ice-cream",
-   "expect": [],
-   "review": [
+   "expect": [
     "raw_egg"
    ],
+   "review": [],
    "note": "homemade ice cream may use raw egg",
-   "half": "C"
+   "half": "C",
+   "settled": [
+    {
+     "concept": "raw_egg",
+     "outcome": "flag",
+     "why": "The app already asks about homemade ice cream; it missed the hyphen in ice-cream."
+    }
+   ]
   },
   {
    "id": "redgarlic:dessert:homemade-sorbet",
