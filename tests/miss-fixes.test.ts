@@ -120,3 +120,17 @@ test("bitter melon and winter melon are cooked vegetables, not cut melon", () =>
   expect(ids("Winter melon soup")).not.toContain("melon");
   expect(ids("Melon and prosciutto")).toContain("melon");
 });
+
+/* Fresh set C. Fixed only after set C had been scored once, untouched. */
+
+test("corned beef is a deli meat, and corned beef hash is cooked", () => {
+  expect(ids("Corned Beef", "Just like they do in the city, thinly sliced and piled high on rye.")).toContain("deli_meat");
+  expect(ids("Corned beef hash", "two eggs")).not.toContain("deli_meat");
+});
+
+test("a grilled or minced chicken salad is a plate, not a premade deli salad", () => {
+  expect(ids("Larb Kai", "thai minced chicken salad with lime juice, scallions, roasted crushed jasmine rice served on bed of lettuce")).not.toContain("deli_salad");
+  expect(ids("Grilled chicken salad", "romaine, tomato, balsamic")).not.toContain("deli_salad");
+  expect(ids("Chicken salad sandwich")).toContain("deli_salad");
+  expect(ids("Scoop of tuna salad")).toContain("deli_salad");
+});

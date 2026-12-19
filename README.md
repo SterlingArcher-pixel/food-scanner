@@ -36,9 +36,12 @@ brake lives in the server's memory, so treat it as a speed bump, not a lock.
 ```bash
 npm install
 npm run dev      # http://localhost:3000
-npm test         # unit tests
+npm test         # unit tests, including the miss test
 npm run build    # production build
+MISS_REPORT=1 npx vitest run tests/miss.test.ts   # rewrite tests/miss/report.md
 ```
+
+The miss test runs the rules on 394 real package labels and menu lines, with answers set before the first run. See "The miss test" in `docs/decisions.md` for the scores and what they do and don't show.
 
 Node.js 22 or newer.
 

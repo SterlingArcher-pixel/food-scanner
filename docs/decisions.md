@@ -161,6 +161,44 @@ Written for the owner. The design is in `docs/superpowers/specs/`, the plan in `
 - **Look-alikes found and guarded.** A sweep of about a hundred ordinary menu lines found and fixed: a possessive name ("Paloma's", "Sherry's"), "penne alla vodka", a burger ordered well done, and two words dropped as too risky ("mule" alone, "mead"). Guards were also added for Wiener schnitzel, a dessert coppa, mushroom pâté and vegetable terrine, smoked cheese, Cincinnati metts, horny goat weed, Ambrosia apples and masala chai.
 - **Checked.** 254 tests. Not checked by anyone qualified: every added name is a reading of a public page or a standard recipe, and no dietitian or pharmacist has reviewed the list.
 
+## The miss test
+
+Before adding food for its own sake, the app was run on real things it had never been tuned on, to find where it misses. The set and its scorer are in `tests/miss/`; `npm test` fails if any miss or wrong flag appears or goes away without the baseline being updated (`MISS_UPDATE=1`). `MISS_REPORT=1` rewrites `tests/miss/report.md`.
+
+**What's in it.** 394 items read on 19 December 2026, each with its source link:
+
+- 87 package labels: 35 from USDA FoodData Central (smoked fish, salami, deli turkey, beef franks, liver pâté, brie, blue cheese, queso fresco) and 52 from NIH's supplement label database (St. John's wort, ginseng, turmeric, ginger, green tea extract, schisandra, CBD, potassium chloride and the other herbs, plus vitamins and probiotics as controls). Three duplicates with the same text were dropped.
+- 307 menu lines from nine restaurants: a sushi bar, a brunch place, a steakhouse, a Peruvian place, a cocktail bar, an Indian place, a deli, a taqueria and a Thai place.
+
+**How it was scored.** For each item the expected flags were written down and committed before the app ran on it. Calls a person could reasonably make either way (goat cheese, steak doneness, turmeric in an unnamed spice blend, alcohol used as a solvent or in a cooked sauce, masago roe) were put on a reviewer list and not scored either way. Labels ran as products; menu lines ran as name plus description with no photo reading, the same as a typed menu with no passcode. The profile had every listed medication on, so every rule could fire.
+
+**Scores, in the order they happened.**
+
+| Stage | Items | Expected flags caught | Wrong flags |
+|---|---|---|---|
+| First run, before any change | 286 | 146 of 164 (89%) | 11 |
+| Half B, held out, before any change | 147 | 82 of 90 | 8 |
+| Half B after fixing only from half A | 147 | 85 of 90 | 7 |
+| Fresh set C, read after all fixes, run once | 108 | 17 of 18 | 1 |
+| All 394 after the last fixes | 394 | 181 of 181 | 1 |
+
+The last row is on items the fixes were made from, so it says nothing about food the app hasn't seen. The fair numbers are the held-out half and the fresh set. Set C is small: 18 expected flags is too few to quote as a rate, so the claim it supports is "caught 17 of 18 on 108 menu lines it had never seen".
+
+**What the misses were, and what was added.** Each fix has a test in `tests/miss-fixes.test.ts`.
+
+- Names: smoked fish with the species in the middle ("smoked rainbow trout", "smoked steelhead", "finnan haddie"); shaved deli meat; franks and wieners; corned beef; a bare "mandarin"; green tea extract named by its marker compounds (EGCG, epigallocatechin).
+- Typical recipes: egg white in a drink; sea urchin (uni); hotate; raw quail egg on sushi; littleneck and cherrystone clams; a fish roll with a word in the middle ("salmon avocado roll").
+- Wrong flags removed: a red wine vinaigrette and a champagne dressing read as drinks; a Clover Club read as a club sandwich; a frozen Clover Club given the egg white the shaken one has; "sake" as salmon on a sushi menu; a fruit bowl that lists its fruit given a melon guess; jalapeño marmalade read as Seville orange; bitter melon read as cut melon; dried sprout powders and alfalfa leaf in a multivitamin read as raw sprouts; a minced or grilled chicken salad read as a deli salad.
+- One engine change: a guard can now belong to a single term (`termNotBefore`), so "Frank's RedHot", "Wiener schnitzel", "Mandarin House" and "corned beef hash" can be ruled out without touching the rest of the rule's words.
+
+**Expected answer changed after the run.** One: feta in a chopped salad was expected to flag, citing the USDA booklet. The rule's own source, CDC, names pasteurized feta as a safer choice, and an earlier test already pins feta as unflagged on purpose, so the expected answer became no flag. It is listed in the report.
+
+**Left as it is.** A non-alcoholic "Finto Negroni" (Opius Rubedo, Damrak 0.0 gin, Pathfinder amaro) still raises the alcohol flag from its name. The app can't know those brands are alcohol-free, and a rule that drops the flag whenever a line mentions "0.0" would also drop it for a real cocktail with one alcohol-free part.
+
+**For a reviewer.** 156 calls are listed in the report with what the app did. The biggest: the app asks about turmeric on 32 curries whose spices aren't named, because most curry blends contain it. Whether a person on tacrolimus should be asked about every curry is a clinical call.
+
+**What this doesn't cover.** No photos were read, so Claude's reading was not tested. Fifteen USDA searches (coleslaw, chicken salad, cookie dough, alfalfa sprouts, caesar dressing, grapefruit and pomegranate juice, orange marmalade, enoki, and cheddar, mozzarella, orange juice, canned tuna, mayonnaise and chicken noodle soup as controls) were stopped by the shared demo key's rate limit and never run. All menus are from US restaurants. One profile was used.
+
 ## Deferred items
 
 Small things found in review or live testing and left for later.
@@ -182,3 +220,4 @@ Small things found in review or live testing and left for later.
 - Baricitinib (Olumiant) and Myfortic labels haven't been read.
 - Schisandra for cyclosporine and sirolimus: "Avoid" with a handout as its only visible source. See "Left as it was" above.
 - The label-review sheet still lists the methotrexate and upadacitinib rows as built; both rules were removed with the shorter medication list.
+- The miss test still lacks the fifteen USDA label searches the demo key's rate limit stopped; run them with a real key and add the results as a new fresh set.

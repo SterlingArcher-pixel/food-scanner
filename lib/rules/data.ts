@@ -131,15 +131,17 @@ export const RULES: Rule[] = [
    ask:"Is there peppermint tea, dandelion or feverfew in this?", src:["nkf"], ai:"peppermint tea, dandelion root or dandelion tea, or feverfew"},
   /* Food-safety rules */
   {id:"deli_meat", kind:"food", label:"Deli meat, cold cuts or hot dogs", action:"check",
-   terms:["deli meat","deli turkey","deli ham","deli chicken","deli beef","deli roast beef","deli slice","deli sliced","lunch meat","luncheon meat","cold cut","salami","prosciutto","pepperoni","bologna","mortadella","capicola","soppressata","hot dog","frankfurter","pastrami","summer sausage","dry sausage","liverwurst","bresaola","capocollo","speck","serrano ham","jamon serrano","jamon iberico","saucisson","landjaeger","nduja","finocchiona","braunschweiger","head cheese","olive loaf","baloney","hotdog","teewurst","mettwurst","salumi","cured meat","fermented sausage","sopressata","lunchmeat","shaved turkey","shaved ham","shaved roast beef","shaved chicken","deli shaved","frank","wiener"],
-   // A frank is a hot dog; Frank's RedHot and a restaurant named for a Frank are not. A Wiener schnitzel is a veal cutlet.
-   termNotBefore:{frank:/^(?:'s(?![a-z])|[ -]?red ?hot)/, wiener:/^[ -]?(?:schnitzel|melange)/},
+   terms:["deli meat","deli turkey","deli ham","deli chicken","deli beef","deli roast beef","deli slice","deli sliced","lunch meat","luncheon meat","cold cut","salami","prosciutto","pepperoni","bologna","mortadella","capicola","soppressata","hot dog","frankfurter","pastrami","summer sausage","dry sausage","liverwurst","bresaola","capocollo","speck","serrano ham","jamon serrano","jamon iberico","saucisson","landjaeger","nduja","finocchiona","braunschweiger","head cheese","olive loaf","baloney","hotdog","teewurst","mettwurst","salumi","cured meat","fermented sausage","sopressata","lunchmeat","shaved turkey","shaved ham","shaved roast beef","shaved chicken","deli shaved","frank","wiener","corned beef"],
+   // A frank is a hot dog; Frank's RedHot and a restaurant named for a Frank are not. A Wiener schnitzel is a veal cutlet. Corned beef hash is cooked.
+   termNotBefore:{frank:/^(?:'s(?![a-z])|[ -]?red ?hot)/, wiener:/^[ -]?(?:schnitzel|melange)/, "corned beef":/^[ -]?(?:hash|and cabbage|& cabbage|n cabbage)/},
    why:"Deli meat, cold cuts, hot dogs and dry sausages are a riskier choice when they're eaten unheated.",
    safer:"The same meat heated to 165°F or until steaming hot.", ask:"Can you heat the meat until it's steaming?", src:["cdc","lis","usda","chp"], ai:"cold deli meat, cold cuts, cured sausage or hot dogs served unheated"},
   {id:"pate", kind:"food", label:"Pâté or meat spread", action:"check", terms:["pate","meat spread","liver spread","rillettes","liver mousse","chopped liver","terrine"], notAfter:/(?:vegetable|veggie|vegan|vegetarian|fruit|chocolate|mushroom|lentil|walnut)\s+$/,
    why:"Refrigerated pâté and meat spreads are a riskier choice.",
    safer:"Shelf-stable pâté in a sealed container.", ask:"Can I get this without the pâté?", src:["cdc","lis","usda"], ai:"pâté or a refrigerated meat spread"},
   {id:"deli_salad", kind:"food", label:"Premade deli salad", action:"check", terms:["coleslaw","potato salad","tuna salad","chicken salad","egg salad","seafood salad","macaroni salad","pasta salad","ham salad","crab salad","shrimp salad","krab salad","lobster salad"],
+   // A grilled or minced chicken salad is a plated salad made to order, not a premade deli salad.
+   notAfter:/(?:minced|grilled|warm|crispy|fried|blackened|seared|roasted|bbq|jerk|buffalo|teriyaki|asian|chinese|thai|cajun)\s+$/,
    why:"Premade deli salads such as coleslaw and potato, tuna, chicken or egg salad are a riskier choice.",
    safer:"A deli salad made at home.", ask:"Can I swap this for a cooked side?", src:["cdc","lis","usda"], ai:"premade deli salad such as coleslaw or potato, tuna, chicken or egg salad"},
   {id:"sprouts", kind:"food", label:"Raw sprouts", action:"avoid", terms:["sprout","alfalfa"], notAfter:/brussels?\s*$/,

@@ -1,11 +1,12 @@
 # Miss test
 
-All 286 items: 163 of 163 expected flags caught, 0 missed; 1 wrong flags; 133 of 134 items with nothing expected came back clean.
+All 394 items: 181 of 181 expected flags caught, 0 missed; 1 wrong flags; 223 of 224 items with nothing expected came back clean.
 
 - Half A: 73 of 73 expected flags caught, 0 missed; 0 wrong flags; 69 of 69 items with nothing expected came back clean.
 - Half B: 90 of 90 expected flags caught, 0 missed; 1 wrong flags; 64 of 65 items with nothing expected came back clean.
+- Fresh set C: 18 of 18 expected flags caught, 0 missed; 0 wrong flags; 90 of 90 items with nothing expected came back clean.
 - Labels: 79 of 79 expected flags caught, 0 missed; 0 wrong flags; 13 of 13 items with nothing expected came back clean.
-- Menu lines: 84 of 84 expected flags caught, 0 missed; 1 wrong flags; 120 of 121 items with nothing expected came back clean.
+- Menu lines: 102 of 102 expected flags caught, 0 missed; 1 wrong flags; 210 of 211 items with nothing expected came back clean.
 
 ## Missed
 
@@ -153,3 +154,28 @@ What the app did on each call left to a reviewer.
 - bengaltiger:vegetarian-vegan:benjoin-curry **turmeric** raised: Benjoin Curry (spices not named; turmeric and ginger are typical)
 - bengaltiger:vegetarian-vegan:benjoin-curry **ginger** not raised: Benjoin Curry (spices not named; turmeric and ginger are typical)
 - bengaltiger:drinks:masala-chai **ginger** not raised: Masala Chai (chai spice usually has ginger)
+- schleps:boar-s-head-cold-sandwiches:roast-beef **deli_meat** not raised: Roast Beef (cold deli roast beef, sold medium rare; the section name says cold)
+- schleps:boar-s-head-cold-sandwiches:roast-beef **raw_meat** raised: Roast Beef (cold deli roast beef, sold medium rare; the section name says cold)
+- schleps:boar-s-head-cold-sandwiches:london-broil **deli_meat** not raised: London Broil (cold deli beef, sold medium rare)
+- schleps:boar-s-head-cold-sandwiches:london-broil **raw_meat** raised: London Broil (cold deli beef, sold medium rare)
+- schleps:boar-s-head-cold-sandwiches:turkey **deli_meat** not raised: Turkey (deli turkey, but only the section says so)
+- schleps:boar-s-head-cold-sandwiches:ham **deli_meat** not raised: Ham (deli ham, but only the section says so)
+- schleps:boar-s-head-cold-sandwiches:buffalo-chicken **deli_meat** not raised: Buffalo Chicken (blue cheese dressing; deli chicken by section)
+- schleps:boar-s-head-cold-sandwiches:tuna **deli_salad** not raised: Tuna (tuna salad, but the line only says tuna)
+- schleps:franks:chicago-style **deli_meat** not raised: Chicago Style (a hot dog, but only the section says so)
+- schleps:franks:new-york-style **deli_meat** not raised: New York Style (a hot dog, but only the section says so)
+- schleps:salads:buffalo-chicken-cobb **deli_meat** not raised: Buffalo Chicken Cobb (blue cheese crumbles)
+- redgarlic:appetizer:roti-kang-kai **turmeric** raised: Roti Kang Kai (chicken curry)
+- redgarlic:salad:nam-tok **raw_meat** not raised: Nam Tok (grilled beef salad, often pink)
+- redgarlic:entree:prikking **turmeric** raised: Prikking (red curry paste)
+- redgarlic:curry:red-curry **turmeric** raised: Red Curry
+- redgarlic:curry:panang-curry **turmeric** raised: Panang Curry
+- redgarlic:curry:green-curry **turmeric** raised: Green Curry
+- redgarlic:curry:massaman-curry **turmeric** raised: Massaman Curry
+- redgarlic:noodles-and-fried-rice:pineapple-fried-rice **turmeric** raised: Pineapple Fried Rice (curry powder)
+- redgarlic:chef-s-selections:krapow-gai-kai-dow **raw_egg** not raised: Krapow Gai Kai Dow (Thai fried egg often has a runny yolk)
+- redgarlic:chef-s-selections:green-asian-white-fish **turmeric** raised: Green Asian White Fish (green curry)
+- redgarlic:chef-s-selections:duck-curry **raw_meat** raised: Duck Curry (duck breast doneness; curry)
+- redgarlic:chef-s-selections:duck-curry **turmeric** raised: Duck Curry (duck breast doneness; curry)
+- redgarlic:chef-s-selections:seafood-panang **turmeric** raised: Seafood Panang
+- redgarlic:dessert:homemade-ice-cream **raw_egg** not raised: Homemade Ice-cream (homemade ice cream may use raw egg)
