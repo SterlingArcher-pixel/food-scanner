@@ -4,7 +4,7 @@
  * A narrower query could miss a record the matcher would accept, and that miss would read as "no match".
  */
 import { cleanText } from "@/lib/text";
-import { matchScore, rankHits, type ProductRef, type RecallHit } from "./match";
+import { isNear, matchScore, rankHits, type ProductRef, type RecallHit } from "./match";
 
 const FDA_API = "https://api.fda.gov/food/enforcement.json";
 export const FDA_RECALLS_PAGE = "https://www.fda.gov/safety/recalls-market-withdrawals-safety-alerts";
@@ -61,10 +61,11 @@ export function trimFda(json: unknown): { total: number; records: FdaRecord[] } 
 }
 
 /** Records that could be about this product. The brand may appear in the product text or in the firm's name. */
-export function matchFda(records: FdaRecord[], product: ProductRef): { hits: RecallHit[]; total: number } {
+export function matchFda(records: FdaRecord[], product: ProductRef, now: number = Date.now()): { hits: RecallHit[]; total: number } {
   const scored: { hit: RecallHit; score: number }[] = [];
   for (const r of records) {
-    const score = matchScore(product, r.description + " " + r.firm);
+    const text = r.description + " " + r.firm;
+    const score = matchScore(product, text);
     if (!score) continue;
     scored.push({
       score,
@@ -77,6 +78,7 @@ export function matchFda(records: FdaRecord[], product: ProductRef): { hits: Rec
         number: r.number,
         url: FDA_RECALLS_PAGE,
         codes: r.codes,
+        near: isNear(product, text, r.date, now),
       },
     });
   }

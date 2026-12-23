@@ -1,7 +1,8 @@
 import type { SourceResult } from "./match";
 
 export interface RecallHeadline {
-  kind: "match" | "none" | "partial" | "error";
+  /** related: open recalls share the brand or an everyday word, and none looks like this product. */
+  kind: "match" | "related" | "none" | "partial" | "error";
   text: string;
 }
 
@@ -10,9 +11,16 @@ export function recallHeadline(results: SourceResult[], time: string): RecallHea
   const failed = results.filter((r) => r.status === "error").map((r) => r.source);
   const checked = results.filter((r) => r.status === "ok").map((r) => r.source);
   const couldnt = failed.length ? `Couldn't check ${failed.join(" or ")} right now.` : "";
-  if (results.some((r) => r.status === "ok" && r.hits.length > 0)) {
+  const ok = results.flatMap((r) => (r.status === "ok" ? [r] : []));
+  if (ok.some((r) => r.hits.some((h) => h.near))) {
     const found = `Possible recall match as of ${time}`;
     return { kind: "match", text: couldnt ? `${found}. ${couldnt}` : found };
+  }
+  const related = ok.reduce((n, r) => n + r.total, 0);
+  if (related) {
+    const where = failed.length ? ` in the ${checked.join(" or ")} list` : "";
+    const count = related === 1 ? "1 open recall looks related." : `${related} open recalls look related.`;
+    return { kind: "related", text: [`No close match${where} as of ${time}.`, count, couldnt].filter(Boolean).join(" ") };
   }
   if (!checked.length) return { kind: "error", text: couldnt };
   if (failed.length) {

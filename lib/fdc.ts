@@ -2,6 +2,7 @@
  * USDA FoodData Central, branded foods: a second place to find a product's ingredient list by barcode.
  * Manufacturers supply these listings, and they can be years old, so the date is always carried along.
  */
+import { expandShortUpc } from "@/lib/barcode";
 import { reason, requestHeaders } from "@/lib/fetching";
 import type { ProductInfo } from "@/lib/product";
 import { cleanText } from "@/lib/text";
@@ -13,9 +14,10 @@ export const FDC_DEMO_KEY = "DEMO_KEY";
 
 const strip0 = (s: unknown) => String(s ?? "").replace(/\D/g, "").replace(/^0+/, "");
 
-/** USDA files US barcodes in their 12-digit form. */
+/** USDA files US barcodes in their 12-digit form, short ones included. */
 export function fdcSearchUrl(code: string): string {
-  const query = code.length === 8 ? code : strip0(code).padStart(12, "0");
+  const full = expandShortUpc(code);
+  const query = full ?? (code.length === 8 ? code : strip0(code).padStart(12, "0"));
   return `${FDC_API}?query=${query}&dataType=Branded&pageSize=10`;
 }
 
@@ -35,7 +37,7 @@ export interface FdcProduct {
 export function parseFdc(code: string, json: unknown): FdcProduct | null {
   const foods = json && typeof json === "object" ? (json as { foods?: unknown }).foods : undefined;
   if (!Array.isArray(foods)) throw new Error("unexpected USDA response");
-  const want = strip0(code);
+  const want = strip0(expandShortUpc(code) ?? code);
   const same = (foods as Record<string, unknown>[])
     .filter((f) => f && typeof f === "object" && strip0(f.gtinUpc) === want && cleanText(f.ingredients))
     .sort((a, b) => String(b.publishedDate ?? "").localeCompare(String(a.publishedDate ?? "")));

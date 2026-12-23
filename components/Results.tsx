@@ -94,7 +94,7 @@ export default function Results({
   const basis = checkedFor(profile, coverage(rules, profile.meds));
 
   return (
-    <section className="results" aria-labelledby="h-results">
+    <section className="results" id="results" aria-labelledby="h-results">
       <div className="results__head">
         <h2 id="h-results">Results</h2>
         {results.length > 1 && (

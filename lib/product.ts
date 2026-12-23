@@ -1,4 +1,5 @@
 /* Barcode handling and Open Food Facts product parsing. */
+import { couldBeProduct, expandShortUpc } from "@/lib/barcode";
 import { tagHits, type Tagged } from "@/lib/rules/off-tags";
 
 export interface ProductInfo {
@@ -24,15 +25,20 @@ const OFF_PAGE = "https://world.openfoodfacts.org/product/";
 const OFF_FIELDS = "product_name,brands,ingredients_text,ingredients_text_en,ingredients_lc,lc,lang,categories_tags,labels_tags";
 export const OFF_USER_AGENT = "food-scanner/0.1 (personal project)";
 
-/** Digits only, after dropping spaces and hyphens. Valid barcode lengths are 8, 12, 13 and 14. */
+/**
+ * Digits only, after dropping spaces and hyphens. Valid barcode lengths are 8, 12, 13 and 14, and the last digit has to
+ * agree with the rest: a mistyped number could otherwise bring up a different product, with a different answer.
+ */
 export function normalizeCode(raw: string): string | null {
   const s = String(raw ?? "").replace(/[\s-]+/g, "");
   if (!/^\d+$/.test(s)) return null;
-  return [8, 12, 13, 14].includes(s.length) ? s : null;
+  return [8, 12, 13, 14].includes(s.length) && couldBeProduct(s) ? s : null;
 }
 
-/** A 12-digit UPC is often stored as 13 digits with a leading zero. */
+/** A 12-digit UPC is often stored as 13 digits with a leading zero, and a short one under its full 12. */
 export function candidateCodes(code: string): string[] {
+  const full = expandShortUpc(code);
+  if (full) return [code, full, "0" + full];
   return code.length === 12 ? [code, "0" + code] : [code];
 }
 

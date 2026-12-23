@@ -1,6 +1,7 @@
 /* USDA recalls and public health alerts through the FSIS recall API (meat, poultry and egg products). */
 import { cleanText } from "@/lib/text";
-import { matchScore, rankHits, type ProductRef, type RecallHit } from "./match";
+import { foldWords, stemWord } from "@/lib/words";
+import { isNear, matchScore, namesBrand, rankHits, type ProductRef, type RecallHit } from "./match";
 
 /** Every recall and alert that isn't archived. Matching happens here, not in the query. */
 export const FSIS_URL = "https://www.fsis.usda.gov/fsis/api/recall/v/1?field_archive_recall=0";
@@ -55,14 +56,28 @@ function fsisLink(url: string): string {
   return m ? "https://www.fsis.usda.gov" + m[1] : FSIS_RECALLS_PAGE;
 }
 
+/** The products are in a linked PDF, not in the record. A large recall can cover dozens, so none are named. */
+const ONLY_IN_PDF = /\bpdf\b|full product list|view (?:the )?(?:full )?list/i;
+
+/** What USDA regulates. A recall that names no products could cover any of these, under a brand it doesn't name. */
+const MEAT = new Set(
+  ["meat", "poultry", "chicken", "turkey", "beef", "pork", "ham", "bacon", "sausage", "frank", "frankfurter", "hotdog", "wiener", "bologna", "salami",
+   "pepperoni", "prosciutto", "pastrami", "kielbasa", "bratwurst", "chorizo", "liverwurst", "mortadella", "sopressata", "jerky", "deli", "lunchmeat"].map(stemWord),
+);
+const isMeat = (product: ProductRef) => foldWords(product.name).some((w) => MEAT.has(stemWord(w))) || /hot dog/i.test(product.name);
+
 /** Takes the trimmed list from trimFsis. */
-export function parseFsis(list: FsisRecord[], product: ProductRef): { hits: RecallHit[]; total: number } {
+export function parseFsis(list: FsisRecord[], product: ProductRef, now: number = Date.now()): { hits: RecallHit[]; total: number } {
   const scored: { hit: RecallHit; score: number }[] = [];
   for (const r of list) {
     const text = [r.field_title, r.field_product_items, r.field_summary, r.field_establishment].join(" ");
-    const score = matchScore(product, text);
-    if (!score) continue;
     const items = r.field_product_items || "";
+    const unlisted = !items || ONLY_IN_PDF.test(items);
+    // With no product list to read, "no match" would be a guess. The firm's own brand is treated as a match, and any
+    // other meat or poultry product is pointed to the notice.
+    const ownBrand = unlisted && namesBrand(product, (r.field_title || "") + " " + (r.field_establishment || ""));
+    const score = matchScore(product, text) || (ownBrand ? 1 : unlisted && isMeat(product) ? 0.5 : 0);
+    if (!score) continue;
     scored.push({
       score,
       hit: {
@@ -74,6 +89,8 @@ export function parseFsis(list: FsisRecord[], product: ProductRef): { hits: Reca
         number: r.field_recall_number || "",
         url: fsisLink(r.field_recall_url || ""),
         codes: items.length > 400 ? items.slice(0, 397).trimEnd() + "..." : items,
+        near: ownBrand || isNear(product, text, r.field_recall_date || "", now),
+        ...(unlisted ? { unlisted: true as const } : {}),
       },
     });
   }

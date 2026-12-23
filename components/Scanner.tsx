@@ -127,6 +127,17 @@ export default function Scanner() {
       .catch(() => setPhoto(false));
   }, []);
 
+  // A new answer moves the page to it. On a phone the result sits below the header, or above the form, so without this
+  // someone who has just scanned or tapped Look up sees everything but the answer.
+  const [answer, setAnswer] = useState(0);
+  const showAnswer = () => setAnswer((n) => n + 1);
+  useEffect(() => {
+    if (!answer) return;
+    // Wait for the camera or passcode panel to close and the result to be laid out.
+    const frame = requestAnimationFrame(() => document.getElementById("results")?.scrollIntoView({ block: "start" }));
+    return () => cancelAnimationFrame(frame);
+  }, [answer]);
+
   const updateProfile = (p: Profile) => {
     setProfileEdit(p);
     saveProfile(p);
@@ -194,6 +205,7 @@ export default function Scanner() {
         setSource(found.product.source);
         setTagged(found.product.tagged ? { name: found.product.name, hits: found.product.tagged } : null);
         void checkRecallsFor(found.product.brand, found.product.name);
+        showAnswer();
       }
       setStatus(lookupMessage(found.outcome, found.product?.listed, found.product?.offMarket));
     } catch {
@@ -215,6 +227,7 @@ export default function Scanner() {
       setPick((k) => ({ ...k, product: null }));
       setStatus(read.status);
       void checkRecallsFor(read.fields.brand, read.fields.name);
+      showAnswer();
     } else if (scan.kind === "menu") {
       const next: Record<string, Hint[]> = {};
       for (const it of scan.items) if (it.likely.length) next[norm(it.name)] = it.likely;
@@ -223,6 +236,7 @@ export default function Scanner() {
       setMenuText(scan.items.map((it) => (it.text ? it.name + " - " + it.text : it.name)).join("\n"));
       setHints(next);
       setPick((k) => ({ ...k, menu: null }));
+      showAnswer();
       setStatus(
         scan.truncated
           ? `Read the first ${MENU_PHOTO_DISHES} dishes. The photo had more, and those weren't read. Photograph the rest separately.`
@@ -233,6 +247,7 @@ export default function Scanner() {
       const read = scanToMeal(scan);
       setMeal(read.meal);
       setMealNo((n) => n + 1);
+      showAnswer();
       setStatus(read.status);
     } else {
       setStatus("That photo didn't look like a food label, a menu or a plate of food. Try another, or type the text.");

@@ -1,5 +1,5 @@
 import { recallHeadline } from "@/lib/recalls/headline";
-import type { SourceResult } from "@/lib/recalls/match";
+import type { RecallHit, SourceResult } from "@/lib/recalls/match";
 
 export type RecallState =
   | { status: "idle" }
@@ -17,6 +17,30 @@ const head = (
     <span className="strip__title">Recalls</span>
   </div>
 );
+
+function Hit({ h }: { h: RecallHit }) {
+  return (
+    <div className="hit">
+      <div>{h.title}</div>
+      {h.reason && <div>Reason: {h.reason}</div>}
+      {h.unlisted && <div>USDA lists the products only in a PDF. Open the notice to see if yours is on it.</div>}
+      {h.codes && !h.unlisted && (
+        <div>
+          {h.source === "FDA" ? "Lot codes: " : "Packages: "}
+          {h.codes}
+        </div>
+      )}
+      <div className="hit__meta">
+        {[h.source, h.classification, h.date && "started " + h.date, h.number && "Recall " + h.number].filter(Boolean).join(" · ")}{" "}
+        <a href={h.url} target="_blank" rel="noreferrer">
+          {h.source === "FDA" ? "FDA recall notices" : "USDA notice"}
+        </a>
+      </div>
+    </div>
+  );
+}
+
+const hitKey = (h: RecallHit) => h.source + h.number + h.title;
 
 /**
  * Possible recall matches for the product in hand. Never says "not recalled".
@@ -71,6 +95,8 @@ export default function RecallStrip({
   const line = recallHeadline(results, time);
   const ok = results.flatMap((r) => (r.status === "ok" ? [r] : []));
   const hits = ok.flatMap((r) => r.hits);
+  const near = hits.filter((h) => h.near);
+  const related = hits.filter((h) => !h.near);
   const total = ok.reduce((n, r) => n + r.total, 0);
   const anyDown = results.some((r) => r.status === "error");
   return (
@@ -79,34 +105,28 @@ export default function RecallStrip({
       <p className="strip__headline" role="status">
         {line.text}
       </p>
-      {hits.map((h) => (
-        <div className="hit" key={h.source + h.number + h.title}>
-          <div>{h.title}</div>
-          {h.reason && <div>Reason: {h.reason}</div>}
-          {h.codes && (
-            <div>
-              {h.source === "FDA" ? "Lot codes: " : "Packages: "}
-              {h.codes}
-            </div>
-          )}
-          <div className="hit__meta">
-            {[h.source, h.classification, h.date && "started " + h.date, h.number && "Recall " + h.number].filter(Boolean).join(" · ")}{" "}
-            <a href={h.url} target="_blank" rel="noreferrer">
-              {h.source === "FDA" ? "FDA recall notices" : "USDA notice"}
-            </a>
-          </div>
-        </div>
+      {near.map((h) => (
+        <Hit h={h} key={hitKey(h)} />
       ))}
-      {hits.length > 0 && (
+      {near.some((h) => !h.unlisted) && (
         <>
-          {total > hits.length && (
-            <p>
-              Showing the {hits.length} closest of {total} possible matches. The others name the same brand with a different product word.
-            </p>
-          )}
           <p>Compare the lot codes and dates above with your package.</p>
           <p className="hint">A possible match means the brand and product words appear in an open recall. It may be a different size, flavor or lot.</p>
         </>
+      )}
+      {related.length > 0 && (
+        <details className="related">
+          <summary>See related recalls</summary>
+          <p className="hint">These share the brand or a common food word with your product, started more than five years ago, or don&apos;t name their products.</p>
+          {related.map((h) => (
+            <Hit h={h} key={hitKey(h)} />
+          ))}
+        </details>
+      )}
+      {total > hits.length && (
+        <p className="hint">
+          Showing the {hits.length} closest of {total}. The FDA and USDA pages list the rest.
+        </p>
       )}
       {line.kind !== "match" && <p className="hint">Recall lists aren&apos;t keyed by barcode, so this is a text match on the brand and product name.</p>}
       {anyDown && (

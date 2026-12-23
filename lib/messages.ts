@@ -16,7 +16,7 @@ const monthYear = (listed: string) => {
 export function lookupMessage(kind: LookupOutcome, listed = "", offMarket = false): string {
   switch (kind) {
     case "bad_code":
-      return "That doesn't look like a barcode. Check the digits.";
+      return "That number isn't a real barcode. One digit may be off, so check it against the package.";
     case "unreachable":
       return "Couldn't reach Open Food Facts right now. Photograph the label or type the ingredients.";
     case "not_found":

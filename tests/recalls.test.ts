@@ -121,7 +121,7 @@ test("USDA: only current English records are kept, and list fields are read", ()
   expect(() => trimFsis({ error: "denied" })).toThrow();
 });
 
-const hit: RecallHit = { source: "FDA", title: "t", reason: "", date: "2026-11-05", classification: "", number: "F-1", url: "", codes: "" };
+const hit: RecallHit = { source: "FDA", title: "t", reason: "", date: "2026-11-05", classification: "", number: "F-1", url: "", codes: "", near: true };
 
 test("the headline never reads an outage as no match, and always says when it was checked", () => {
   const ok0: SourceResult = { source: "FDA", status: "ok", hits: [], total: 0 };

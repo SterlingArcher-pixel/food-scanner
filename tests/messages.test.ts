@@ -2,7 +2,7 @@ import { expect, test } from "vitest";
 import { lookupMessage, photoErrorMessage, sourceNote } from "@/lib/messages";
 
 test("every barcode lookup outcome has its own plain message", () => {
-  expect(lookupMessage("bad_code")).toBe("That doesn't look like a barcode. Check the digits.");
+  expect(lookupMessage("bad_code")).toBe("That number isn't a real barcode. One digit may be off, so check it against the package.");
   expect(lookupMessage("unreachable")).toBe("Couldn't reach Open Food Facts right now. Photograph the label or type the ingredients.");
   expect(lookupMessage("not_found")).toBe("Open Food Facts doesn't have this barcode. Photograph the label or type the ingredients.");
   expect(lookupMessage("no_ingredients")).toBe("Open Food Facts has this product but no ingredient list. Photograph the label or type the ingredients.");

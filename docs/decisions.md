@@ -231,6 +231,23 @@ After the turmeric change, 83 calls in the miss test were still left to a review
 
 **Needs the menu's context (10).** A deli's "Turkey", "Ham" and "Chicago Style" are cold cuts and hot dogs only because the section heading says so, and a house-pressed green juice that says neither juice nor fresh. The fix is to carry a menu's section heading into each line it covers, for both typed menus and photos.
 
+## Does it work: a check of the live site
+
+On 23 December 2026 the live site was used from start to finish on a browser that had never opened it: setup, a supplement barcode, a soda barcode, short barcodes, a typed menu, and the recall and outbreak checks. Photo reading was not tested, because it needs the owner's passcode.
+
+**What worked.** Setup, the three product databases, USDA's block on the server being covered by the phone asking USDA itself, CDC's notices, and the menu check (a Caesar, a Paloma and a salmon avocado roll flagged; a Margherita pizza and a tikka masala not).
+
+**What didn't, and what changed.** Tests are in `tests/works-first.test.ts`.
+
+- **The answer was off screen.** After a lookup or a photo the page stayed where it was, with the result below the header or above the form. The page now moves to the result.
+- **A recall USDA lists only in a PDF read as "No match found".** Recall 026-2026 (Kayem Foods, about 1.58 million pounds of ready-to-eat meat and poultry, 17 October 2026) names no products in the record. The firm's own brand now gets a warning, and other meat and poultry products are pointed to the notice, because a firm can sell under brands the record doesn't name.
+- **Recall warnings for other products.** A can of Coke warned about a Minute Maid recall and a 2018 Diet Coke one. A record is now a possible match only if it names a word that is the product's own, or every word it has, and started within five years. The rest are counted in the headline as related and folded away, never dropped.
+- **Barcodes that can't be real.** A row of zeros brought up tortilla chips. The check digit is now worked out, so a mistyped digit is caught before it can bring up a different product. Short codes on cans and gum are also looked up by their full 12 digits.
+
+**Checked against the real lists that day** (1,055 open FDA records and USDA's current recalls and alerts): 40 everyday products, none warned, where 4 of them had matches before; 20 recalled products, 19 warned and the twentieth was the Kayem case above, fixed since and covered by a test. Both lists of products were written by hand, so this shows the rule works on ordinary names and is not a measured rate.
+
+**What it costs if it's wrong.** A recall that shares only an everyday word with the product, such as another chicken product from the same brand, is now folded under "See related recalls" instead of shown in red. A person who doesn't open it could miss it.
+
 ## Deferred items
 
 Small things found in review or live testing and left for later.
