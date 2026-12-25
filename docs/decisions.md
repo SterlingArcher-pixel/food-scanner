@@ -348,9 +348,16 @@ Built on 25 December 2026, on top of the menu-headings change. A product that wa
 - 87 new tests: 85 in `tests/kitchen.test.ts`, `tests/kitchen-screens.test.ts` and `tests/kitchen-store.test.ts`, and 2 added to `tests/browser-fallback.test.ts`. Each was written before the code it covers. The code that decides when the list is checked was first written without tests; it was taken out and written again from tests. The whole suite is 456 tests.
 - In a browser at 375 and 320 pixels wide, light and dark, with made-up products and made-up recalls. The app's own batch route ran for real; FDA and USDA were stood in for. Saving, updating, the scanner's line, going to the list and back without a second request, the five groups, both kinds of match, related recalls, Remove and Undo, opening with nothing reachable, opening with only USDA unreachable, and a match kept through an outage two hours later, all read as written above. No sideways scroll, nothing to tap under 44 pixels, no page errors.
 
+**Published on 25 December 2026, and checked on the live site** in a browser that holds no real profile, with a made-up one.
+
+- FDA's real list, 1,055 open records that day, was read through the batch route. A product on it (Neurogum Energy & Focus Peppermint Mints, recall H-0289-2027) was saved and came up as a possible match with FDA's own reason and lot codes. A made-up product saved beside it did not match. The line read "Possible recall match on 1 of your 2 saved items as of Dec 25, 5:42 PM."
+- Reopening the site checked the list again by itself. Remove, Undo, the wording for a list of one, and Try again all worked.
+- The site's log for those requests held no product name. It held what it held before: USDA's refusal of the server, once per request.
+- USDA's list could not be checked. USDA answered that browser with "Access Denied", as it answers the server, so every line ended "Couldn't check USDA right now." That wording is correct. Whether a phone on an ordinary network gets through was not seen that day. The check on 23 December, made the same way, did get USDA's list.
+
 **Not checked.**
 
-- The real FDA and USDA lists. This workspace can't reach them, so the batch route's own reading of the lists ran only against made-up records. The matcher underneath is the one already checked against the real lists on 23 December.
+- USDA's real list, for the reason above.
 - A real phone.
 - Safari on an iPhone. WebKit's stated rule is that a site's stored data is deleted after seven days of Safari use without a visit, and that a site added to the Home Screen keeps its own count. That would erase this list, and the saved answers with it. The page says so. Nobody has watched it happen with this app.
 
@@ -387,3 +394,5 @@ Small things found in review or live testing and left for later.
 - A single product's recall check still puts the brand and name in the request's address, where a hosting log can record them. My kitchen sends them in the body. Move the single check to the body too.
 - A saved item doesn't record where its ingredient list came from, so the list can't show Open Food Facts' or USDA's caution beside it.
 - On an iPhone, check whether the saved list and the saved answers survive a week without a visit, in Safari and from the Home Screen.
+- USDA refuses the server every time, and the server asks again on every recall request. With a saved list that is one refused request each time the app opens, and one more for every list change while USDA can't be read from the phone either: seven in three minutes during the live check. Have the server remember the refusal for an hour and skip asking.
+- A product's own recall line says "Recall lists haven't been checked for this product yet" even when the kitchen check has already found a match for that same product. Show the kitchen's answer there.
