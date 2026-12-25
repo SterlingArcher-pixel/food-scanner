@@ -14,7 +14,7 @@ import Results from "@/components/Results";
 import ScanPanel from "@/components/ScanPanel";
 import Setup from "@/components/Setup";
 import type { ScanResult } from "@/lib/claude";
-import { MENU_MAX_LINES, MENU_PHOTO_DISHES } from "@/lib/limits";
+import { MENU_MAX_LINES } from "@/lib/limits";
 import { resizeToJpeg } from "@/lib/image";
 import { lookupProduct } from "@/lib/lookup";
 import { mealBlindSpots, mealItem, mealReduce, scanToMeal, type MealState } from "@/lib/meal";
@@ -28,7 +28,7 @@ import { ingredientsChecked } from "@/lib/result-state";
 import { SAMPLES } from "@/lib/rules/data";
 import { activeRules, checkItem, norm, parseMenu } from "@/lib/rules/engine";
 import type { EntryMode, Hint, ItemResult, Profile } from "@/lib/rules/types";
-import { menuOverflow, mergeHints, productResult, scanToProduct, tagsFor, type HeldTags, type ProductFields } from "@/lib/scan-apply";
+import { menuOverflow, mergeHints, productResult, scanToMenu, scanToProduct, tagsFor, type HeldTags, type ProductFields } from "@/lib/scan-apply";
 import { needsSetup } from "@/lib/setup";
 import { loadPasscode, loadProfile, loadSetupDone, savePasscode, saveProfile, saveSetupDone } from "@/lib/storage";
 import { useInBrowser } from "@/lib/use-in-browser";
@@ -229,19 +229,15 @@ export default function Scanner() {
       void checkRecallsFor(read.fields.brand, read.fields.name);
       showAnswer();
     } else if (scan.kind === "menu") {
-      const next: Record<string, Hint[]> = {};
-      for (const it of scan.items) if (it.likely.length) next[norm(it.name)] = it.likely;
+      // The headings go into the menu box with the dishes, so a heading that was read wrong can be seen and fixed there.
+      const read = scanToMenu(scan);
       setMeal(null);
       setMode("menu");
-      setMenuText(scan.items.map((it) => (it.text ? it.name + " - " + it.text : it.name)).join("\n"));
-      setHints(next);
+      setMenuText(read.text);
+      setHints(read.hints);
       setPick((k) => ({ ...k, menu: null }));
       showAnswer();
-      setStatus(
-        scan.truncated
-          ? `Read the first ${MENU_PHOTO_DISHES} dishes. The photo had more, and those weren't read. Photograph the rest separately.`
-          : `Read ${scan.items.length} ${scan.items.length === 1 ? "dish" : "dishes"}. Check the list below against the menu.`,
-      );
+      setStatus(read.status);
     } else if (scan.kind === "meal") {
       // Nothing is checked yet. The dish is confirmed first, because its name raises things a photo can't show.
       const read = scanToMeal(scan);
@@ -302,7 +298,7 @@ export default function Scanner() {
     setBusy(true);
     setStatus("Asking Claude. This can take up to a minute.");
     try {
-      const j = (await postClaude("/api/infer", { dishes: dishes.map((d) => ({ name: d.name, text: d.text })) }, code, { kind: "infer" })) as {
+      const j = (await postClaude("/api/infer", { dishes: dishes.map((d) => ({ name: d.name, text: d.text, section: d.section || "" })) }, code, { kind: "infer" })) as {
         items?: { line: number; likely: Hint[] }[];
         checked?: number;
       } | null;
@@ -378,7 +374,7 @@ export default function Scanner() {
       <div className="strips">
         {!meal && leftOut > 0 && (
           <p className="item__note">
-            Only the first {MENU_MAX_LINES} lines of this menu were checked. {leftOut} more {leftOut === 1 ? "line was" : "lines were"} left out.
+            Only the first {MENU_MAX_LINES} dishes of this menu were checked. {leftOut} more {leftOut === 1 ? "dish was" : "dishes were"} left out.
             Check the rest separately.
           </p>
         )}

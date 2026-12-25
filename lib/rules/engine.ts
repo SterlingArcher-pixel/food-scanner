@@ -1,5 +1,6 @@
 /* Rule engine. Ported from the Claude demo page; behavior must stay identical. No DOM, no network. */
-import { INFER, MEDS, RULES, SRC } from "./data";
+import { MENU_MAX_LINES } from "../limits";
+import { EXTRAS_HEADING, HEADING_DROPS, HEADING_NOT, HEADING_WORDS, HEADINGS, INFER, MEDS, RULES, SRC } from "./data";
 import type { Evidence, Flag, Item, ItemResult, Level, MedId, Mode, Profile, Rule, Source } from "./types";
 
 function nfc(s: unknown): string {
@@ -30,6 +31,9 @@ function termRes(rule: Rule): RegExp[] {
   return res;
 }
 
+/** How far back a match looks for words that excuse it. Long enough for "non-alcoholic cabernet" before "sauvignon". */
+const LOOK_BACK = 32;
+
 interface Hit {
   i: number;
   len: number;
@@ -46,7 +50,7 @@ function findAll(text: string, rule: Rule): Hit[] {
     while ((m = re.exec(text))) {
       const i = m.index + m[1].length;
       const len = m[2].length;
-      const before = text.slice(Math.max(0, i - 18), i);
+      const before = text.slice(Math.max(0, i - LOOK_BACK), i);
       const after = text.slice(i + len, i + len + 14);
       if (re.lastIndex === m.index) re.lastIndex++;
       if (/(?:^|[^a-z])(?:no|without|free of|free from|hold the)\s+$/.test(before)) continue;
@@ -183,19 +187,127 @@ export function coverage(rules: Rule[], meds: MedId[]): { names: number; dishes:
   };
 }
 
+/** A line of nothing but dashes, stars or dots. It ends the heading above it. */
+const DIVIDER = /^[\s\-\u2013\u2014_=*~.\u2022\u00b7]{3,}$/;
+
+/** How long a heading may be. A longer one is cut, here and where a photo's headings are read. */
+export const HEADING_MAX = 80;
+
+/** A heading as written, without list marks in front or colons behind. */
+export function tidyHeading(s: unknown): string {
+  return nfc(s)
+    .replace(/\s+/g, " ")
+    .replace(/[:\s]+$/, "")
+    .replace(/^(?:\d{1,2}[.)]\s+|[-*\u2022]\s*)+/, "")
+    .trim()
+    .slice(0, HEADING_MAX);
+}
+
+/**
+ * Every dish in a typed or pasted menu, however long. A line that ends in a colon is a heading, not a dish: the dishes
+ * below carry it until the next heading or a divider line. Nothing else is taken for a heading, so no dish goes unchecked.
+ */
+export function readMenu(t: string): Item[] {
+  const dishes: Item[] = [];
+  let section = "";
+  for (const raw of String(t || "").split(/\n+/)) {
+    const l = raw.trim();
+    if (!l) continue;
+    if (DIVIDER.test(l)) {
+      section = "";
+      continue;
+    }
+    if (l.endsWith(":")) {
+      section = tidyHeading(l);
+      continue;
+    }
+    const m = l.match(/^(.*?)(?:\s+[-\u2013\u2014|]\s+|:\s+|\s{2,})(.+)$/);
+    let name = m ? m[1] : l;
+    const text = m ? m[2] : "";
+    name = name.replace(/^[\d.)\-*\u2022\s]+/, "").trim() || l;
+    dishes.push(section ? { name, text, section } : { name, text });
+  }
+  return dishes;
+}
+
+/** The dishes that get checked: the first MENU_MAX_LINES of them. */
 export function parseMenu(t: string): Item[] {
-  return String(t || "")
-    .split(/\n+/)
-    .map((l) => l.trim())
-    .filter(Boolean)
-    .slice(0, 60)
-    .map((l) => {
-      const m = l.match(/^(.*?)(?:\s+[-\u2013\u2014|]\s+|:\s+|\s{2,})(.+)$/);
-      let name = m ? m[1] : l;
-      const text = m ? m[2] : "";
-      name = name.replace(/^[\d.)\-*\u2022\s]+/, "").trim() || l;
-      return { name, text };
-    });
+  return readMenu(t).slice(0, MENU_MAX_LINES);
+}
+
+/** A heading as the heading patterns read it: lower case, no accents, single spaces, no punctuation at either end. */
+function normHeading(section: string): string {
+  return norm(section)
+    .replace(/\s+/g, " ")
+    .replace(/^[^a-z0-9]+|[^a-z0-9]+$/g, "");
+}
+
+/** The parts of a heading that names more than one thing: "Cocktails & Mocktails" is two. The slash in "N/A" doesn't split. */
+function headingParts(level: string): string[] {
+  return level
+    .split(/\s*(?:[&+,;|]|(?<!(?:^|[^a-z])n)\/(?!a(?:[^a-z]|$))|(?:^|\s)(?:and|or|plus)(?=\s))\s*/)
+    .map((p) => p.trim())
+    .filter(Boolean);
+}
+
+/**
+ * A heading can sit under a wider one: "Raw Bar > Oysters". Each level is read by itself, widest first, as its parts.
+ * A dish is under every level, so what any one level says holds for it.
+ */
+function headingLevels(nSection: string): string[][] {
+  return nSection
+    .split(/\s*>\s*/)
+    .map(headingParts)
+    .filter((parts) => parts.length > 0);
+}
+
+/**
+ * What a menu heading says about one rule's food for the dish under it, as the sentence the card shows, or null when it says
+ * nothing. The heading is read as if it were printed in front of the dish: its words count, but only ever as a question.
+ */
+function headingSays(
+  r: Rule,
+  heading: { section: string; n: string; levels: string[][] },
+  dish: { nName: string; all: string },
+  /** True for a rule about amount: its printed words don't count on a menu, only a drink made from it does. */
+  wordsDontCount: boolean,
+): string | null {
+  const id = concept(r);
+  if (!heading.n || EXTRAS_HEADING.test(heading.n)) return null;
+  const out = HEADING_NOT[id];
+  if (out && ((out.heading && out.heading.test(heading.n)) || (out.name && out.name.test(dish.nName)) || (out.text && out.text.test(dish.all)))) return null;
+  const listed = `It's listed under "${heading.section}".`;
+
+  // The heading and the dish's own words together: "Turkey" under Cold Sandwiches.
+  const both = HEADINGS.find(
+    (x) => x.id === id && x.heading.test(heading.n) && (!x.line || x.line.test(dish.all)) && !(x.not && x.not.test(dish.all)),
+  );
+  if (both) return both.why.replace("{heading}", heading.section);
+
+  // The heading alone, when every part of one level names the food. "Beer & Wine" does; "Beer & Burgers" doesn't.
+  const words = HEADING_WORDS[id];
+  for (const parts of heading.levels) {
+    let recipe = "";
+    let byWord = false;
+    let all = true;
+    for (const part of parts) {
+      if ((!wordsDontCount && findAll(part, r).length > 0) || (words && words.test(part))) {
+        byWord = true;
+        continue;
+      }
+      // A typical-recipe line reads the heading as it would a dish name. Its own exceptions read the dish too: Oysters Rockefeller.
+      const inf = INFER.find(
+        (x) => x.id === id && x.re.test(part) && !(x.notHeading && x.notHeading.test(part)) && !(x.not && (x.not.test(part) || x.not.test(part + " | " + dish.all))),
+      );
+      if (!inf) {
+        all = false;
+        break;
+      }
+      recipe = recipe || inf.why;
+    }
+    if (all) return byWord || !recipe ? listed : listed + " " + recipe;
+  }
+  return null;
 }
 
 export const STATEMENT_LABELS: Record<string, string> = {
@@ -268,6 +380,10 @@ export function checkItem(item: Item, rules: Rule[], prof: Profile, mode: Mode):
   const flags: Flag[] = [];
   const notes: string[] = [];
   const st = mode === "product" ? labelStatements(all) : {};
+  // A heading belongs to a menu. On a package or a plate there is none, whatever was passed in.
+  const section = mode === "menu" ? tidyHeading(item.section) : "";
+  const nSection = normHeading(section);
+  const levels = headingLevels(nSection);
   // Where each flag's words sit, so a handout flag can step aside for the reader's own care-team entry on the same words.
   const spots = new Map<Flag, { inText: boolean; i: number; end: number }>();
 
@@ -336,7 +452,35 @@ export function checkItem(item: Item, rules: Rule[], prof: Profile, mode: Mode):
         level = "ask";
       }
     }
+    // The one case where a heading takes a flag away, and only when every part of the heading says so.
+    const dropped = nSection
+      ? HEADING_DROPS.find((x) => {
+          if (x.id !== concept(r) || (x.unless && x.unless.test(nSection))) return false;
+          if (!levels.some((parts) => parts.every((part) => x.heading.test(part)))) return false;
+          if (x.line && !x.line.test(all)) return false;
+          if (!x.only) return true;
+          // A narrow drop: the flag must rest on printed words, and every one of them must be the word the drop names.
+          const words = [...findAll(nText, r).map((h) => nText.slice(h.i, h.i + h.len)), ...findAll(nName, r).map((h) => nName.slice(h.i, h.i + h.len))];
+          return ev === "menu" && words.length > 0 && words.every((w) => x.only!.test(w));
+        })
+      : undefined;
+    if (!ev && nSection && !dropped) {
+      // Nothing on the dish's own line says it, but the heading it sits under does. That is a question, never more.
+      const says = headingSays(r, { section, n: nSection, levels }, { nName, all }, inferOnly);
+      if (says) {
+        ev = "heading";
+        level = "ask";
+        inferWhy = says;
+      }
+    }
     if (!ev) continue;
+
+    // A dropped flag leaves its note on the dish, so a heading that was read wrong can't hide a flag without a trace.
+    if (dropped) {
+      const note = dropped.note.replace("{heading}", section);
+      if (!notes.includes(note)) notes.push(note);
+      continue;
+    }
 
     const adjust = mode === "product" ? LABEL_ADJUST[r.id] : undefined;
     if (adjust) {
@@ -383,6 +527,7 @@ export function checkItem(item: Item, rules: Rule[], prof: Profile, mode: Mode):
   return {
     name,
     text,
+    ...(section ? { section } : {}),
     flags,
     notes,
     statements: Object.keys(st).map((k) => STATEMENT_LABELS[k]),

@@ -73,7 +73,8 @@ export default function ScanPanel({
       ) : (
         <div className="pane" id="pane-menu">
           <label className="field" htmlFor="mtext">
-            Menu, one dish per line <span className="hint">Dish name, a dash, then the description</span>
+            Menu, one dish per line{" "}
+            <span className="hint">Dish name, a dash, then the description. A heading goes on its own line and ends with a colon.</span>
           </label>
           <textarea id="mtext" rows={9} spellCheck={false} value={menuText} onChange={(e) => onMenuText(e.target.value)} />
         </div>

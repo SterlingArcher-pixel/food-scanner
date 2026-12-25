@@ -46,11 +46,12 @@ const FRUIT_SWAP = "Don't assume a similar fruit or juice is fine. The Texas Chi
 const HERBAL_SWAP = "Don't swap in another herbal product on your own. The Texas Children's sheet says to speak to your dietitian and pharmacist before taking any herbal or vitamin product.";
 const GRAPEFRUIT_TERMS = ["grapefruit","toronja","pamplemousse","citrus paradisi","pompelmo"];
 const SJW_TERMS = ["st john's wort","st. john's wort","st johns wort","st. johns wort","saint john's wort","saint johns wort","hypericum","klamath weed","goatweed","hierba de san juan","millepertuis","johanniskraut"];
-/* Alcoholic drinks only. A food that just carries the word (wine vinegar, bourbon vanilla, vodka sauce, root beer) is left out. */
+/* Alcoholic drinks only. A food that just carries the word (wine vinegar, bourbon vanilla, vodka sauce, root beer) is left out,
+   and so is wine listed among a sauce's ingredients: "white wine, garlic, butter". */
 const ALCOHOL_TERMS = ["beer","wine","vodka","whiskey","whisky","bourbon","rum","gin","tequila","mezcal","brandy","cognac","liqueur","liquor","sake","champagne","prosecco","hard cider","hard seltzer","margarita","martini","mimosa","sangria","lager","pilsner","ipa","ale","stout","alc/vol","alcohol by volume","alcoholic",
-  "negroni","mojito","daiquiri","mai tai","cosmopolitan","hot toddy","soju","vermouth","amaretto","absinthe","schnapps","aperol","campari","limoncello","michelada","shandy","radler","bellini","caipirinha","sherry","moscato","chardonnay","merlot","cabernet","pinot","riesling","zinfandel","malbec","sauvignon","shiraz","syrah","grappa","ouzo","pisco","cachaca","calvados","armagnac","paloma"];
-const ALCOHOL_NOT_AFTER = /(?:(?:^|[^a-z])(?:root|ginger|butter|non|virgin)[ -]?|(?:^|[^a-z])alla\s+|non[ -]?alcoholic\s+|alcohol[ -]free\s+|zero[ -]proof\s+|0\.5%\s+|(?:braised|cooked|simmered|steamed|poached|marinated|stewed|sauteed|deglazed) (?:in|with) (?:[a-z]+ )?)$/;
-const ALCOHOL_NOT_BEFORE = /^(?:'s(?![a-z])|[ -]?[a-z]+ (?:vineg|vinai|dress)|[ -]?(?:vinegar|vinaigrette|dressing|vanilla|sauce|batter|braised|glaze|reduction|cake|raisin|extract|flavor|flavour|cheese|pizza|flatbread|marinated|butter|chicken|bbq|barbecue|caramel|street))/;
+  "negroni","mojito","daiquiri","mai tai","cosmopolitan","hot toddy","soju","vermouth","amaretto","absinthe","schnapps","aperol","campari","limoncello","michelada","shandy","radler","bellini","caipirinha","sherry","moscato","chardonnay","merlot","cabernet","pinot","riesling","zinfandel","malbec","sauvignon","shiraz","syrah","grappa","ouzo","pisco","cachaca","calvados","armagnac","paloma","sparkling rose","brut"];
+const ALCOHOL_NOT_AFTER = /(?:(?:^|[^a-z])(?:root|ginger|butter|non|virgin)[ -]{0,3}|(?:^|[^a-z])salmon \(|(?:^|[^a-z])alla\s+|non[ -]?alcoholic\s+(?:[a-z'.]+\s+)?|alcohol[ -]free\s+(?:[a-z'.]+\s+)?|zero[ -]proof\s+(?:[a-z'.]+\s+)?|0\.5%\s+|(?:braised|cooked|simmered|steamed|poached|marinated|stewed|sauteed|deglazed) (?:in|with) (?:[a-z]+ )?)$/;
+const ALCOHOL_NOT_BEFORE = /^(?:'s(?![a-z])|, (?:garlic|butter|shallots?|onions?|herbs?|cream|tomato(?:es)?|broth|stock|parsley|thyme|capers)(?![a-z])|[ -]?\(?(?:n\/?a(?![a-z0-9])|non[ -]?alc|alcohol[ -]free|0\.0)|[ -]?[a-z]+ (?:vineg|vinai|dress)|[ -]?(?:vinegar|vinaigrette|dressing|vanilla|sauce|batter|braised|glaze|reduction|cake|raisin|extract|flavor|flavour|cheese|pizza|flatbread|marinated|butter|chicken|bbq|barbecue|caramel|street))/;
 const LIMIT = "UCLA's kidney program lists this as a food to limit with tacrolimus. Centers differ, so ask your team how much is OK.";
 /* A medication flag says Avoid only when the drug's FDA label is behind it. A rule that rests on a hospital handout alone is a check,
    is marked handout, and shows as "Ask your team". */
@@ -109,7 +110,7 @@ export const RULES: Rule[] = [
    // On a sushi menu sake is salmon: sake nigiri, sake ikura don.
    // The labels say alcoholic beverages. On a package that means the drink itself: alcohol in the name, as the first ingredient, or an alcohol statement. Wine cured into salami is not a drink.
    doseOnly:{supplements:false, menu:"terms", anywhere:/alc\.?\s?\/\s?vol|alcohol by volume|\d+(?:\.\d+)?\s?% alc|\d+\s?proof/},
-   termNotBefore:{sake:/^[ -]?(?:\|\s*)?(?:[a-z]+ )?(?:ikura|don|nigiri|sashimi|maki|roll|toro|belly|kama|onigiri|salmon|skin)(?![a-z])/},
+   termNotBefore:{sake:/^[ -]?(?:[|\/]\s*)?\(?(?:[a-z]+ )?(?:ikura|don|nigiri|sashimi|maki|roll|toro|belly|kama|onigiri|salmon|skin)(?![a-z])/},
    why:"The FDA labels for Envarsus XR and Astagraf XL say to avoid alcoholic drinks. Alcohol may change how fast the drug is released.",
    ask:"Is this a drink, or is the alcohol cooked into the dish?", src:["envLabel","astLabel"], ai:"an alcoholic drink such as beer, wine, a cocktail or spirits"},
   {id:"grapefruit_label", sameAs:"grapefruit", kind:"drug", label:"Grapefruit", action:"avoid", meds:["evr"], unless:CNI, terms:GRAPEFRUIT_TERMS,
@@ -142,8 +143,8 @@ export const RULES: Rule[] = [
   /* Food-safety rules */
   {id:"deli_meat", kind:"food", label:"Deli meat, cold cuts or hot dogs", action:"check",
    terms:["deli meat","deli turkey","deli ham","deli chicken","deli beef","deli roast beef","deli slice","deli sliced","lunch meat","luncheon meat","cold cut","salami","prosciutto","pepperoni","bologna","mortadella","capicola","soppressata","hot dog","frankfurter","pastrami","summer sausage","dry sausage","liverwurst","bresaola","capocollo","speck","serrano ham","jamon serrano","jamon iberico","saucisson","landjaeger","nduja","finocchiona","braunschweiger","head cheese","olive loaf","baloney","hotdog","teewurst","mettwurst","salumi","cured meat","fermented sausage","sopressata","lunchmeat","shaved turkey","shaved ham","shaved roast beef","shaved chicken","deli shaved","frank","wiener","corned beef"],
-   // A frank is a hot dog; Frank's RedHot and a restaurant named for a Frank are not. A Wiener schnitzel is a veal cutlet. Corned beef hash is cooked.
-   termNotBefore:{frank:/^(?:'s(?![a-z])|[ -]?red ?hot)/, wiener:/^[ -]?(?:schnitzel|melange)/, "corned beef":/^[ -]?(?:hash|and cabbage|& cabbage|n cabbage)/},
+   // A frank is a hot dog; Frank's RedHot, a restaurant named for a Frank and the Frank Family winery are not. A Wiener schnitzel is a veal cutlet. Corned beef hash is cooked.
+   termNotBefore:{frank:/^(?:'s(?![a-z])|[ -]?red ?hot|[ -]family(?![a-z]))/, wiener:/^[ -]?(?:schnitzel|melange)/, "corned beef":/^[ -]?(?:hash|and cabbage|& cabbage|n cabbage)/},
    why:"Deli meat, cold cuts, hot dogs and dry sausages are a riskier choice when they're eaten unheated.",
    safer:"The same meat heated to 165°F or until steaming hot.", ask:"Can you heat the meat until it's steaming?", src:["cdc","lis","usda","chp"], ai:"cold deli meat, cold cuts, cured sausage or hot dogs served unheated"},
   {id:"pate", kind:"food", label:"Pâté or meat spread", action:"check", terms:["pate","meat spread","liver spread","rillettes","liver mousse","chopped liver","terrine"], notAfter:/(?:vegetable|veggie|vegan|vegetarian|fruit|chocolate|mushroom|lentil|walnut)\s+$/,
@@ -187,6 +188,8 @@ export const RULES: Rule[] = [
   {id:"melon", kind:"food", label:"Cut melon", action:"check", terms:["melon","cantaloupe","honeydew","watermelon","muskmelon","rockmelon","honey dew","casaba"],
    // Bitter melon and winter melon are gourds cooked as vegetables.
    notAfter:/(?:^|[^a-z])(?:bitter|winter|wax|fuzzy|hairy)[ -]?$/,
+   // Melon de Bourgogne and Melon Blanc are wine grapes, and a wine list names one before its maker.
+   notBefore:/^(?: de bourgogne| blanc|, (?:domaine|chateau))(?![a-z])/,
    why:"Cut melon is a riskier choice once it has sat out for more than 2 hours.",
    safer:"Melon that was just cut, or cut melon kept cold for 7 days or less.", ask:"When was the fruit cut, and has it been kept cold?", src:["cdc","lis"], ai:"pre-cut melon"},
   {id:"enoki", kind:"food", label:"Raw enoki mushrooms", action:"check", terms:["enoki","enokitake","golden needle mushroom"],
@@ -195,7 +198,7 @@ export const RULES: Rule[] = [
 ];
 
 /* Dish names that usually imply an ingredient the menu doesn't print. Menu mode only. */
-export const INFER: { re: RegExp; not?: RegExp; id: string; why: string }[] = [
+export const INFER: { re: RegExp; not?: RegExp; /** Stops the line being read from a menu heading that fits this. */ notHeading?: RegExp; id: string; why: string }[] = [
   {re:/caesar/, id:"raw_egg", why:"Caesar dressing is traditionally made with raw egg yolk."},
   {re:/hollandaise|benedict|bearnaise|eggs? florentine|eggs? royale|eggs? sardou/, id:"raw_egg", why:"Hollandaise-style sauces are made with lightly cooked egg yolk."},
   {re:/aioli|house[- ]?made mayo|homemade mayo/, id:"raw_egg", why:"House-made aioli and mayonnaise often start with raw egg yolk."},
@@ -211,10 +214,11 @@ export const INFER: { re: RegExp; not?: RegExp; id: string; why: string }[] = [
   {re:/sukiyaki|tamago kake/, id:"raw_egg", why:"Traditionally eaten with raw egg."},
   {re:/zabaglione|sabayon|semifreddo/, id:"raw_egg", why:"The classic recipe uses egg that is raw or only lightly cooked."},
   {re:/home ?made ice[- ]?cream|house[- ]?made ice[- ]?cream/, id:"raw_egg", why:"Homemade ice cream is often made with raw egg."},
-  {re:/sushi|maki|spicy tuna|rainbow roll|chirashi|hand roll|omakase|kaisen ?don|tekka ?don|(?:tuna|salmon|yellowtail|toro|albacore)(?: [a-z]+)? roll|hamachi/, id:"raw_fish", why:"Usually made with raw fish."},
+  // A roll named for its vegetables is not raw fish, and neither is futomaki, a thick roll of egg and vegetables.
+  {re:/sushi|maki|spicy tuna|rainbow roll|chirashi|hand roll|omakase|kaisen ?don|tekka ?don|(?:tuna|salmon|yellowtail|toro|albacore)(?: [a-z]+)? roll|hamachi/, not:/^(?![^|]*(?:tuna|salmon|yellowtail|toro|albacore|hamachi|sashimi|(?<![a-z])raw(?![a-z])))[^|]*(?:futo ?maki|veg(?:gie|etable|etarian|an)(?![a-z]))/, id:"raw_fish", why:"Usually made with raw fish."},
   {re:/(^|[^a-z])uni([^a-z]|$)|sea urchin/, not:/pasta|butter|risotto|baked|grilled|cooked|roasted|linguine|spaghetti/, id:"raw_fish", why:"Sea urchin (uni) is usually served raw."},
   {re:/hotate|scallop (?:crudo|sashimi|nigiri)/, not:/grilled|seared|fried|baked|butter|cooked|roasted/, id:"raw_fish", why:"Hotate is scallop, usually served raw as sashimi."},
-  {re:/littleneck|cherrystone|topneck/, not:/steamed|baked|fried|casino|oreganata|chowder|linguine|pasta|grilled|roasted|stuffed|broth|wine|garlic|cooked/, id:"raw_fish", why:"Littleneck and cherrystone clams are often served raw on the half shell."},
+  {re:/little ?necks?|cherry ?stones?|top ?necks?/, not:/steamed|baked|fried|casino|oreganata|chowder|linguine|pasta|grilled|roasted|stuffed|broth|wine|garlic|cooked/, id:"raw_fish", why:"Littleneck and cherrystone clams are often served raw on the half shell."},
   {re:/masago|tobiko|ikura|salmon roe|flying fish roe/, id:"raw_fish", why:"Fish roe on sushi is served raw."},
   {re:/seafood tower|shellfish tower|fruits de mer/, id:"raw_fish", why:"Usually built around raw oysters and clams."},
   {re:/tuna steak/, id:"raw_fish", why:"Tuna steaks are usually seared and left rare in the middle."},
@@ -227,7 +231,10 @@ export const INFER: { re: RegExp; not?: RegExp; id: string; why: string }[] = [
   {re:/prime rib|roast beef|beef wellington|duck breast|magret|rack of lamb|lamb chop/, id:"raw_meat", why:"Often served rare or medium rare."},
   {re:/nam ?tok|waterfall beef|crying tiger|suea rong hai/, id:"raw_meat", why:"Thai grilled beef salads are usually made with beef left pink."},
   {re:/kitfo/, id:"raw_meat", why:"Kitfo is traditionally served raw or only warmed."},
-  {re:/(?<!clover )club(?! soda)|italian sub|hoagie|charcuterie|antipasto|muffuletta|turkey sandwich|ham sandwich|ham and cheese|cubano|cuban sandwich|reuben|chef salad|ploughman|banh mi/, id:"deli_meat", why:"Usually built with cold deli meat."},
+  // In a heading, "Kids Club" and "Supper Club" are not sandwiches. "Clubs" and "Club Sandwiches" are.
+  {re:/(?<!clover )club(?! soda)|italian sub|hoagie|charcuterie|antipasto|muffuletta|turkey sandwich|ham sandwich|ham and cheese|cubano|cuban sandwich|reuben|chef salad|ploughman|banh mi/, notHeading:/(?<![a-z])club(?![a-z])(?! (?:sandwich|sub|wrap))/, id:"deli_meat", why:"Usually built with cold deli meat."},
+  // A deli-counter brand named in the line itself. "Boar's Head dill pickle" names no meat, so it isn't matched.
+  {re:/(?:boar'?s head|dietz (?:&|and) watson)(?: [a-z'-]+){0,3} (?:turkey|ham|chicken|beef|pastrami|salami|bologna|london broil)(?![a-z])/, id:"deli_meat", why:"The brand named here sells sliced deli meat, so this is most likely a cold cut."},
   {re:/banh mi/, id:"pate", why:"Traditionally spread with pâté."},
   {re:/fruit (salad|cup|plate|bowl)|seasonal fruit|fruit platter|fruit tray|fruit skewer|fruit kabob/, not:/ \| .*(?:apple|banana|berr|grape|kiwi|mango|orange|peach|pear|papaya|cherr|citrus|plum|fig|pomegranate|guava|lychee|clementine|tangerine)/, id:"melon", why:"Fruit cups usually include cut melon."},
   {re:/fresh[- ]squeezed|freshly squeezed|fresh[- ]pressed|cold[- ]pressed|fresh juice|house[- ]?made juice|pressed juice|green juice|wheatgrass/, id:"unpasteurized", why:"Fresh-squeezed juice is usually unpasteurized."},
@@ -241,9 +248,90 @@ export const INFER: { re: RegExp; not?: RegExp; id: string; why: string }[] = [
   {re:/pad thai|(^|[^a-z])pho([^a-z]|$)/, id:"sprouts", why:"Often served with raw bean sprouts."},
   {re:/^[^|]*(?<![a-z])(?:turmeric|curcumin|haldi)(?![a-z])[^|]*(?:shot|juice|tonic|elixir|tea|latte|milk|lemonade)|golden milk|haldi doodh|(?<![a-z])jamu(?![a-z])|^(?=[^|]*(?:(?<![a-z])shots?(?![a-z])|tonic|elixir|wellness|immunity))(?=.*(?:turmeric|curcumin))/, id:"turmeric", why:"A drink made mostly of turmeric holds far more than a dish seasoned with it."},
   {re:/^[^|]*(?<![a-z])ginger(?![a-z])[^|]*(?:shot|juice|tonic|elixir|(?<![a-z])tea(?![a-z]))|^(?=[^|]*(?:(?<![a-z])shots?(?![a-z])|tonic|elixir|wellness|immunity))(?=.*(?<![a-z])ginger(?![a-z]))/, id:"ginger", why:"A drink made mostly of ginger holds far more than a dish seasoned with it."},
-  {re:/cobb|wedge salad|buffalo wing/, id:"soft_cheese", why:"Usually served with blue cheese."},
+  {re:/(?<![a-z])cobb(?![a-z])|wedge salad|buffalo wing/, id:"soft_cheese", why:"Usually served with blue cheese."},
   {re:/cheese plate|cheese board|cheese course/, id:"soft_cheese", why:"Cheese boards usually include a soft or blue cheese."},
   {re:/(^|[^a-z])sopes?([^a-z]|$)|huarache|tlacoyo|chilaquiles|enfrijoladas/, id:"queso_fresco", why:"Usually topped with crumbled queso fresco or a similar fresh cheese."},
+];
+
+/* ---------- Menu headings ----------
+   A menu line often leaves out what its heading already said: "Turkey" under Cold Sandwiches, "Chicago Style" under Franks.
+   Every pattern here reads the heading after norm(): lower case, no accents, straight apostrophes, no punctuation at either end. */
+
+/** One part of a heading that means hot dogs: "Franks", "Specialty Dogs". Veggie dogs and a menu for the dog under the table are not. */
+const HOT_DOG_PART = /^(?!.*(?:veg|plant|tofu|meatless|soy|(?:^| )for ))(?:[a-z'.-]+ ){0,3}(?:franks?|frankfurters?|hot ?dogs?|wieners?|dogs)$/;
+/** One part of a heading that means alcoholic drinks without naming one: "Cocktails", "Draft", "Bottled & Canned", "Straight Up", or a wine list's "Italian Reds". Egg whites are not wine. */
+const ALCOHOL_PART = /^(?!.*(?:water|soda|juice|sauce|dressing|milk|shrimp|seafood|fruit|crab|lobster|oyster|prawn|marisco|camaron|mock))(?:[a-z'.-]+ ){0,3}(?:cocktails?|spirits|liquors?|draft|draught|on tap|taps|bottles?|bottled|cans|canned|by the glass|by the bottle|straight up|on the rocks|aperitifs?|digestifs?|nightcaps?)$|^(?:red|white|rose|sparkling|bubbles)$|^(?!.*(?:^| )egg)(?:[a-z'.-]+ ){0,2}(?:reds|whites|roses)$/;
+/** A heading that says the sandwiches under it are built on sliced deli meat. Plain "Sandwiches" is not one. */
+const DELI_HEADING = /(?:^| )cold (?:cut )?(?:sandwich(?:es)?|subs?|cuts?|hero(?:e?s)?|hoagies?|grinders?|wraps?|wedges?)(?: |$)|(?:^| )deli(?:catessen)?(?: |$)|boar'?s head|dietz (?:&|and) watson/;
+/** Meat cooked to order, or a deli salad, which has its own rule. Neither is sliced deli meat. */
+const NOT_DELI_MEAT = /(?<![a-z])(?:grilled|fried|cutlets?|parm|parmigiana|pulled|meatballs?|cheesesteaks?|burgers?|tenders?|wings?|nuggets?|rotisserie|bbq|barbecued?|crispy|breaded|blackened|seared|braised|soup|(?:chicken|turkey|ham|egg|tuna) salad)(?![a-z])/;
+
+/**
+ * A heading that names a flagged food hands it down: every dish under it is asked about that food, unless the dish's own line
+ * already raised it. "Names" means the rule's own words are in the heading ("Sashimi", "Wine by the Glass"), or a typical-recipe
+ * line matches it ("Ramen", "Burgers"), or one of the heading words below does. A heading that joins two things with "and" or "&"
+ * counts only when each part does. Everything a heading hands down shows as "ask", never more.
+ */
+export const HEADING_WORDS: Record<string, RegExp> = {deli_meat:HOT_DOG_PART, alcohol_xr:ALCOHOL_PART};
+
+/**
+ * Where the heading and the dish's own words must both fit. `line` and `not` read the dish's name and description.
+ * These also show as "ask".
+ */
+export const HEADINGS: { heading: RegExp; line?: RegExp; not?: RegExp; id: string; why: string }[] = [
+  {heading:DELI_HEADING, line:/(?<![a-z])(?:turkey|ham|chicken|beef|pork|london broil|top round|tongue)(?![a-z])/, not:NOT_DELI_MEAT, id:"deli_meat",
+   why:'It\'s listed under "{heading}", so the meat is most likely sliced deli meat.'},
+  {heading:DELI_HEADING, line:/^(?:[a-z]+ )?tuna(?: fish)?(?: (?:sandwich|sub|hoagie|hero|wrap))? \|/, not:/melt|seared|ahi|grilled|steak|tataki|poke|sashimi|tartare/, id:"deli_salad",
+   why:'It\'s listed under "{heading}", and tuna in a cold sandwich is tuna salad.'},
+];
+
+/**
+ * Dishes a heading's flag doesn't reach. `name` reads the dish's name alone. `text` reads its name and description.
+ * `heading` reads the heading itself: one that says cooked or vegetarian hands down nothing about raw fish.
+ * Only what is plainly cooked, meatless or alcohol-free is here. A dish left in gets a question, which costs little.
+ */
+export const HEADING_NOT: Record<string, { name?: RegExp; text?: RegExp; heading?: RegExp }> = {
+  raw_fish: {
+    heading:/(?<![a-z])(?:cooked|vegetarian|vegan|veggie|vegetable|tempura|fried|baked|grilled)(?![a-z])/,
+    text:/(?<![a-z])cooked(?![a-z])/,
+    // Cooked by the usual way of serving it: shrimp (but not sweet shrimp or spot prawn), crab, lobster, eel, egg. Then a name of nothing but vegetables.
+    // Octopus is left in: it is usually boiled, but takowasa is raw octopus, and a question costs little.
+    name:/(?<![a-z])(?:cocktail|california|caterpillar|philadelphia|philly|eel|unagi|anago|tamago|inari|tofu|vegetable|veggie|vegetarian|vegan|tempura|fried|baked|grilled|steamed|boiled|broiled|smoked|chilled|lobster|crab|kani|imitation|(?<!sweet |ama |botan |spot |raw )(?:shrimp|ebi|prawns?))(?![a-z])|^(?:(?:asparagus|avocado|cucumber|pumpkin|sweet potato|yam|kampyo|kanpyo|oshinko|natto|shiitake|mushroom|spinach|carrot|kappa|ume|shiso|pickle|radish|daikon|gobo|squash|zucchini|mango|plain)(?: (?:&|and))? ?)+(?:roll|maki|temp|tempura|hand roll)?$/,
+  },
+  // Only a no-alcohol mark excuses a drink. A soft drink's name doesn't: sweet tea vodka sits under Vodka, a Long Island Iced Tea under Cocktails.
+  alcohol_xr: {
+    text:/non[- ]?alcoholic|alcohol[- ]free|(?<![a-z])n\/?a(?![a-z])|(?<![a-z0-9.])0\.0|zero[- ]?proof|mocktail|(?<![a-z])virgin(?![a-z])/,
+  },
+  deli_meat: {
+    text:/veg(?:gie|an|etarian)|plant[- ]based|tofu|meatless|impossible|beyond|(?<![a-z])soy(?![a-z])|non[- ]?meat|meat[- ]?free/,
+    // A side listed with the dogs: a name that ends as one. "Slaw Dog" ends as a dog, so it stays.
+    name:/(?<![a-z])(?:fries|rings|tots|chips|pretzels?|slaw|coleslaw|sodas?|shakes?|lemonade|drinks?)[^a-z]*$/,
+  },
+};
+
+/** A heading that lists extras, not dishes: "Burger Add-Ons", "Toppings", "Build Your Own". Nothing is read into the lines under it. */
+export const EXTRAS_HEADING = /add[- ]?on'?s?(?![a-z])|toppings?|(?<![a-z])extras?(?![a-z])|additions?|substitut|upgrades?|modifiers?|(?:build|create|make) your own|choose your|choice of|(?<![a-z])sauces(?![a-z])|dressings/;
+
+/**
+ * A heading, or one part of a heading joined by "and" or "&", that says the drinks under it have no alcohol.
+ * It is four words at most and makes no offer: "Low & No" is not one, and neither is "Make it a mocktail with a zero-proof spirit",
+ * a line real menus print above their cocktails.
+ */
+const NO_ALCOHOL_HEADING = /^(?=(?:\S+\s+){0,3}\S+$)(?!.*(?<![a-z])(?:low|lower|light|lite|session|reduced|make|available|options?|ask|request|substitut[a-z]*|upon|add|with|can|any|versions?)(?![a-z])).*(?:spirit[\s-]*free|zero[\s-]*proof|0[\s-]*proof|non[\s-]*alcoholic|alcohol[\s-]*free|no[\s-]+alcohol|(?<![a-z])mocktails?(?![a-z])|(?<![a-z])n\/a(?![a-z])|(?<![a-z])virgin(?![a-z])|booze[\s-]*free|no[\s-]+booze|temperance|(?<![a-z])sober(?![a-z])|zero[\s-]*abv|(?<![a-z0-9.])0(?:\.0)?% ?abv)/;
+
+/**
+ * The only ways a heading takes a flag away. Each needs every part of the heading to say so, and each leaves `note` on the dish:
+ * a heading that was read wrong must never hide a flag without a trace. `only` narrows a drop to flags raised by those words alone,
+ * `line` to dishes whose name and description fit, and `unless` rules it out when the heading, at any level, fits.
+ */
+export const HEADING_DROPS: { heading: RegExp; unless?: RegExp; id: string; note: string; only?: RegExp; line?: RegExp }[] = [
+  {heading:NO_ALCOHOL_HEADING, id:"alcohol_xr", note:'It\'s listed under "{heading}", so the alcohol flag was dropped. Check with your server that it has no alcohol.'},
+  // Sake is also the Japanese word for salmon. `line` keeps this to a dish named just "Sake", and `only` to a line whose every
+  // alcohol word is sake. "Hot Sake" is the drink, and so is sake under a heading that, at any level, is about drinks or names sake.
+  {heading:/(?<![a-z])(?:nigiri|sashimi|sushi|maki|rolls?|hand ?rolls?|temaki|chirashi|donburi)(?![a-z])/,
+   unless:/drink|beverage|cocktail|wine|beer|spirit|bottle|carafe|flight|pairing|(?<![a-z])sake/,
+   only:/^sakes?$/, line:/^sake[^a-z|]*\|/, id:"alcohol_xr",
+   note:'It\'s listed under "{heading}", where sake is the word for salmon, so the alcohol flag was dropped. If it\'s the drink, the flag applies.'},
 ];
 
 export const SAMPLES: {
@@ -267,4 +355,4 @@ export const SAMPLES: {
   ]
 };
 
-export const EVIDENCE: Record<Evidence, string> = {label:"Confirmed from label", name:"From the product name", category:"From its Open Food Facts category", menu:"Stated on the menu", typical:"Likely, from the typical recipe", ai:"Likely, per Claude's read", dish:"From the dish name", seen:"Seen in the photo", unsure:"Not sure from the photo"};
+export const EVIDENCE: Record<Evidence, string> = {label:"Confirmed from label", name:"From the product name", category:"From its Open Food Facts category", menu:"Stated on the menu", typical:"Likely, from the typical recipe", ai:"Likely, per Claude's read", heading:"Likely, from the menu heading", dish:"From the dish name", seen:"Seen in the photo", unsure:"Not sure from the photo"};

@@ -1,6 +1,7 @@
 /* Claude reads label, menu and meal photos and names likely, unprinted ingredients. It never decides what is risky. */
 import type { Hint, Sighting } from "@/lib/rules/types";
 import { MENU_PHOTO_DISHES } from "@/lib/limits";
+import { tidyHeading } from "@/lib/rules/engine";
 
 const MESSAGES_URL = "https://api.anthropic.com/v1/messages";
 const API_VERSION = "2026-10-21";
@@ -11,7 +12,8 @@ export type Concept = { id: string; ai: string };
 export type ScanResult =
   | { kind: "product"; name: string; brand: string; ingredients: string; notes: string }
   /** `truncated` is true when the photo held more dishes than the limit, so the rest went unread. */
-  | { kind: "menu"; items: { name: string; text: string; likely: Hint[] }[]; truncated: boolean }
+  /** `section` is the heading a dish is printed under, as written, or an empty string. */
+  | { kind: "menu"; items: { name: string; text: string; section: string; likely: Hint[] }[]; truncated: boolean }
   /** A plate, bowl or glass of prepared food. `sure` is false when the dish name is a guess; `name` is empty when there is no guess. */
   | { kind: "meal"; name: string; sure: boolean; seen: Sighting[]; likely: Hint[] }
   | { kind: "none" };
@@ -53,8 +55,19 @@ function vocab(concepts: Concept[]): string {
   return concepts.map((c) => "- " + c.id + ": " + c.ai).join("\n");
 }
 
-const MENU_RULES =
-  'Rules for menus:\n- List at most 40 dishes, in the order shown. Never invent a dish or an ingredient that is not printed.\n- "likely" lists things the dish very probably contains in its usual recipe that the menu does not already state. Use only the concept ids below, and use an empty array when you are not sure.\n- Do not say whether anything is safe or unsafe.\n\nConcept ids:\n';
+/** The menu rules both prompts share. `heading` is the one rule that differs: how each prompt meets a menu's headings. */
+const menuRules = (heading: string) =>
+  "Rules for menus:\n- List at most 40 dishes, in the order shown. Never invent a dish or an ingredient that is not printed.\n" +
+  heading +
+  '- "likely" lists things the dish very probably contains in its usual recipe that the menu does not already state. Use only the concept ids below, and use an empty array when you are not sure.\n- Do not say whether anything is safe or unsafe.\n\nConcept ids:\n';
+
+/** A photo: copy the heading, and leave it empty sooner than guess. A wrong heading can change what a dish is taken for. */
+const PHOTO_HEADING_RULE =
+  '- "section" is the heading printed above the dish on the menu, such as "Cold Sandwiches" or "Raw Bar". Copy it as written. When that heading sits under a wider heading, give both, widest first, joined by " > ", such as "Raw Bar > Oysters". Use an empty string when the dish has no heading or you cannot tell which heading it belongs to. Never make one up. A heading is not a dish, so never list one in "items".\n';
+
+/** A typed menu: the headings arrive in square brackets between the numbered dishes. */
+const TYPED_HEADING_RULE =
+  "- A line in square brackets is the heading that the dishes below it are listed under. It is not a dish and has no number. Use it to understand what the dishes are.\n";
 
 /** How many things seen on one plate are kept. */
 const MEAL_SEEN = 12;
@@ -66,42 +79,67 @@ export function scanPrompt(concepts: Concept[]): string {
   return (
     "You read food labels, restaurant menus and photos of prepared food for a demo app. Look at the attached photo and reply with one JSON object and nothing else.\n\n" +
     'If it is a packaged food, drink or supplement label, reply:\n{"kind":"product","brand":"the brand name as printed, else an empty string","name":"the product name with its flavor or variety, copied from the photo, else an empty string","ingredients":"the ingredient list exactly as printed in the photo (for a supplement, the active ingredients and the other ingredients), else an empty string","notes":"label statements exactly as printed, such as pasteurized, unpasteurized, raw, keep refrigerated, refrigerate after opening, fully cooked, ready to eat, cook thoroughly or safe to eat raw, else an empty string"}\n\n' +
-    'If it is a menu, reply:\n{"kind":"menu","items":[{"name":"dish name as written","text":"its description as written, else an empty string","likely":[{"concept":"one id from the list","why":"one short sentence"}]}]}\n\n' +
+    'If it is a menu, reply:\n{"kind":"menu","items":[{"section":"the heading this dish is listed under, as written, else an empty string","name":"dish name as written","text":"its description as written, else an empty string","likely":[{"concept":"one id from the list","why":"one short sentence"}]}]}\n\n' +
     'If it is a plate, bowl, glass or tray of prepared food or drink, reply:\n{"kind":"meal","name":"the usual name of the dish, else an empty string","sure":true,"seen":[{"concept":"one id from the list","sure":true,"what":"what you see, in a few words"}],"likely":[{"concept":"one id from the list","why":"one short sentence"}]}\n\n' +
     'If it is none of these, reply: {"kind":"none"}\n\n' +
     "For a label or a menu: Copy only what is printed in the photo. Never work out a brand, a flavor or an ingredient from the package colors, from the other text, or from what you know about the product. When a name, a flavor or an ingredient list is not printed in the photo or is not legible, use an empty string.\n\n" +
     MEAL_RULES +
-    MENU_RULES +
+    menuRules(PHOTO_HEADING_RULE) +
     vocab(concepts)
   );
 }
 
-const dishLine = (d: { name: string; text: string }, i: number) => i + 1 + ". " + d.name + (d.text ? " - " + d.text : "");
+/** A dish as the typed-menu prompt carries it. `section` is the heading it sits under, when it has one. */
+export type MenuDish = { name: string; text: string; section?: string };
+
+const dishLine = (d: MenuDish, i: number) => i + 1 + ". " + d.name + (d.text ? " - " + d.text : "");
+/** The line printed where the heading changes. Brackets inside a heading would read as a second one, so they go. */
+const headingLine = (section: string) => "[" + (section.replace(/[\[\]\s]+/g, " ").trim() || "no heading") + "]";
 
 /** The menu text one request may carry. */
 const MENU_CHARS = 8000;
 
 /** How many dishes, counted from the top, fit in one request. Always whole dishes, never a cut line. */
-export function fitDishes(dishes: { name: string; text: string }[], maxChars = MENU_CHARS): number {
+export function fitDishes(dishes: MenuDish[], maxChars = MENU_CHARS): number {
   let used = 0;
   let n = 0;
+  let section = "";
   for (const d of dishes) {
     used += dishLine(d, n).length + 1;
+    // A heading is printed once, where it changes, and takes room like any other line.
+    if ((d.section || "") !== section) {
+      section = d.section || "";
+      used += headingLine(section).length + 1;
+    }
     if (used > maxChars && n > 0) break;
     n++;
   }
   return n;
 }
 
+/** The numbered dishes, with each heading on a line of its own where it changes. Only dishes are numbered. */
+function menuLines(dishes: MenuDish[]): string[] {
+  const out: string[] = [];
+  let section = "";
+  dishes.forEach((d, i) => {
+    if ((d.section || "") !== section) {
+      section = d.section || "";
+      out.push(headingLine(section));
+    }
+    out.push(dishLine(d, i));
+  });
+  return out;
+}
+
 /** Send only as many dishes as fitDishes allows. */
-export function inferPrompt(concepts: Concept[], dishes: { name: string; text: string }[]): string {
+export function inferPrompt(concepts: Concept[], dishes: MenuDish[]): string {
   return (
     "Below is a restaurant menu with numbered lines, for a demo app. Reply with one JSON object and nothing else:\n" +
     '{"items":[{"line":1,"likely":[{"concept":"one id from the list","why":"one short sentence"}]}]}\nInclude only lines that have at least one likely item.\n\n' +
-    MENU_RULES +
+    menuRules(TYPED_HEADING_RULE) +
     vocab(concepts) +
     "\n\nMenu:\n" +
-    dishes.map(dishLine).join("\n")
+    menuLines(dishes).join("\n")
   );
 }
 
@@ -149,7 +187,7 @@ export function normalizeScan(json: unknown, conceptIds: string[]): ScanResult {
   if (o.kind === "menu" && Array.isArray(o.items)) {
     const items = o.items
       .filter((it): it is Record<string, unknown> => !!it && typeof it === "object")
-      .map((it) => ({ name: line(it.name, 120), text: line(it.text, 300), likely: hints(it.likely, conceptIds) }))
+      .map((it) => ({ name: line(it.name, 120), text: line(it.text, 300), section: typeof it.section === "string" ? tidyHeading(it.section) : "", likely: hints(it.likely, conceptIds) }))
       .filter((it) => it.name);
     return items.length ? { kind: "menu", items: items.slice(0, MENU_PHOTO_DISHES), truncated: items.length > MENU_PHOTO_DISHES } : { kind: "none" };
   }

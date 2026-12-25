@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
 import FlagCard from "@/components/FlagCard";
 import { ingredientsChecked, noListNote, resultState } from "@/lib/result-state";
 import { checkedFor } from "@/lib/profile-label";
@@ -119,9 +119,23 @@ export default function Results({
           </p>
         )}
         {!meal &&
-          results.map((r, i) => (
-            <ItemCard mode={mode} r={r} ingredientsRead={ingredientsRead} onPhoto={mode === "product" ? onPhoto : undefined} key={i + r.name} />
-          ))}
+          results.map((r, i) => {
+            // A menu's heading shows once, above the dishes read under it, so it is plain which heading each dish was given.
+            const section = r.section || "";
+            const before = i > 0 ? results[i - 1].section || "" : "";
+            return (
+              <Fragment key={i + r.name}>
+                {section !== before &&
+                  (section ? (
+                    <h3 className="menu-section">{section}</h3>
+                  ) : (
+                    // No heading after a headed group: a rule, so the dish doesn't read as part of the group above.
+                    <hr className="menu-break" />
+                  ))}
+                <ItemCard mode={mode} r={r} ingredientsRead={ingredientsRead} onPhoto={mode === "product" ? onPhoto : undefined} />
+              </Fragment>
+            );
+          })}
         {strips}
       </div>
     </section>

@@ -1,6 +1,11 @@
 {
- "missed": [],
- "wrong": [
-  "clover:spirit-free:finto-negroni alcohol_xr"
- ]
+ "missed": [
+  "mermaid:east-coast:chunu-eastern-shore-va raw_fish",
+  "mermaid:east-coast:east-beach-blonde-ninigret-ri raw_fish",
+  "mermaid:east-coast:island-creek-duxbury-ma raw_fish",
+  "mermaid:east-coast:mermaid-cove-malpeque-bay-pei raw_fish",
+  "mermaid:east-coast:wellfleet-wellfleet-harbor-ma raw_fish",
+  "mermaid:west-coast:kusshi-deep-bay-bc raw_fish"
+ ],
+ "wrong": []
 }

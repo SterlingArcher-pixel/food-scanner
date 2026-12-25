@@ -193,7 +193,7 @@ The last row is on items the fixes were made from, so it says nothing about food
 
 **Expected answer changed after the run.** One: feta in a chopped salad was expected to flag, citing the USDA booklet. The rule's own source, CDC, names pasteurized feta as a safer choice, and an earlier test already pins feta as unflagged on purpose, so the expected answer became no flag. It is listed in the report.
 
-**Left as it is.** A non-alcoholic "Finto Negroni" (Opius Rubedo, Damrak 0.0 gin, Pathfinder amaro) still raises the alcohol flag from its name. The app can't know those brands are alcohol-free, and a rule that drops the flag whenever a line mentions "0.0" would also drop it for a real cocktail with one alcohol-free part.
+**Left as it was until 25 December.** A non-alcoholic "Finto Negroni" (Opius Rubedo, Damrak 0.0 gin, Pathfinder amaro) raised the alcohol flag from its name. The app can't know those brands are alcohol-free, and a rule that drops the flag whenever a line mentions "0.0" would also drop it for a real cocktail with one alcohol-free part. Its menu lists it under "Spirit Free", and the app now reads that heading; see "Menu headings".
 
 **For a reviewer.** The first report left 156 calls to a reviewer. The biggest was that the app asked about turmeric on 32 curries whose spices weren't named. That was settled on 19 December (see "Turmeric and ginger: by amount"), and the turmeric and ginger answers on every item except supplement labels were changed to match; each changed item says so in the report. 83 calls remain.
 
@@ -248,6 +248,61 @@ On 23 December 2026 the live site was used from start to finish on a browser tha
 
 **What it costs if it's wrong.** A recall that shares only an everyday word with the product, such as another chicken product from the same brand, is now folded under "See related recalls" instead of shown in red. A person who doesn't open it could miss it.
 
+## Menu headings
+
+Built on 25 December 2026. A menu line often leaves out what its heading already said: "Turkey" under Cold Sandwiches, "Chicago Style" under Franks, a wine's name under Wines by the Glass. Until now the app read each line alone. Ten reviewer calls waited on this.
+
+**Where a heading comes from.**
+
+- A typed or pasted menu: a line that ends in a colon is a heading, and the dishes below carry it until the next heading or a divider line (`---`). Nothing else is taken for a heading. A dish that was mistaken for a heading would go unchecked, so the app doesn't guess. Headings don't count toward the 60-dish limit.
+- A menu photo: Claude is asked for the heading each dish is printed under, copied as written, and for an empty one when it can't tell which heading a dish belongs to. Where a heading sits under a wider one it is asked for both: "Raw Bar > Oysters". The headings land in the menu box with the dishes, each on its own line, so a wrong one can be seen and fixed.
+- "Ask Claude what's likely in each dish" now sends each heading with its dishes. Still only menu text is sent.
+- The results show each heading once, above the dishes read under it.
+
+**What a heading can do.** It is read as if it were printed in front of each dish under it.
+
+- It hands down a food it names, as a question. The rule's own words in the heading count ("Sashimi", "Wine by the Glass", "Smoked Fish"), and so does a typical-recipe line ("Ramen", "Burgers", "Fresh Juices"), and a short list of heading words that name no food themselves: hot dog headings ("Franks", "Specialty Dogs") and drink headings ("Cocktails", "Draft", "Bottled & Canned", "Straight Up", "Italian Reds").
+- A heading that joins two things counts only when each part names the food. "Beer & Wine" does. "Burgers & Dogs" doesn't, for either.
+- Two cases need the dish's own words too: under a cold-sandwich or deli heading, a line that names turkey, ham, chicken or beef asks about deli meat, and plain tuna asks about deli salad. A deli brand named in the line ("Boar's Head buffalo chicken") does the same under any heading.
+- A dish that is plainly cooked, meatless or alcohol-free is left out: shrimp cocktail under Raw Bar, a soy dog under Hot Dogs, a beer marked NA under Beer, a roll named only for vegetables under Sushi. So is everything under a heading that says cooked or vegetarian, or that lists extras ("Burger Add-Ons", "Toppings").
+
+**Three limits, kept on purpose.**
+
+- A heading only ever adds a question. "Tuna" under Sashimi shows "Ask or check first", where "Tuna Sashimi" on its own line shows "Avoid". A heading can be read wrong, typed wrong, or sit over a mixed list, and a question is right in each of those cases.
+- A heading takes a flag away in two cases only, and each leaves a note on the dish. Under a heading that says no alcohol ("Zero Proof", "Mocktails", "Non-Alcoholic"), the alcohol flag is dropped and the note says to check with the server. Under a sushi heading, a dish named just "Sake" is salmon: the alcohol flag is dropped, the note says why, and the raw fish question stays.
+- A no-alcohol heading is four words at most and makes no offer. A real menu prints "Make it a Mocktail with Ritual Zero Proof Spirit Alternative" above its cocktails. Read as a heading, that line must not clear the drinks below it, and it doesn't.
+
+**How it was tested.** Three new sets of real menu lines, 649 lines from 16 restaurants, each with its answers written down before the app ran on it. They were read as item names under their headings, with the ingredient list where the page gives a short one.
+
+| Set | When it was read | Lines | First run | After its fixes |
+|---|---|---|---|---|
+| D | Before the general rule. The first heading rules were already written. | 237 | 96 of 150 caught, 6 wrong | 150 of 150, 0 wrong |
+| E | After the general rule was written from D. Blind. | 269 | 141 of 169 caught (83%), 16 wrong | 163 of 169, 0 wrong |
+| F | After the fixes from E. Blind, scored once. | 143 | 97 of 101 caught, 3 wrong | 101 of 101, 0 wrong |
+
+The first-run column is the fair one. The last column is on lines the fixes were made from.
+
+- Set D's first run caught every hot dog and every cold sub it expected. All 54 misses were wine, beer, sake and cocktail lists and raw sushi whose only clue was the heading. That is what the general rule was written for.
+- Set E's first run is the blind test of that rule. Its 28 misses: 20 drinks under headings the rule didn't know ("Italian Reds", "Bold Reds", "Bottled & Canned"), a whiskey drink under "Straight Up", a sweet tea vodka excused for the word tea, and six oysters under a heading two levels up. Its 16 wrong flags: vegetable and cooked rolls, and cooked shrimp, crab and lobster, asked about raw fish under sushi and raw bar headings (11); the Frank Family winery read as a hot dog (3); a non-alcoholic Cabernet; and "Sake / Salmon".
+- Set F's first run is the blind test of the finished rules: 97 of 101, with 3 wrong flags, on four menus. Four menus is too few to quote as a rate. Its misses were two slaw dogs that a rule of mine left out as sides, "Little Necks" written as two words, and a sparkling rosé. Its wrong flags were "Sake" as salmon under Nigiri, twice, and white wine in a mussel broth.
+- All 1,043 items now: 608 of 614 expected flags caught, 0 wrong. The six misses are the oysters under "East Coast" and "West Coast", kept in the baseline as known misses.
+
+**Words that only looked like a flagged food.** The new menus also turned up mistakes that have nothing to do with headings. Each has a test in `tests/menu-headings.test.ts`: a beer marked NA after its name; a non-alcoholic wine named before its grape (the engine now looks back 32 characters instead of 18); sake beside salmon; Melon de Bourgogne, a wine grape, read as cut melon; Frank as a family name; a cobbler read as a Cobb salad; futomaki and vegetable rolls asked about raw fish for being maki; clams written "Little Necks" and "Top Neck"; sparkling rosé and brut; wine listed among a sauce's ingredients.
+
+**The ten reviewer calls.** Nine are settled, not ten. Eight are settled by the heading: five deli meats and the tuna under "Boar's Head Cold Sandwiches", and two hot dogs under "Franks". One is settled by the brand in the line. Each moved from the reviewer list to the scored answers, and the report says so. The tenth, a green juice under "Fruity Beginnings", isn't settled: neither the line nor its heading says juice. The Finto Negroni's wrong flag is gone.
+
+**What changed about set C.** Set C was scored once, blind, on 19 December: 17 of 18. The deli lines fixed here are in set C, so it is now a set the app has been tuned on, like A and B. The 17 of 18 stays true of that day's version.
+
+**Choices made along the way.**
+
+- A soft drink's name doesn't excuse a drink under a drinks heading. The first version left out anything named tea, soda or water. Set E had "Eddy's Sweet Tea" under Vodka, and a Long Island Iced Tea is the same case. An alcohol question on a real iced tea costs less than no question on a vodka.
+- Octopus still gets the raw fish question under a sushi heading. It is usually boiled, but takowasa is raw.
+- Shrimp, crab and lobster don't, unless the name says sweet shrimp, spot prawn or raw. A raw bar serves them cooked, and a raw preparation says so in its name: crudo, ceviche, tartare.
+- A side is left out from under a hot dog heading only when its name ends as one: "Chili Cheese Fries", but not "Slaw Dog".
+- In a heading, "club" means a sandwich only as "Clubs" or "Club Sandwiches". "Kids Club" is a children's menu.
+
+**Not covered.** No photo was read, so nothing here shows how well Claude assigns headings from a real menu photo. All 25 restaurants are in the US. One profile was used, with every listed medication on. Menus printed as abbreviations ("Spi A/T", "W.T") are mostly left to a reviewer.
+
 ## Deferred items
 
 Small things found in review or live testing and left for later.
@@ -271,5 +326,8 @@ Small things found in review or live testing and left for later.
 - The label-review sheet still lists the methotrexate and upadacitinib rows as built; both rules were removed with the shorter medication list.
 - The miss test still lacks the fifteen USDA label searches the demo key's rate limit stopped; run them with a real key and add the results as a new fresh set.
 - Turmeric and ginger now fire only as a main ingredient. Have a transplant pharmacist confirm that line, or move it.
-- Carry a menu's section heading ("Raw bar", "Franks", "Cold sandwiches") into each line it covers, for typed menus and photos. Ten reviewer calls wait on it.
-- Six reviewer calls are still open; see "Reviewer calls settled".
+- Six reviewer calls from the first sets are still open; see "Reviewer calls settled". Sets D, E and F added 39 more calls left to a reviewer; the report lists them.
+- A heading two levels up is used only when the photo reader returns both levels ("Raw Bar > Oysters"). Six oysters in set E, listed under "East Coast" and "West Coast", are recorded misses for that reason.
+- A heading is read from a photo by Claude, and no menu photo has been read yet. Check the headings on the first real one.
+- Bare "Red" and "White" headings are read as wine. A pizzeria that heads its pies that way would get an alcohol question on each pie, for someone on Envarsus XR or Astagraf XL.
+- A wine or beer list whose headings name neither ("Tuscany", a brewery's name) still misses the lines that hold no drink word.

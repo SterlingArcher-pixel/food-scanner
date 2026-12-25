@@ -17,12 +17,18 @@ export interface MissItem {
   /** Concepts left to a reviewer: not counted either way. */
   review: string[];
   note: string;
-  /** A and B are the two halves of the first set. C was read after every fix and never used for tuning. */
-  half: "A" | "B" | "C";
+  /**
+   * A and B are the two halves of the first set. C was read after every fix of its day and scored once before any tuning.
+   * D and E are menus whose headings carry meaning, read on 2026-12-25 with their answers set before the app was run on them.
+   * D was read before the general heading rule was written and was used to shape it. E was read after, to test it blind,
+   * and its misses were then fixed. F was read last and scored once, to see what the finished rules do on menus they hadn't met.
+   */
+  half: "A" | "B" | "C" | "D" | "E" | "F";
   /** Set when the expected answer was changed after the first run, with the reason. */
   changed?: string;
   /** Reviewer calls settled from a source: flag and none moved into the score; context and open stay on the reviewer list. */
   settled?: { concept: string; outcome: "flag" | "none" | "context" | "open"; why: string }[];
+  /** The heading a menu line was printed under. */
   section?: string;
   brand?: string;
   query?: string;
@@ -51,7 +57,8 @@ export function load(kind: "labels" | "menus"): MissItem[] {
 export function score(item: MissItem, kind: "label" | "menu"): Scored {
   const prof: Profile = { meds: ALL_MEDS, team: "" };
   const mode: Mode = kind === "label" ? "product" : "menu";
-  const res = checkItem({ name: item.name, text: item.text }, activeRules(prof), prof, mode);
+  // A menu line is checked the way the app reads it: under the heading it was printed under.
+  const res = checkItem({ name: item.name, text: item.text, section: kind === "menu" ? item.section : undefined }, activeRules(prof), prof, mode);
   const fired = [...new Set(res.flags.map((f) => f.rule.sameAs || f.rule.id))].sort();
   return {
     item,
@@ -103,14 +110,27 @@ export function faults(rows: Scored[]): { missed: string[]; wrong: string[] } {
   };
 }
 
+/**
+ * What each heading set scored the first time the app ran on it, before anything was fixed from it. These never change.
+ * Every other number in the report is today's score, which includes each fix made since, so it says nothing about new menus.
+ */
+export const FIRST_RUNS: { set: "D" | "E" | "F"; lines: number; state: string; caught: number; expected: number; wrong: number }[] = [
+  { set: "D", lines: 237, state: "with only the heading rules written before it was read (deli meat, hot dogs, tuna, no-alcohol headings)", caught: 96, expected: 150, wrong: 6 },
+  { set: "E", lines: 269, state: "after the general heading rule was written from set D; read blind", caught: 141, expected: 169, wrong: 16 },
+  { set: "F", lines: 143, state: "after the fixes from set E; read blind and scored once", caught: 97, expected: 101, wrong: 3 },
+];
+
 export function report(rows: Scored[]): string {
   const line = (t: Totals) =>
     `${t.caught} of ${t.expected} expected flags caught, ${t.missed} missed; ${t.wrong} wrong flags; ` +
     `${t.clean} of ${t.nothingExpected} items with nothing expected came back clean`;
   const out: string[] = ["# Miss test", ""];
   out.push(`All ${rows.length} items: ${line(totals(rows))}.`, "");
-  for (const h of ["A", "B", "C"] as const) out.push(`- ${h === "C" ? "Fresh set C" : "Half " + h}: ${line(totals(rows.filter((s) => s.item.half === h)))}.`);
+  const setName = { A: "Half A", B: "Half B", C: "Set C", D: "Set D (menus with headings)", E: "Set E (menus with headings)", F: "Set F (menus with headings)" } as const;
+  for (const h of ["A", "B", "C", "D", "E", "F"] as const) out.push(`- ${setName[h]}: ${line(totals(rows.filter((s) => s.item.half === h)))}.`);
   for (const k of ["label", "menu"] as const) out.push(`- ${k === "label" ? "Labels" : "Menu lines"}: ${line(totals(rows.filter((s) => s.kind === k)))}.`);
+  out.push("", "## First runs of the heading sets", "", "The scores above are after every fix. These are what each set scored the first time, which is the fair measure.", "");
+  for (const f of FIRST_RUNS) out.push(`- Set ${f.set}, ${f.lines} lines, ${f.state}: ${f.caught} of ${f.expected} expected flags caught, ${f.wrong} wrong flags.`);
   out.push("", "## Missed", "");
   for (const s of rows) for (const c of s.missed) out.push(`- ${s.item.id} (${s.item.half}) **${c}**: ${s.item.name}${s.item.text ? " — " + s.item.text.slice(0, 140) : ""}`);
   out.push("", "## Wrong flags", "");

@@ -46,7 +46,7 @@ test("normalizeScan trims a product, keeps only known concepts on a menu, and tu
       { kind: "menu", items: [{ name: "Caesar", text: "", likely: [{ concept: "raw_egg", why: "dressing" }, { concept: "made_up", why: "x" }] }] },
       ids,
     ),
-  ).toEqual({ kind: "menu", items: [{ name: "Caesar", text: "", likely: [{ concept: "raw_egg", why: "dressing" }] }] , truncated: false });
+  ).toEqual({ kind: "menu", items: [{ name: "Caesar", text: "", section: "", likely: [{ concept: "raw_egg", why: "dressing" }] }] , truncated: false });
   expect(normalizeScan("garbage", ids)).toEqual({ kind: "none" });
   expect(normalizeScan({ kind: "menu", items: [] }, ids)).toEqual({ kind: "none" });
 });

@@ -3,8 +3,11 @@ export type Mode = "product" | "menu" | "meal";
 /** What the typed-entry panel can be set to. A meal only ever comes from a photo. */
 export type EntryMode = Exclude<Mode, "meal">;
 export type Level = "avoid" | "check" | "ask";
-/** The last three are for a meal photo: named in the dish name, seen on the plate, or seen but not certain. */
-export type Evidence = "label" | "name" | "category" | "menu" | "typical" | "ai" | "dish" | "seen" | "unsure";
+/**
+ * "heading" is for a menu: nothing on the dish's own line says it, but the heading it sits under does.
+ * The last three are for a meal photo: named in the dish name, seen on the plate, or seen but not certain.
+ */
+export type Evidence = "label" | "name" | "category" | "menu" | "typical" | "ai" | "heading" | "dish" | "seen" | "unsure";
 export type Verdict = "avoid" | "check" | "none";
 
 export interface Source {
@@ -86,6 +89,8 @@ export interface Sighting {
 export interface Item {
   name: string;
   text: string;
+  /** The menu heading this dish sits under, as written. Used for menus only. */
+  section?: string;
   hints?: Hint[];
   /** What a photo of the plate showed. Used for meals only. */
   seen?: Sighting[];
@@ -110,6 +115,8 @@ export interface Flag {
 export interface ItemResult {
   name: string;
   text: string;
+  /** The menu heading the dish was read under, when it had one. Shown above the dish, so the reader can see what was used. */
+  section?: string;
   flags: Flag[];
   notes: string[];
   statements: string[];

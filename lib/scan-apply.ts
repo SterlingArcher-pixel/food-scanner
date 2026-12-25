@@ -1,8 +1,8 @@
 /* What happens to the screen's fields after a photo read or a Claude answer. Kept out of the component so it can be tested. */
 import type { ScanResult } from "@/lib/claude";
-import { MENU_MAX_LINES } from "@/lib/limits";
+import { MENU_MAX_LINES, MENU_PHOTO_DISHES } from "@/lib/limits";
 import { hasIngredientText } from "@/lib/result-state";
-import { checkItem } from "@/lib/rules/engine";
+import { checkItem, norm, readMenu, tidyHeading } from "@/lib/rules/engine";
 import type { Hint, ItemResult, Profile, Rule } from "@/lib/rules/types";
 
 export interface ProductFields {
@@ -72,10 +72,44 @@ export function mergeHints(prev: Record<string, Hint[]>, next: Record<string, Hi
   return out;
 }
 
-/** How many menu lines fall past the limit and were left unchecked. */
+/** How many dishes fall past the limit and were left unchecked. Headings aren't dishes, so they aren't counted. */
 export function menuOverflow(text: string): number {
-  const lines = String(text || "")
-    .split(/\n+/)
-    .filter((l) => l.trim()).length;
-  return Math.max(0, lines - MENU_MAX_LINES);
+  return Math.max(0, readMenu(text).length - MENU_MAX_LINES);
+}
+
+/** The line that cuts a dish off from the heading above it. The menu reader takes it for a divider, never a dish. */
+const NO_HEADING = "---";
+
+/**
+ * A menu photo's dishes as menu text, one per line, with each heading written once above its dishes and ending in a colon.
+ * This is what lands in the menu box, so the person can see every heading that was read and fix a wrong one.
+ */
+export function menuTextFromScan(items: { name: string; text: string; section?: string }[]): string {
+  const out: string[] = [];
+  let section = "";
+  for (const it of items) {
+    const next = tidyHeading(it.section || "");
+    if (next !== section) {
+      section = next;
+      out.push(section ? section + ":" : NO_HEADING);
+    }
+    // A name that ended in a colon would be read back as a heading, and the dish would never be checked.
+    const name = it.name.replace(/[:\s]+$/, "") || it.name;
+    out.push(it.text ? name + " - " + it.text : name);
+  }
+  return out.join("\n");
+}
+
+/** What a menu photo read puts on the screen: the menu text, Claude's likely ingredients by dish, and the line that says what was read. */
+export function scanToMenu(scan: Extract<ScanResult, { kind: "menu" }>): { text: string; hints: Record<string, Hint[]>; status: string } {
+  const hints: Record<string, Hint[]> = {};
+  for (const it of scan.items) if (it.likely.length) hints[norm(it.name)] = it.likely;
+  const dishes = scan.items.length;
+  const headings = new Set(scan.items.map((it) => tidyHeading(it.section)).filter(Boolean)).size;
+  const status = scan.truncated
+    ? `Read the first ${MENU_PHOTO_DISHES} dishes. The photo had more, and those weren't read. Photograph the rest separately.`
+    : headings
+      ? `Read ${dishes} ${dishes === 1 ? "dish" : "dishes"} under ${headings} ${headings === 1 ? "heading" : "headings"}. Check the list below against the menu, headings included.`
+      : `Read ${dishes} ${dishes === 1 ? "dish" : "dishes"}. Check the list below against the menu.`;
+  return { text: menuTextFromScan(scan.items), hints, status };
 }

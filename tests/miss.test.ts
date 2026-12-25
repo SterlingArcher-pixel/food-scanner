@@ -13,7 +13,7 @@ describe("miss test set", () => {
     expect(new Set(ids).size).toBe(ids.length);
     for (const i of items) {
       expect(i.url).toMatch(/^https:\/\//);
-      expect(["A", "B", "C"]).toContain(i.half);
+      expect(["A", "B", "C", "D", "E", "F"]).toContain(i.half);
       for (const c of [...i.expect, ...i.review]) expect(CONCEPTS.has(c), `${i.id} ${c}`).toBe(true);
       for (const c of i.expect) expect(i.review.includes(c), `${i.id} ${c} both expected and left to review`).toBe(false);
     }
