@@ -5,15 +5,19 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import BarcodeEntry from "@/components/BarcodeEntry";
 import Hero from "@/components/Hero";
 import { CameraIcon } from "@/components/Icons";
+import KitchenStrip from "@/components/KitchenStrip";
 import MealCard from "@/components/MealCard";
 import OutbreakStrip, { type OutbreakState } from "@/components/OutbreakStrip";
 import PasscodePrompt from "@/components/PasscodePrompt";
 import PhotoButton from "@/components/PhotoButton";
 import RecallStrip, { type RecallState } from "@/components/RecallStrip";
 import Results from "@/components/Results";
+import SafetyNotice from "@/components/SafetyNotice";
+import SaveToKitchen from "@/components/SaveToKitchen";
 import ScanPanel from "@/components/ScanPanel";
 import Setup from "@/components/Setup";
 import type { ScanResult } from "@/lib/claude";
+import { addToKitchen, kitchenHeadline, kitchenSaveMessage, kitchenState } from "@/lib/kitchen";
 import { MENU_MAX_LINES } from "@/lib/limits";
 import { resizeToJpeg } from "@/lib/image";
 import { lookupProduct } from "@/lib/lookup";
@@ -21,9 +25,10 @@ import { mealBlindSpots, mealItem, mealReduce, scanToMeal, type MealState } from
 import { lookupMessage, photoErrorMessage, sourceNote } from "@/lib/messages";
 import { CDC_PAGE, cdcNotices } from "@/lib/outbreaks";
 import { profileChip } from "@/lib/profile-label";
-import { createBrowserReaders, fillFromBrowser } from "@/lib/recalls/browser-fallback";
+import { asOf, fillFromBrowser } from "@/lib/recalls/browser-fallback";
 import type { SourceResult } from "@/lib/recalls/match";
 import { canMatch } from "@/lib/recalls/match";
+import { phoneReaders } from "@/lib/recalls/phone-readers";
 import { ingredientsChecked } from "@/lib/result-state";
 import { SAMPLES } from "@/lib/rules/data";
 import { activeRules, checkItem, norm, parseMenu } from "@/lib/rules/engine";
@@ -32,6 +37,8 @@ import { menuOverflow, mergeHints, productResult, scanToMenu, scanToProduct, tag
 import { needsSetup } from "@/lib/setup";
 import { loadPasscode, loadProfile, loadSetupDone, savePasscode, saveProfile, saveSetupDone } from "@/lib/storage";
 import { useInBrowser } from "@/lib/use-in-browser";
+import { useKitchenRecalls, useSavedKitchen, writeKitchen } from "@/lib/use-kitchen";
+import { fmtTime } from "@/lib/when";
 
 type Pending = { kind: "photo"; file: File } | { kind: "infer" };
 
@@ -40,8 +47,7 @@ const EMPTY_PROFILE: Profile = { meds: [], team: "" };
 
 const nothing = () => {};
 
-// When the server couldn't check a source, the phone asks that source itself. USDA turns away cloud servers but allows web pages.
-const browserReaders = createBrowserReaders();
+// When the server couldn't check a source, the phone asks that source itself, through `phoneReaders`. USDA turns away cloud servers but allows web pages.
 const BOTH_DOWN: SourceResult[] = [
   { source: "FDA", status: "error" },
   { source: "USDA", status: "error" },
@@ -72,12 +78,6 @@ async function fetchOutbreaks(): Promise<OutbreakState> {
 }
 
 const recallKey = (brand: string, name: string) => norm(brand).trim() + "|" + norm(name).trim();
-
-function fmtTime(iso: string): string {
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return "";
-  return d.toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
-}
 
 export default function Scanner() {
   // The saved profile and passcode live in the browser. Until the person changes one, the saved value is used.
@@ -116,6 +116,11 @@ export default function Scanner() {
   const [status, setStatus] = useState("");
   const [recalls, setRecalls] = useState<{ key: string; state: RecallState }>({ key: "", state: { status: "idle" } });
   const [outbreaks, setOutbreaks] = useState<OutbreakState>({ status: "loading" });
+  // My kitchen: the products saved on this phone, and what the recall lists say about them.
+  const kitchen = useSavedKitchen();
+  const kitchenCheck = useKitchenRecalls(kitchen);
+  // What the last tap on Save did, and the product it was for. It stops showing once the product on screen is another one or has been edited.
+  const [saved, setSaved] = useState<{ key: string; text: string; message: string } | null>(null);
 
   useEffect(() => {
     fetch("/api/status")
@@ -165,18 +170,20 @@ export default function Scanner() {
       const key = recallKey(brand, name);
       setRecalls({ key, state: { status: "loading" } });
       let fromServer: SourceResult[] = BOTH_DOWN;
-      let checkedAt = new Date().toISOString();
+      let serverAt = "";
       try {
         const r = await fetch(`/api/recalls?brand=${encodeURIComponent(brand.trim())}&name=${encodeURIComponent(name.trim())}`);
         const j = await r.json();
         if (r.ok && Array.isArray(j.results)) {
           fromServer = j.results;
-          checkedAt = String(j.checkedAt || checkedAt);
+          serverAt = String(j.checkedAt || "");
         }
       } catch {
         // the server couldn't be reached; the phone tries both sources itself
       }
-      const results = await fillFromBrowser(fromServer, { brand, name }, browserReaders).catch(() => fromServer);
+      const results = await fillFromBrowser(fromServer, { brand, name }, phoneReaders).catch(() => fromServer);
+      // The oldest data used, whether the server read it or the phone had been holding it.
+      const checkedAt = asOf(serverAt, fromServer, results, phoneReaders, new Date().toISOString());
       setRecalls({
         key,
         state: results.some((x) => x.status === "ok") ? { status: "done", checkedAt, results } : { status: "failed" },
@@ -360,6 +367,17 @@ export default function Scanner() {
   const productChecked = ingredientsChecked(product.text, ingredientsRead);
 
   const recallState: RecallState = recalls.key === recallKey(product.brand, product.name) ? recalls.state : { status: "idle" };
+
+  // What would be saved: the product as it is on screen. `noList` keeps wording from a photo without an ingredient list from ever counting as one.
+  const toSave = { brand: product.brand, name: product.name, text: product.text, tagged: tagsFor(tagged, product.name), noList: !ingredientsRead };
+  const savedState = kitchenState(kitchen, toSave);
+  const saveToKitchen = () => {
+    const made = addToKitchen(kitchen, toSave, new Date().toISOString());
+    const kept = made.outcome === "added" || made.outcome === "updated" ? writeKitchen(made.items) : true;
+    setSaved({ key: recallKey(product.brand, product.name), text: product.text, message: kitchenSaveMessage(kept ? made.outcome : "failed") });
+  };
+  const savedNote = saved && saved.key === recallKey(product.brand, product.name) && saved.text === product.text ? saved.message : "";
+  const save = !meal && mode === "product" && savedState !== "unnamed" ? <SaveToKitchen state={savedState} message={savedNote} onSave={saveToKitchen} /> : undefined;
   // The brand is left out here too: a brand name is not a food.
   const outbreakEntries = meal
     ? mealDish
@@ -462,13 +480,19 @@ export default function Scanner() {
         />
 
         <main className="wrap">
-          <p className="notice">
-            <strong>Not medical advice.</strong> The rules are a starter set drawn from CDC, FDA and transplant-center
-            guidance, and no dietitian has reviewed them yet. A result of No flags found never means safe, because
-            storage and handling don&apos;t show on a label. Your care team&apos;s instructions come first.
-          </p>
+          <SafetyNotice />
+          {kitchen.length > 0 && (
+            <KitchenStrip
+              count={kitchen.length}
+              headline={kitchenHeadline(
+                kitchen,
+                kitchenCheck.busy ? { status: "loading" } : kitchenCheck.recalls,
+                kitchenCheck.recalls.status === "done" ? fmtTime(kitchenCheck.recalls.checkedAt) : "",
+              )}
+            />
+          )}
           <div className="work">
-            <Results mode={meal ? "meal" : mode} results={results} profile={profile} rules={rules} strips={strips} ingredientsRead={ingredientsRead}
+            <Results mode={meal ? "meal" : mode} results={results} profile={profile} rules={rules} strips={strips} save={save} ingredientsRead={ingredientsRead}
               onPhoto={photo ? () => document.getElementById("scan-photo")?.click() : undefined}
               meal={
                 meal ? (
@@ -547,6 +571,7 @@ export default function Scanner() {
               }
             />
             <p className="rules-link">
+              <Link href="/kitchen">My kitchen</Link>
               <Link href="/rules">See every rule and where it comes from</Link>
             </p>
           </div>

@@ -4,3 +4,5 @@
 export const MENU_MAX_LINES = 60;
 /** A menu photo is read up to this many dishes. */
 export const MENU_PHOTO_DISHES = 40;
+/** How many products My kitchen holds. Each open rechecks all of them, so it stays a list a person could read. */
+export const KITCHEN_MAX = 60;

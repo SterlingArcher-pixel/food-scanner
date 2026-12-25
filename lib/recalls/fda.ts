@@ -4,7 +4,7 @@
  * A narrower query could miss a record the matcher would accept, and that miss would read as "no match".
  */
 import { cleanText } from "@/lib/text";
-import { isNear, matchScore, rankHits, type ProductRef, type RecallHit } from "./match";
+import { isNear, matchScore, rankHits, recallWords, type ProductRef, type RecallHit } from "./match";
 
 const FDA_API = "https://api.fda.gov/food/enforcement.json";
 export const FDA_RECALLS_PAGE = "https://www.fda.gov/safety/recalls-market-withdrawals-safety-alerts";
@@ -60,11 +60,19 @@ export function trimFda(json: unknown): { total: number; records: FdaRecord[] } 
   return { total, records };
 }
 
+/** A record's words, worked out the first time it is matched. A saved list of sixty products reads each record once, not sixty times. */
+const WORDS = new WeakMap<FdaRecord, Set<string>>();
+function wordsOf(r: FdaRecord): Set<string> {
+  let have = WORDS.get(r);
+  if (!have) WORDS.set(r, (have = recallWords(r.description + " " + r.firm)));
+  return have;
+}
+
 /** Records that could be about this product. The brand may appear in the product text or in the firm's name. */
 export function matchFda(records: FdaRecord[], product: ProductRef, now: number = Date.now()): { hits: RecallHit[]; total: number } {
   const scored: { hit: RecallHit; score: number }[] = [];
   for (const r of records) {
-    const text = r.description + " " + r.firm;
+    const text = wordsOf(r);
     const score = matchScore(product, text);
     if (!score) continue;
     scored.push({

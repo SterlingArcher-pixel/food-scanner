@@ -18,7 +18,8 @@ const head = (
   </div>
 );
 
-function Hit({ h }: { h: RecallHit }) {
+/** One recall record: its own words, its lot codes and a link to the agency. */
+export function Hit({ h }: { h: RecallHit }) {
   return (
     <div className="hit">
       <div>{h.title}</div>
@@ -41,6 +42,45 @@ function Hit({ h }: { h: RecallHit }) {
 }
 
 const hitKey = (h: RecallHit) => h.source + h.number + h.title;
+
+/**
+ * What the lists returned for one product, under whatever line introduces it: close matches in full with what to
+ * compare, related ones behind a disclosure, and how many were left out. Nothing when no record matched.
+ */
+export function RecallDetails({ results }: { results: SourceResult[] }) {
+  const ok = results.flatMap((r) => (r.status === "ok" ? [r] : []));
+  const hits = ok.flatMap((r) => r.hits);
+  const near = hits.filter((h) => h.near);
+  const related = hits.filter((h) => !h.near);
+  const total = ok.reduce((n, r) => n + r.total, 0);
+  return (
+    <>
+      {near.map((h) => (
+        <Hit h={h} key={hitKey(h)} />
+      ))}
+      {near.some((h) => !h.unlisted) && (
+        <>
+          <p>Compare the lot codes and dates above with your package.</p>
+          <p className="hint">A possible match means the brand and product words appear in an open recall. It may be a different size, flavor or lot.</p>
+        </>
+      )}
+      {related.length > 0 && (
+        <details className="related">
+          <summary>See related recalls</summary>
+          <p className="hint">These share the brand or a common food word with your product, started more than five years ago, or don&apos;t name their products.</p>
+          {related.map((h) => (
+            <Hit h={h} key={hitKey(h)} />
+          ))}
+        </details>
+      )}
+      {total > hits.length && (
+        <p className="hint">
+          Showing the {hits.length} closest of {total}. The FDA and USDA pages list the rest.
+        </p>
+      )}
+    </>
+  );
+}
 
 /**
  * Possible recall matches for the product in hand. Never says "not recalled".
@@ -93,11 +133,6 @@ export default function RecallStrip({
   }
   const results = state.status === "done" ? state.results : BOTH_DOWN;
   const line = recallHeadline(results, time);
-  const ok = results.flatMap((r) => (r.status === "ok" ? [r] : []));
-  const hits = ok.flatMap((r) => r.hits);
-  const near = hits.filter((h) => h.near);
-  const related = hits.filter((h) => !h.near);
-  const total = ok.reduce((n, r) => n + r.total, 0);
   const anyDown = results.some((r) => r.status === "error");
   return (
     <div className={"strip strip--" + line.kind}>
@@ -105,29 +140,7 @@ export default function RecallStrip({
       <p className="strip__headline" role="status">
         {line.text}
       </p>
-      {near.map((h) => (
-        <Hit h={h} key={hitKey(h)} />
-      ))}
-      {near.some((h) => !h.unlisted) && (
-        <>
-          <p>Compare the lot codes and dates above with your package.</p>
-          <p className="hint">A possible match means the brand and product words appear in an open recall. It may be a different size, flavor or lot.</p>
-        </>
-      )}
-      {related.length > 0 && (
-        <details className="related">
-          <summary>See related recalls</summary>
-          <p className="hint">These share the brand or a common food word with your product, started more than five years ago, or don&apos;t name their products.</p>
-          {related.map((h) => (
-            <Hit h={h} key={hitKey(h)} />
-          ))}
-        </details>
-      )}
-      {total > hits.length && (
-        <p className="hint">
-          Showing the {hits.length} closest of {total}. The FDA and USDA pages list the rest.
-        </p>
-      )}
+      <RecallDetails results={results} />
       {line.kind !== "match" && <p className="hint">Recall lists aren&apos;t keyed by barcode, so this is a text match on the brand and product name.</p>}
       {anyDown && (
         <div>

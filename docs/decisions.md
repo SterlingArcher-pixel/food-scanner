@@ -303,6 +303,55 @@ The first-run column is the fair one. The last column is on lines the fixes were
 
 **Not covered.** No photo was read, so nothing here shows how well Claude assigns headings from a real menu photo. All 25 restaurants are in the US. One profile was used, with every listed medication on. Menus printed as abbreviations ("Spi A/T", "W.T") are mostly left to a reviewer.
 
+## My kitchen
+
+Built on 25 December 2026, on top of the menu-headings change. A product that was checked once can be recalled a week later. Until now the app only looked at what was on screen, so nothing told the person about food already at home.
+
+**What it does.**
+
+- Under a product's result there is "Save to my kitchen". It keeps the brand, the name, the label text, the day, and the category tags a barcode brought with it. Menus and meal photos can't be saved.
+- The list is at `/kitchen`, with a link at the foot of the scanner. It holds 60 products. Saving the same brand and name again updates the saved copy.
+- Every saved product is checked against the FDA and USDA recall lists when the app is opened, when a product is added, and when the app comes back into view after ten minutes. The scanner shows one line with the answer and a link to the list.
+- The list is grouped: possible recall match, avoid, ask or check first, no flags found, and not checked. Flags are worked out on the spot from today's answers and today's rules, so nothing about flags is stored and a changed medication changes the list.
+- Remove takes an item off. Undo puts it back where it was until the page is left.
+
+**What is stored, and what is sent.**
+
+- The list is in the browser's storage under `fs.kitchen`. No server holds it.
+- One request, `POST /api/recalls`, carries each item's brand and name in its body. They are in no address, so they are in no access log. The server reads both lists once for the whole batch through the hour-long cache it already had, matches, and answers. It stores nothing. Its log gets the line it got before when a list can't be read: which list, and why. No product is written to it.
+- The medication profile, the care-team list and the ingredient text are never sent.
+- USDA still refuses the server, so the phone downloads USDA's list itself: about 1 MB when it was measured in December, kept for an hour while the page stays open. With something saved, that download now happens when the app is opened, where before it happened only on "Check recalls and notices".
+
+**Wording kept.**
+
+- Never "safe" and never "not recalled". The line reads "Possible recall match on 2 of your 10 saved items as of [time]", "No match found for your 10 saved items in FDA or USDA lists as of [time]", or "Couldn't check FDA or USDA right now. Your saved items haven't been rechecked."
+- An item with too little of a name to match is left out of the "No match found" count, and the line and the item's card both say it wasn't checked.
+- A photo that showed no ingredient list is saved as that. Its label wording can raise a flag, and it can never read "No flags found".
+- A recalled item with no flags shows no "No flags found" label beside its recall.
+
+**Choices made along the way.**
+
+- A possible match stays on screen through an outage. If a list can't be read on a later check, the match it gave earlier is kept, the card says "This match is from an earlier check", and the line says the list couldn't be checked. It goes when that list is read again without it. Cost if wrong: a recall that was closed in the meantime stays on screen until the next good read.
+- The time after "as of" is the oldest data used: the server's fetch time, or the time the phone downloaded a list it supplied in the server's place. The single-product line had the same gap, up to an hour, and now uses the same rule.
+- There is no "Check again" button while both lists were read. The lists are re-read at most once an hour, so the button would return the same answer with the same time. "Try again" appears only after a list couldn't be read.
+- Recalls that share only a brand or an everyday food word sit behind "See related recalls" at the foot of the card and don't move the item up. Cost if wrong: the same as recorded under "Does it work".
+- The last answer is held only while the page is open. After a reload with no connection the list says it couldn't check and shows no earlier match.
+- A complete answer stands for ten minutes. An answer with a list missing doesn't stand at all: the next screen to open tries again.
+- The server's answer is checked for shape before it is used. Anything else counts as both lists not checked, and the phone then reads the lists itself.
+- An item is its brand plus its name. Two sizes or flavors that share both are one item.
+- A list of sixty meant every recall record was broken into words sixty times: 0.8 seconds for 60 products against 1,100 FDA and 120 USDA records in a test here. Each record is now broken into words once per list, which took 0.05 seconds. The matching rules didn't change, and the earlier recall tests pass unchanged.
+
+**How it was tested.**
+
+- 87 new tests: 85 in `tests/kitchen.test.ts`, `tests/kitchen-screens.test.ts` and `tests/kitchen-store.test.ts`, and 2 added to `tests/browser-fallback.test.ts`. Each was written before the code it covers. The code that decides when the list is checked was first written without tests; it was taken out and written again from tests. The whole suite is 456 tests.
+- In a browser at 375 and 320 pixels wide, light and dark, with made-up products and made-up recalls. The app's own batch route ran for real; FDA and USDA were stood in for. Saving, updating, the scanner's line, going to the list and back without a second request, the five groups, both kinds of match, related recalls, Remove and Undo, opening with nothing reachable, opening with only USDA unreachable, and a match kept through an outage two hours later, all read as written above. No sideways scroll, nothing to tap under 44 pixels, no page errors.
+
+**Not checked.**
+
+- The real FDA and USDA lists. This workspace can't reach them, so the batch route's own reading of the lists ran only against made-up records. The matcher underneath is the one already checked against the real lists on 23 December.
+- A real phone.
+- Safari on an iPhone. WebKit's stated rule is that a site's stored data is deleted after seven days of Safari use without a visit, and that a site added to the Home Screen keeps its own count. That would erase this list, and the saved answers with it. The page says so. Nobody has watched it happen with this app.
+
 ## Deferred items
 
 Small things found in review or live testing and left for later.
@@ -331,3 +380,8 @@ Small things found in review or live testing and left for later.
 - A heading is read from a photo by Claude, and no menu photo has been read yet. Check the headings on the first real one.
 - Bare "Red" and "White" headings are read as wine. A pizzeria that heads its pies that way would get an alcohol question on each pie, for someone on Envarsus XR or Astagraf XL.
 - A wine or beer list whose headings name neither ("Tuscany", a brewery's name) still misses the lines that hold no drink word.
+- My kitchen's last recall answer isn't stored. Keeping it on the phone would let the list show an earlier match after a reload with no connection.
+- The phone downloads USDA's list again after every reload. Keeping the trimmed list on the phone for its hour would save about 1 MB each time.
+- A single product's recall check still puts the brand and name in the request's address, where a hosting log can record them. My kitchen sends them in the body. Move the single check to the body too.
+- A saved item doesn't record where its ingredient list came from, so the list can't show Open Food Facts' or USDA's caution beside it.
+- On an iPhone, check whether the saved list and the saved answers survive a week without a visit, in Safari and from the Home Screen.

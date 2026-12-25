@@ -47,10 +47,19 @@ export function resultState(mode: Mode, name: string, text: string, flagCount: n
   return text.trim() ? "no_flags" : "name_only";
 }
 
-/** The note under a product whose flags were raised without an ingredient list: where they came from instead. */
-export function noListNote(evidence: Evidence[]): string {
+/** Where a product's flags came from when no ingredient list was checked. */
+function flagsFrom(evidence: Evidence[]): string {
   const category = evidence.includes("category");
   const name = evidence.some((e) => e !== "category");
-  const from = category && name ? "the name and the product's Open Food Facts category" : category ? "the product's Open Food Facts category alone" : "the name alone";
-  return `These flags come from ${from}. No ingredient list was checked. Add it or photograph the label.`;
+  return category && name ? "the name and the product's Open Food Facts category" : category ? "the product's Open Food Facts category alone" : "the name alone";
+}
+
+/** The note under a product whose flags were raised without an ingredient list: where they came from instead. */
+export function noListNote(evidence: Evidence[]): string {
+  return `These flags come from ${flagsFrom(evidence)}. No ingredient list was checked. Add it or photograph the label.`;
+}
+
+/** The same note for a saved product, which can't be typed into: it has to be scanned again. */
+export function savedNoListNote(evidence: Evidence[]): string {
+  return `These flags come from ${flagsFrom(evidence)}. No ingredient list is on file. Scan it again to check its ingredients.`;
 }

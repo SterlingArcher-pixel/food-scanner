@@ -1,7 +1,7 @@
 /* USDA recalls and public health alerts through the FSIS recall API (meat, poultry and egg products). */
 import { cleanText } from "@/lib/text";
 import { foldWords, stemWord } from "@/lib/words";
-import { isNear, matchScore, namesBrand, rankHits, type ProductRef, type RecallHit } from "./match";
+import { isNear, matchScore, namesBrand, rankHits, recallWords, type ProductRef, type RecallHit } from "./match";
 
 /** Every recall and alert that isn't archived. Matching happens here, not in the query. */
 export const FSIS_URL = "https://www.fsis.usda.gov/fsis/api/recall/v/1?field_archive_recall=0";
@@ -66,16 +66,30 @@ const MEAT = new Set(
 );
 const isMeat = (product: ProductRef) => foldWords(product.name).some((w) => MEAT.has(stemWord(w))) || /hot dog/i.test(product.name);
 
+/** A record's words, worked out the first time it is matched: all of its text, and its title and firm alone for the brand check. */
+const WORDS = new WeakMap<FsisRecord, { all: Set<string>; firm: Set<string> }>();
+function wordsOf(r: FsisRecord): { all: Set<string>; firm: Set<string> } {
+  let have = WORDS.get(r);
+  if (!have) {
+    have = {
+      all: recallWords([r.field_title, r.field_product_items, r.field_summary, r.field_establishment].join(" ")),
+      firm: recallWords((r.field_title || "") + " " + (r.field_establishment || "")),
+    };
+    WORDS.set(r, have);
+  }
+  return have;
+}
+
 /** Takes the trimmed list from trimFsis. */
 export function parseFsis(list: FsisRecord[], product: ProductRef, now: number = Date.now()): { hits: RecallHit[]; total: number } {
   const scored: { hit: RecallHit; score: number }[] = [];
   for (const r of list) {
-    const text = [r.field_title, r.field_product_items, r.field_summary, r.field_establishment].join(" ");
+    const { all: text, firm } = wordsOf(r);
     const items = r.field_product_items || "";
     const unlisted = !items || ONLY_IN_PDF.test(items);
     // With no product list to read, "no match" would be a guess. The firm's own brand is treated as a match, and any
     // other meat or poultry product is pointed to the notice.
-    const ownBrand = unlisted && namesBrand(product, (r.field_title || "") + " " + (r.field_establishment || ""));
+    const ownBrand = unlisted && namesBrand(product, firm);
     const score = matchScore(product, text) || (ownBrand ? 1 : unlisted && isMeat(product) ? 0.5 : 0);
     if (!score) continue;
     scored.push({

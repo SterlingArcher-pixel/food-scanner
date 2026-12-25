@@ -66,13 +66,32 @@ function brandWords(brand: string): string[] {
   return [...new Set(foldWords(brand).filter((w) => (w.length >= 3 || /\d/.test(w)) && !STOP.has(w)))].map(stemWord);
 }
 
+/** A product's words are worked out once and reused for every record it is compared with. Checked against the text, in case the object was changed. */
+const PRODUCT_WORDS = new WeakMap<ProductRef, { b: string; n: string; words: { brand: string[]; name: string[] } }>();
+
 function productWords(product: ProductRef): { brand: string[]; name: string[] } {
+  const held = PRODUCT_WORDS.get(product);
+  if (held && held.b === product.brand && held.n === product.name) return held.words;
   const brand = brandWords(product.brand);
   const name = distinctiveWords(product.name)
     .map(stemWord)
     .filter((w) => !brand.includes(w));
-  return { brand, name: [...new Set(name)] };
+  const words = { brand, name: [...new Set(name)] };
+  PRODUCT_WORDS.set(product, { b: product.brand, n: product.name, words });
+  return words;
 }
+
+/**
+ * A recall's text as the set of its words, folded and stemmed. A caller that compares one record with many products
+ * builds this once and passes it in place of the text.
+ */
+export function recallWords(text: string): Set<string> {
+  return new Set(foldWords(text).map(stemWord));
+}
+
+/** A recall's text, or its words already worked out by `recallWords`. */
+export type RecallText = string | Set<string>;
+const wordsOf = (recall: RecallText): Set<string> => (typeof recall === "string" ? recallWords(recall) : recall);
 
 /**
  * False when no recall text could ever match: no usable brand word and fewer than two product words.
@@ -89,8 +108,8 @@ export function canMatch(product: ProductRef): boolean {
  * With a brand: every brand word appears, plus one other product word when the product has any.
  * Without a brand: two product words appear.
  */
-export function matchScore(product: ProductRef, recallText: string): number {
-  const have = new Set(foldWords(recallText).map(stemWord));
+export function matchScore(product: ProductRef, recallText: RecallText): number {
+  const have = wordsOf(recallText);
   const { brand, name } = productWords(product);
   const named = name.filter((w) => have.has(w)).length;
   if (brand.length) {
@@ -104,23 +123,23 @@ export function matchScore(product: ProductRef, recallText: string): number {
  * True when a record that matched looks like this product and not just this brand: it names a word that is the product's
  * own, or every word the product has. A record more than five years old is never close. One with no readable date can be.
  */
-export function isNear(product: ProductRef, recallText: string, date: string, now: number): boolean {
+export function isNear(product: ProductRef, recallText: RecallText, date: string, now: number): boolean {
   const started = Date.parse(date);
   if (Number.isFinite(started) && now - started > STILL_AROUND_MS) return false;
-  const have = new Set(foldWords(recallText).map(stemWord));
+  const have = wordsOf(recallText);
   const { name } = productWords(product);
   if (!name.length) return false;
   return name.every((w) => have.has(w)) || name.some((w) => have.has(w) && !EVERYDAY.has(w));
 }
 
 /** True when every brand word appears in this text. False when the product has no usable brand. */
-export function namesBrand(product: ProductRef, text: string): boolean {
+export function namesBrand(product: ProductRef, text: RecallText): boolean {
   const { brand } = productWords(product);
-  const have = new Set(foldWords(text).map(stemWord));
+  const have = wordsOf(text);
   return brand.length > 0 && brand.every((w) => have.has(w));
 }
 
-export function isPossibleMatch(product: ProductRef, recallText: string): boolean {
+export function isPossibleMatch(product: ProductRef, recallText: RecallText): boolean {
   return matchScore(product, recallText) > 0;
 }
 

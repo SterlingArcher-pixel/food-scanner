@@ -68,6 +68,7 @@ export default function Results({
   profile,
   rules,
   strips,
+  save,
   ingredientsRead = true,
   onPhoto,
   meal,
@@ -77,6 +78,8 @@ export default function Results({
   profile: Profile;
   rules: Rule[];
   strips?: ReactNode;
+  /** The control that keeps the product on screen in My kitchen. Shown under the product's result. */
+  save?: ReactNode;
   /** Product mode: false when a photo read came back without an ingredient list. */
   ingredientsRead?: boolean;
   /** Opens the photo picker. Offered on a product whose ingredient list is missing, when photo reading is on. */
@@ -136,6 +139,7 @@ export default function Results({
               </Fragment>
             );
           })}
+        {!meal && results.length > 0 && save}
         {strips}
       </div>
     </section>

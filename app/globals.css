@@ -48,9 +48,9 @@ button,input,textarea{font:inherit;color:inherit}
 /* ---------- Page ---------- */
 .notice{margin-top:18px;padding:12px 16px;border-radius:18px;background:var(--tint);font-size:14px}
 /* One column at every width. On a wide screen it stays narrow enough to read. */
-main.wrap>.notice,main.wrap>.work{max-width:760px;margin-left:auto;margin-right:auto}
+main.wrap>.notice,main.wrap>.work,main.wrap>.kstrip{max-width:760px;margin-left:auto;margin-right:auto}
 .work{display:grid;gap:24px;min-width:0;padding-top:20px}
-.rules-link{text-align:center;padding:0 0 20px}
+.rules-link{display:flex;flex-wrap:wrap;justify-content:center;gap:0 28px;padding:0 0 20px}
 .rules-link a,.setup__link{display:inline-flex;align-items:center;min-height:44px;font-weight:700}
 .setup__link{align-self:flex-start}
 .card__head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
@@ -62,6 +62,7 @@ textarea,input[type=text],input[type=password],input[inputmode=numeric]{display:
 textarea{resize:vertical;line-height:1.45}
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 20px;border-radius:999px;border:0;background:var(--accent-solid);color:var(--accent-ink);font-family:inherit;font-weight:700;font-size:15px;text-align:center;cursor:pointer}
 .btn--ghost{background:var(--accent-soft);color:var(--accent)}
+a.btn{text-decoration:none}
 .sr:focus-visible+.btn,.sr:focus-visible+.act{outline:3px solid var(--accent-solid);outline-offset:2px}
 button[disabled]{opacity:.5;pointer-events:none}
 .status{margin-top:8px;padding:10px 14px;border-radius:14px;background:var(--tint);font-size:14px;font-weight:600}
@@ -158,6 +159,30 @@ button[disabled]{opacity:.5;pointer-events:none}
 .hit__meta{font-size:13px;color:var(--muted)}
 .related{display:grid;gap:8px}
 .related summary{display:list-item;min-height:44px;padding:11px 0;font-weight:700;color:var(--accent);cursor:pointer}
+
+/* ---------- My kitchen: saving a product, the line on the scanner, and the list ---------- */
+.savek{display:grid;gap:8px;min-width:0}
+.savek .status{margin-top:0}
+.savek a{display:inline-flex;align-items:center;min-height:44px;font-weight:700}
+.kstrip{margin-top:12px;gap:2px}
+.kstrip .strip__head{align-items:center}
+.kstrip__open{display:inline-flex;align-items:center;min-height:44px;font-weight:700;font-size:14.5px}
+main.kpage{max-width:800px;padding-top:28px;padding-bottom:40px;display:grid;grid-template-columns:minmax(0,1fr);gap:20px}
+.kpage>*{min-width:0}
+.kpage h1{font-size:27px;letter-spacing:-.02em}
+.kpage .notice{margin-top:0}
+.kitchen{display:grid;gap:24px;min-width:0}
+.kitchen>.status{margin-top:0}
+/* The offer to undo floats at the foot of the screen, so it is in view wherever the removed item was. */
+.kundo{position:sticky;bottom:12px;z-index:5;background:var(--surface);border:2px solid var(--line);box-shadow:0 6px 20px rgba(11,22,64,.16)}
+.kundo .linkbtn{min-height:44px;padding:0 6px;font-size:inherit;vertical-align:baseline}
+/* A group's name sits on a rule, so five groups read as five lists and not as one long one. */
+.kgroup{display:grid;gap:16px;min-width:0}
+.kgroup .item{gap:8px}
+.kgroup .related summary{padding:8px 0}
+.kgroup .krem{justify-self:start;align-self:auto;padding:0;font-size:14.5px}
+.kgroup h2{font-size:19px;padding-bottom:8px;border-bottom:2px solid var(--line)}
+.kwhy{display:grid;gap:10px;padding-bottom:4px}
 
 /* ---------- First-time setup: one question per screen ---------- */
 /* The server sends the welcome screen and the scanner together. A script in the page head marks a first visit, and these two lines show the right one before anything is painted. */
