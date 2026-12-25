@@ -303,6 +303,8 @@ The first-run column is the fair one. The last column is on lines the fixes were
 
 **Not covered.** No photo was read, so nothing here shows how well Claude assigns headings from a real menu photo. All 25 restaurants are in the US. One profile was used, with every listed medication on. Menus printed as abbreviations ("Spi A/T", "W.T") are mostly left to a reviewer.
 
+**Published on 25 December 2026.** The live site was then opened in a browser that holds no real profile, with a made-up one that includes tacrolimus extended-release, and the "Menu with headings" sample was loaded. The five headings showed above their dishes. Turkey and Tuna under "Cold Subs", Coney Island under "Hot Dogs", and both fish under "Sashimi" each got a question marked "Likely, from the menu heading". The wine under "Wine by the Glass" got the alcohol question. The Faux Negroni under "Zero Proof" showed no flag and the note that the alcohol flag was dropped. That browser can't go narrower than 500 pixels, so phone widths were checked only on the same code before it was published. No menu photo was read on the live site either.
+
 ## My kitchen
 
 Built on 25 December 2026, on top of the menu-headings change. A product that was checked once can be recalled a week later. Until now the app only looked at what was on screen, so nothing told the person about food already at home.
