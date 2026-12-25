@@ -351,7 +351,9 @@ export const SAMPLES: {
   menu: [
     {id:"brunch", chip:"Brunch menu", text:"Classic Eggs Benedict - poached eggs, Canadian bacon, hollandaise, English muffin\nBagel & Lox - nova salmon, cream cheese, capers, red onion\nCaesar Salad - romaine, parmesan, croutons, house dressing\nTurkey Club - roasted turkey, bacon, lettuce, tomato, alfalfa sprouts\nFruit Cup - seasonal fruit\nButtermilk Pancakes - maple syrup, whipped butter\nPaloma - tequila, lime, soda\nFresh-Squeezed Orange Juice\nAvocado Toast - sourdough, chili flakes, lemon"},
     {id:"sushi", chip:"Sushi bar menu", text:"Tuna Poke Bowl - ahi tuna, rice, avocado, seaweed\nSpicy Tuna Roll\nShrimp Tempura Roll - fried shrimp, cucumber, eel sauce\nSalmon Sashimi\nChicken Teriyaki - grilled chicken, steamed rice, broccoli\nMiso Soup - tofu, scallion, wakame\nPad Thai - rice noodles, egg, peanuts, lime\nEdamame"},
-    {id:"deli", chip:"Deli counter menu", text:"Italian Sub - salami, capicola, provolone, lettuce, oil and vinegar\nHot Pastrami on Rye - steamed pastrami, mustard\nChicken Salad Sandwich\nCobb Salad - chicken, bacon, egg, avocado, tomato\nGrilled Cheese & Tomato Soup\nColeslaw\nPomegranate Iced Tea\nBurger - cheddar, pickles, special sauce"}
+    {id:"deli", chip:"Deli counter menu", text:"Italian Sub - salami, capicola, provolone, lettuce, oil and vinegar\nHot Pastrami on Rye - steamed pastrami, mustard\nChicken Salad Sandwich\nCobb Salad - chicken, bacon, egg, avocado, tomato\nGrilled Cheese & Tomato Soup\nColeslaw\nPomegranate Iced Tea\nBurger - cheddar, pickles, special sauce"},
+    // A menu whose lines lean on their headings: none of these dishes says what it is by itself.
+    {id:"headings", chip:"Menu with headings", text:"Cold Subs:\nTurkey - lettuce, tomato, mayo\nTuna\nVeggie - hummus, cucumber\nHot Dogs:\nConey Island - chili, onions, mustard\nSashimi:\nYellowtail\nSea Bream\nZero Proof:\nFaux Negroni - botanical spirit, red bitter\nWine by the Glass:\nColle Alto, Toscana 2022"}
   ]
 };
 

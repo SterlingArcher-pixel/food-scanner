@@ -519,7 +519,9 @@ describe("what a heading takes away", () => {
 
   test("no heading ever removes a flag without leaving a note that names it", () => {
     const headings = ["Zero Proof", "Mocktails", "Cold Sandwiches", "Hot Dogs", "Raw Bar", "Sides", "Kids", "Desserts"];
-    const lines = SAMPLES.menu.flatMap((s) => parseMenu(s.text)).concat(parseMenu("Mimosa\nHouse Red Wine\nNegroni\nIPA - 6.5%\nSake Flight"));
+    // The sample menu with headings is read without them here, so each line starts from what its own words raise.
+    const bare = ({ name, text }: Item): Item => ({ name, text });
+    const lines = SAMPLES.menu.flatMap((s) => parseMenu(s.text)).map(bare).concat(parseMenu("Mimosa\nHouse Red Wine\nNegroni\nIPA - 6.5%\nSake Flight"));
     expect(lines.length).toBeGreaterThan(20);
     for (const line of lines) {
       const before = check(line).flags.map((f) => f.rule.id);
@@ -530,6 +532,24 @@ describe("what a heading takes away", () => {
         else expect(after.notes).toEqual([]);
       }
     }
+  });
+});
+
+describe("the sample menu with headings", () => {
+  test("every flag on it comes from a heading, and the mocktail keeps its note", () => {
+    const sample = SAMPLES.menu.find((m) => m.id === "headings");
+    expect(sample).toBeDefined();
+    const got = parseMenu(sample!.text).map((d) => [d.name, ...check(d).flags.map((f) => `${f.rule.id}:${f.evidence}`), ...check(d).notes.map(() => "note")]);
+    expect(got).toEqual([
+      ["Turkey", "deli_meat:heading"],
+      ["Tuna", "deli_salad:heading"],
+      ["Veggie"],
+      ["Coney Island", "deli_meat:heading"],
+      ["Yellowtail", "raw_fish:heading"],
+      ["Sea Bream", "raw_fish:heading"],
+      ["Faux Negroni", "note"],
+      ["Colle Alto, Toscana 2022", "alcohol_xr:heading"],
+    ]);
   });
 });
 
