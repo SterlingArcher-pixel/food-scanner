@@ -447,6 +447,10 @@ Built on 28 December 2026, the evening the plate fix went live. The owner's ask:
 
 **Not checked.** A real phone.
 
+**Published on 28 December 2026.** `main` went from `872bf8e` to `528f15f` by fast-forward, after a fresh run of the 508 tests, the build, the type check and the linter on that commit. The production deployment was ready on the live address.
+
+Checked on the live site right after, in a cloud browser with a made-up profile. No passcode was typed and no photo was sent. Both choices were there with their captions. Take photo opened the picker, which was closed without a file. Scan barcode opened the barcode camera view, which in a browser with no camera offered the photo or typing. The site's log for the past 55 minutes was empty: no errors, and no photo read by anyone yet.
+
 ## Deferred items
 
 Small things found in review or live testing and left for later.
