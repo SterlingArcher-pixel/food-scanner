@@ -302,6 +302,10 @@ export default function Scanner() {
       }
       setStatus(photoErrorMessage(reply.status === 413 ? "too_large" : reply.error, kind));
       return null;
+    } catch {
+      // Nothing above is expected to throw. If something does, the person still gets a line and their buttons back.
+      setStatus(photoErrorMessage("", kind));
+      return null;
     } finally {
       if (stopAsk.current === cancel) stopAsk.current = null;
       setAsking(null);
@@ -313,7 +317,11 @@ export default function Scanner() {
     // The wait is shown at the top of the page. A photo started from further down is brought back up to it.
     requestAnimationFrame(() => document.querySelector(".hero__status")?.scrollIntoView({ block: "center" }));
     const j = await ask("photo", "/api/read", () => resizeToJpeg(file), code, { kind: "photo", file });
-    if (j) applyScan(j as ScanResult);
+    try {
+      if (j) applyScan(j as ScanResult);
+    } catch {
+      setStatus(photoErrorMessage(""));
+    }
   };
 
   const sendInfer = async (code: string) => {
