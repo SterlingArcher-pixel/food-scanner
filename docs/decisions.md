@@ -361,6 +361,53 @@ Built on 25 December 2026, on top of the menu-headings change. A product that wa
 - A real phone.
 - Safari on an iPhone. WebKit's stated rule is that a site's stored data is deleted after seven days of Safari use without a visit, and that a site added to the Home Screen keeps its own count. That would erase this list, and the saved answers with it. The page says so. Nobody has watched it happen with this app.
 
+## A plate that never got an answer
+
+Built on 28 December 2026. A first-time tester pointed the app at a plate of food. It kept going and never named the food.
+
+**What was found.** Each of these was reproduced on a local copy of the live code before anything was changed.
+
+- The big Scan button opens the barcode camera, on the main screen and at the end of setup, where it sat under "Scan your first food". Pointed at something with no barcode, the camera showed "Hold the barcode inside the frame." and looked for one without end. Two minutes in, nothing had changed and Close camera was the only button.
+- "Take a photo" had no time limit on the phone, one fixed sentence for progress, and no way to stop. With a read that never answered, the screen still said "Reading your photo. This can take up to a minute." at 100 seconds, with every button switched off. The server waited 90 seconds for Claude.
+- Every failed read said "Claude couldn't read that. Try again, or type the text." whatever the cause, and a plate has no text to type. The server threw the cause away and logged nothing, so afterwards nobody could tell what had happened. Vercel's free plan keeps logs for an hour, and its request history needs a paid plan.
+- Which of these the tester met isn't known. The first is the likelier one: it is where the largest button leads, and it needs no passcode.
+
+**What changed.**
+
+- **The barcode camera.** With photo reading on, its first line is "Hold a barcode inside the frame. For a plate of food, a menu or a label, take a photo instead." and it has a "Take a photo instead" button. That button opens the phone's own camera, at full resolution, and the barcode camera closes behind it. After 8 seconds with no barcode the line becomes "No barcode found yet. If this is a plate of food, a menu or a label, take a photo instead." and the photo becomes the main button. The camera keeps looking, so a package that is slow to line up is still read. A camera that was refused or isn't there no longer leaves a black box on screen, and it offers the photo as well as typing the number. With photo reading off, the lines point to typing and there is no photo button.
+- **Setup's last screen** says "Scan your first food" only where the camera can hand off to a photo. Otherwise it says "Scan your first barcode".
+- **A photo read** has one limit on the phone, 75 seconds, covering opening the photo, sending it and the answer. The server now waits 60 seconds for Claude, so its own answer about a slow read reaches the phone first. While it runs there is a moving bar, the seconds so far, and Cancel. After 20 seconds the line becomes "Still reading your photo. This can take up to a minute." The bar and the seconds are hidden from screen readers, which hear the line when it changes and not every second. With motion turned off the bar is left out and the seconds carry it.
+- **The menu question** ("Ask Claude what's likely in each dish") runs under the same limit, with Cancel beside its button as well as in the header.
+- **A failure says its cause.** Took too long. Busy right now, try again in a minute: a rate limit, or trouble on Anthropic's side. Not working on this site right now: the key, billing, permissions, the model name or the request itself, where trying again won't help and isn't suggested. An answer that couldn't be used. A photo that couldn't be sent, or couldn't be opened. Stopped by the person, or by the time limit. Each photo line ends with the way forward that always works and is named like the button on the main screen: type it in.
+- **Closing the passcode box** without a passcode now says that no photo was sent and that typing still works.
+- **"Type it in" has a tab named "Menu or dish"**, where it said "Menu". Every failed photo read now points to typing, and a plate needs somewhere to go.
+- **The server writes one line per Claude call:** how it went, how long it took, the size of what was sent, why the model stopped, how many tokens it read and wrote, and whether it reasoned first. For example `[read] ok kind=meal ms=8424 chars=412345 stop=end_turn in=3912 out=215 thought=yes`, or `[read] failed reason=claude_setup detail=status_401 ms=312 chars=412345`. Every value is a number or a short word from a fixed set; anything else is cut to 20 letters, digits and underscores. The line never holds the photo, a name, an ingredient, the passcode or the key, and a test checks that.
+
+**Looked up in the Claude API documentation that day.**
+
+- The photo model, Claude Haiku 5.5, reasons before it answers unless told not to, at medium effort. That reasoning counts against the 4,000 tokens the app allows for the answer, and it adds time.
+- An answer that runs out of room stops mid-way. The app now tells that case apart ("cut off") and logs it with the model's own counts.
+- This model generation uses images up to 2,576 px on the long side at full size. The 1,600 px the app sends is all used, so shrinking it further would cost legibility on labels.
+
+**Left alone, on purpose.**
+
+- The model's settings: effort, reasoning and the token allowance. Nothing here can measure a real read, because no real key is used in testing. The log line now records how long each real read takes and whether the model reasoned first. Tune from those numbers, not from a guess.
+- The big button still opens the barcode camera first. Making a photo the first thing it does is a product decision: each photo costs money and needs the passcode.
+- One camera that reads barcodes and also takes the photo itself. The live picture is lower in resolution than the phone's own camera, which would hurt ingredient lists, and it can't be tried on a real phone from here.
+
+**Checks.**
+
+- 44 test files, 503 tests. Build, type check and lint clean, with the one standing font warning.
+- In a browser at 375 and 320 px wide, with stand-in answers and no real key, passcode or photo: a first visit through setup, the camera on a picture with no barcode, the line and the buttons before and after 8 seconds, the hand-off to the phone's picker, the passcode box, the waiting panel, and the answer. Then Cancel; a read left alone until the limit; each failure's line; the passcode box closed, and a wrong passcode; photo reading off; a camera that isn't there; a real barcode still read; the menu question. Nothing under 44 px, no sideways scroll, and the whole camera view fits a 320 by 568 screen.
+- One request to each local Claude route, sent with a placeholder key, reached Anthropic and was refused with a 401. Each route answered `claude_setup`, which the phone words as "isn't working on this site right now", and the log lines read `[read] failed reason=claude_setup detail=status_401` and `[infer] failed reason=claude_setup detail=status_401`. A wrong passcode was refused before Claude was asked and left no line.
+- The earlier meal-photo, menu-heading and works-first flows were run again and behaved as before.
+
+**Not checked.**
+
+- A real phone, and a real photo read by the real model. Neither has been seen to work on the live site yet.
+- Safari on an iPhone opening its picker from the camera view's button. The same call already opens it from the result's "Photograph the ingredients" button.
+- The test link. The three variables are set for Production only, so a branch's preview has photo reading off and shows the barcode-only wording.
+
 ## Deferred items
 
 Small things found in review or live testing and left for later.
@@ -373,7 +420,7 @@ Small things found in review or live testing and left for later.
 - FDA links go to the general recalls page; the hit shows the recall number and lot codes instead of a per-record link.
 - A hit whose FDA record says "None" for lot codes shows "Lot codes: None".
 - The GitHub repo's default branch is the dated working branch because it was pushed first.
-- The product and photo routes still don't log why they failed (recalls and outbreaks now do).
+- The product route still doesn't log why it failed. Recalls, outbreaks and the two Claude routes now do.
 - From the Texas Children's sheet, still not flagged: its named sodas by brand, "citrus-flavored beverages" in general, and ginger and garlic as supplements (garlic is in too many foods to match by word).
 - A drink whose label says only "natural flavors" shows "No flags found". It should say the label can't settle it.
 - Open Food Facts allows 15 product lookups a minute from one address, and this server makes them for every visitor. Answers are kept for 24 hours, but a busy day could still hit the limit; the result would read as an outage.
@@ -396,3 +443,8 @@ Small things found in review or live testing and left for later.
 - On an iPhone, check whether the saved list and the saved answers survive a week without a visit, in Safari and from the Home Screen.
 - USDA refuses the server every time, and the server asks again on every recall request. With a saved list that is one refused request each time the app opens, and one more for every list change while USDA can't be read from the phone either: seven in three minutes during the live check. Have the server remember the refusal for an hour and skip asking.
 - A product's own recall line says "Recall lists haven't been checked for this product yet" even when the kitchen check has already found a match for that same product. Show the kitchen's answer there.
+- The photo model's settings are untouched: it reasons before answering, at medium effort, inside a 4,000-token allowance. Read the `[read]` log lines from the first real photo reads, then decide whether to lower the effort or turn the reasoning off. A long menu is the case most likely to be cut off.
+- The passcode is asked for after the photo has been taken. Someone without it finds out only then. Ask before the camera opens.
+- Photo reading can't be tried on a branch's test link, because the key and the passcode are set for Production only. Setting them for Preview as well is the owner's choice.
+- A very large photo is opened at full size before it is shrunk. On a phone short of memory that can reload the page, and the photo is lost. Ask the browser to shrink it while opening, where it can.
+- On some phones the page is reloaded while the phone's camera is open, and comes back without the photo. Nothing in the app can see that happen.

@@ -1,8 +1,8 @@
 # Food scanner
 
 A phone web app for people taking immunosuppressant medications. Scan a
-barcode or a label, or paste a menu, and it flags foods that interact with the
-medication or carry a higher infection risk. It also shows possible recall
+barcode, photograph a label, a menu or a plate of food, or type it in, and it
+flags foods that interact with the medication or carry a higher infection risk. It also shows possible recall
 matches and recent CDC outbreak notices.
 
 This is a personal project and not medical advice. The rule list is a starter
@@ -21,7 +21,9 @@ it. "No flags found" never means safe.
 | Reading a label, menu or meal photo, and likely-ingredient guesses | `ANTHROPIC_API_KEY` and a `SCAN_PASSCODE` of 12 characters or more |
 
 See `.env.example` for the variables. Add secrets in Vercel yourself, under
-Project > Settings > Environment Variables, then redeploy.
+Project > Settings > Environment Variables, then redeploy. A variable set for
+Production only doesn't reach a branch's preview, so photo reading is off on a
+test link unless the key and the passcode are set for Preview as well.
 
 The passcode is the only thing between a stranger and your Claude key, so:
 
@@ -31,6 +33,12 @@ The passcode is the only thing between a stranger and your Claude key, so:
 
 The app also stops an address after five wrong passcodes for ten minutes. That
 brake lives in the server's memory, so treat it as a speed bump, not a lock.
+
+Each photo read and each menu question writes one line to the server's log,
+starting `[read]` or `[infer]`: how it went, how long it took, and the model's
+own token counts. It never holds the photo or anything read from it. That line
+is how to tell why a read failed, and Vercel's free plan keeps it for an hour.
+The server waits 60 seconds for Claude and the phone waits 75 in all.
 
 ## Run it
 
