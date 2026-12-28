@@ -5,9 +5,9 @@ import Setup, { type SetupStep } from "@/components/Setup";
 import type { Profile } from "@/lib/rules/types";
 
 const none: Profile = { meds: [], team: "" };
-const render = (initialStep: SetupStep, profile: Profile = none, firstTime = true) =>
+const render = (initialStep: SetupStep, profile: Profile = none, firstTime = true, photo?: boolean) =>
   renderToStaticMarkup(
-    createElement(Setup, { profile, firstTime, initialStep, onSave: () => {}, onSkip: () => {}, onClose: () => {}, onScan: () => {} }),
+    createElement(Setup, { profile, firstTime, initialStep, photo, onSave: () => {}, onSkip: () => {}, onClose: () => {}, onScan: () => {} }),
   );
 const count = (html: string, re: RegExp) => (html.match(re) || []).length;
 
@@ -64,7 +64,15 @@ test("the last screen sums up what will be checked, repeats the safety line and 
   expect(html).toContain("Not medical advice.");
   expect(html).toContain("No flags found never means safe");
   expect(html).toMatch(/<button[^>]*class="scanbtn"[^>]*>.*Scan.*<\/button>/);
-  expect(html).toContain("Scan your first food");
+});
+
+test("the last screen promises a food scan only where the camera can also take a photo of a plate or a menu", () => {
+  // The Scan button opens the barcode camera. With photo reading on, that camera hands off to a photo; without it, it reads barcodes only.
+  expect(render("done", none, true, true)).toContain("Scan your first food");
+  for (const off of [render("done", none, true, false), render("done")]) {
+    expect(off).toContain("Scan your first barcode");
+    expect(off).not.toContain("Scan your first food");
+  }
 });
 
 test("the last screen is plain about it when no medication was chosen, and leaves out an empty care-team list", () => {
@@ -86,5 +94,5 @@ test("the last screen is plain about it when no medication was chosen, and leave
 test("opened later from the main screen, setup starts at the questions and has no skip", () => {
   const html = render("meds", { meds: ["tac"], team: "" }, false);
   expect(html).not.toContain("Skip for now");
-  expect(render("done", { meds: ["tac"], team: "" }, false)).not.toContain("Scan your first food");
+  expect(render("done", { meds: ["tac"], team: "" }, false, true)).not.toContain("Scan your first");
 });

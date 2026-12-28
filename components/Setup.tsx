@@ -48,6 +48,7 @@ export default function Setup({
   firstTime,
   initialStep,
   boot,
+  photo,
   onSave,
   onSkip,
   onClose,
@@ -60,6 +61,8 @@ export default function Setup({
   initialStep?: SetupStep;
   /** Set on the copy the server sends, which CSS shows only on a first visit. */
   boot?: boolean;
+  /** True when the barcode camera can hand off to a photo, so it works for a plate or a menu as well as a package. */
+  photo?: boolean;
   onSave: (p: Profile) => void;
   onSkip: () => void;
   /** Leaves for the main screen. */
@@ -248,7 +251,7 @@ export default function Setup({
             <BarcodeIcon />
             Scan
           </button>
-          {firstTime && <p className="setup__cap">Scan your first food</p>}
+          {firstTime && <p className="setup__cap">{photo ? "Scan your first food" : "Scan your first barcode"}</p>}
           <button type="button" className="linkbtn" onClick={onClose}>
             Go to the main screen
           </button>

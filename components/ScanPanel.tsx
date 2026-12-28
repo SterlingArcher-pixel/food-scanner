@@ -43,7 +43,7 @@ export default function ScanPanel({
           <input type="radio" className="sr" name="mode" id="mode-product" checked={mode === "product"} onChange={() => onMode("product")} />
           <label htmlFor="mode-product">Product</label>
           <input type="radio" className="sr" name="mode" id="mode-menu" checked={mode === "menu"} onChange={() => onMode("menu")} />
-          <label htmlFor="mode-menu">Menu</label>
+          <label htmlFor="mode-menu">Menu or dish</label>
         </div>
       </div>
 
@@ -73,7 +73,7 @@ export default function ScanPanel({
       ) : (
         <div className="pane" id="pane-menu">
           <label className="field" htmlFor="mtext">
-            Menu, one dish per line{" "}
+            Menu or dish, one per line{" "}
             <span className="hint">Dish name, a dash, then the description. A heading goes on its own line and ends with a colon.</span>
           </label>
           <textarea id="mtext" rows={9} spellCheck={false} value={menuText} onChange={(e) => onMenuText(e.target.value)} />

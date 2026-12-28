@@ -1,5 +1,5 @@
 import { clientKey, passcodeAttempts } from "@/lib/attempts";
-import { askClaude, DEFAULT_MODEL, fitDishes, inferPrompt, normalizeInfer } from "@/lib/claude";
+import { askClaude, ClaudeError, claudeFailure, claudeLogLine, DEFAULT_MODEL, fitDishes, inferPrompt, normalizeInfer, type ClaudeReport } from "@/lib/claude";
 import { claudeGuard } from "@/lib/claude-guard";
 import { json } from "@/lib/http";
 import { MENU_MAX_LINES } from "@/lib/limits";
@@ -36,14 +36,24 @@ export async function POST(request: Request) {
   const dishes = all.slice(0, fitDishes(all));
 
   const concepts = builtInConcepts();
+  const started = Date.now();
+  let report: ClaudeReport | undefined;
   try {
     const raw = await askClaude({
       prompt: inferPrompt(concepts, dishes),
       apiKey: apiKey as string,
       model: process.env.ANTHROPIC_MODEL || DEFAULT_MODEL,
+      report: (r) => {
+        report = r;
+      },
     });
-    return json({ ...normalizeInfer(raw, concepts.map((c) => c.id), dishes.length), checked: dishes.length });
-  } catch {
-    return json({ error: "claude" }, 502);
+    const found = normalizeInfer(raw, concepts.map((c) => c.id), dishes.length);
+    console.log(claudeLogLine("infer", { ok: true, kind: "infer", ms: Date.now() - started, report }));
+    return json({ ...found, checked: dishes.length });
+  } catch (e) {
+    // Same as the photo route: the phone gets the kind of failure, and the log keeps the exact cause and no dish.
+    const detail = e instanceof ClaudeError ? e.detail : "unknown";
+    console.warn(claudeLogLine("infer", { ok: false, detail, ms: Date.now() - started, report }));
+    return json({ error: claudeFailure(detail) }, 502);
   }
 }

@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type Ref } from "react";
 import { normalizeCode } from "@/lib/product";
-import { createFailureCounter } from "@/lib/scan-watch";
+import { cameraLine, createFailureCounter, NO_BARCODE_HINT_MS, type CameraProblem } from "@/lib/scan-watch";
 
 interface Detected {
   rawValue: string;
@@ -37,11 +37,63 @@ async function pickDetector(): Promise<Detector> {
   return new (mod.BarcodeDetector as unknown as DetectorClass)({ formats: FORMATS });
 }
 
+/**
+ * What the camera view shows. It reads barcodes and nothing else, so it says that from the start, says when no
+ * barcode has turned up, and always has a way out. Kept apart from the camera itself so each state can be tested.
+ */
+export function CameraFrame({
+  video,
+  problem,
+  waited,
+  onPhoto,
+  onClose,
+}: {
+  video?: Ref<HTMLVideoElement>;
+  problem?: CameraProblem;
+  /** True once the camera has looked for a while without finding a barcode. */
+  waited: boolean;
+  /** Opens the phone's own camera for a photo. Left out when photo reading is off. */
+  onPhoto?: () => void;
+  onClose: () => void;
+}) {
+  // Closing is the main button until there is a reason to leave. After the wait, or a camera problem, the photo is.
+  const nudge = Boolean(onPhoto) && (waited || Boolean(problem));
+  return (
+    <div className="camera" role="dialog" aria-label="Scan a barcode">
+      <div className="camera__box">
+        {/* One region, on the page from the start, so a screen reader announces each change. */}
+        <p className={problem || waited ? "status" : undefined} role="status">
+          {cameraLine({ problem, waited, photo: Boolean(onPhoto) })}
+        </p>
+        {/* A camera that was refused or isn't there has nothing to show, and a black box would push the buttons away from the message. */}
+        {!problem && <video ref={video} playsInline muted />}
+        {onPhoto && (
+          <button type="button" className={nudge ? "btn" : "btn btn--ghost"} onClick={onPhoto}>
+            Take a photo instead
+          </button>
+        )}
+        <button type="button" className={nudge ? "btn btn--ghost" : "btn"} onClick={onClose}>
+          Close camera
+        </button>
+      </div>
+    </div>
+  );
+}
+
 /** Full-screen camera view. Calls onCode once with the first valid barcode it sees. */
-export default function BarcodeCamera({ onCode, onClose }: { onCode: (code: string) => void; onClose: () => void }) {
+export default function BarcodeCamera({
+  onCode,
+  onPhoto,
+  onClose,
+}: {
+  onCode: (code: string) => void;
+  onPhoto?: () => void;
+  onClose: () => void;
+}) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const onCodeRef = useRef(onCode);
-  const [error, setError] = useState("");
+  const [problem, setProblem] = useState<CameraProblem>();
+  const [waited, setWaited] = useState(false);
 
   useEffect(() => {
     onCodeRef.current = onCode;
@@ -51,6 +103,7 @@ export default function BarcodeCamera({ onCode, onClose }: { onCode: (code: stri
     let stopped = false;
     let stream: MediaStream | null = null;
     let timer: ReturnType<typeof setTimeout> | undefined;
+    let hint: ReturnType<typeof setTimeout> | undefined;
 
     (async () => {
       try {
@@ -65,6 +118,10 @@ export default function BarcodeCamera({ onCode, onClose }: { onCode: (code: stri
         video.srcObject = stream;
         await video.play();
         const detector = await pickDetector();
+        // The wait starts once the camera is looking, not while the phone is still asking for permission.
+        hint = setTimeout(() => {
+          if (!stopped) setWaited(true);
+        }, NO_BARCODE_HINT_MS);
         // About five seconds of frames the reader couldn't process at all means it isn't working on this phone.
         const frames = createFailureCounter(20);
         const tick = async () => {
@@ -83,7 +140,7 @@ export default function BarcodeCamera({ onCode, onClose }: { onCode: (code: stri
             if (frames.fail()) {
               stopped = true;
               stream?.getTracks().forEach((t) => t.stop());
-              setError("The barcode reader isn't working on this phone. Type the number instead.");
+              setProblem("reader");
               return;
             }
           }
@@ -95,30 +152,17 @@ export default function BarcodeCamera({ onCode, onClose }: { onCode: (code: stri
         stopped = true;
         stream?.getTracks().forEach((t) => t.stop());
         const name = e instanceof Error ? e.name : "";
-        setError(
-          name === "NotAllowedError" || name === "SecurityError"
-            ? "Camera access was refused. Type the number instead."
-            : "The camera isn't available here. Type the number instead.",
-        );
+        setProblem(name === "NotAllowedError" || name === "SecurityError" ? "refused" : "unavailable");
       }
     })();
 
     return () => {
       stopped = true;
       if (timer) clearTimeout(timer);
+      if (hint) clearTimeout(hint);
       stream?.getTracks().forEach((t) => t.stop());
     };
   }, []);
 
-  return (
-    <div className="camera" role="dialog" aria-label="Scan a barcode">
-      <div className="camera__box">
-        {error ? <p className="status">{error}</p> : <p>Hold the barcode inside the frame.</p>}
-        <video ref={videoRef} playsInline muted />
-        <button type="button" className="btn" onClick={onClose}>
-          Close camera
-        </button>
-      </div>
-    </div>
-  );
+  return <CameraFrame video={videoRef} problem={problem} waited={waited} onPhoto={onPhoto} onClose={onClose} />;
 }

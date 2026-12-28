@@ -10,11 +10,14 @@ export default function BarcodeEntry({
   busy,
   camera,
   onCamera,
+  onPhoto,
   onLookup,
 }: {
   busy: boolean;
   camera: boolean;
   onCamera: (open: boolean) => void;
+  /** Takes a photo instead, for a plate, a menu or a label. Left out when photo reading is off. */
+  onPhoto?: () => void;
   onLookup: (code: string) => void;
 }) {
   const [value, setValue] = useState("");
@@ -66,6 +69,7 @@ export default function BarcodeEntry({
             onCamera(false);
             submit(code);
           }}
+          onPhoto={onPhoto}
           onClose={() => onCamera(false)}
         />
       )}

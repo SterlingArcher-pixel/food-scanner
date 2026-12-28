@@ -6,6 +6,8 @@ import { tidyHeading } from "@/lib/rules/engine";
 const MESSAGES_URL = "https://api.anthropic.com/v1/messages";
 const API_VERSION = "2026-10-21";
 export const DEFAULT_MODEL = "claude-haiku-5-5";
+/** How long the server waits for Claude. The phone waits a little longer (PHOTO_LIMIT_MS), so this answer reaches it. */
+export const CLAUDE_LIMIT_MS = 60_000;
 
 export type Concept = { id: string; ai: string };
 
@@ -212,13 +214,30 @@ export function normalizeInfer(json: unknown, conceptIds: string[], dishCount: n
   return { items };
 }
 
-/** One Messages API call. Resolves with the JSON value in Claude's reply; throws ClaudeError otherwise. */
+/** What a finished call says about itself. Numbers and one short word; nothing from the photo or the reply. */
+export interface ClaudeReport {
+  /** Why the model stopped, such as end_turn or max_tokens. */
+  stop: string;
+  inputTokens: number;
+  outputTokens: number;
+  /** True when the reply held a thinking block, which means the model reasoned before it answered. */
+  thought: boolean;
+}
+
+/**
+ * One Messages API call. Resolves with the JSON value in Claude's reply; throws ClaudeError otherwise, with the cause
+ * in `detail`: timeout, network, "status N", unreadable, "no json", or "cut off" when the answer ran out of room.
+ */
 export async function askClaude(opts: {
   prompt: string;
   image?: { mediaType: string; base64: string };
   apiKey: string;
   model: string;
   fetchImpl?: typeof fetch;
+  /** How long to wait for the whole reply. */
+  limitMs?: number;
+  /** Told how a call ended once a reply has come back, whether or not the reply could be used. */
+  report?: (r: ClaudeReport) => void;
 }): Promise<unknown> {
   const content: unknown[] = [];
   if (opts.image) {
@@ -226,29 +245,81 @@ export async function askClaude(opts: {
   }
   content.push({ type: "text", text: opts.prompt });
 
+  // The only thing that fires this signal is the time limit, so a fired signal means a timeout.
+  const signal = AbortSignal.timeout(opts.limitMs ?? CLAUDE_LIMIT_MS);
   let res: Response;
   try {
     res = await (opts.fetchImpl ?? fetch)(MESSAGES_URL, {
       method: "POST",
       headers: { "x-api-key": opts.apiKey, "anthropic-version": API_VERSION, "content-type": "application/json" },
       body: JSON.stringify({ model: opts.model, max_tokens: 4000, messages: [{ role: "user", content }] }),
-      signal: AbortSignal.timeout(90_000),
+      signal,
     });
   } catch {
-    throw new ClaudeError("network");
+    throw new ClaudeError(signal.aborted ? "timeout" : "network");
   }
   if (!res.ok) throw new ClaudeError("status " + res.status);
-  let body: { content?: { type?: string; text?: string }[] };
+  let body: { content?: { type?: string; text?: string }[]; stop_reason?: unknown; usage?: { input_tokens?: unknown; output_tokens?: unknown } } | null;
   try {
     body = await res.json();
   } catch {
-    throw new ClaudeError("unreadable");
+    throw new ClaudeError(signal.aborted ? "timeout" : "unreadable");
   }
-  const text = (Array.isArray(body.content) ? body.content : [])
+  const blocks = Array.isArray(body?.content) ? body.content : [];
+  const stop = typeof body?.stop_reason === "string" ? body.stop_reason : "";
+  const count = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? v : 0);
+  opts.report?.({
+    stop,
+    inputTokens: count(body?.usage?.input_tokens),
+    outputTokens: count(body?.usage?.output_tokens),
+    thought: blocks.some((b) => b && b.type === "thinking"),
+  });
+  const text = blocks
     .filter((b) => b && b.type === "text" && typeof b.text === "string")
     .map((b) => b.text)
     .join("\n");
   const value = extractJson(text);
-  if (value === null) throw new ClaudeError("no json");
+  // Thinking and the answer share one allowance. When it runs out, the answer stops mid-way and can't be read.
+  if (value === null) throw new ClaudeError(stop === "max_tokens" ? "cut off" : "no json");
   return value;
+}
+
+export type ClaudeFailure = "claude_timeout" | "claude_busy" | "claude_setup" | "claude_reply";
+
+/** Sort a failed call by what the person can do about it. The phone turns the result into a sentence. */
+export function claudeFailure(detail: string): ClaudeFailure {
+  if (detail === "timeout") return "claude_timeout";
+  if (detail === "network") return "claude_busy";
+  const status = detail.match(/^status (\d{3})$/);
+  if (status) {
+    const n = Number(status[1]);
+    // The statuses Anthropic's own client retries: a rate limit, a conflict, or trouble on their side. The rest
+    // (the key, billing, permissions, the model name, the request itself) won't get better by trying again.
+    return n === 408 || n === 409 || n === 429 || n >= 500 ? "claude_busy" : "claude_setup";
+  }
+  return "claude_reply";
+}
+
+const LOG_KINDS = new Set(["product", "menu", "meal", "none", "infer"]);
+/** A value for the log: at most 20 letters, digits and underscores, so no sentence can ride along. */
+const logWord = (s: string) => s.replace(/[^A-Za-z0-9]+/g, "_").slice(0, 20);
+const logCount = (n: number | undefined) => (typeof n === "number" && Number.isFinite(n) && n > 0 ? Math.round(n) : 0);
+
+/**
+ * The one line the server writes per Claude call: how it went, how long it took, and the model's own counts.
+ * It exists because a failed read otherwise leaves no trace. It never holds the photo, a name, or anything typed.
+ */
+export function claudeLogLine(
+  route: "read" | "infer",
+  r: ({ ok: true; kind: string } | { ok: false; detail: string }) & { ms: number; chars?: number; report?: ClaudeReport },
+): string {
+  const parts = r.ok
+    ? ["ok", "kind=" + (LOG_KINDS.has(r.kind) ? r.kind : "other")]
+    : ["failed", "reason=" + claudeFailure(r.detail), "detail=" + logWord(r.detail)];
+  parts.push("ms=" + logCount(r.ms));
+  if (r.chars !== undefined) parts.push("chars=" + logCount(r.chars));
+  if (r.report) {
+    parts.push("stop=" + logWord(r.report.stop), "in=" + logCount(r.report.inputTokens), "out=" + logCount(r.report.outputTokens), "thought=" + (r.report.thought ? "yes" : "no"));
+  }
+  return `[${route}] ` + parts.join(" ");
 }

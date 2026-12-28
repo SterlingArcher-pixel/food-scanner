@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { lookupMessage, photoErrorMessage, sourceNote } from "@/lib/messages";
+import { lookupMessage, noPasscodeMessage, NOT_FOOD_PHOTO, photoErrorMessage, sourceNote, waitStopMessage } from "@/lib/messages";
 
 test("every barcode lookup outcome has its own plain message", () => {
   expect(lookupMessage("bad_code")).toBe("That number isn't a real barcode. One digit may be off, so check it against the package.");
@@ -45,7 +45,49 @@ test("photo errors map to plain copy, and unknown codes get the generic line", (
   expect(photoErrorMessage("passcode")).toBe("That passcode didn't match. Enter it again.");
   expect(photoErrorMessage("too_large")).toBe("That photo is too large to send. Try a closer shot of just the label.");
   expect(photoErrorMessage("not_configured")).toBe("Photo reading isn't set up on this site yet.");
-  expect(photoErrorMessage("claude")).toBe("Claude couldn't read that. Try again, or type the text.");
   expect(photoErrorMessage("too_many")).toBe("Too many wrong passcodes. Wait 10 minutes, then try again.");
-  expect(photoErrorMessage("anything_else")).toBe("Something went wrong sending that. Try again, or type the text.");
+  expect(photoErrorMessage("anything_else")).toBe("Something went wrong sending that. Try again, or type it in.");
+});
+
+test("a photo read that failed says why, and what to do that works for a plate as well as a label", () => {
+  expect(photoErrorMessage("claude_timeout")).toBe("The photo reader took too long. Try again, or type it in.");
+  expect(photoErrorMessage("claude_busy")).toBe("The photo reader is busy right now. Try again in a minute, or type it in.");
+  // Trying again won't fix a bad key or a billing problem, so this one doesn't suggest it.
+  expect(photoErrorMessage("claude_setup")).toBe("Photo reading isn't working on this site right now. Type it in instead.");
+  expect(photoErrorMessage("claude_reply")).toBe("The photo reader's answer couldn't be used. Try again, or type it in.");
+  // The code older servers send.
+  expect(photoErrorMessage("claude")).toBe(photoErrorMessage("claude_reply"));
+  // A plate has no text to type. The way forward is named the same as the button on the main screen.
+  for (const code of ["claude_timeout", "claude_busy", "claude_setup", "claude_reply", "claude", ""]) {
+    expect(photoErrorMessage(code), code).not.toContain("type the text");
+    expect(photoErrorMessage(code), code).toMatch(/[Tt]ype it in/);
+  }
+});
+
+test("the same failures on a menu question don't tell the person to type what they already typed", () => {
+  expect(photoErrorMessage("claude_timeout", "menu")).toBe("Claude took too long. Try again.");
+  expect(photoErrorMessage("claude_busy", "menu")).toBe("Claude is busy right now. Try again in a minute.");
+  expect(photoErrorMessage("claude_setup", "menu")).toBe("Asking Claude isn't working on this site right now.");
+  expect(photoErrorMessage("claude_reply", "menu")).toBe("Claude's answer couldn't be used. Try again.");
+  expect(photoErrorMessage("", "menu")).toBe("Something went wrong sending that. Try again.");
+  expect(photoErrorMessage("passcode", "menu")).toBe("That passcode didn't match. Enter it again.");
+});
+
+test("a read the phone stopped says so, and each cause has its own line", () => {
+  expect(waitStopMessage("cancelled")).toBe("Stopped. Take the photo again, or type it in.");
+  expect(waitStopMessage("timeout")).toBe("That took too long, so it was stopped. Check your signal and try again, or type it in.");
+  expect(waitStopMessage("unopened")).toBe("That photo couldn't be opened. Take it again, or type it in.");
+  expect(waitStopMessage("network")).toBe("Couldn't send the photo. Check your connection and try again, or type it in.");
+  expect(waitStopMessage("cancelled", "menu")).toBe("Stopped.");
+  expect(waitStopMessage("timeout", "menu")).toBe("That took too long, so it was stopped. Check your signal and try again.");
+  expect(waitStopMessage("network", "menu")).toBe("Couldn't reach the site. Check your connection and try again.");
+});
+
+test("closing the passcode box without one says the photo wasn't sent and what still works", () => {
+  expect(noPasscodeMessage("photo")).toBe("No photo was sent, because photo reading needs this site's passcode. You can type it in instead.");
+  expect(noPasscodeMessage("menu")).toBe("Claude wasn't asked, because that needs this site's passcode.");
+});
+
+test("a photo that was read and isn't food points to the same way forward", () => {
+  expect(NOT_FOOD_PHOTO).toBe("That photo didn't look like a food label, a menu or a plate of food. Try another, or type it in.");
 });

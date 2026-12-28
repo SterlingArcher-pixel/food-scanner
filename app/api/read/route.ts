@@ -1,10 +1,13 @@
 import { clientKey, passcodeAttempts } from "@/lib/attempts";
-import { askClaude, DEFAULT_MODEL, normalizeScan, scanPrompt } from "@/lib/claude";
+import { askClaude, ClaudeError, claudeFailure, claudeLogLine, DEFAULT_MODEL, normalizeScan, scanPrompt, type ClaudeReport } from "@/lib/claude";
 import { claudeGuard } from "@/lib/claude-guard";
 import { json } from "@/lib/http";
 import { builtInConcepts } from "@/lib/rules/engine";
 
-/** Read a label or menu photo. The photo goes to Claude and is not stored. No profile data is sent or accepted. */
+/**
+ * Read a photo of a label, a menu or a plate of food. The photo goes to Claude and is not stored. No profile data is
+ * sent or accepted. Each read leaves one log line saying how it went and how long it took, with nothing from the photo.
+ */
 export async function POST(request: Request) {
   const apiKey = process.env.ANTHROPIC_API_KEY;
   const passcode = process.env.SCAN_PASSCODE;
@@ -32,15 +35,25 @@ export async function POST(request: Request) {
   if (sized) return json({ error: sized.error }, sized.status);
 
   const concepts = builtInConcepts();
+  const started = Date.now();
+  let report: ClaudeReport | undefined;
   try {
     const raw = await askClaude({
       prompt: scanPrompt(concepts),
       image: { mediaType, base64 },
       apiKey: apiKey as string,
       model: process.env.ANTHROPIC_MODEL || DEFAULT_MODEL,
+      report: (r) => {
+        report = r;
+      },
     });
-    return json(normalizeScan(raw, concepts.map((c) => c.id)));
-  } catch {
-    return json({ error: "claude" }, 502);
+    const scan = normalizeScan(raw, concepts.map((c) => c.id));
+    console.log(claudeLogLine("read", { ok: true, kind: scan.kind, ms: Date.now() - started, chars: base64.length, report }));
+    return json(scan);
+  } catch (e) {
+    // The phone is told which kind of failure this was, so it can say what to do next. The log keeps the exact cause.
+    const detail = e instanceof ClaudeError ? e.detail : "unknown";
+    console.warn(claudeLogLine("read", { ok: false, detail, ms: Date.now() - started, chars: base64.length, report }));
+    return json({ error: claudeFailure(detail) }, 502);
   }
 }

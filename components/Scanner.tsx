@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import BarcodeEntry from "@/components/BarcodeEntry";
 import Hero from "@/components/Hero";
 import { CameraIcon } from "@/components/Icons";
@@ -22,8 +22,9 @@ import { MENU_MAX_LINES } from "@/lib/limits";
 import { resizeToJpeg } from "@/lib/image";
 import { lookupProduct } from "@/lib/lookup";
 import { mealBlindSpots, mealItem, mealReduce, scanToMeal, type MealState } from "@/lib/meal";
-import { lookupMessage, photoErrorMessage, sourceNote } from "@/lib/messages";
+import { lookupMessage, noPasscodeMessage, NOT_FOOD_PHOTO, photoErrorMessage, sourceNote, waitStopMessage, type AskKind } from "@/lib/messages";
 import { CDC_PAGE, cdcNotices } from "@/lib/outbreaks";
+import { elapsedLabel, postJson, runBounded, waitLine } from "@/lib/photo-read";
 import { profileChip } from "@/lib/profile-label";
 import { asOf, fillFromBrowser } from "@/lib/recalls/browser-fallback";
 import type { SourceResult } from "@/lib/recalls/match";
@@ -41,6 +42,9 @@ import { useKitchenRecalls, useSavedKitchen, writeKitchen } from "@/lib/use-kitc
 import { fmtTime } from "@/lib/when";
 
 type Pending = { kind: "photo"; file: File } | { kind: "infer" };
+
+/** The hidden file picker behind every "Take a photo" button on the main screen. */
+const PHOTO_INPUT = "scan-photo";
 
 const EMPTY_PRODUCT: ProductFields = { brand: "", name: "", text: "" };
 const EMPTY_PROFILE: Profile = { meds: [], team: "" };
@@ -111,6 +115,10 @@ export default function Scanner() {
   const passcode = passcodeEdit ?? savedPasscode;
   const [prompt, setPrompt] = useState<{ pending: Pending; message?: string } | null>(null);
   const [busy, setBusy] = useState(false);
+  // A photo read or a menu question in flight: what it is and when it began. The ref holds the switch that stops it.
+  const [asking, setAsking] = useState<{ kind: AskKind; since: number } | null>(null);
+  const [now, setNow] = useState(0);
+  const stopAsk = useRef<AbortController | null>(null);
   // Opened by the header's Scan button. The barcode form owns the camera, because a scanned code goes through its lookup.
   const [camera, setCamera] = useState(false);
   const [status, setStatus] = useState("");
@@ -142,6 +150,14 @@ export default function Scanner() {
     const frame = requestAnimationFrame(() => document.getElementById("results")?.scrollIntoView({ block: "start" }));
     return () => cancelAnimationFrame(frame);
   }, [answer]);
+
+  // While a request runs, the time on screen moves once a second. The line itself is worked out from that time when
+  // the screen is drawn, so a late tick can never write over the answer's own line.
+  useEffect(() => {
+    if (!asking) return;
+    const id = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(id);
+  }, [asking]);
 
   const updateProfile = (p: Profile) => {
     setProfileEdit(p);
@@ -253,89 +269,92 @@ export default function Scanner() {
       showAnswer();
       setStatus(read.status);
     } else {
-      setStatus("That photo didn't look like a food label, a menu or a plate of food. Try another, or type the text.");
+      setStatus(NOT_FOOD_PHOTO);
     }
   };
 
-  /** Post to one of the Claude routes. Returns the JSON, or null after handling the error. */
-  const postClaude = async (path: string, body: unknown, code: string, pending: Pending): Promise<unknown | null> => {
-    const r = await fetch(path, {
-      method: "POST",
-      headers: { "content-type": "application/json", "x-scan-passcode": code },
-      body: JSON.stringify(body),
-    });
-    const j = await r.json().catch(() => null);
-    if (r.status === 401) {
-      savePasscode("");
-      setPasscode("");
-      setStatus("");
-      setPrompt({ pending, message: photoErrorMessage("passcode") });
+  /**
+   * Send one request to a Claude route, under a time limit and with a way to stop it. Returns the JSON, or null after
+   * saying on screen why there isn't any. Every line about how it went is set after the request has ended, so nothing
+   * that arrives late can write over it.
+   */
+  const ask = async <I,>(kind: AskKind, path: string, prepare: () => Promise<I>, code: string, pending: Pending): Promise<unknown | null> => {
+    const cancel = new AbortController();
+    const since = Date.now();
+    stopAsk.current = cancel;
+    setBusy(true);
+    setStatus("");
+    setNow(since);
+    setAsking({ kind, since });
+    try {
+      const out = await runBounded({ prepare, send: (body, signal) => postJson(path, body, code, signal), cancel: cancel.signal });
+      if (out.status !== "done") {
+        setStatus(waitStopMessage(out.why, kind));
+        return null;
+      }
+      const reply = out.value;
+      if (reply.ok) return reply.json;
+      if (reply.status === 401) {
+        savePasscode("");
+        setPasscode("");
+        setPrompt({ pending, message: photoErrorMessage("passcode") });
+        return null;
+      }
+      setStatus(photoErrorMessage(reply.status === 413 ? "too_large" : reply.error, kind));
       return null;
+    } finally {
+      if (stopAsk.current === cancel) stopAsk.current = null;
+      setAsking(null);
+      setBusy(false);
     }
-    if (!r.ok || !j) {
-      setStatus(photoErrorMessage(r.status === 413 ? "too_large" : String((j && j.error) || "")));
-      return null;
-    }
-    return j;
   };
 
   const sendPhoto = async (file: File, code: string) => {
-    setBusy(true);
-    setStatus("Reading your photo. This can take up to a minute.");
-    try {
-      let image: { mediaType: string; base64: string };
-      try {
-        image = await resizeToJpeg(file);
-      } catch {
-        setStatus("That image couldn't be opened. Try a JPEG or PNG.");
-        return;
-      }
-      const j = await postClaude("/api/read", image, code, { kind: "photo", file });
-      if (j) applyScan(j as ScanResult);
-    } catch {
-      setStatus(photoErrorMessage(""));
-    } finally {
-      setBusy(false);
-    }
+    // The wait is shown at the top of the page. A photo started from further down is brought back up to it.
+    requestAnimationFrame(() => document.querySelector(".hero__status")?.scrollIntoView({ block: "center" }));
+    const j = await ask("photo", "/api/read", () => resizeToJpeg(file), code, { kind: "photo", file });
+    if (j) applyScan(j as ScanResult);
   };
 
   const sendInfer = async (code: string) => {
     const dishes = parseMenu(menuText);
     if (!dishes.length) return setStatus("Add a menu first.");
-    setBusy(true);
-    setStatus("Asking Claude. This can take up to a minute.");
-    try {
-      const j = (await postClaude("/api/infer", { dishes: dishes.map((d) => ({ name: d.name, text: d.text, section: d.section || "" })) }, code, { kind: "infer" })) as {
-        items?: { line: number; likely: Hint[] }[];
-        checked?: number;
-      } | null;
-      if (!j) return;
-      const next: Record<string, Hint[]> = {};
-      for (const it of Array.isArray(j.items) ? j.items : []) {
-        const d = dishes[it.line - 1];
-        if (d && Array.isArray(it.likely) && it.likely.length) next[norm(d.name)] = it.likely;
-      }
-      const n = Object.keys(next).length;
-      // Add to what a photo read already found. A second look never removes a flag.
-      setHints((prev) => mergeHints(prev, next));
-      const looked = typeof j.checked === "number" && j.checked < dishes.length ? j.checked : dishes.length;
-      const partial = looked < dishes.length ? ` Only the first ${looked} of ${dishes.length} dishes fit in one request, so the rest weren't looked at.` : "";
-      setStatus(
-        (n
-          ? `Claude named likely ingredients for ${n} ${n === 1 ? "dish" : "dishes"}. Where a built-in recipe rule already covers a dish, that rule is shown instead.`
-          : "Claude found no likely ingredients to add.") + partial,
-      );
-    } catch {
-      setStatus(photoErrorMessage(""));
-    } finally {
-      setBusy(false);
+    const body = { dishes: dishes.map((d) => ({ name: d.name, text: d.text, section: d.section || "" })) };
+    const j = (await ask("menu", "/api/infer", async () => body, code, { kind: "infer" })) as {
+      items?: { line: number; likely: Hint[] }[];
+      checked?: number;
+    } | null;
+    if (!j) return;
+    const next: Record<string, Hint[]> = {};
+    for (const it of Array.isArray(j.items) ? j.items : []) {
+      const d = dishes[it.line - 1];
+      if (d && Array.isArray(it.likely) && it.likely.length) next[norm(d.name)] = it.likely;
     }
+    const n = Object.keys(next).length;
+    // Add to what a photo read already found. A second look never removes a flag.
+    setHints((prev) => mergeHints(prev, next));
+    const looked = typeof j.checked === "number" && j.checked < dishes.length ? j.checked : dishes.length;
+    const partial = looked < dishes.length ? ` Only the first ${looked} of ${dishes.length} dishes fit in one request, so the rest weren't looked at.` : "";
+    setStatus(
+      (n
+        ? `Claude named likely ingredients for ${n} ${n === 1 ? "dish" : "dishes"}. Where a built-in recipe rule already covers a dish, that rule is shown instead.`
+        : "Claude found no likely ingredients to add.") + partial,
+    );
   };
 
   const withPasscode = (pending: Pending) => {
     if (!passcode) return setPrompt({ pending });
     if (pending.kind === "photo") void sendPhoto(pending.file, passcode);
     else void sendInfer(passcode);
+  };
+
+  /**
+   * From the barcode camera, for a plate, a menu or a label: open the phone's own camera for a photo. The picker has
+   * to be opened inside the tap, and the barcode camera closes behind it.
+   */
+  const photoInstead = () => {
+    document.getElementById(PHOTO_INPUT)?.click();
+    setCamera(false);
   };
 
   const openCamera = () => {
@@ -346,6 +365,10 @@ export default function Scanner() {
     }
     setCamera(true);
   };
+
+  const stopAsking = () => stopAsk.current?.abort();
+  // While a request runs, the line says what is running. Otherwise it is whatever the last action left.
+  const shown = asking ? waitLine(asking.kind, now - asking.since) : status;
 
   const rules = useMemo(() => activeRules(profile), [profile]);
   const displayName = [product.brand.trim(), product.name.trim()].filter(Boolean).join(" ");
@@ -420,6 +443,7 @@ export default function Scanner() {
         key={showSetup}
         profile={profile}
         firstTime={showSetup === "first"}
+        photo={photo === true}
         onSave={(p) => {
           updateProfile(p);
           saveSetupDone();
@@ -450,7 +474,7 @@ export default function Scanner() {
           photo={
             photo ? (
               <PhotoButton
-                id="scan-photo"
+                id={PHOTO_INPUT}
                 label="Take a photo"
                 className="act"
                 icon={<CameraIcon />}
@@ -459,13 +483,14 @@ export default function Scanner() {
               />
             ) : undefined
           }
-          status={status}
+          status={shown}
+          working={asking ? { elapsed: elapsedLabel(now - asking.since), onCancel: stopAsking } : undefined}
           note={
             <>
               {photo && (
                 <p className="hint">
-                  A photo can be of a label, a menu or a plate of food. Keep other people out of the shot. Photos go to Claude to be read
-                  and aren&apos;t stored. Your profile is never sent.
+                  Scan reads a barcode. A photo can be of a plate of food, a menu or a label. Keep other people out of the shot. Photos go
+                  to Claude to be read and aren&apos;t stored. Your profile is never sent.
                 </p>
               )}
               {photo === false && (
@@ -493,7 +518,7 @@ export default function Scanner() {
           )}
           <div className="work">
             <Results mode={meal ? "meal" : mode} results={results} profile={profile} rules={rules} strips={strips} save={save} ingredientsRead={ingredientsRead}
-              onPhoto={photo ? () => document.getElementById("scan-photo")?.click() : undefined}
+              onPhoto={photo ? () => document.getElementById(PHOTO_INPUT)?.click() : undefined}
               meal={
                 meal ? (
                   <MealCard
@@ -549,15 +574,25 @@ export default function Scanner() {
                 setStatus("");
                 setPick((k) => ({ ...k, menu: id }));
               }}
-              barcode={<BarcodeEntry busy={busy} camera={camera} onCamera={setCamera} onLookup={(code) => void lookup(code)} />}
+              barcode={
+                <BarcodeEntry busy={busy} camera={camera} onCamera={setCamera} onPhoto={photo ? photoInstead : undefined} onLookup={(code) => void lookup(code)} />
+              }
               actions={
                 photo && mode === "menu" ? (
-                  <button type="button" className="btn btn--ghost" disabled={busy} onClick={() => withPasscode({ kind: "infer" })}>
-                    Ask Claude what&apos;s likely in each dish
-                  </button>
+                  <>
+                    <button type="button" className="btn btn--ghost" disabled={busy} onClick={() => withPasscode({ kind: "infer" })}>
+                      Ask Claude what&apos;s likely in each dish
+                    </button>
+                    {/* The header has the same button. This one is for someone working down here. */}
+                    {asking && (
+                      <button type="button" className="btn btn--ghost" onClick={stopAsking}>
+                        Cancel
+                      </button>
+                    )}
+                  </>
                 ) : undefined
               }
-              status={status}
+              status={shown}
               note={
                 mode === "product" && offUrl ? (
                   <p className="source-line">
@@ -581,7 +616,11 @@ export default function Scanner() {
       {prompt && (
         <PasscodePrompt
           message={prompt.message}
-          onCancel={() => setPrompt(null)}
+          onCancel={() => {
+            // Nothing was sent. Say so, and say what still works without the passcode.
+            setStatus(noPasscodeMessage(prompt.pending.kind === "photo" ? "photo" : "menu"));
+            setPrompt(null);
+          }}
           onSubmit={(code) => {
             const pending = prompt.pending;
             savePasscode(code);

@@ -9,6 +9,7 @@ export default function Hero({
   onProfile,
   photo,
   status,
+  working,
   note,
 }: {
   /** What the profile chip says, such as the chosen medication. */
@@ -21,6 +22,8 @@ export default function Hero({
   /** The photo action. Left out when photo reading is off. */
   photo?: ReactNode;
   status?: string;
+  /** Set while a photo read or a menu question is running: how long it has taken so far, and the way to stop it. */
+  working?: { elapsed: string; onCancel: () => void };
   note?: ReactNode;
 }) {
   return (
@@ -52,6 +55,20 @@ export default function Hero({
         <p className="hero__status" role="status">
           {status}
         </p>
+        {/* The line above is what gets announced. The moving bar and the seconds show that the read is alive, without a new announcement every second. */}
+        {working && (
+          <div className="working">
+            <div className="working__bar" aria-hidden="true" />
+            <div className="working__row">
+              <span className="working__time" aria-hidden="true">
+                {working.elapsed}
+              </span>
+              <button type="button" className="btn btn--ghost" onClick={working.onCancel}>
+                Cancel
+              </button>
+            </div>
+          </div>
+        )}
         {note}
       </div>
     </header>
