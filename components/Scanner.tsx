@@ -451,7 +451,6 @@ export default function Scanner() {
         key={showSetup}
         profile={profile}
         firstTime={showSetup === "first"}
-        photo={photo === true}
         onSave={(p) => {
           updateProfile(p);
           saveSetupDone();
@@ -461,10 +460,6 @@ export default function Scanner() {
           setSetup("closed");
         }}
         onClose={() => setSetup("closed")}
-        onScan={() => {
-          setSetup("closed");
-          openCamera();
-        }}
       />
     );
   }
@@ -472,7 +467,7 @@ export default function Scanner() {
   return (
     <>
       {/* Until the phone has said whether this is a first visit, both screens are on the page and CSS shows one of them. */}
-      {!inBrowser && <Setup boot profile={EMPTY_PROFILE} firstTime onSave={nothing} onSkip={nothing} onClose={nothing} onScan={nothing} />}
+      {!inBrowser && <Setup boot profile={EMPTY_PROFILE} firstTime onSave={nothing} onSkip={nothing} onClose={nothing} />}
       <div className={inBrowser ? undefined : "mainview"}>
         <Hero
           chip={profileChip(profile)}
@@ -480,11 +475,12 @@ export default function Scanner() {
           onScan={openCamera}
           onProfile={() => setSetup("edit")}
           photo={
-            photo ? (
+            // Shown until the site says photo reading is off, so the two choices are there from the first moment and nothing moves.
+            photo !== false ? (
               <PhotoButton
                 id={PHOTO_INPUT}
-                label="Take a photo"
-                className="act"
+                label="Take photo"
+                className="scanbtn"
                 icon={<CameraIcon />}
                 disabled={busy}
                 onFile={(file) => withPasscode({ kind: "photo", file })}
@@ -495,10 +491,9 @@ export default function Scanner() {
           working={asking ? { elapsed: elapsedLabel(now - asking.since), onCancel: stopAsking } : undefined}
           note={
             <>
-              {photo && (
+              {photo !== false && (
                 <p className="hint">
-                  Scan reads a barcode. A photo can be of a plate of food, a menu or a label. Keep other people out of the shot. Photos go
-                  to Claude to be read and aren&apos;t stored. Your profile is never sent.
+                  Keep other people out of a photo. Photos go to Claude to be read and aren&apos;t stored. Your profile is never sent.
                 </p>
               )}
               {photo === false && (

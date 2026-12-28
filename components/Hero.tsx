@@ -1,7 +1,10 @@
 import type { ReactNode } from "react";
 import { BarcodeIcon } from "@/components/Icons";
 
-/** The top of the page: the app's name, the profile chip, and the ways to start a check. */
+/**
+ * The top of the page: the app's name, the profile chip, and the ways to start a check. The two cameras do different
+ * jobs, so each gets its own choice with what it is for under it. Nobody should have to find out by trying one.
+ */
 export default function Hero({
   chip,
   busy,
@@ -19,7 +22,7 @@ export default function Hero({
   onScan: () => void;
   /** Reopens the profile questions. */
   onProfile: () => void;
-  /** The photo action. Left out when photo reading is off. */
+  /** The photo choice's button. Left out when photo reading is off. */
   photo?: ReactNode;
   status?: string;
   /** Set while a photo read or a menu question is running: how long it has taken so far, and the way to stop it. */
@@ -41,12 +44,26 @@ export default function Hero({
         </div>
       </div>
       <div className="hero__actions wrap">
-        <button type="button" className="scanbtn" disabled={busy} onClick={onScan}>
-          <BarcodeIcon />
-          Scan
-        </button>
+        <div className="choices">
+          <div className="choice">
+            <button type="button" className="scanbtn" disabled={busy} onClick={onScan} aria-describedby="for-barcode">
+              <BarcodeIcon />
+              Scan barcode
+            </button>
+            <span className="choice__for" id="for-barcode">
+              Packaged food
+            </span>
+          </div>
+          {photo && (
+            <div className="choice">
+              {photo}
+              <span className="choice__for" id="for-photo">
+                Plate or menu
+              </span>
+            </div>
+          )}
+        </div>
         <div className="hero__more">
-          {photo}
           <a className="act" href="#entry">
             Type it in
           </a>

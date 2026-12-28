@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { BarcodeIcon } from "@/components/Icons";
 import { MEDS } from "@/lib/rules/data";
 import { activeRules, coverage } from "@/lib/rules/engine";
 import type { MedId, Profile } from "@/lib/rules/types";
@@ -48,11 +47,9 @@ export default function Setup({
   firstTime,
   initialStep,
   boot,
-  photo,
   onSave,
   onSkip,
   onClose,
-  onScan,
 }: {
   /** The answers saved so far. */
   profile: Profile;
@@ -61,14 +58,10 @@ export default function Setup({
   initialStep?: SetupStep;
   /** Set on the copy the server sends, which CSS shows only on a first visit. */
   boot?: boolean;
-  /** True when the barcode camera can hand off to a photo, so it works for a plate or a menu as well as a package. */
-  photo?: boolean;
   onSave: (p: Profile) => void;
   onSkip: () => void;
   /** Leaves for the main screen. */
   onClose: () => void;
-  /** Leaves for the main screen and opens the barcode camera. */
-  onScan: () => void;
 }) {
   const [step, setStep] = useState<SetupStep>(initialStep ?? (firstTime ? "welcome" : "meds"));
   const [meds, setMeds] = useState<MedId[]>(profile.meds);
@@ -246,14 +239,10 @@ export default function Setup({
         <p className="notice">
           <strong>Not medical advice.</strong> A result of No flags found never means safe. Your care team&apos;s instructions come first.
         </p>
+        {/* One way on, to the main screen. That is where the two ways to check a food are, each with what it is for. */}
         <div className="setup__foot setup__foot--stack">
-          <button type="button" className="scanbtn" onClick={onScan}>
-            <BarcodeIcon />
-            Scan
-          </button>
-          {firstTime && <p className="setup__cap">{photo ? "Scan your first food" : "Scan your first barcode"}</p>}
-          <button type="button" className="linkbtn" onClick={onClose}>
-            Go to the main screen
+          <button type="button" className="btn btn--big" onClick={onClose}>
+            {firstTime ? "Check your first food" : "Go to the main screen"}
           </button>
           <p className="hint">To change your answers later, tap the button at the top right of the main screen.</p>
         </div>

@@ -34,10 +34,17 @@ button,input,textarea{font:inherit;color:inherit}
 .hero__chip{min-width:0;border:0;cursor:pointer;font-family:inherit;padding:0 16px;border-radius:999px;background:#FFFFFF;color:#0B1640;font-weight:700;font-size:14px;line-height:44px;text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* The words stay on the blue part of the band at every width, where white text is easy to read. */
 .hero__tag{margin-top:6px;max-width:calc(70% - 10px);font-size:16px;color:var(--hero-sub);text-wrap:balance}
-.hero__actions{display:grid;justify-items:center;gap:14px;margin-top:-68px}
-.scanbtn{width:136px;height:136px;border-radius:50%;border:8px solid var(--paper);background:var(--lime);color:var(--lime-ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font:800 19px/1 var(--display);cursor:pointer;box-shadow:0 12px 26px rgba(198,244,50,.55);transition:transform .12s}
+.hero__actions{display:grid;justify-items:center;gap:14px;margin-top:-62px}
+/* Two ways to check a food, side by side: a barcode for a package, a photo for a plate, a menu or a label. */
+.choices{display:flex;justify-content:center;align-items:flex-start;gap:16px}
+.choice{width:128px;display:grid;justify-items:center;gap:8px}
+.scanbtn{width:124px;height:124px;padding:0 14px;border-radius:50%;border:8px solid var(--paper);background:var(--lime);color:var(--lime-ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font:800 17px/1.1 var(--display);text-align:center;cursor:pointer;box-shadow:0 12px 26px rgba(198,244,50,.55);transition:transform .12s}
+/* Both drawings fill the same box, so neither choice looks like the lesser one. */
+.scanbtn svg{flex:none;width:34px;height:29px}
 .scanbtn:active{transform:scale(.96)}
-.scanbtn:focus-visible{outline-color:var(--ink);outline-offset:3px}
+.scanbtn:focus-visible,.sr:focus-visible+.scanbtn{outline:3px solid var(--ink);outline-offset:3px}
+.scanbtn[aria-disabled="true"]{opacity:.5;pointer-events:none}
+.choice__for{font-size:14px;font-weight:600;line-height:1.25;color:var(--muted);text-align:center;text-wrap:balance}
 .hero__more{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
 .act{min-height:48px;display:inline-flex;align-items:center;gap:8px;padding:0 18px;border-radius:999px;background:var(--surface);color:var(--accent);font-weight:700;font-size:15px;text-decoration:none;cursor:pointer}
 .act[aria-disabled="true"]{opacity:.5;pointer-events:none}
@@ -230,8 +237,6 @@ html[data-setup] .mainview{display:none}
 .setup__foot{margin-top:auto;padding-top:10px;display:flex;gap:10px}
 .setup__foot .grow{flex:1}
 .setup__foot--stack{flex-direction:column;align-items:stretch;gap:12px;text-align:center}
-.setup__foot--stack .scanbtn{align-self:center}
-.setup__cap{font-weight:700;font-size:17px}
 .btn--big{min-height:56px;padding:0 24px;font-size:17px;font-weight:800}
 .linkbtn{align-self:center;min-height:44px;padding:0 12px;border:0;background:none;color:var(--accent);font-family:inherit;font-weight:700;font-size:16px;text-decoration:underline;text-underline-offset:2px;cursor:pointer}
 .summary{padding:4px 16px;border-radius:22px;background:var(--surface);border:2px solid var(--line)}
