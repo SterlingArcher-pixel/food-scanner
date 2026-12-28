@@ -408,6 +408,18 @@ Built on 28 December 2026. A first-time tester pointed the app at a plate of foo
 - Safari on an iPhone opening its picker from the camera view's button. The same call already opens it from the result's "Photograph the ingredients" button.
 - The test link. The three variables are set for Production only, so a branch's preview has photo reading off and shows the barcode-only wording.
 
+**Published on 28 December 2026.** `main` went from `e7285fd` to `872bf8e` by fast-forward, after a fresh run of the 503 tests, the build, the type check and the linter on that commit. The production deployment was ready on the live address about twenty seconds later.
+
+Checked on the live site that evening, in a cloud browser with a made-up profile. No passcode was typed and no photo was sent.
+
+- The status check says photo reading is on.
+- The header has the new line: "Scan reads a barcode. A photo can be of a plate of food, a menu or a label."
+- Scan, in a browser with no camera, showed "The camera isn't available here. Take a photo instead, or type the number." with the photo as the main button and no black box. Tapping it opened the picker and closed the camera view. The picker was closed without a file, and nothing changed on screen.
+- "Type it in" has the "Menu or dish" tab. The made-up deli turkey sample still raises its flag, and CDC's notices still load.
+- The site's log for the twenty minutes around the publish was empty: no errors, and no photo read yet.
+
+Not checked on the live site: the line that appears after 8 seconds, which needs a camera; a photo read, which needs the passcode; and a phone.
+
 ## Deferred items
 
 Small things found in review or live testing and left for later.
@@ -448,3 +460,4 @@ Small things found in review or live testing and left for later.
 - Photo reading can't be tried on a branch's test link, because the key and the passcode are set for Production only. Setting them for Preview as well is the owner's choice.
 - A very large photo is opened at full size before it is shrunk. On a phone short of memory that can reload the page, and the photo is lost. Ask the browser to shrink it while opening, where it can.
 - On some phones the page is reloaded while the phone's camera is open, and comes back without the photo. Nothing in the app can see that happen.
+- "Take a photo" appears a moment after the page does, once the status check has answered. Until then the header shows only Scan and "Type it in", so someone quick sees one way in. Hold its place, or send the answer with the page.
