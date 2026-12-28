@@ -1,8 +1,9 @@
 # Food scanner
 
 A phone web app for people taking immunosuppressant medications. Scan a
-barcode, photograph a label, a menu or a plate of food, or type it in, and it
-flags foods that interact with the medication or carry a higher infection risk. It also shows possible recall
+barcode on packaged food, take a photo of a plate, a menu or a label, or type
+it in, and it flags foods that interact with the medication or carry a higher
+infection risk. It also shows possible recall
 matches and recent CDC outbreak notices.
 
 This is a personal project and not medical advice. The rule list is a starter

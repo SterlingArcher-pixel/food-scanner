@@ -420,6 +420,33 @@ Checked on the live site that evening, in a cloud browser with a made-up profile
 
 Not checked on the live site: the line that appears after 8 seconds, which needs a camera; a photo read, which needs the passcode; and a phone.
 
+## Two ways in
+
+Built on 28 December 2026, the evening the plate fix went live. The owner's ask: nobody should find out by waiting that a camera wanted a barcode. Offer the two choices up front.
+
+**What changed.**
+
+- The main screen has two round buttons side by side where it had one. "Scan barcode" has "Packaged food" under it, and "Take photo" has "Plate or menu" under it. "Type it in" sits below them. Each caption is tied to its button for screen readers.
+- "Scan" alone was read as "scan my food". Each button now names the thing it reads.
+- Both are on the page from the first moment. The photo choice is taken away only when the site says photo reading is off, so where it is on, nothing moves when that answer arrives. Before, "Take a photo" appeared a moment after the page did.
+- The line under them is the privacy line alone: "Keep other people out of a photo. Photos go to Claude to be read and aren't stored. Your profile is never sent."
+- The last setup screen has one button, "Check your first food", which goes to the main screen. It used to open the barcode camera. The main screen is where both choices are and where the privacy line is, so a first photo is taken with that line in view. Opened again later, the button says "Go to the main screen".
+- The barcode camera keeps its "Take a photo instead" button and the line that appears after 8 seconds with no barcode. Nobody has to wait for that line. It is there for someone who picks the barcode by mistake.
+
+**Calls made.**
+
+- "Take photo", where the ask said "upload plate". On a phone the button opens the camera or the photo library, and it reads menus and labels as well as plates.
+- The caption says "Plate or menu" and leaves out the label, so both captions are one line and the choice reads at a glance. A label is still named where it matters: in the barcode camera, and in each message after a barcode that wasn't found.
+- Barcode first, on the left. It costs nothing and needs no passcode.
+
+**Checks.**
+
+- 44 test files, 508 tests. Build, type check and lint clean, with the one standing font warning.
+- In a browser at 375 and 320 px wide, light and dark, with stand-in answers and no real key, passcode or photo: both buttons the same size on one line, each with a one-line caption; Take photo opens the picker and a chosen photo is read; Scan barcode opens the barcode camera; nothing moves when the status check answers yes; the photo choice goes and the barcode sits in the middle when it answers no; Tab order, the focus ring on the round photo button, and both buttons' names; a first visit ends on "Check your first food" and lands on the two choices with no camera opened. Nothing under 44 px and no sideways scroll.
+- The plate-fix checks were run again against the new layout and passed. The earlier meal-photo, menu-heading, works-first and kitchen flows gave the same output as before, apart from the header's height.
+
+**Not checked.** A real phone.
+
 ## Deferred items
 
 Small things found in review or live testing and left for later.
@@ -460,4 +487,4 @@ Small things found in review or live testing and left for later.
 - Photo reading can't be tried on a branch's test link, because the key and the passcode are set for Production only. Setting them for Preview as well is the owner's choice.
 - A very large photo is opened at full size before it is shrunk. On a phone short of memory that can reload the page, and the photo is lost. Ask the browser to shrink it while opening, where it can.
 - On some phones the page is reloaded while the phone's camera is open, and comes back without the photo. Nothing in the app can see that happen.
-- "Take a photo" appears a moment after the page does, once the status check has answered. Until then the header shows only Scan and "Type it in", so someone quick sees one way in. Hold its place, or send the answer with the page.
+- On a site with photo reading off, the photo choice shows for a moment before the status check answers, and then goes. Send the answer with the page.
