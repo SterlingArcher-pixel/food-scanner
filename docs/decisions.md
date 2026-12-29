@@ -494,7 +494,7 @@ The log line now has `why=`, one word from a fixed set: no_credit, billing, spen
 
 **Published on 28 December 2026, and what the live check found.** With a made-up profile, "Tomato soup" and "Tomato soup - reduced sodium" kept their own answers. Nine dishes were then asked about one at a time.
 
-- **USDA turned away four of the eight searches it was sent**, with a 400 page. "Creamy tomato soup" and "Cream of tomato soup" make the same search: the first was refused and the second answered 90 seconds later, so the refusal is random and not about the dish. The app said it couldn't check and showed Claude's guess. A refusal of that kind is now asked again, up to twice. A rate limit or a refused key never is. Barcode lookups at USDA go through the same code.
+- **USDA turned away four of the eight searches it was sent**, with a 400 page. "Creamy tomato soup" and "Cream of tomato soup" make the same search: the first was refused and the second answered within two minutes, so the refusal is random and not about the dish. The app said it couldn't check and showed Claude's guess. A refusal of that kind is now asked again, up to twice. A rate limit or a refused key never is. Barcode lookups at USDA go through the same code.
 - **Some of USDA's names came out badly** ("snack", "chicken as ingredient in recipe"). Those forms are now handled, and are in the tests.
 - **"Clam chowder" wasn't found**, because USDA files it under "Soup". A soup is now matched when the dish's name leaves that word out.
 - **Claude put cooking notes in a name** ("corn tortillas, fried into strips") and salt and pepper in one. Each is one food now.
