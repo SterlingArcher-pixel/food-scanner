@@ -104,7 +104,7 @@ describe("meat the reader calls pink, rare or raw is flagged whether or not it w
   test("a patty with nothing raw in its name is a question, not an Avoid", () => {
     expect(plate("Beef patty plate", [["grilled ground beef patty", true, "raw_meat"]]).flags).toEqual(["raw_meat ask unsure"]);
   });
-  test.each(["pink cured ham slices", "corned beef, pink", "pink peppercorn beef sauce", "beef sausage, pink", "salmon, pink center"])("%s is not raw meat", (food) => {
+  test.each(["pink cured ham slices", "corned beef, pink", "pink peppercorn beef sauce", "beef sausage, pink", "salmon, pink center", "chicken with raw onion", "beef and raw red onion"])("%s is not raw meat", (food) => {
     expect(plate("Lunch plate", [[food, true]]).find("raw_meat")).toBeUndefined();
   });
 });

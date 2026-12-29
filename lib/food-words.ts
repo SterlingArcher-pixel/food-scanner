@@ -22,7 +22,7 @@ export const withoutNamesakes = (food: string) => food.replace(NAMED_AFTER, " ")
 /** Fresh meat. Cured, smoked and deli meats are pink by nature, and salmon and shrimp are pink cooked or not. */
 const FRESH_MEAT = /(?<![a-z])(?:beef|steaks?|pork|chicken|turkey|lamb|veal|duck|venison|bison|ground meat|(?:cheese|ham)?burgers?|patt(?:y|ies)|meatballs?)(?![a-z])/;
 const PINK_BY_NATURE = /(?<![a-z])(?:ham|bacon|sausages?|salami|cured|corned|smoked|deli|pastrami|jerky|hot dogs?|brisket|barbecued?|bbq|brined?|sauce|gravy|spread|broth|stock)(?![a-z])/;
-const LOOKS_RAW = /(?<![a-z])(?:raw|rare|bloody|undercooked|pink(?! (?:pepper|salt|onion|radish|pickle|sauce)))(?![a-z])/;
+const LOOKS_RAW = /(?<![a-z])(?:raw(?! (?:[a-z]+ )?(?:onions?|garlic|vegetables?|veggies|carrots?|cabbage|greens|spinach|peppers?|radish(?:es)?|salad|nuts|honey)(?![a-z]))|rare|bloody|undercooked|pink(?! (?:pepper|salt|onion|radish|pickle|sauce)))(?![a-z])/;
 /** Pink because it was cured or smoked. A sausage that is called raw is still raw. */
 const curedNotRaw = (food: string) => PINK_BY_NATURE.test(food) && !/(?<![a-z])(?:raw|undercooked|bloody)(?![a-z])/.test(food);
 const SAYS_RAW = /(?<![a-z])(?:raw|rare|bloody|undercooked|tartare?|carpaccio)(?![a-z])/;
