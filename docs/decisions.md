@@ -590,6 +590,15 @@ Built on 28 December 2026, from the same salad photo and its recipe.
 - Not checked: the new instructions haven't been tried on the real model.
 - A recipe pasted into "Menu or dish" is read as one dish to a line, so an 18-line recipe becomes 18 results. The Product tab's ingredients box reads it as one. Nothing is missed either way.
 
+## A Caesar the photo couldn't name
+
+Built on 28 December 2026. A photo of a "Japanese Caesar" was read well: all seven foods in it were listed. It was named "Butter lettuce salad with radishes and seaweed", which is what it looks like. The app knows Caesar dressing is often made with raw egg, but it knows it by the word Caesar, so that question went unasked. Only the general line about raw egg was left, second in a list of four.
+
+- **A creamy dressing or sauce on the plate is now asked about by name**, first in the list, with CDC's safer choice (pasteurized eggs). It is a line and not a flag, because a photo can't show what is in a dressing and many are made with bottled mayonnaise. It shows even while the reader is only guessing at the dressing. A vinaigrette, a tomato or soy sauce, and anything vegan or egg-free keep the general line.
+- **Lines about a food on this plate come before the general ones.**
+- **Fewer needless questions.** Four of the seven foods were shown as "Could be", and all four were right. The reader is told to use one plain name when the look-alikes are the same kind of food, and to keep the question for when they aren't. Not tried on the real model.
+- Typing the dish's real name still raises more than any photo can. The name box is there for that.
+
 ## Deferred items
 
 Small things found in review or live testing and left for later.

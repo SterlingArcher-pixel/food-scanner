@@ -234,6 +234,10 @@ const NAMED_AFTER =
   /(?<![a-z])(?:goat(?:'?s)?[- ](?:milk[- ])?(?:cheese|milk|feta|yogurt|yoghurt|butter|kefir|curd)|(?:king )?oyster (?:mushroom|cracker)s?|crab[- ]?apples?|lamb'?s (?:lettuce|quarters)|(?:celery|romaine|lettuce|kale|chard) ribs?|ribs? of (?:celery|romaine|lettuce|kale|chard))(?![a-z])/g;
 const kindOf = (food: string) => norm(food).replace(NAMED_AFTER, " ");
 
+/** Dressings and sauces that are often made with egg that is never cooked. */
+const EGGY = /(?<![a-z])(?:dressing|aioli|mayo(?:nnaise)?|caesar|remoulade|tartare? sauce|creamy(?: [a-z]+)? sauce)(?![a-z])/;
+const NO_EGG = /vegan|(?<![a-z])egg[- ]?(?:free|less)(?![a-z])|vinaigrette/;
+
 /** One line for meat and one for fish that is on the plate: a photo can't show whether it is cooked through. */
 function cookedLines(open: Rule[], foods: string[]): string[] {
   const out: string[] = [];
@@ -245,8 +249,10 @@ function cookedLines(open: Rule[], foods: string[]): string[] {
   return out;
 }
 
-export function mealBlindSpots(rules: Rule[], flags: Flag[], /** The foods known to be on the plate. */ foods: string[] = []): string[] {
+export function mealBlindSpots(rules: Rule[], flags: Flag[], /** The foods known to be on the plate. */ foods: string[] = [], /** Foods the reader wasn't sure of that nobody has settled. */ maybe: string[] = []): string[] {
   const flagged = new Set(flags.map((f) => f.rule.id));
+  // A line about a food on this plate says more than a general one, so those come first.
+  const named: string[] = [];
   const out: string[] = [];
   for (const b of BLIND) {
     const open = rules.filter((r) => b.ids.includes(r.id) && !flagged.has(r.id));
@@ -255,12 +261,16 @@ export function mealBlindSpots(rules: Rule[], flags: Flag[], /** The foods known
     const labels = [...new Set(open.map((r) => r.label))].filter((l) => !flaggedLabels.has(l));
     if (!labels.length) continue;
     // The plate holds meat or fish by name, so the line names it and gives the rule's own safer choice instead of speaking in general.
-    const named = b.ids.includes("raw_meat") ? cookedLines(open, foods) : [];
-    out.push(...(named.length ? named : [b.text(labels)]));
-    if (b.ids.includes("raw_egg") && foods.some((f) => EGG.test(norm(f)) && !NOT_ANIMAL.test(norm(f)))) out.push("Whether the egg is cooked until the yolk and white are firm.");
+    const cooked = b.ids.includes("raw_meat") ? cookedLines(open, foods) : [];
+    // A dressing is asked about even as a guess: naming the dish is what would have raised it, and a photo often can't.
+    const eggy = b.ids.includes("raw_egg") ? [...foods, ...maybe].filter((f) => EGGY.test(norm(f)) && !NO_EGG.test(norm(f))) : [];
+    if (eggy.length) named.push(`Whether ${eggy.length > 1 ? "these are" : "this is"} made with raw egg, as Caesar dressing, aioli and homemade mayonnaise often are: ${eggy.join(", ")}. Safer: made with pasteurized eggs.`);
+    named.push(...cooked);
+    if (!cooked.length && !eggy.length) out.push(b.text(labels));
+    if (b.ids.includes("raw_egg") && foods.some((f) => EGG.test(norm(f)) && !NOT_ANIMAL.test(norm(f)))) named.push("Whether the egg is cooked until the yolk and white are firm.");
   }
   if (rules.some((r) => r.kind === "team")) {
     out.push("Foods on your care team's list that nobody has named. The photo reader is never told what is on it, so add any food it missed.");
   }
-  return out;
+  return [...named, ...out];
 }

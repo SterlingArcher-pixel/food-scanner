@@ -185,3 +185,35 @@ test("a second photo that calls a food spiced doesn't list it twice", () => {
   const first = scanToMeal(scan({ foods: [{ food: "roasted chickpeas", sure: true }], name: "Chickpea salad", sure: true })).meal;
   expect(mealSecond(first, scan({ foods: [{ food: "spiced roasted chickpeas", sure: true }], name: "Chickpea salad", sure: true })).foods).toEqual([{ name: "spiced roasted chickpeas", sure: true }]);
 });
+
+test("a creamy dressing on the plate is asked about by name, even while the reader is only guessing at it", () => {
+  const rules = activeRules(nobody);
+  const line = (known: string[], maybe: string[] = []) => mealBlindSpots(rules, [], known, maybe);
+  const about = (food: string) => `Whether this is made with raw egg, as Caesar dressing, aioli and homemade mayonnaise often are: ${food}. Safer: made with pasteurized eggs.`;
+  // The photo that prompted this: a "Japanese Caesar" the reader could only call a butter lettuce salad, with "Could be creamy dressing".
+  expect(line(["butter lettuce", "seaweed"], ["chives", "creamy dressing"])[0]).toBe(about("creamy dressing"));
+  for (const food of ["creamy dressing", "creamy yellow sauce", "Caesar dressing", "aioli", "spicy mayo", "tartar sauce", "ranch dressing", "sauce or dressing", "salad dressing"]) expect(line([food])[0], food).toBe(about(food));
+  // It takes the place of the general line and is never said twice.
+  expect(line(["creamy dressing"]).join(" ")).not.toContain("Raw egg in a dressing, sauce or dessert.");
+  for (const food of ["tomato sauce", "soy sauce", "vinaigrette", "vegan mayo", "egg-free dressing", "sour cream", "cream cheese"]) {
+    expect(line([food]).join(" "), food).toContain("Raw egg in a dressing, sauce or dessert.");
+    expect(line([food]).join(" "), food).not.toContain("Whether this is made with raw egg");
+  }
+});
+
+test("lines about a food on this plate come before the general ones", () => {
+  const lines = mealBlindSpots(activeRules({ meds: ["tac"], team: "" }), [], ["ground beef", "egg", "creamy dressing"]);
+  expect(lines.slice(0, 3).map((l) => l.slice(0, 26))).toEqual(["Whether this is made with ", "Whether the egg is cooked ", "Whether this is cooked thr"]);
+  expect(lines[3]).toMatch(/^Grapefruit/);
+});
+
+test("once the dish's name has raised raw egg, the dressing isn't asked about again", () => {
+  const meal = mealReduce(mealReduce(scanToMeal(scan({ foods: [{ food: "creamy dressing", sure: false }], name: "Lettuce salad", sure: false })).meal, { type: "line", text: "Japanese Caesar salad with miso dressing" }), { type: "check" });
+  const r = check(mealItem(meal)!);
+  expect(r.flags.map((f) => f.rule.id)).toContain("raw_egg");
+  expect(mealBlindSpots(activeRules(nobody), r.flags, mealFoodNames(meal), ["creamy dressing"]).join(" ")).not.toMatch(/raw egg/i);
+});
+
+test("the reader is told not to ask about look-alikes of the same kind", () => {
+  expect(scanPrompt(builtInConcepts())).toMatch(/When the look-alikes are the same kind of food, use one plain name that covers them, such as "chopped green herbs", and set "sure" to true/);
+});
