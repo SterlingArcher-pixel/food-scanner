@@ -492,6 +492,14 @@ The log line now has `why=`, one word from a fixed set: no_credit, billing, spen
 - **Checked.** 554 tests, and the flows at 320 and 375 pixels, light and dark, with stand-in answers.
 - **Not checked.** The new instructions haven't been tried on the real model, because the key is set for Production only. Whether it now names the meat in that photo is the first thing to look at once this is live. USDA's ingredient names were tidied against three of its real recipes and its published naming; its trial key ran out before more could be read.
 
+**Published on 28 December 2026, and what the live check found.** With a made-up profile, "Tomato soup" and "Tomato soup - reduced sodium" kept their own answers. Nine dishes were then asked about one at a time.
+
+- **USDA turned away four of the eight searches it was sent**, with a 400 page. "Creamy tomato soup" and "Cream of tomato soup" make the same search: the first was refused and the second answered 90 seconds later, so the refusal is random and not about the dish. The app said it couldn't check and showed Claude's guess. A refusal of that kind is now asked again, up to twice. A rate limit or a refused key never is. Barcode lookups at USDA go through the same code.
+- **Some of USDA's names came out badly** ("snack", "chicken as ingredient in recipe"). Those forms are now handled, and are in the tests.
+- **"Clam chowder" wasn't found**, because USDA files it under "Soup". A soup is now matched when the dish's name leaves that word out.
+- **Claude put cooking notes in a name** ("corn tortillas, fried into strips") and salt and pepper in one. Each is one food now.
+- Avgolemono now lists egg. It is listed as cooked in, so it raises no question by itself.
+
 ## Deferred items
 
 Small things found in review or live testing and left for later.
@@ -534,6 +542,7 @@ Small things found in review or live testing and left for later.
 - On some phones the page is reloaded while the phone's camera is open, and comes back without the photo. Nothing in the app can see that happen.
 - On a site with photo reading off, the photo choice shows for a moment before the status check answers, and then goes. Send the answer with the page.
 - The passcode is off. Turn it back on, or give each tester their own way in, before the address is shared beyond family.
-- Read more of USDA's survey recipes with the real key and check how their ingredient names come out in plain words.
+- Read more of USDA's survey recipes and check how their ingredient names come out in plain words. Five have been seen so far.
+- When USDA couldn't be checked for a dish, offer to try again without asking Claude a second time.
 - Keep a small private set of real meal photos with what was truly in each, and run every change to the reader's instructions against it. They stay out of this repo.
 - Two foods the person confirmed aren't added to the dish's name, so the card's title can still leave out the meat that the list under it shows.

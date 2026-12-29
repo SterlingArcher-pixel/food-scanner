@@ -45,6 +45,10 @@ test("USDA's ingredient names come out in plain words", () => {
     ["Oil, olive, salad or cooking", ["olive oil"]],
     ["Potatoes, boiled, cooked without skin", ["potato"]],
     ["Asparagus, cooked", ["asparagus"]],
+    // Seen on the live site on 28 December 2026, in USDA's tortilla and chicken noodle soups.
+    ["Vegetables as ingredient in soups", ["vegetables"]],
+    ["Chicken as ingredient in recipes", ["chicken"]],
+    ["Snacks, tortilla chips, plain, white corn", ["tortilla chips"]],
   ];
   for (const [usda, want] of plain) expect(tidyIngredient(usda), usda).toEqual(want);
 });
@@ -105,4 +109,29 @@ test("the phone asks the server, then USDA itself when the server couldn't, and 
   expect(await lookupRecipe("Pho", net(() => reply({ status: "none" }), () => reply({}, 500)))).toEqual({ status: "none" });
   expect((await lookupRecipe("Tomato soup", net(() => reply({ status: "not_asked" }), () => reply(tomato)))).status).toBe("found");
   expect((await lookupRecipe("Tomato soup", net(() => reply({ status: "error" }), () => reply({}, 429)))).status).toBe("down");
+});
+
+test("a soup is found when its name leaves the word soup out", () => {
+  expect(parseUsdaRecipe("Cream of tomato", tomato)?.dish).toBe("Soup, cream of tomato");
+  // One word still isn't a dish.
+  expect(parseUsdaRecipe("Tomato", tomato)).toBeNull();
+});
+
+test("USDA turning a good search away is asked again, and a rate limit never is", async () => {
+  // The live site saw the same search refused with a 400 page and answered a minute later.
+  const run = async (statuses: number[]) => {
+    const asked: string[] = [];
+    const fake = (async (url: string | URL | Request, init?: RequestInit) => {
+      asked.push((init?.method || "GET") + " " + String(url).split("?")[0].split("/").pop());
+      const status = statuses[asked.length - 1] ?? 500;
+      return status === 200 ? reply(tomato) : new Response("<html>400 Bad Request</html>", { status });
+    }) as typeof fetch;
+    const got = await fetchUsdaRecipe("Tomato soup", { apiKey: "my-own-key", fetchImpl: fake }).then((r) => r?.dish, (e: Error) => e.message.slice(0, 21));
+    return { got, asked: asked.length };
+  };
+  expect(await run([400, 200])).toEqual({ got: "Soup, tomato", asked: 2 });
+  expect(await run([400, 502, 200])).toEqual({ got: "Soup, tomato", asked: 3 });
+  expect(await run([400, 400, 400, 200])).toEqual({ got: "unreachable: HTTP 400", asked: 3 });
+  expect(await run([429, 200])).toEqual({ got: "unreachable: HTTP 429", asked: 1 });
+  expect(await run([403, 200])).toEqual({ got: "unreachable: HTTP 403", asked: 1 });
 });

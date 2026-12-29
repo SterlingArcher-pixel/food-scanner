@@ -48,11 +48,13 @@ const STATE =
 
 /** One of USDA's ingredient names in plain words. More than one when it stands for a mix; none for water. */
 export function tidyIngredient(usda: string): string[] {
-  const parts = norm(usda).split(",").map((p) => p.trim()).filter(Boolean);
+  const parts = norm(usda).replace(/ as ingredient(?: in .*)?$/, "").split(",").map((p) => p.trim()).filter(Boolean);
   const [head = "", ...rest] = parts;
   const has = (re: RegExp) => rest.some((p) => re.test(p));
   const first = (re: RegExp) => rest.map((p) => p.match(re)?.[0]).find(Boolean);
   if (/^(?:beverages|water)$/.test(head)) return has(/^water$/) || head === "water" ? [] : rest[0] ? [rest[0]] : [];
+  if (head === "snacks" && rest[0]) return [rest[0]];
+  if (head === "vegetables") return ["vegetables"];
   if (head === "mirepoix") return ["onion", "carrot", "celery"];
   if (head === "tomato products") return ["tomato " + (first(/puree|paste|sauce/) || "product")];
   if (/^sugars?$/.test(head)) return [has(/brown/) ? "brown sugar" : has(/powdered/) ? "powdered sugar" : "sugar"];
@@ -102,9 +104,10 @@ export function parseUsdaRecipe(name: string, json: unknown): UsdaRecipe | null 
     .filter((f) => f && typeof f === "object" && typeof f.description === "string")
     .map((f) => ({ f, title: String(f.description), words: dishWords(String(f.description)), made: ingredients(f) }))
     .filter((x) => x.made.length > 0 && want.every((w) => x.words.includes(w)));
-  const own = known.find((x) => x.words.length === want.length);
+  // USDA files soups under "Soup", a word a menu often leaves out: "Cream of tomato", "Clam chowder".
+  const own = known.find((x) => x.words.length === want.length) || known.find((x) => x.words.length === want.length + 1 && x.words[0] === "soup" && !want.includes("soup"));
   if (!own) return null;
-  const extra = [...new Set(known.filter((x) => x.words.length === want.length + 1).flatMap((x) => x.made))].filter((n) => !own.made.includes(n));
+  const extra = [...new Set(known.filter((x) => x.words.length === own.words.length + 1).flatMap((x) => x.made))].filter((n) => !own.made.includes(n));
   const food = (often: UsualFood["often"]) => (n: string): UsualFood => ({ name: n, often, late: false, by: "usda", dish: own.title });
   return {
     dish: own.title,

@@ -147,3 +147,15 @@ test("USDA's recipe is named as the reason when it is where a food came from", (
   const f = check({ name: "Salad", text: "", usual: [{ name: "blue cheese", often: "usually", late: false, by: "usda", dish: "Cobb salad" }] }).flags[0];
   expect([f?.evidence, f?.level, f?.inferWhy]).toEqual(["usda", "ask", `USDA's recipe for "Cobb salad" includes blue cheese.`]);
 });
+
+test("a usual ingredient is one food, without its cooking notes, and salt and pepper are two", () => {
+  const s = scan({ name: "Soup", sure: true, usual: [
+    { food: "corn tortillas, fried into strips", often: "usually", when: "after" },
+    { food: "salt and black pepper", often: "usually", when: "cooked" },
+    { food: "salt", often: "usually", when: "cooked" },
+    { food: "half and half", often: "sometimes", when: "after" },
+  ] });
+  expect(s.usual?.map((u) => u.name)).toEqual(["corn tortillas", "salt", "black pepper", "half and half"]);
+  // On a plate the note can be what matters, so it stays.
+  expect(scan({ name: "Toast", sure: true, foods: [{ food: "egg, runny yolk", sure: true }] }).foods?.[0].name).toBe("egg, runny yolk");
+});

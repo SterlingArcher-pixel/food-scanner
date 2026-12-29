@@ -53,8 +53,14 @@ export function parseFdc(code: string, json: unknown): FdcProduct | null {
   };
 }
 
+/** How often USDA is asked one question, and the pause before asking again. */
+const TRIES = 3;
+const PAUSE_MS = 300;
+/** A refusal worth another try: USDA turns away good searches with a 400 page now and then. Never a rate limit or a bad key. */
+const passing = (status: number) => status === 400 || status >= 500;
+
 /**
- * One question to USDA, answered with the JSON it sent. The public demo key goes in the address, as USDA documents it.
+ * One question to USDA, answered with the JSON it sent. A passing refusal is asked again twice. The public demo key goes in the address, as USDA documents it.
  * A private key goes in a header, so it never appears in an address or a log.
  */
 export async function askFdc(address: string, opts: { apiKey: string; fetchImpl?: typeof fetch }): Promise<unknown> {
@@ -63,11 +69,15 @@ export async function askFdc(address: string, opts: { apiKey: string; fetchImpl?
   const headers = { ...requestHeaders("application/json"), ...(demo ? {} : { "X-Api-Key": opts.apiKey }) };
   let res: Response;
   let text: string;
-  try {
-    res = await (opts.fetchImpl ?? fetch)(url, { headers, signal: AbortSignal.timeout(8000) });
-    text = await res.text();
-  } catch (e) {
-    throw new Error("unreachable: " + reason(e));
+  for (let tried = 1; ; tried++) {
+    try {
+      res = await (opts.fetchImpl ?? fetch)(url, { headers, signal: AbortSignal.timeout(8000) });
+      text = await res.text();
+    } catch (e) {
+      throw new Error("unreachable: " + reason(e));
+    }
+    if (res.ok || tried >= TRIES || !passing(res.status)) break;
+    await new Promise((done) => setTimeout(done, PAUSE_MS));
   }
   if (!res.ok) throw new Error(`unreachable: HTTP ${res.status} ${text.slice(0, 100).replace(/\s+/g, " ")}`);
   try {

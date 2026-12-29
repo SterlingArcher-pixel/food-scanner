@@ -112,7 +112,7 @@ const USUAL_SHAPE = '{"food":"a food, in one to four plain words","often":"usual
 const usualRules = (unseen: string) =>
   '- "usual" lists up to 10 ingredients this dish is commonly made with' +
   unseen +
-  ', most important first. Skip water. "often" is "usually" when most recipes have it and "sometimes" when it is a common variation. "when" is "after" for something normally added once the cooking is done, such as a garnish, crumbled cheese, fresh herbs, raw vegetables, a swirl of cream or a dressing, and "cooked" for everything else. "concept" is an id from the list below when the food matches one.\n';
+  ', most important first, one food to an entry. Skip water. "often" is "usually" when most recipes have it and "sometimes" when it is a common variation. "when" is "after" for something normally added once the cooking is done, such as a garnish, crumbled cheese, fresh herbs, raw vegetables, a swirl of cream or a dressing, and "cooked" for everything else. "concept" is an id from the list below when the food matches one.\n';
 
 /*
  * The foods come before the name, so the name is made from what was seen. Asked for a name first, the reader called a
@@ -241,11 +241,19 @@ function plateFoods(v: unknown): PlateFood[] {
 const taggedFoods = (v: unknown): unknown[] =>
   (Array.isArray(v) ? v : []).map((f) => (f && typeof f === "object" ? { concept: f.concept, sure: f.sure, what: foodName(f.food) } : null));
 
+/** One food to an entry: no note after a comma on how it is cut or cooked, and salt and pepper are two. */
+function oneFoodEach(raw: unknown): unknown[] {
+  if (!raw || typeof raw !== "object") return [];
+  const food = line((raw as { food?: unknown }).food, 80).split(",")[0];
+  const pair = food.match(/^(salt) and ((?:[a-z]+ )?pepper)$/i);
+  return (pair ? [pair[1], pair[2]] : [food]).map((f) => ({ ...raw, food: f }));
+}
+
 /** What a dish is commonly made with, each food once, and the guesses among them that a rule is about. A "sometimes" is never a guess. */
 export function normalizeUsual(v: unknown, conceptIds: string[]): { usual: UsualFood[]; likely: Hint[] } {
   const usual: UsualFood[] = [];
   const likely: { concept: string; why: string }[] = [];
-  for (const raw of Array.isArray(v) ? v : []) {
+  for (const raw of (Array.isArray(v) ? v : []).flatMap(oneFoodEach)) {
     if (!raw || typeof raw !== "object" || usual.length >= USUAL_FOODS) continue;
     const u = raw as { food?: unknown; often?: unknown; when?: unknown; concept?: unknown; why?: unknown };
     const name = foodName(u.food);
