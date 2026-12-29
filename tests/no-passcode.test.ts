@@ -94,6 +94,6 @@ test("a request with no photo in it doesn't use up the limit", async () => {
 });
 
 test("the limits leave room for a family trying the app and stop a script", () => {
-  expect(READS_PER_HOUR).toBe(20);
-  expect(READS_PER_DAY).toBe(200);
+  expect(READS_PER_HOUR).toBe(300);
+  expect(READS_PER_DAY).toBe(500);
 });
