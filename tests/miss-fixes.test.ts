@@ -146,3 +146,8 @@ test("a raw-milk cheese is caught when it is named by its animal or its kind", (
   // Raw goes with something else here, or there is no milk in it.
   for (const food of ["raw kale, goat cheese", "raw onion and feta", "raw cashew cheese", "raw vegan cheese", "raw swiss chard", "raw jackfruit", "raw spinach with cheddar", "goat cheese", "sharp cheddar"]) expect(hit(food), food).toBe(false);
 });
+
+test("oyster mushrooms, oyster sauce and oyster crackers aren't raw oysters", () => {
+  for (const dish of ["Oyster Mushroom Tacos", "Beef with Oyster Sauce", "King oyster mushrooms, garlic", "Clam dip with oyster crackers"]) expect(ids(dish), dish).not.toContain("raw_fish");
+  for (const dish of ["Oysters", "Half Dozen Oysters", "Oyster shooter", "Oysters with mushrooms"]) expect(ids(dish), dish).toContain("raw_fish");
+});

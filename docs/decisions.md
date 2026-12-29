@@ -599,6 +599,34 @@ Built on 28 December 2026. A photo of a "Japanese Caesar" was read well: all sev
 - **Fewer needless questions.** Four of the seven foods were shown as "Could be", and all four were right. The reader is told to use one plain name when the look-alikes are the same kind of food, and to keep the question for when they aren't. Not tried on the real model.
 - Typing the dish's real name still raises more than any photo can. The name box is there for that.
 
+## A recipe link
+
+Built on 28 December 2026, after two photos in one evening where the recipe would have told more than the picture: spiced chickpeas whose spices are brown powder, and a Caesar that looks like a lettuce salad.
+
+**What it does.** A third tab, Recipe, takes a link, or a list pasted from anywhere. The server opens the page and returns the recipe's name and ingredient list; both land in boxes that can be edited, and the whole list is checked as one dish on the phone. The profile isn't sent. A pasted recipe used to become one dish to a line under "Menu or dish".
+
+**Reading the page.** Only the list a site publishes in schema.org's Recipe form is trusted. When there is none, a box the page itself calls ingredients is used if most of its lines open with an amount. When the published list is shorter than the page's own, lines that open with an amount are added from the box that holds it.
+
+- Tried on 1,168 saved pages from 662 sites (the recipe-scrapers project's test set, MIT licence, not in this repo). Of 923 in English, 859 gave a list (93%), and 842 of those had every line the answer key has. Most of the 17 others differ in wording only. At least two sites, Maangchi and Barefoot Contessa, publish part of a list and mark nothing else on the page as ingredients. Nothing on the page says so, so the result says to compare.
+- A list of one short line is treated as no list. One site publishes "Chicken" as the whole of it.
+- Those pages were saved by people. How many sites will turn this server away is not known.
+- 859 of 860 English lists were taken as English and all 196 in other languages were not.
+
+**Opening the page.** A server that opens any address can be pointed at things only it can reach. So: https only, no logins or ports, no bare IP addresses or private names, at most five redirects with each one checked the same way, and the network address is checked at the moment of connecting, so a name can't pass and then change. 12 seconds and 6 million characters at most. It names itself and the project, and a refusal is final: no second try, no dressing up as a browser. One connection gets 40 an hour. The link travels in the request's body, so it isn't in the host's log, and the app's own line holds no site or food: `[recipe] ok ms=640 chars=518963 lines=11`.
+
+**Checking a recipe.** 864 real recipes were run through the rules. The first run flagged 151 and a good share were wrong.
+
+- *How a restaurant serves it isn't said of a recipe.* "Burgers are often cooked to medium", "ramen is topped with a soft egg" and "fresh juice is usually unpasteurized" are about a kitchen that can't be seen into. The cook can see into this one. A line naming the meat and its temperature takes their place.
+- *Raw may mean not cooked yet.* "1 lb raw shrimp" and "2 raw egg yolks" are a question on a recipe, not an Avoid, and say to avoid it if it stays raw. Cost if wrong: a dish where it does stay raw shows amber where a menu would show red. Sprouts, milk and sashimi keep Avoid.
+- *Wine in a recipe* keeps its Avoid for the two extended-release tacrolimus labels, and the card says the labels are about drinks.
+- *A salad you make* isn't a premade deli salad.
+- The list can't say how a thing is cooked, so eggs, meat, fish and the cheeses often sold unpasteurized are named under the result.
+- "No flags found" can still end a recipe. It is followed by a line that the steps weren't read.
+
+**Wrong matches it turned up, which menus had too.** "Making" was read as maki. Oyster mushrooms and oyster sauce were raw oysters. Hot dog buns were hot dogs, Campari tomatoes were Campari, and "over medium-high heat" was a runny egg. All fixed.
+
+**Not checked.** A real recipe site from the live server. This workspace can reach only a few sites, so the opener was tried on GitHub and on a server on this machine. The branch's test link can open recipes, because it needs no key.
+
 ## Deferred items
 
 Small things found in review or live testing and left for later.

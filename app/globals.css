@@ -46,7 +46,7 @@ button,input,textarea{font:inherit;color:inherit}
 .scanbtn[aria-disabled="true"]{opacity:.5;pointer-events:none}
 .choice__for{font-size:14px;font-weight:600;line-height:1.25;color:var(--muted);text-align:center;text-wrap:balance}
 .hero__more{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
-.act{min-height:48px;display:inline-flex;align-items:center;gap:8px;padding:0 18px;border-radius:999px;background:var(--surface);color:var(--accent);font-weight:700;font-size:15px;text-decoration:none;cursor:pointer}
+.act{border:0;font-family:inherit;min-height:48px;display:inline-flex;align-items:center;gap:8px;padding:0 18px;border-radius:999px;background:var(--surface);color:var(--accent);font-weight:700;font-size:15px;text-decoration:none;cursor:pointer}
 .act[aria-disabled="true"]{opacity:.5;pointer-events:none}
 .hero__status{max-width:60ch;padding:10px 16px;border-radius:18px;background:var(--surface);border:2px solid var(--line);font-size:15px;font-weight:600;text-align:center}
 .hero__status:empty{display:none}
@@ -87,6 +87,8 @@ button[disabled]{opacity:.5;pointer-events:none}
 /* ---------- Type it in ---------- */
 .seg{display:inline-flex;padding:4px;border-radius:999px;background:var(--tint)}
 .seg label{min-height:44px;display:inline-flex;align-items:center;padding:0 16px;border-radius:999px;font-weight:700;font-size:14.5px;cursor:pointer;color:var(--accent)}
+.seg label{text-align:center;line-height:1.15}
+@media (max-width:374px){.seg{display:flex}.seg label{flex:0 1 auto;padding:0 10px}}
 .seg input:checked+label{background:var(--accent-solid);color:var(--accent-ink)}
 .seg input:focus-visible+label{outline:3px solid var(--ink);outline-offset:2px}
 .samples{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
@@ -101,6 +103,7 @@ button[disabled]{opacity:.5;pointer-events:none}
 .row>.grow{flex:1 1 180px;min-width:0}
 .field2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:8px}
 @media (max-width:520px){.field2{grid-template-columns:minmax(0,1fr)}}
+#pane-recipe .row{margin-top:8px}
 .source-line{margin-top:8px;font-size:13.5px;color:var(--muted)}
 
 /* ---------- Results ---------- */

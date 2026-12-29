@@ -10,6 +10,7 @@ export default function Hero({
   busy,
   onScan,
   onProfile,
+  onRecipe,
   photo,
   status,
   working,
@@ -22,6 +23,8 @@ export default function Hero({
   onScan: () => void;
   /** Reopens the profile questions. */
   onProfile: () => void;
+  /** Opens the recipe tab, with the cursor in its link box. */
+  onRecipe?: () => void;
   /** The photo choice's button. Left out when photo reading is off. */
   photo?: ReactNode;
   status?: string;
@@ -67,6 +70,11 @@ export default function Hero({
           <a className="act" href="#entry">
             Type it in
           </a>
+          {onRecipe && (
+            <button type="button" className="act" onClick={onRecipe}>
+              Recipe link
+            </button>
+          )}
         </div>
         {/* Always on the page, so a screen reader announces each new message. Empty means hidden. */}
         <p className="hero__status" role="status">

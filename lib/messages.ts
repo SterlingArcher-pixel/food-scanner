@@ -130,3 +130,50 @@ export function noPasscodeMessage(kind: AskKind): string {
     ? "No photo was sent, because photo reading needs this site's passcode. You can type it in instead."
     : "Claude wasn't asked, because that needs this site's passcode.";
 }
+
+/** A recipe as the server returns it. `site` is the page's address without the www. */
+export interface FoundRecipe {
+  name: string;
+  ingredients: string[];
+  /** Other recipes on the page. */
+  others: number;
+  url: string;
+  site: string;
+  cut?: boolean;
+}
+
+/** How opening a recipe link went. Every line that isn't a success ends with what still works. */
+export function recipeMessage(code: string, found?: FoundRecipe): string {
+  const paste = "paste the ingredients below";
+  switch (code) {
+    case "found": {
+      const n = found?.ingredients.length ?? 0;
+      return `Read ${n} ${n === 1 ? "ingredient" : "ingredients"} from ${found?.site}. The result is below.`;
+    }
+    case "bad_link":
+      return `That isn't a link this can open. Copy the recipe page's address, or ${paste}.`;
+    case "refused":
+      return `That site doesn't let other sites read its pages. Copy the list from the page and ${paste}.`;
+    case "not_found":
+      return `That page wasn't found. Check the link, or ${paste}.`;
+    case "not_page":
+      return `That link isn't a web page. Copy the list and ${paste}.`;
+    case "no_recipe":
+      return `Opened the page, but couldn't find an ingredient list on it. Copy the list and ${paste}.`;
+    case "other_language":
+      return `That recipe doesn't look like English, and the rules only read English. Translate the list and ${paste}.`;
+    case "too_many":
+      return `That's the limit on links for now. Try again later, or ${paste}.`;
+    default:
+      return `Couldn't open that page right now. Try again in a minute, or ${paste}.`;
+  }
+}
+
+/** The caution beside a recipe that came from a link. The link to the page sits in front of it. */
+export function recipeSource(found: FoundRecipe): string {
+  return (
+    (found.others > 0 ? `This page has ${found.others + 1} recipes, and only this one was read. ` : "") +
+    (found.cut ? "The list was too long to read in full, so its end is missing. " : "") +
+    "Compare the list with the page. Some sites publish only part of theirs."
+  );
+}

@@ -17,3 +17,7 @@ export const PASSCODE_ON: boolean = false;
 export const READS_PER_HOUR = 20;
 /** With the passcode off: photos and menu questions together, from everyone in a day. */
 export const READS_PER_DAY = 200;
+
+/** Recipe links the server opens for one connection in an hour, and for everyone in a day. */
+export const RECIPES_PER_HOUR = 40;
+export const RECIPES_PER_DAY = 1000;

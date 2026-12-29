@@ -114,6 +114,12 @@ Node.js 22 or newer.
   another language is treated as having no ingredients yet.
 - Open Food Facts is volunteer-maintained and has gaps. Photograph the label
   when a product is missing.
+- A recipe link is opened by the server, because a browser won't let one site
+  read another. It reads the ingredient list that most recipe sites publish for
+  search engines, says who is asking, takes no for an answer, and keeps
+  nothing. It never opens a private address. Some sites refuse, some publish
+  only part of their list, and only English is read, so the list is there to
+  compare and to paste over. The steps aren't read.
 - A photo of a meal shows only what is on top. The app asks for the dish's
   name before it checks anything, lists what a photo can't show, and never
   ends a meal as "No flags found".

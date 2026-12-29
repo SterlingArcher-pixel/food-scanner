@@ -227,16 +227,28 @@ const MEAT = /(?<![a-z])(?:meat|beef|pork|chicken|turkey|lamb|veal|duck|goat|ven
 const FISH = /(?<![a-z])(?:fish|salmon|tuna|cod|tilapia|halibut|trout|shrimps?|prawns?|crab|lobster|clams?|mussels?|oysters?|scallops?|squid|calamari|octopus|seafood|shellfish)(?![a-z])/;
 const EGG = /(?<![a-z])eggs?(?![a-z])/;
 /** Words that make a meat, fish or egg name something else. */
-const NOT_ANIMAL = /plant[- ]based|vegan|vegetarian|veggie|meatless|(?<![a-z])(?:soy|tofu|seitan|tempeh|mock|imitation|substitute|broth|stock|sauce|noodles?)(?![a-z])/;
+const NOT_ANIMAL = /plant[- ]based|vegan|vegetarian|veggie|meatless|(?<![a-z])(?:soy|tofu|seitan|tempeh|mock|imitation|substitute|broth|stock|bouillon|seasoning|drippings|sauce|noodles?)(?![a-z])/;
 
 /** Cheese, mushrooms and plants whose names hold an animal's. They are taken out of a name before it is read, so "ham and goat cheese" is still ham. */
 const NAMED_AFTER =
-  /(?<![a-z])(?:goat(?:'?s)?[- ](?:milk[- ])?(?:cheese|milk|feta|yogurt|yoghurt|butter|kefir|curd)|(?:king )?oyster (?:mushroom|cracker)s?|crab[- ]?apples?|lamb'?s (?:lettuce|quarters)|(?:celery|romaine|lettuce|kale|chard) ribs?|ribs? of (?:celery|romaine|lettuce|kale|chard))(?![a-z])/g;
-const kindOf = (food: string) => norm(food).replace(NAMED_AFTER, " ");
+  /(?<![a-z])(?:goat(?:'?s)?[- ](?:milk[- ])?(?:cheese|milk|feta|yogurt|yoghurt|butter|kefir|curd)|(?:king )?oyster (?:mushroom|cracker)s?|crab[- ]?apples?|(?:burger|slider|hot dog) (?:buns?|rolls?)|(?:beef|pork|chicken|steak|rib|brisket|turkey|burger) rub|lamb'?s (?:lettuce|quarters)|(?:celery|romaine|lettuce|kale|chard) ribs?|ribs? of (?:celery|romaine|lettuce|kale|chard))(?![a-z])/g;
+/** A cut of fish that shares its name with a cut of beef. */
+const FISH_CUT = /((?:fish|salmon|tuna|cod|halibut|swordfish|shrimp|crab)(?: [a-z]+)?) (?:steaks?|burgers?)(?![a-z])/g;
+const kindOf = (food: string) => norm(food).replace(NAMED_AFTER, " ").replace(FISH_CUT, "$1");
 
 /** Dressings and sauces that are often made with egg that is never cooked. */
 const EGGY = /(?<![a-z])(?:dressing|aioli|mayo(?:nnaise)?|caesar|remoulade|tartare? sauce|creamy(?: [a-z]+)? sauce)(?![a-z])/;
 const NO_EGG = /vegan|(?<![a-z])egg[- ]?(?:free|less)(?![a-z])|vinaigrette/;
+
+/** Whether a food by this name is meat, fish or egg. Null for anything else, and for what is only named after one. */
+export function animalKind(food: string): "meat" | "fish" | "egg" | null {
+  if (NOT_ANIMAL.test(norm(food))) return null;
+  const name = kindOf(food);
+  return MEAT.test(name) ? "meat" : FISH.test(name) ? "fish" : EGG.test(name) ? "egg" : null;
+}
+
+/** Whether a food by this name is a dressing or sauce that is often made with raw egg. */
+export const eggy = (food: string): boolean => EGGY.test(norm(food)) && !NO_EGG.test(norm(food));
 
 /** One line for meat and one for fish that is on the plate: a photo can't show whether it is cooked through. */
 function cookedLines(open: Rule[], foods: string[]): string[] {
@@ -263,10 +275,10 @@ export function mealBlindSpots(rules: Rule[], flags: Flag[], /** The foods known
     // The plate holds meat or fish by name, so the line names it and gives the rule's own safer choice instead of speaking in general.
     const cooked = b.ids.includes("raw_meat") ? cookedLines(open, foods) : [];
     // A dressing is asked about even as a guess: naming the dish is what would have raised it, and a photo often can't.
-    const eggy = b.ids.includes("raw_egg") ? [...foods, ...maybe].filter((f) => EGGY.test(norm(f)) && !NO_EGG.test(norm(f))) : [];
-    if (eggy.length) named.push(`Whether ${eggy.length > 1 ? "these are" : "this is"} made with raw egg, as Caesar dressing, aioli and homemade mayonnaise often are: ${eggy.join(", ")}. Safer: made with pasteurized eggs.`);
+    const dressings = b.ids.includes("raw_egg") ? [...foods, ...maybe].filter(eggy) : [];
+    if (dressings.length) named.push(`Whether ${dressings.length > 1 ? "these are" : "this is"} made with raw egg, as Caesar dressing, aioli and homemade mayonnaise often are: ${dressings.join(", ")}. Safer: made with pasteurized eggs.`);
     named.push(...cooked);
-    if (!cooked.length && !eggy.length) out.push(b.text(labels));
+    if (!cooked.length && !dressings.length) out.push(b.text(labels));
     if (b.ids.includes("raw_egg") && foods.some((f) => EGG.test(norm(f)) && !NOT_ANIMAL.test(norm(f)))) named.push("Whether the egg is cooked until the yolk and white are firm.");
   }
   if (rules.some((r) => r.kind === "team")) {

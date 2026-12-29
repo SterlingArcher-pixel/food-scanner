@@ -386,6 +386,9 @@ const LABEL_ADJUST: Record<string, (s: Record<string, true>) => Adjust> = {
         : null,
 };
 
+/** Foods a recipe lists raw and then cooks. Sprouts and milk aren't among them. */
+const RAW_THEN_COOKED = new Set(["raw_egg", "raw_meat", "raw_fish"]);
+
 export function checkItem(item: Item, rules: Rule[], prof: Profile, mode: Mode): ItemResult {
   const name = nfc(item.name);
   const text = nfc(item.text);
@@ -422,13 +425,13 @@ export function checkItem(item: Item, rules: Rule[], prof: Profile, mode: Mode):
     const inferOnly = !!dose && mode !== "product" && dose.menu !== "terms";
     const ht = inferOnly ? [] : findAll(nText, r).filter((h) => !onPackage || mainByName || firstItem(nText, h.i));
     if (ht.length) {
-      ev = mode === "product" ? "label" : mode === "meal" ? "dish" : "menu";
+      ev = mode === "product" ? "label" : mode === "meal" ? "dish" : mode === "recipe" ? "recipe" : "menu";
       matched = segment(text, ht[0].i, ht[0].len);
       spot = { inText: true, i: ht[0].i, end: ht[0].i + ht[0].len };
     } else {
-      const hn = inferOnly || (onPackage && !mainByName) ? [] : findAll(nName, r);
+      const hn = inferOnly || (onPackage && !mainByName) || (mode === "recipe" && r.premade) ? [] : findAll(nName, r);
       if (hn.length) {
-        ev = mode === "product" ? "name" : mode === "meal" ? "dish" : "menu";
+        ev = mode === "product" ? "name" : mode === "meal" ? "dish" : mode === "recipe" ? "recipe" : "menu";
         matched = name.slice(hn[0].i, hn[0].i + hn[0].len);
         spot = { inText: false, i: hn[0].i, end: hn[0].i + hn[0].len };
       }
@@ -464,7 +467,9 @@ export function checkItem(item: Item, rules: Rule[], prof: Profile, mode: Mode):
       }
     }
     if (mode !== "product" && (!ev || ev === "seen" || ev === "unsure")) {
-      const inf = INFER.find((x) => x.id === concept(r) && x.re.test(all) && !(x.not && x.not.test(all)));
+      // A recipe is read by its name. Its list is read only for the sauces and parts that come ready made, a line at a time.
+      const read = mode === "recipe" ? [nName + " | ", ...nText.split("\n").map((l) => " | " + l)] : [all];
+      const inf = INFER.find((x) => x.id === concept(r) && !(mode === "recipe" && x.served) && (x.part ? read : read.slice(0, 1)).some((t) => x.re.test(t) && !(x.not && x.not.test(t))));
       const hint = inferOnly ? undefined : (item.hints || []).find((h) => h && h.concept === concept(r));
       // What the dish is commonly made with: USDA's recipe first, then Claude's list. A "sometimes" is shown, not flagged.
       const usual = dose ? [] : (item.usual || []).filter((u) => u.often === "usually" && (findAll(norm(u.name), r).length > 0 || u.concept === concept(r)));
@@ -511,6 +516,16 @@ export function checkItem(item: Item, rules: Rule[], prof: Profile, mode: Mode):
       continue;
     }
 
+    if (mode === "recipe") {
+      labelNote = r.recipeNote || "";
+      // "1 lb raw shrimp" is how a recipe says it goes in uncooked. Only when every match is that way: sashimi is eaten as it is.
+      const hits = [...findAll(nText, r).map((h) => nText.slice(h.i, h.i + h.len)), ...findAll(nName, r).map((h) => nName.slice(h.i, h.i + h.len))];
+      if (ev === "recipe" && RAW_THEN_COOKED.has(concept(r)) && hits.length && hits.every((h) => h.startsWith("raw "))) {
+        level = "ask";
+        labelNote = "A recipe often says raw for something it cooks later. If this stays raw, avoid it.";
+      }
+    }
+
     const adjust = mode === "product" ? LABEL_ADJUST[r.id] : undefined;
     if (adjust) {
       const adj = adjust(st);
@@ -534,7 +549,8 @@ export function checkItem(item: Item, rules: Rule[], prof: Profile, mode: Mode):
       labelNote,
       safer: r.safer || "",
       swapNote: r.swapNote || "",
-      ask: mode !== "product" && r.ask ? r.ask : "",
+      // Written for a server. The person with a recipe is the one who knows.
+      ask: (mode === "menu" || mode === "meal") && r.ask ? r.ask : "",
       sources: sourcesFor(r, prof.meds),
     };
     flags.push(flag);

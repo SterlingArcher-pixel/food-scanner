@@ -11,6 +11,8 @@ import MealCard from "@/components/MealCard";
 import OutbreakStrip, { type OutbreakState } from "@/components/OutbreakStrip";
 import PasscodePrompt from "@/components/PasscodePrompt";
 import PhotoButton from "@/components/PhotoButton";
+import RecipeEntry, { RECIPE_LINK } from "@/components/RecipeEntry";
+import RecipeNotes from "@/components/RecipeNotes";
 import RecallStrip, { type RecallState } from "@/components/RecallStrip";
 import Results from "@/components/Results";
 import SafetyNotice from "@/components/SafetyNotice";
@@ -23,7 +25,7 @@ import { MENU_MAX_LINES, PASSCODE_ON } from "@/lib/limits";
 import { resizeToJpeg } from "@/lib/image";
 import { lookupProduct } from "@/lib/lookup";
 import { mealAsRead, mealBlindSpots, mealDishName, mealFoodNames, mealItem, mealReduce, mealSecond, scanToMeal, secondLine, type MealState } from "@/lib/meal";
-import { lookupMessage, noPasscodeMessage, NOT_FOOD_PHOTO, photoErrorMessage, SECOND_NOT_SAME, sourceNote, waitStopMessage, type AskKind } from "@/lib/messages";
+import { lookupMessage, noPasscodeMessage, NOT_FOOD_PHOTO, photoErrorMessage, recipeMessage, SECOND_NOT_SAME, sourceNote, waitStopMessage, type AskKind, type FoundRecipe } from "@/lib/messages";
 import { CDC_PAGE, cdcNotices } from "@/lib/outbreaks";
 import { elapsedLabel, postJson, runBounded, waitLine } from "@/lib/photo-read";
 import { profileChip } from "@/lib/profile-label";
@@ -31,6 +33,7 @@ import { asOf, fillFromBrowser } from "@/lib/recalls/browser-fallback";
 import type { SourceResult } from "@/lib/recalls/match";
 import { canMatch } from "@/lib/recalls/match";
 import { phoneReaders } from "@/lib/recalls/phone-readers";
+import { recipeItem, recipeNotes, type RecipeFields } from "@/lib/recipe-check";
 import { lookupRecipe, type RecipeAnswer } from "@/lib/recipe-lookup";
 import { ingredientsChecked } from "@/lib/result-state";
 import { SAMPLES } from "@/lib/rules/data";
@@ -60,6 +63,9 @@ const PHOTO_INPUT = "scan-photo";
 type SentPhoto = Awaited<ReturnType<typeof resizeToJpeg>>;
 
 const EMPTY_PRODUCT: ProductFields = { brand: "", name: "", text: "" };
+const EMPTY_RECIPE: RecipeFields = { name: "", text: "" };
+/** How long the phone waits for a recipe page. The server gives up sooner (PAGE_LIMIT_MS in lib/open-page.ts), so its answer arrives first. */
+const RECIPE_LIMIT_MS = 20_000;
 const EMPTY_PROFILE: Profile = { meds: [], team: "" };
 
 const nothing = () => {};
@@ -115,6 +121,9 @@ export default function Scanner() {
   const [plateShot, setPlateShot] = useState<SentPhoto | null>(null);
   const [product, setProduct] = useState<ProductFields>(EMPTY_PRODUCT);
   const [offUrl, setOffUrl] = useState("");
+  // The recipe tab, and the page its list was read from, if any.
+  const [recipe, setRecipe] = useState<RecipeFields>(EMPTY_RECIPE);
+  const [recipeFrom, setRecipeFrom] = useState<FoundRecipe | null>(null);
   // Where the looked-up ingredient list came from, and the rules its Open Food Facts categories point at.
   const [source, setSource] = useState<"usda" | "dsld" | undefined>(undefined);
   const [tagged, setTagged] = useState<HeldTags | null>(null);
@@ -255,6 +264,42 @@ export default function Scanner() {
     } finally {
       setBusy(false);
     }
+  };
+
+  /** Have the server open a recipe's page. What comes back fills the recipe tab, where it can be fixed. */
+  const openRecipe = async (link: string) => {
+    setBusy(true);
+    setStatus("Opening that page.");
+    // Clear the last recipe first, so an old result can't be mistaken for this one.
+    setMeal(null);
+    setRecipe(EMPTY_RECIPE);
+    setRecipeFrom(null);
+    const out = await runBounded({
+      prepare: async () => ({ link }),
+      send: (body, signal) => postJson("/api/recipe", body, "", signal),
+      cancel: new AbortController().signal,
+      limitMs: RECIPE_LIMIT_MS,
+    });
+    setBusy(false);
+    const found = out.status === "done" && out.value.ok ? (out.value.json as FoundRecipe) : null;
+    if (!found || !Array.isArray(found.ingredients) || !found.ingredients.length) {
+      return setStatus(recipeMessage(out.status === "done" && !out.value.ok ? out.value.error : ""));
+    }
+    setRecipe({ name: found.name, text: found.ingredients.join("\n") });
+    setRecipeFrom(found);
+    setStatus(recipeMessage("found", found));
+    showAnswer();
+  };
+
+  /** From the header: the recipe tab is down the page, so go there with the cursor in the link box. */
+  const goToRecipe = () => {
+    setMode("recipe");
+    setMeal(null);
+    setStatus("");
+    requestAnimationFrame(() => {
+      document.getElementById("entry")?.scrollIntoView({ block: "start" });
+      document.getElementById(RECIPE_LINK)?.focus({ preventScroll: true });
+    });
   };
 
   const applyScan = (scan: ScanResult, shot: SentPhoto | null = null) => {
@@ -485,6 +530,7 @@ export default function Scanner() {
 
   const rules = useMemo(() => activeRules(profile), [profile]);
   const displayName = [product.brand.trim(), product.name.trim()].filter(Boolean).join(" ");
+  const recipeDish = mode === "recipe" && !meal ? recipeItem(recipe) : null;
   const dishes = mode === "menu" ? parseMenu(menuText) : [];
   const leftOut = mode === "menu" ? menuOverflow(menuText) : 0;
   // What was looked up since the photo was read. The reader's own list comes with the photo and follows the name it read.
@@ -499,7 +545,11 @@ export default function Scanner() {
       ? displayName || product.text.trim()
         ? [productResult(product, rules, profile, tagsFor(tagged, product.name))]
         : []
-      : dishes.map((d) => checkItem({ ...d, hints: forDish(hints, d, dishes), usual: usualOf(heldFor(made, d, dishes)) }, rules, profile, "menu"));
+      : mode === "recipe"
+        ? recipeDish
+          ? [checkItem(recipeDish, rules, profile, "recipe")]
+          : []
+        : dishes.map((d) => checkItem({ ...d, hints: forDish(hints, d, dishes), usual: usualOf(heldFor(made, d, dishes)) }, rules, profile, "menu"));
   // False while the box holds only what a photo read without an ingredient list.
   const ingredientsRead = unread === null || product.text !== unread;
   const productChecked = ingredientsChecked(product.text, ingredientsRead);
@@ -523,7 +573,7 @@ export default function Scanner() {
       : []
     : mode === "product"
       ? [{ label: displayName || "This product", name: product.name, text: product.text }]
-      : dishes.map((d) => ({ label: d.name, name: d.name, text: d.text }));
+      : (recipeDish ? [recipeDish] : dishes).map((d) => ({ label: d.name, name: d.name, text: d.text }));
 
   const strips =
     results.length > 0 ? (
@@ -581,6 +631,7 @@ export default function Scanner() {
           busy={busy}
           onScan={openCamera}
           onProfile={() => setSetup("edit")}
+          onRecipe={goToRecipe}
           photo={
             // Shown until the site says photo reading is off, so the two choices are there from the first moment and nothing moves.
             photo !== false ? (
@@ -630,7 +681,9 @@ export default function Scanner() {
             <Results mode={meal ? "meal" : mode} results={results} profile={profile} rules={rules} strips={strips} save={save} ingredientsRead={ingredientsRead}
               onPhoto={photo ? () => document.getElementById(PHOTO_INPUT)?.click() : undefined}
               made={
-                !meal && mode === "menu"
+                recipeDish
+                  ? (i) => <RecipeNotes notes={recipeNotes(rules, results[i].flags, recipe.text)} source={recipeFrom} />
+                  : !meal && mode === "menu"
                   ? (i) => {
                       const d = dishes[i];
                       const m = heldFor(made, d, dishes);
@@ -723,6 +776,19 @@ export default function Scanner() {
               }}
               barcode={
                 <BarcodeEntry busy={busy} camera={camera} onCamera={setCamera} onPhoto={photo ? photoInstead : undefined} onLookup={(code) => void lookup(code)} />
+              }
+              recipe={
+                <RecipeEntry
+                  busy={busy}
+                  recipe={recipe}
+                  onRecipe={(r) => {
+                    setRecipe(r);
+                    setMeal(null);
+                    // A list typed over from nothing isn't the page's any more.
+                    if (!r.text.trim()) setRecipeFrom(null);
+                  }}
+                  onLink={(link) => void openRecipe(link)}
+                />
               }
               actions={
                 photo && mode === "menu" ? (

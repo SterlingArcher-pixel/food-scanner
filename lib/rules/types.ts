@@ -1,5 +1,5 @@
 export type MedId = "tac" | "tacxr" | "cyc" | "sir" | "evr" | "myc" | "oth";
-export type Mode = "product" | "menu" | "meal";
+export type Mode = "product" | "menu" | "recipe" | "meal";
 /** What the typed-entry panel can be set to. A meal only ever comes from a photo. */
 export type EntryMode = Exclude<Mode, "meal">;
 export type Level = "avoid" | "check" | "ask";
@@ -8,7 +8,7 @@ export type Level = "avoid" | "check" | "ask";
  * "usda" is an ingredient in USDA's own recipe for the dish, which is a guess about this one like any other.
  * The last three are for a meal photo: named in the dish name, seen on the plate, or seen but not certain.
  */
-export type Evidence = "label" | "name" | "category" | "menu" | "typical" | "usda" | "ai" | "heading" | "dish" | "seen" | "unsure";
+export type Evidence = "label" | "name" | "category" | "menu" | "typical" | "usda" | "ai" | "heading" | "dish" | "recipe" | "seen" | "unsure";
 export type Verdict = "avoid" | "check" | "none";
 
 export interface Source {
@@ -57,6 +57,10 @@ export interface Rule {
     /** "terms": on a menu or a plate, printed words count as usual; only packages are held to the main-ingredient test. */
     menu?: "terms";
   };
+  /** The rule is about food made in a shop. A recipe's own name isn't that, so only its ingredients count. */
+  premade?: true;
+  /** Shown on this rule's card for a recipe, where the source is about something narrower than an ingredient. */
+  recipeNote?: string;
   why: string;
   safer?: string;
   /** A caution about swapping this food for a similar one. Used where the sources name nothing that is OK in its place. */

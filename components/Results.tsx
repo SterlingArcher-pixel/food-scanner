@@ -21,7 +21,7 @@ function ItemCard({ mode, r, ingredientsRead, onPhoto, made }: { mode: Mode; r: 
       <div className="item__head">
         <div>
           <div className="item__name">{r.name || "Unnamed item"}</div>
-          {r.text && <div className="item__text">{r.text}</div>}
+          {r.text && <div className="item__text">{mode === "recipe" ? r.text.split("\n").join("; ") : r.text}</div>}
         </div>
         {(state === "flags" || state === "no_flags") && <span className={"pill " + v[0]}>{v[1]}</span>}
         {state === "name_only" && <span className="pill pill--none">Name only</span>}
@@ -39,7 +39,9 @@ function ItemCard({ mode, r, ingredientsRead, onPhoto, made }: { mode: Mode; r: 
           </button>
         </div>
       )}
-      {state === "name_only" && <p className="item__note">Only the dish name was checked. Ask what&apos;s in it.</p>}
+      {state === "name_only" && (
+        <p className="item__note">{mode === "recipe" ? "Only the recipe's name was checked. Add its ingredients to check them." : "Only the dish name was checked. Ask what's in it."}</p>
+      )}
       {r.statements.length > 0 && (
         <p className="item__label">
           <span className="hint">Label says:</span>
@@ -88,7 +90,7 @@ export default function Results({
   onPhoto?: () => void;
   /** A meal photo's own card. When set, it stands in for the list of items. */
   meal?: ReactNode;
-  /** Menu mode: what the i-th dish is commonly made with, or the button that asks. */
+  /** Menu mode: what the i-th dish is commonly made with, or the button that asks. Recipe mode: what the list can't say. */
   made?: (i: number) => ReactNode;
 }) {
   // "No flags" in the tally is only for items that were checked beyond their name.
@@ -122,7 +124,9 @@ export default function Results({
           <p className="empty">
             {mode === "product"
               ? "Scan a barcode, photograph a label, or type the ingredients to check a product."
-              : "Type or photograph a menu to check it."}
+              : mode === "recipe"
+                ? "Paste a recipe link, or a recipe’s ingredients, to check it."
+                : "Type or photograph a menu to check it."}
           </p>
         )}
         {!meal &&

@@ -138,7 +138,8 @@ export const RULES: Rule[] = [
    // On a sushi menu sake is salmon: sake nigiri, sake ikura don.
    // The labels say alcoholic beverages. On a package that means the drink itself: alcohol in the name, as the first ingredient, or an alcohol statement. Wine cured into salami is not a drink.
    doseOnly:{supplements:false, menu:"terms", anywhere:/alc\.?\s?\/\s?vol|alcohol by volume|\d+(?:\.\d+)?\s?% alc|\d+\s?proof/},
-   termNotBefore:{sake:/^[ -]?(?:[|\/]\s*)?\(?(?:[a-z]+ )?(?:ikura|don|nigiri|sashimi|maki|roll|toro|belly|kama|onigiri|salmon|skin)(?![a-z])/},
+   termNotBefore:{campari:/^[ -]?tomato/, sake:/^[ -]?(?:[|\/]\s*)?\(?(?:[a-z]+ )?(?:ikura|don|nigiri|sashimi|maki|roll|toro|belly|kama|onigiri|salmon|skin)(?![a-z])/},
+   recipeNote:"The labels are about alcoholic drinks. For a dish cooked with alcohol, ask your team.",
    why:"The FDA labels for Envarsus XR and Astagraf XL say to avoid alcoholic drinks. Alcohol may change how fast the drug is released.",
    ask:"Is this a drink, or is the alcohol cooked into the dish?", src:["envLabel","astLabel"], ai:"an alcoholic drink such as beer, wine, a cocktail or spirits"},
   {id:"grapefruit_label", sameAs:"grapefruit", kind:"drug", label:"Grapefruit", action:"avoid", meds:["evr"], unless:CNI, terms:GRAPEFRUIT_TERMS,
@@ -172,13 +173,13 @@ export const RULES: Rule[] = [
   {id:"deli_meat", kind:"food", label:"Deli meat, cold cuts or hot dogs", action:"check",
    terms:["deli meat","deli turkey","deli ham","deli chicken","deli beef","deli roast beef","deli slice","deli sliced","lunch meat","luncheon meat","cold cut","salami","prosciutto","pepperoni","bologna","mortadella","capicola","soppressata","hot dog","frankfurter","pastrami","summer sausage","dry sausage","liverwurst","bresaola","capocollo","speck","serrano ham","jamon serrano","jamon iberico","saucisson","landjaeger","nduja","finocchiona","braunschweiger","head cheese","olive loaf","baloney","hotdog","teewurst","mettwurst","salumi","cured meat","fermented sausage","sopressata","lunchmeat","shaved turkey","shaved ham","shaved roast beef","shaved chicken","deli shaved","frank","wiener","corned beef"],
    // A frank is a hot dog; Frank's RedHot, a restaurant named for a Frank and the Frank Family winery are not. A Wiener schnitzel is a veal cutlet. Corned beef hash is cooked.
-   termNotBefore:{frank:/^(?:'s(?![a-z])|[ -]?red ?hot|[ -]family(?![a-z]))/, wiener:/^[ -]?(?:schnitzel|melange)/, "corned beef":/^[ -]?(?:hash|and cabbage|& cabbage|n cabbage)/},
+   termNotBefore:{"hot dog":/^s?[ -]?(?:buns?|rolls?|relish|seasoning)(?![a-z])/, frank:/^(?:'s(?![a-z])|[ -]?red ?hot|[ -]family(?![a-z]))/, wiener:/^[ -]?(?:schnitzel|melange)/, "corned beef":/^[ -]?(?:hash|and cabbage|& cabbage|n cabbage)/},
    why:"Deli meat, cold cuts, hot dogs and dry sausages are a riskier choice when they're eaten unheated.",
    safer:"The same meat heated to 165°F or until steaming hot.", ask:"Can you heat the meat until it's steaming?", src:["cdc","lis","usda","chp"], ai:"cold deli meat, cold cuts, cured sausage or hot dogs served unheated"},
   {id:"pate", kind:"food", label:"Pâté or meat spread", action:"check", terms:["pate","meat spread","liver spread","rillettes","liver mousse","chopped liver","terrine"], notAfter:/(?:vegetable|veggie|vegan|vegetarian|fruit|chocolate|mushroom|lentil|walnut)\s+$/,
    why:"Refrigerated pâté and meat spreads are a riskier choice.",
    safer:"Shelf-stable pâté in a sealed container.", ask:"Can I get this without the pâté?", src:["cdc","lis","usda"], ai:"pâté or a refrigerated meat spread"},
-  {id:"deli_salad", kind:"food", label:"Premade deli salad", action:"check", terms:["coleslaw","potato salad","tuna salad","chicken salad","egg salad","seafood salad","macaroni salad","pasta salad","ham salad","crab salad","shrimp salad","krab salad","lobster salad"],
+  {id:"deli_salad", premade:true, kind:"food", label:"Premade deli salad", action:"check", terms:["coleslaw","potato salad","tuna salad","chicken salad","egg salad","seafood salad","macaroni salad","pasta salad","ham salad","crab salad","shrimp salad","krab salad","lobster salad"],
    // A grilled or minced chicken salad is a plated salad made to order, not a premade deli salad.
    notAfter:/(?:minced|grilled|warm|crispy|fried|blackened|seared|roasted|bbq|jerk|buffalo|teriyaki|asian|chinese|thai|cajun)\s+$/,
    why:"Premade deli salads such as coleslaw and potato, tuna, chicken or egg salad are a riskier choice.",
@@ -198,6 +199,8 @@ export const RULES: Rule[] = [
    why:"CDC lists queso fresco-type cheese as a riskier choice whether or not the milk was pasteurized.",
    safer:"A hard cheese, or cottage, cream, string, feta or mozzarella cheese, made from pasteurized milk.", ask:"Can I get it without the queso fresco?", src:["cdc","lis","usda"], ai:"queso fresco, queso blanco or a similar fresh cheese"},
   {id:"raw_egg", kind:"food", label:"Raw or runny egg", action:"avoid", terms:["raw egg","runny egg","runny yolk","poached egg","soft boiled egg","over easy","sunny side","over medium","soft cooked egg","soft egg","jammy egg","onsen egg","onsen tamago","coddled egg","dippy egg","raw yolk"],
+   // "Seared over medium-high heat" is a stove.
+   termNotBefore:{"over medium":/^[ -](?:high|low|heat|flame|to)(?![a-z])/},
    why:"Raw or runny eggs, and foods made with them, are a riskier choice.",
    safer:"Eggs cooked until the yolk and white are firm, or pasteurized eggs in foods that aren't cooked.", ask:"Is this made with raw egg, or can the eggs be cooked firm?", src:["cdc","usda","nkf","chp","penn"], ai:"raw or undercooked egg, as in some dressings, sauces and desserts, or a runny yolk"},
   {id:"raw_fish", kind:"food", label:"Raw or undercooked fish or shellfish", action:"avoid",
@@ -226,10 +229,10 @@ export const RULES: Rule[] = [
 ];
 
 /* Dish names that usually imply an ingredient the menu doesn't print. Menu mode only. */
-export const INFER: { re: RegExp; not?: RegExp; /** Stops the line being read from a menu heading that fits this. */ notHeading?: RegExp; id: string; why: string }[] = [
-  {re:/caesar/, id:"raw_egg", why:"Caesar dressing is traditionally made with raw egg yolk."},
-  {re:/hollandaise|benedict|bearnaise|eggs? florentine|eggs? royale|eggs? sardou/, id:"raw_egg", why:"Hollandaise-style sauces are made with lightly cooked egg yolk."},
-  {re:/aioli|house[- ]?made mayo|homemade mayo/, id:"raw_egg", why:"House-made aioli and mayonnaise often start with raw egg yolk."},
+export const INFER: { re: RegExp; not?: RegExp; /** How a restaurant usually serves it. A recipe's own list says that, so it isn't used for one. */ served?: true; /** A sauce or a part that a recipe lists as an ingredient, so each line of its list is read for it as well as its name. */ part?: true; /** Stops the line being read from a menu heading that fits this. */ notHeading?: RegExp; id: string; why: string }[] = [
+  {part:true, re:/caesar/, id:"raw_egg", why:"Caesar dressing is traditionally made with raw egg yolk."},
+  {part:true, re:/hollandaise|benedict|bearnaise|eggs? florentine|eggs? royale|eggs? sardou/, id:"raw_egg", why:"Hollandaise-style sauces are made with lightly cooked egg yolk."},
+  {part:true, re:/aioli|house[- ]?made mayo|homemade mayo/, id:"raw_egg", why:"House-made aioli and mayonnaise often start with raw egg yolk."},
   {re:/tiramisu|mousse|eggnog/, id:"raw_egg", why:"The classic recipe uses raw egg."},
   {re:/carbonara/, id:"raw_egg", why:"Carbonara sauce is made with egg that is only lightly cooked by the hot pasta."},
   {re:/^(?=.*egg whites?)(?=.*(?:bitters?|syrup|soda|(^|[^a-z])sour|fizz|flip|shaken|cocktail|mocktail|0\.0|amaro|liqueur|vermouth|(^|[^a-z])gin([^a-z]|$)|(^|[^a-z])rum([^a-z]|$)|whiske?y|bourbon|vodka|tequila|mezcal|pisco|brandy|cognac))/, id:"raw_egg", why:"Egg white shaken into a drink is raw."},
@@ -238,47 +241,47 @@ export const INFER: { re: RegExp; not?: RegExp; /** Stops the line being read fr
   {re:/(?<![a-z])(?:kai ?da?o|kai ?dow|khai ?dao)(?![a-z])/, id:"raw_egg", why:"A Thai fried egg is usually served with a runny yolk."},
   {re:/(?<![a-z])chupe(?![a-z])/, id:"raw_egg", why:"Chupe is traditionally finished with an egg poached in the soup, often left soft."},
   {re:/shakshuka|huevos rancheros|croque madame|loco moco|lyonnaise salad|salade lyonnaise|bibimbap/, id:"raw_egg", why:"Usually served with a runny egg."},
-  {re:/ramen|tsukemen/, id:"raw_egg", why:"Usually topped with a soft-boiled egg."},
+  {served:true, re:/ramen|tsukemen/, id:"raw_egg", why:"Usually topped with a soft-boiled egg."},
   {re:/sukiyaki|tamago kake/, id:"raw_egg", why:"Traditionally eaten with raw egg."},
   {re:/zabaglione|sabayon|semifreddo/, id:"raw_egg", why:"The classic recipe uses egg that is raw or only lightly cooked."},
   {re:/home ?made ice[- ]?cream|house[- ]?made ice[- ]?cream/, id:"raw_egg", why:"Homemade ice cream is often made with raw egg."},
   // A roll named for its vegetables is not raw fish, and neither is futomaki, a thick roll of egg and vegetables.
-  {re:/sushi|maki|spicy tuna|rainbow roll|chirashi|hand roll|omakase|kaisen ?don|tekka ?don|(?:tuna|salmon|yellowtail|toro|albacore)(?: [a-z]+)? roll|hamachi/, not:/^(?![^|]*(?:tuna|salmon|yellowtail|toro|albacore|hamachi|sashimi|(?<![a-z])raw(?![a-z])))[^|]*(?:futo ?maki|veg(?:gie|etable|etarian|an)(?![a-z]))/, id:"raw_fish", why:"Usually made with raw fish."},
+  {re:/sushi|maki(?!ng)|spicy tuna|rainbow roll|chirashi|hand roll|omakase|kaisen ?don|tekka ?don|(?:tuna|salmon|yellowtail|toro|albacore)(?: [a-z]+)? roll|hamachi/, not:/^(?![^|]*(?:tuna|salmon|yellowtail|toro|albacore|hamachi|sashimi|(?<![a-z])raw(?![a-z])))[^|]*(?:futo ?maki|veg(?:gie|etable|etarian|an)(?![a-z]))/, id:"raw_fish", why:"Usually made with raw fish."},
   {re:/(^|[^a-z])uni([^a-z]|$)|sea urchin/, not:/pasta|butter|risotto|baked|grilled|cooked|roasted|linguine|spaghetti/, id:"raw_fish", why:"Sea urchin (uni) is usually served raw."},
   {re:/hotate|scallop (?:crudo|sashimi|nigiri)/, not:/grilled|seared|fried|baked|butter|cooked|roasted/, id:"raw_fish", why:"Hotate is scallop, usually served raw as sashimi."},
   {re:/little ?necks?|cherry ?stones?|top ?necks?/, not:/steamed|baked|fried|casino|oreganata|chowder|linguine|pasta|grilled|roasted|stuffed|broth|wine|garlic|cooked/, id:"raw_fish", why:"Littleneck and cherrystone clams are often served raw on the half shell."},
-  {re:/masago|tobiko|ikura|salmon roe|flying fish roe/, id:"raw_fish", why:"Fish roe on sushi is served raw."},
+  {part:true, re:/masago|tobiko|ikura|salmon roe|flying fish roe/, id:"raw_fish", why:"Fish roe on sushi is served raw."},
   {re:/seafood tower|shellfish tower|fruits de mer/, id:"raw_fish", why:"Usually built around raw oysters and clams."},
   {re:/tuna steak/, id:"raw_fish", why:"Tuna steaks are usually seared and left rare in the middle."},
-  {re:/oyster/, not:/fried|grilled|rockefeller|baked|roasted|steamed|stew|chowder|po.?boy/, id:"raw_fish", why:"Oysters are usually served raw unless the menu says otherwise."},
+  {part:true, re:/oysters?(?! ?(?:mushrooms?|sauce|crackers?))(?![a-z])/, not:/fried|grilled|rockefeller|baked|roasted|steamed|stew|chowder|po.?boy/, id:"raw_fish", why:"Oysters are usually served raw unless the menu says otherwise."},
   {re:/seared (ahi|tuna)|tataki|ahi tuna/, not:/(beef|wagyu|chicken|venison|duck) tataki/, id:"raw_fish", why:"Seared tuna is usually left raw in the middle."},
-  {re:/whitefish salad/, id:"smoked_fish", why:"Whitefish salad is made from smoked whitefish."},
+  {part:true, re:/whitefish salad/, id:"smoked_fish", why:"Whitefish salad is made from smoked whitefish."},
   {re:/philadelphia roll|philly roll|eggs? royale/, id:"smoked_fish", why:"Made with smoked salmon."},
-  {re:/burger|slider|patty melt/, not:/veggie|vegan|black bean|plant[- ]based|impossible|beyond|well[- ]done/, id:"raw_meat", why:"Burgers are often cooked to medium."},
+  {served:true, re:/burger|slider|patty melt/, not:/veggie|vegan|black bean|plant[- ]based|impossible|beyond|well[- ]done/, id:"raw_meat", why:"Burgers are often cooked to medium."},
   {re:/beef tataki|wagyu tataki|chicken tataki|venison tataki|duck tataki/, id:"raw_meat", why:"Tataki is seared on the outside and left raw in the middle."},
-  {re:/prime rib|roast beef|beef wellington|duck breast|magret|rack of lamb|lamb chop/, id:"raw_meat", why:"Often served rare or medium rare."},
+  {served:true, re:/prime rib|roast beef|beef wellington|duck breast|magret|rack of lamb|lamb chop/, id:"raw_meat", why:"Often served rare or medium rare."},
   {re:/nam ?tok|waterfall beef|crying tiger|suea rong hai/, id:"raw_meat", why:"Thai grilled beef salads are usually made with beef left pink."},
   {re:/kitfo/, id:"raw_meat", why:"Kitfo is traditionally served raw or only warmed."},
   // In a heading, "Kids Club" and "Supper Club" are not sandwiches. "Clubs" and "Club Sandwiches" are.
-  {re:/(?<!clover )club(?! soda)|italian sub|hoagie|charcuterie|antipasto|muffuletta|turkey sandwich|ham sandwich|ham and cheese|cubano|cuban sandwich|reuben|chef salad|ploughman|banh mi/, notHeading:/(?<![a-z])club(?![a-z])(?! (?:sandwich|sub|wrap))/, id:"deli_meat", why:"Usually built with cold deli meat."},
+  {served:true, re:/(?<!clover )club(?! soda)|italian sub|hoagie|charcuterie|antipasto|muffuletta|turkey sandwich|ham sandwich|ham and cheese|cubano|cuban sandwich|reuben|chef salad|ploughman|banh mi/, notHeading:/(?<![a-z])club(?![a-z])(?! (?:sandwich|sub|wrap))/, id:"deli_meat", why:"Usually built with cold deli meat."},
   // A deli-counter brand named in the line itself. "Boar's Head dill pickle" names no meat, so it isn't matched.
-  {re:/(?:boar'?s head|dietz (?:&|and) watson)(?: [a-z'-]+){0,3} (?:turkey|ham|chicken|beef|pastrami|salami|bologna|london broil)(?![a-z])/, id:"deli_meat", why:"The brand named here sells sliced deli meat, so this is most likely a cold cut."},
-  {re:/banh mi/, id:"pate", why:"Traditionally spread with pâté."},
-  {re:/fruit (salad|cup|plate|bowl)|seasonal fruit|fruit platter|fruit tray|fruit skewer|fruit kabob/, not:/ \| .*(?:apple|banana|berr|grape|kiwi|mango|orange|peach|pear|papaya|cherr|citrus|plum|fig|pomegranate|guava|lychee|clementine|tangerine)/, id:"melon", why:"Fruit cups usually include cut melon."},
-  {re:/fresh[- ]squeezed|freshly squeezed|fresh[- ]pressed|cold[- ]pressed|fresh juice|house[- ]?made juice|pressed juice|green juice|wheatgrass/, id:"unpasteurized", why:"Fresh-squeezed juice is usually unpasteurized."},
-  {re:/^(?=[^|]*juice)(?=.*fresh)/, id:"unpasteurized", why:"Juice made with fresh fruit at a restaurant is often unpasteurized, and juice sold by the glass needs no warning label."},
+  {part:true, re:/(?:boar'?s head|dietz (?:&|and) watson)(?: [a-z'-]+){0,3} (?:turkey|ham|chicken|beef|pastrami|salami|bologna|london broil)(?![a-z])/, id:"deli_meat", why:"The brand named here sells sliced deli meat, so this is most likely a cold cut."},
+  {served:true, re:/banh mi/, id:"pate", why:"Traditionally spread with pâté."},
+  {served:true, re:/fruit (salad|cup|plate|bowl)|seasonal fruit|fruit platter|fruit tray|fruit skewer|fruit kabob/, not:/ \| .*(?:apple|banana|berr|grape|kiwi|mango|orange|peach|pear|papaya|cherr|citrus|plum|fig|pomegranate|guava|lychee|clementine|tangerine)/, id:"melon", why:"Fruit cups usually include cut melon."},
+  {served:true, re:/fresh[- ]squeezed|freshly squeezed|fresh[- ]pressed|cold[- ]pressed|fresh juice|house[- ]?made juice|pressed juice|green juice|wheatgrass/, id:"unpasteurized", why:"Fresh-squeezed juice is usually unpasteurized."},
+  {served:true, re:/^(?=[^|]*juice)(?=.*fresh)/, id:"unpasteurized", why:"Juice made with fresh fruit at a restaurant is often unpasteurized, and juice sold by the glass needs no warning label."},
   {re:/paloma|greyhound|salty dog|sea breeze|hemingway special|hemingway daiquiri|papa doble|brown derby|cantarito/, id:"grapefruit", why:"This drink is made with grapefruit juice or grapefruit soda."},
-  {re:/tequila sunrise|shirley temple|grenadine|mary pickford|monkey gland|jack rose|roy rogers|dirty shirley/, id:"pomegranate", why:"Grenadine is traditionally pomegranate syrup, though many brands no longer use any."},
+  {part:true, re:/tequila sunrise|shirley temple|grenadine|mary pickford|monkey gland|jack rose|roy rogers|dirty shirley/, id:"pomegranate", why:"Grenadine is traditionally pomegranate syrup, though many brands no longer use any."},
   {re:/fesenjan|fesenjoon|muhammara|chiles? en nogada/, id:"pomegranate", why:"Traditionally made with pomegranate molasses or seeds."},
-  {re:/marmalade/, not:/(?:jalapeno|pepper|chil[ei]|onion|bacon|tomato|fig|ginger|lemon|lime|grapefruit|cherry|apricot|strawberr|raspberr|blackberr|blood orange|yuzu|kumquat|quince|rhubarb|carrot|beet|shallot|garlic)[ -]marmalade/, id:"seville", why:"Traditional marmalade is made from Seville oranges."},
+  {part:true, re:/marmalade/, not:/(?:jalapeno|pepper|chil[ei]|onion|bacon|tomato|fig|ginger|lemon|lime|grapefruit|cherry|apricot|strawberr|raspberr|blackberr|blood orange|yuzu|kumquat|quince|rhubarb|carrot|beet|shallot|garlic)[ -]marmalade/, id:"seville", why:"Traditional marmalade is made from Seville oranges."},
   {re:/cochinita pibil|pollo pibil|mojo criollo|mojo pork|mojo chicken|cuban mojo|lechon asado/, id:"seville", why:"The traditional marinade uses sour (Seville) orange juice."},
-  {re:/ambrosia|chinese chicken salad|mandarin chicken salad/, not:/ambrosia apple/, id:"clementine", why:"Usually made with canned mandarin oranges."},
-  {re:/pad thai|(^|[^a-z])pho([^a-z]|$)/, id:"sprouts", why:"Often served with raw bean sprouts."},
+  {served:true, re:/ambrosia|chinese chicken salad|mandarin chicken salad/, not:/ambrosia apple/, id:"clementine", why:"Usually made with canned mandarin oranges."},
+  {served:true, re:/pad thai|(^|[^a-z])pho([^a-z]|$)/, id:"sprouts", why:"Often served with raw bean sprouts."},
   {re:/^[^|]*(?<![a-z])(?:turmeric|curcumin|haldi)(?![a-z])[^|]*(?:shot|juice|tonic|elixir|tea|latte|milk|lemonade)|golden milk|haldi doodh|(?<![a-z])jamu(?![a-z])|^(?=[^|]*(?:(?<![a-z])shots?(?![a-z])|tonic|elixir|wellness|immunity))(?=.*(?:turmeric|curcumin))/, id:"turmeric", why:"A drink made mostly of turmeric holds far more than a dish seasoned with it."},
   {re:/^[^|]*(?<![a-z])ginger(?![a-z])[^|]*(?:shot|juice|tonic|elixir|(?<![a-z])tea(?![a-z]))|^(?=[^|]*(?:(?<![a-z])shots?(?![a-z])|tonic|elixir|wellness|immunity))(?=.*(?<![a-z])ginger(?![a-z]))/, id:"ginger", why:"A drink made mostly of ginger holds far more than a dish seasoned with it."},
-  {re:/(?<![a-z])cobb(?![a-z])|wedge salad|buffalo wing/, id:"soft_cheese", why:"Usually served with blue cheese."},
-  {re:/cheese plate|cheese board|cheese course/, id:"soft_cheese", why:"Cheese boards usually include a soft or blue cheese."},
-  {re:/(^|[^a-z])sopes?([^a-z]|$)|huarache|tlacoyo|chilaquiles|enfrijoladas/, id:"queso_fresco", why:"Usually topped with crumbled queso fresco or a similar fresh cheese."},
+  {served:true, re:/(?<![a-z])cobb(?![a-z])|wedge salad|buffalo wing/, id:"soft_cheese", why:"Usually served with blue cheese."},
+  {served:true, re:/cheese plate|cheese board|cheese course/, id:"soft_cheese", why:"Cheese boards usually include a soft or blue cheese."},
+  {served:true, re:/(^|[^a-z])sopes?([^a-z]|$)|huarache|tlacoyo|chilaquiles|enfrijoladas/, id:"queso_fresco", why:"Usually topped with crumbled queso fresco or a similar fresh cheese."},
 ];
 
 /* ---------- Menu headings ----------
@@ -385,4 +388,4 @@ export const SAMPLES: {
   ]
 };
 
-export const EVIDENCE: Record<Evidence, string> = {label:"Confirmed from label", name:"From the product name", category:"From its Open Food Facts category", menu:"Stated on the menu", typical:"Likely, from the typical recipe", usda:"Likely, from USDA's recipe", ai:"Likely, per Claude's read", heading:"Likely, from the menu heading", dish:"Named in the dish", seen:"Seen in the photo", unsure:"Not sure from the photo"};
+export const EVIDENCE: Record<Evidence, string> = {label:"Confirmed from label", name:"From the product name", category:"From its Open Food Facts category", menu:"Stated on the menu", recipe:"In the recipe", typical:"Likely, from the typical recipe", usda:"Likely, from USDA's recipe", ai:"Likely, per Claude's read", heading:"Likely, from the menu heading", dish:"Named in the dish", seen:"Seen in the photo", unsure:"Not sure from the photo"};
