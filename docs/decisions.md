@@ -698,6 +698,22 @@ Scored again on the same saved answers, 191 of the 192 have a card or a line tha
 
 **Checked how.** In a browser at 393, 375, 320 and 1,200 pixels wide, light and dark, with stand-in answers: both tabs, every kind of photo from either tab, switching during a read, the camera over the bar, the first visit, the keyboard, and photo reading off. Not checked on a real iPhone, where Safari has a bar of its own at the foot of the screen.
 
+## The same Caesar again: a card for the dressing (29 December 2026)
+
+**What went wrong.** The owner took the "Japanese Caesar" photo again and it was still wrong. The fix of 28 December had only moved the raw egg question to the top of the list of things a photo can't show. No read of this photo ever raised a card. Three fresh reads on the live site showed two causes. All three named it a butter lettuce salad, which is what it looks like: there is no romaine, parmesan or crouton in it. And one of the three missed the bowl of dressing at the edge of the photo, which left only the general line.
+
+**What changed.**
+
+1. *A creamy dressing on a leafy salad gets a card that asks.* It says what was seen, that Caesar dressing and homemade mayonnaise are often made with raw egg yolk, and that a photo can't show whether this one is. It is "Ask", never "Avoid". The app's own words decide this and not the reader. The dish has to be called a salad, leaves have to be on the plate, and the dressing has to be named as creamy, mayonnaise, aioli or Caesar.
+2. *When no dressing was seen* but the reader says this salad usually has a creamy one, the same question is asked and marked as Claude's read.
+3. *The reader is told to look for small bowls, cups and ramekins,* the ones at the edge of the photo included, and to say whether a dressing looks creamy or clear.
+
+**Kept narrow on purpose.** Macaroni, potato, egg and tuna salads, coleslaw, poke bowls and burgers get no new card, and neither does a vinaigrette or a creamy dressing that is vegan or made with yogurt or tahini. They keep the line they had.
+
+**Checked how.** All three saved answers to this photo now raise the card. On the 339 saved photos with a dish name, five others gain one: two whose answer key lists a raw egg risk (one of them a real chicken Caesar that was read as a grilled chicken salad), a Cobb, and two plates of salmon with a side salad and a creamy dip or dressing. No card was lost. The new instruction about side bowls can only be shown by reading photos on the live site.
+
+**What this doesn't do.** It doesn't name the dish. A photo that looks like a butter lettuce salad will go on being called one. Typing the real name still raises more.
+
 ## Deferred items
 
 Small things found in review or live testing and left for later.

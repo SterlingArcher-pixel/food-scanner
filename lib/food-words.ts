@@ -105,6 +105,26 @@ export function dropCookedInAlcohol(foods: string[], usual: UsualFood[], likely:
   };
 }
 
+/* ---------- A creamy dressing on a leafy salad ---------- */
+
+const LEAVES = /(?<![a-z])(?:lettuce|romaine|greens|arugula|rocket|spinach|kale|radicchio|endive|escarole|frisee|mesclun|watercress|little gem)(?![a-z])/;
+const CREAMY_DRESSING = /(?<![a-z])(?:creamy|mayo(?:nnaise)?|aioli|caesar)(?![a-z])[a-z -]*(?<![a-z])(?:dressing|sauce|dip)(?![a-z])/;
+/** Salads bound with mayonnaise. They have a card of their own, and a lettuce leaf under one doesn't make it a green salad. */
+const BOUND_SALAD = /(?<![a-z])(?:macaroni|pasta|noodle|potato|egg|tuna|crab|lobster|seafood) salad(?![a-z])/;
+/** Creamy for another reason, or said to have no egg. */
+const CREAMY_WITHOUT_EGG = /vegan|egg[- ]?(?:free|less)|vinaigrette|yogh?urt|tzatziki|tahini|hummus|coconut|(?:pea|cashew )nut|sour cream/;
+export const DRESSING_WHY = "Caesar dressing and homemade mayonnaise are often made with raw egg yolk. A photo can't show whether this one is.";
+
+/**
+ * The creamy dressing on a leafy salad, by the name it was given. A Caesar goes by its name, and a photo of one can look
+ * like any green salad: the same photo was read three times as a butter lettuce salad (29 December 2026). Coleslaw,
+ * potato salad, poke bowls and burgers aren't leafy salads, so a sauce on those isn't taken for this.
+ */
+export function saladDressing(dish: string, onPlate: string[], candidates: string[]): string | undefined {
+  if (!/(?<![a-z])salad(?![a-z])/.test(dish) || BOUND_SALAD.test(dish) || ![dish, ...onPlate].some((f) => LEAVES.test(f))) return undefined;
+  return candidates.find((f) => CREAMY_DRESSING.test(f) && !CREAMY_WITHOUT_EGG.test(f));
+}
+
 /* ---------- A dish made with another meat ---------- */
 
 /** The meat, fish or stand-in a dish is built on. Bacon, ham and sausage aren't here: they are as often added on top. */

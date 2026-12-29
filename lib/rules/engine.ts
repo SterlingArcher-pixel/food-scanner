@@ -1,5 +1,5 @@
 /* Rule engine. Ported from the Claude demo page; behavior must stay identical. No DOM, no network. */
-import { undercooked } from "../food-words";
+import { DRESSING_WHY, saladDressing, undercooked } from "../food-words";
 import { MENU_MAX_LINES } from "../limits";
 import { EXTRAS_HEADING, HEADING_DROPS, HEADING_NOT, HEADING_WORDS, HEADINGS, INFER, MEDS, RULES, SRC } from "./data";
 import type { Evidence, Flag, Item, ItemResult, Level, MedId, Mode, PlateFood, Profile, Rule, Source, UsualFood } from "./types";
@@ -492,6 +492,19 @@ export function checkItem(item: Item, rules: Rule[], prof: Profile, mode: Mode):
         ev = inf ? "typical" : made && made.by === "usda" ? "usda" : "ai";
         matched = "";
         inferWhy = reason;
+        level = "ask";
+      }
+    }
+    if (!ev && mode === "meal" && concept(r) === "raw_egg") {
+      // Nothing on the plate or in its name says egg, but a creamy dressing on a leafy salad is worth asking about. One the
+      // reader saw comes first. One it only says is usual stands in for a bowl it missed.
+      const onPlate = (item.foods || []).map((f) => norm(f.name));
+      const seen = saladDressing(nName, onPlate, onPlate);
+      const usual = saladDressing(nName, onPlate, (item.usual || []).filter((u) => u.often === "usually").map((u) => norm(u.name)));
+      if (seen || usual) {
+        ev = seen ? "unsure" : "ai";
+        matched = seen ? (item.foods || []).find((f) => norm(f.name) === seen)!.name : "";
+        inferWhy = seen ? DRESSING_WHY : `This kind of salad usually has a ${usual}. ${DRESSING_WHY}`;
         level = "ask";
       }
     }
