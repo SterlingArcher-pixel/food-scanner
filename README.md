@@ -118,7 +118,8 @@ Node.js 22 or newer.
   name before it checks anything, lists what a photo can't show, and never
   ends a meal as "No flags found".
 - The photo reader lists the foods it sees, and it misses some. The person can
-  take one off or add one before anything is checked.
+  take one off, add one, or add a second photo from another angle before
+  anything is checked. A second photo only ever adds to the list.
 - "What's probably in it" is a guess about a kind of dish, from USDA's survey
   recipes and Claude. It is never what is in the dish on the table, and it
   never takes a flag away. USDA's recipes are a file on this site

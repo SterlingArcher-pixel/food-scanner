@@ -1,5 +1,6 @@
 /* A photo of a plate of food: confirming the dish, and saying what a photo can't show. Kept out of the screen so it can be tested. */
 import type { ScanResult } from "@/lib/claude";
+import { plain, single } from "@/lib/dish-words";
 import { norm, parseMenu } from "@/lib/rules/engine";
 import type { Flag, Hint, Item, PlateFood, Rule, Sighting, UsualFood } from "@/lib/rules/types";
 
@@ -23,6 +24,10 @@ export interface MealState {
   added: string[];
   /** What the reader thinks its own dish is commonly made with. Like `hints`, it follows the name it read. */
   usual: UsualFood[];
+  /** Foods the person took off. A second photo doesn't put them back. */
+  removed?: string[];
+  /** 2 once a second photo of the same plate has been read. */
+  photos?: number;
 }
 
 export type MealAction =
@@ -71,16 +76,99 @@ export function mealReduce(before: MealState, action: MealAction): MealState {
       const food = action.food.replace(/[\s,;|]+/g, " ").trim().slice(0, ADDED_CHARS).trim();
       const known = [...meal.added, ...meal.foods.filter((f) => f.sure).map((f) => f.name)].some((f) => same(f, food));
       if (!food || known || meal.added.length >= ADDED_FOODS) return meal;
-      return { ...meal, added: [...meal.added, food] };
+      return { ...meal, added: [...meal.added, food], removed: meal.removed?.filter((f) => !same(f, food)) };
     }
     case "food": {
       const it = (name: string) => same(name, action.food);
       if (action.keep) {
         return { ...meal, foods: meal.foods.map((f) => (it(f.name) ? { ...f, sure: true } : f)), seen: meal.seen.map((s) => (it(s.what) ? { ...s, sure: true } : s)) };
       }
-      return { ...meal, foods: meal.foods.filter((f) => !it(f.name)), seen: meal.seen.filter((s) => !it(s.what)), added: meal.added.filter((f) => !it(f)) };
+      return {
+        ...meal,
+        foods: meal.foods.filter((f) => !it(f.name)),
+        seen: meal.seen.filter((s) => !it(s.what)),
+        added: meal.added.filter((f) => !it(f)),
+        removed: [...(meal.removed ?? []), action.food],
+      };
     }
   }
+}
+
+/** A food's words, one of each thing, so "onions" and "Onion" are the same food. */
+const foodWords = (name: string) => plain(name).split(/[^a-z]+/).filter(Boolean).map(single);
+const foodKey = (name: string) => foodWords(name).join(" ");
+
+/** Words for how a food is cut, cooked or set out. They describe a food and never make it another one, as "coconut" does to milk. */
+const DESCRIBES = new Set(
+  "baked boiled browned chopped cooked creamy crispy crumbled cubed cut diced dried fresh fried grated grilled ground melted minced mixed piece pink raw roasted runny sauteed scrambled seared shredded sliced small soft steamed whole".split(" "),
+);
+
+/** The fuller of two names for one food, or null when they may be two foods. "Browned ground meat" is a fuller "meat". */
+function fuller(a: string, b: string): string | null {
+  const [x, y] = [foodWords(a), foodWords(b)];
+  if (x.join(" ") === y.join(" ")) return a;
+  const [short, long, name] = x.length < y.length ? [x, y, b] : [y, x, a];
+  const extra = long.slice(0, long.length - short.length);
+  const ends = long.slice(-short.length).join(" ") === short.join(" ");
+  return short.length && extra.length && ends && extra.every((w) => DESCRIBES.has(w)) ? name : null;
+}
+
+/** The first list, then whatever the second has that the first doesn't. */
+const joinBy = <T>(a: T[], b: T[], key: (x: T) => string): T[] => [...a, ...b.filter((x) => !a.some((y) => key(y) === key(x)))];
+
+/**
+ * Put a second photo of the same plate together with the first. It only ever adds: a food the first photo showed stays,
+ * and so does everything the person has settled, added, taken off or typed since.
+ */
+export function mealSecond(meal: MealState, scan: Extract<ScanResult, { kind: "meal" }>): MealState {
+  const off = new Set((meal.removed ?? []).map(foodKey));
+  const mine = new Set(meal.added.map(foodKey));
+
+  const foods = meal.foods.map((f) => ({ ...f }));
+  const renamed = new Map<string, string>();
+  for (const next of scan.foods ?? []) {
+    if (off.has(foodKey(next.name)) || mine.has(foodKey(next.name))) continue;
+    const at = foods.find((f) => fuller(f.name, next.name));
+    if (!at) {
+      foods.push({ ...next });
+      continue;
+    }
+    const name = fuller(at.name, next.name)!;
+    renamed.set(foodKey(at.name), name).set(foodKey(next.name), name);
+    at.name = name;
+    at.sure = at.sure || next.sure;
+  }
+
+  // A sighting carries the name of its row, so taking the row off takes the sighting with it.
+  const asRow = (s: Sighting): Sighting => ({ ...s, what: renamed.get(foodKey(s.what)) ?? s.what });
+  const seen = meal.seen.map(asRow);
+  for (const next of scan.seen.filter((s) => !off.has(foodKey(s.what))).map(asRow)) {
+    const at = seen.findIndex((s) => s.concept === next.concept);
+    if (at < 0) seen.push(next);
+    else if (next.sure && !seen[at].sure) seen[at] = next;
+  }
+
+  const both: MealState = { ...meal, foods, seen, photos: 2 };
+  // The name is still open while it is the reader's own and hasn't been confirmed. A guess never replaces a sure one.
+  const open = meal.step !== "done" && same(meal.line, meal.read);
+  if (scan.name && same(scan.name, meal.read)) {
+    return { ...both, hints: joinBy(meal.hints, scan.likely, (h) => h.concept), usual: joinBy(meal.usual, scan.usual ?? [], (u) => foodKey(u.name)) };
+  }
+  if (scan.name && open && (scan.sure || meal.step === "type")) {
+    // What a dish is usually made with belongs to its name, so a new name brings its own list.
+    return { ...both, read: scan.name, line: scan.name, step: scan.sure ? "ask" : "type", hints: scan.likely, usual: scan.usual ?? [] };
+  }
+  return both;
+}
+
+const andList = (words: string[]) => (words.length > 1 ? words.slice(0, -1).join(", ") + " and " + words[words.length - 1] : words.join(""));
+
+/** What the second photo added, in one line. Never says the list is now complete. */
+export function secondLine(before: MealState, after: MealState): string {
+  const fresh = after.foods.filter((f) => !before.foods.some((b) => fuller(b.name, f.name)));
+  return fresh.length
+    ? `Read both photos. The second one added ${andList(fresh.map((f) => (f.sure ? "" : "maybe ") + f.name))}. Check the list below.`
+    : "Read both photos. The second one added no new foods. Check the list below, because a photo can still miss something.";
 }
 
 /** Every food known to be on the plate: the ones seen for certain and the ones the person added. */

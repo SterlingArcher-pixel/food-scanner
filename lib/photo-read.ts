@@ -18,6 +18,7 @@ export const STILL_WAITING_MS = 20_000;
 export function waitLine(kind: AskKind, elapsedMs: number): string {
   const long = elapsedMs >= STILL_WAITING_MS;
   if (kind === "menu") return long ? "Still asking Claude. This can take up to a minute." : "Asking Claude about each dish.";
+  if (kind === "second") return long ? "Still reading both photos. This can take up to a minute." : "Reading both photos.";
   return long ? "Still reading your photo. This can take up to a minute." : "Reading your photo.";
 }
 

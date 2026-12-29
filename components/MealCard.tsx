@@ -40,6 +40,7 @@ export default function MealCard({
   usual = [],
   recipe = null,
   more,
+  second,
   onAction,
 }: {
   meal: MealState;
@@ -54,6 +55,8 @@ export default function MealCard({
   recipe?: RecipeAnswer | null;
   /** A button that asks what a renamed dish is made with. */
   more?: ReactNode;
+  /** The button that adds a second photo of the same plate. */
+  second?: ReactNode;
   onAction: (a: MealAction) => void;
 }) {
   // A tap on Yes or Change swaps what's on screen. Focus follows it, so a keyboard or screen reader isn't left on a button that is gone.
@@ -62,7 +65,7 @@ export default function MealCard({
   const last = useRef(meal.step);
   // Typed in the "or name it" box and not added yet. The main button adds it, so it can't be left behind.
   const [draft, setDraft] = useState("");
-  const plate = <PlateFoods meal={meal} draft={draft} onDraft={setDraft} onAction={onAction} />;
+  const plate = <PlateFoods meal={meal} draft={draft} onDraft={setDraft} onAction={onAction} second={second} />;
   useEffect(() => {
     if (last.current === meal.step) return;
     last.current = meal.step;

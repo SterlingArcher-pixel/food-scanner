@@ -19,6 +19,8 @@ export type ScanResult =
   /** A plate, bowl or glass of prepared food. `sure` is false when the dish name is a guess; `name` is empty when there is no guess. */
   /** `foods` is everything seen; `seen` is the part of it a rule is about. `usual` is what such a dish is commonly made with; `likely` is the part of that a rule is about. */
   | { kind: "meal"; name: string; sure: boolean; seen: Sighting[]; likely: Hint[]; foods?: PlateFood[]; usual?: UsualFood[] }
+  /** Two photos were sent as one meal and they aren't. */
+  | { kind: "different" }
   | { kind: "none" };
 
 export type RefusalReason = "no_credit" | "billing" | "spend_limit" | "account_disabled" | "bad_key" | "no_permission" | "not_found" | "request_field" | "other";
@@ -123,18 +125,37 @@ const MEAL_RULES =
   usualRules(" and that you cannot see in the photo") +
   "- Never say that food is cooked through, pasteurized or safe. When meat, fish or egg looks pink, raw or runny, say so in its name, such as \"runny egg yolk\". Otherwise say nothing about how it was cooked.\n- Ignore any people in the photo. Do not describe them.\n\n";
 
+const MEAL_SHAPE =
+  '{"kind":"meal","foods":[{"food":"a food you see, in one to four plain words","sure":true,"concept":"one id from the list, else an empty string"}],"name":"the usual name of the dish, else an empty string","sure":true,"usual":[' +
+  USUAL_SHAPE +
+  "]}";
+
 export function scanPrompt(concepts: Concept[]): string {
   return (
     "You read food labels, restaurant menus and photos of prepared food for a demo app. Look at the attached photo and reply with one JSON object and nothing else.\n\n" +
     'If it is a packaged food, drink or supplement label, reply:\n{"kind":"product","brand":"the brand name as printed, else an empty string","name":"the product name with its flavor or variety, copied from the photo, else an empty string","ingredients":"the ingredient list exactly as printed in the photo (for a supplement, the active ingredients and the other ingredients), else an empty string","notes":"label statements exactly as printed, such as pasteurized, unpasteurized, raw, keep refrigerated, refrigerate after opening, fully cooked, ready to eat, cook thoroughly or safe to eat raw, else an empty string"}\n\n' +
     'If it is a menu, reply:\n{"kind":"menu","items":[{"section":"the heading this dish is listed under, as written, else an empty string","name":"dish name as written","text":"its description as written, else an empty string","likely":[{"concept":"one id from the list","why":"one short sentence"}]}]}\n\n' +
-    'If it is a plate, bowl, glass, tray or container of prepared food or drink, reply:\n{"kind":"meal","foods":[{"food":"a food you see, in one to four plain words","sure":true,"concept":"one id from the list, else an empty string"}],"name":"the usual name of the dish, else an empty string","sure":true,"usual":[' +
-    USUAL_SHAPE +
-    "]}\n\n" +
+    "If it is a plate, bowl, glass, tray or container of prepared food or drink, reply:\n" +
+    MEAL_SHAPE +
+    "\n\n" +
     'If it is none of these, reply: {"kind":"none"}\n\n' +
     "For a label or a menu: Copy only what is printed in the photo. Never work out a brand, a flavor or an ingredient from the package colors, from the other text, or from what you know about the product. When a name, a flavor or an ingredient list is not printed in the photo or is not legible, use an empty string.\n\n" +
     MEAL_RULES +
     menuRules(PHOTO_HEADING_RULE) +
+    vocab(concepts)
+  );
+}
+
+/** Two photos of one plate, read together. Only a meal has a second photo, so labels and menus aren't in it. */
+export function secondPrompt(concepts: Concept[]): string {
+  return (
+    "You read photos of prepared food for a demo app. The two attached images should show the same meal. Image 2 was taken from another angle, or after the food was stirred, cut or moved, to show what Image 1 hides. Reply with one JSON object and nothing else.\n\n" +
+    "If both show the same meal, reply:\n" +
+    MEAL_SHAPE +
+    '\n\nIf Image 2 shows a different meal or no food, reply: {"kind":"different"}\n\n' +
+    'For two images: "foods" lists every food you can see in either image, each once. Go through Image 1, then look in Image 2 for what was underneath, behind or mixed in. Set "sure" to true when either image settles it.\n\n' +
+    MEAL_RULES +
+    "Concept ids:\n" +
     vocab(concepts)
   );
 }
@@ -289,6 +310,7 @@ function sightings(v: unknown, conceptIds: string[]): Sighting[] {
 export function normalizeScan(json: unknown, conceptIds: string[]): ScanResult {
   const o = json as { kind?: unknown; items?: unknown } & Record<string, unknown>;
   if (!o || typeof o !== "object") return { kind: "none" };
+  if (o.kind === "different") return { kind: "different" };
   if (o.kind === "product") {
     return {
       kind: "product",
@@ -351,7 +373,8 @@ export interface ClaudeReport {
  */
 export async function askClaude(opts: {
   prompt: string;
-  image?: { mediaType: string; base64: string };
+  /** One photo, or two of the same plate. Two are numbered, because the question refers to them by number. */
+  images?: { mediaType: string; base64: string }[];
   apiKey: string;
   model: string;
   fetchImpl?: typeof fetch;
@@ -361,9 +384,11 @@ export async function askClaude(opts: {
   report?: (r: ClaudeReport) => void;
 }): Promise<unknown> {
   const content: unknown[] = [];
-  if (opts.image) {
-    content.push({ type: "image", source: { type: "base64", media_type: opts.image.mediaType, data: opts.image.base64 } });
-  }
+  const images = opts.images ?? [];
+  images.forEach((image, i) => {
+    if (images.length > 1) content.push({ type: "text", text: `Image ${i + 1}:` });
+    content.push({ type: "image", source: { type: "base64", media_type: image.mediaType, data: image.base64 } });
+  });
   content.push({ type: "text", text: opts.prompt });
 
   // The only thing that fires this signal is the time limit, so a fired signal means a timeout.
@@ -424,7 +449,7 @@ export function claudeFailure(detail: string): ClaudeFailure {
   return "claude_reply";
 }
 
-const LOG_KINDS = new Set(["product", "menu", "meal", "none", "infer"]);
+const LOG_KINDS = new Set(["product", "menu", "meal", "different", "none", "infer"]);
 /** A value for the log: at most 20 letters, digits and underscores, so no sentence can ride along. */
 const logWord = (s: string) => s.replace(/[^A-Za-z0-9]+/g, "_").slice(0, 20);
 const logCount = (n: number | undefined) => (typeof n === "number" && Number.isFinite(n) && n > 0 ? Math.round(n) : 0);
@@ -435,11 +460,12 @@ const logCount = (n: number | undefined) => (typeof n === "number" && Number.isF
  */
 export function claudeLogLine(
   route: "read" | "infer",
-  r: ({ ok: true; kind: string } | { ok: false; detail: string; why?: RefusalReason; requestId?: string }) & { ms: number; chars?: number; report?: ClaudeReport },
+  r: ({ ok: true; kind: string } | { ok: false; detail: string; why?: RefusalReason; requestId?: string }) & { ms: number; /** Said only when there were two. */ photos?: number; chars?: number; report?: ClaudeReport },
 ): string {
   const parts = r.ok
     ? ["ok", "kind=" + (LOG_KINDS.has(r.kind) ? r.kind : "other")]
     : ["failed", "reason=" + claudeFailure(r.detail), "detail=" + logWord(r.detail), ...(r.why ? ["why=" + r.why] : [])];
+  if (r.photos && r.photos > 1) parts.push("photos=" + logCount(r.photos));
   parts.push("ms=" + logCount(r.ms));
   if (r.chars !== undefined) parts.push("chars=" + logCount(r.chars));
   if (r.report) {

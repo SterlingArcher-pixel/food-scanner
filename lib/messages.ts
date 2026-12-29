@@ -51,26 +51,36 @@ export function sourceNote(source?: "usda" | "dsld"): { site: string; caution: s
 /** For a photo that was read and is none of the three things the app checks. */
 export const NOT_FOOD_PHOTO = "That photo didn't look like a food label, a menu or a plate of food. Try another, or type it in.";
 
-/** What a failed request was for: a photo to read, or a typed menu Claude was asked about. */
-export type AskKind = "photo" | "menu";
+/** What a request was for: a photo to read, a second photo of the same plate, or a typed menu Claude was asked about. */
+export type AskKind = "photo" | "second" | "menu";
+
+/** Ends every line about a second photo that couldn't be used. Nothing was lost, and the person should know it. */
+const STILL_THERE = " The list from your first photo is still below.";
+
+/** For a second photo that shows something else, or nothing to eat. */
+export const SECOND_NOT_SAME = "That second photo didn't look like the same food, so it wasn't used." + STILL_THERE;
 
 /**
  * Why a photo read, or a menu question, failed, in words. `code` is the server's reason. A photo's line ends with the
  * way forward that always works and is named like the button on the main screen: type it in. A plate has no text to type.
  */
 export function photoErrorMessage(code: string, kind: AskKind = "photo"): string {
-  const photo = kind === "photo";
+  if (kind === "second") return failed(code, true, ".", "") + STILL_THERE;
+  return kind === "photo" ? failed(code, true, ", or type it in.", " Type it in instead.") : failed(code, false, ".", "");
+}
+
+/** `orType` ends a line where trying again can help, and `instead` one where it can't. */
+function failed(code: string, photo: boolean, orType: string, instead: string): string {
   const who = photo ? "The photo reader" : "Claude";
-  const orType = photo ? ", or type it in." : ".";
   switch (code) {
     case "passcode":
       return "That passcode didn't match. Enter it again.";
     case "too_large":
-      return "That photo is too large to send. Try a closer shot of just the label.";
+      return "That photo is too large to send." + (orType === "." ? "" : " Try a closer shot of just the label.");
     case "too_many":
       return "Too many wrong passcodes. Wait 10 minutes, then try again.";
     case "too_many_reads":
-      return photo ? "That's the limit on photos for now. Try again later, or type it in." : "That's the limit on questions to Claude for now. Try again later.";
+      return photo ? `That's the limit on photos for now. Try again later${orType}` : "That's the limit on questions to Claude for now. Try again later.";
     case "weak_passcode":
     case "not_configured":
       return "Photo reading isn't set up on this site yet.";
@@ -80,7 +90,7 @@ export function photoErrorMessage(code: string, kind: AskKind = "photo"): string
       return `${who} is busy right now. Try again in a minute${orType}`;
     case "claude_setup":
       // The key, billing or the model name. Trying again won't help, so it isn't suggested.
-      return photo ? "Photo reading isn't working on this site right now. Type it in instead." : "Asking Claude isn't working on this site right now.";
+      return photo ? "Photo reading isn't working on this site right now." + instead : "Asking Claude isn't working on this site right now.";
     case "claude_reply":
     case "claude":
       return `${who}'s answer couldn't be used. Try again${orType}`;
@@ -91,6 +101,15 @@ export function photoErrorMessage(code: string, kind: AskKind = "photo"): string
 
 /** What the screen says when the phone itself ended a request: the person stopped it, it ran out of time, or it never got going. */
 export function waitStopMessage(why: "cancelled" | "timeout" | "unopened" | "network", kind: AskKind = "photo"): string {
+  if (kind === "second") {
+    const line = {
+      cancelled: "Stopped.",
+      timeout: "That took too long, so it was stopped. Check your signal and try again.",
+      unopened: "That photo couldn't be opened. Take it again.",
+      network: "Couldn't send the photos. Check your connection and try again.",
+    }[why];
+    return line + STILL_THERE;
+  }
   const photo = kind === "photo";
   switch (why) {
     case "cancelled":
@@ -106,6 +125,7 @@ export function waitStopMessage(why: "cancelled" | "timeout" | "unopened" | "net
 
 /** After the passcode box is closed without a passcode. Nothing was sent, and the person should know what still works. */
 export function noPasscodeMessage(kind: AskKind): string {
+  if (kind === "second") return "The second photo wasn't sent, because photo reading needs this site's passcode." + STILL_THERE;
   return kind === "photo"
     ? "No photo was sent, because photo reading needs this site's passcode. You can type it in instead."
     : "Claude wasn't asked, because that needs this site's passcode.";

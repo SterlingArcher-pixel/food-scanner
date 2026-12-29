@@ -82,7 +82,7 @@ test("askClaude posts the image before the text, with the key and version header
     calls.push([url, init]);
     return new Response(JSON.stringify({ content: [{ type: "text", text: '{"kind":"none"}' }] }), { status: 200 });
   }) as unknown as typeof fetch;
-  expect(await askClaude({ prompt: "p", image: { mediaType: "image/jpeg", base64: "AAAA" }, apiKey: "k", model: "m", fetchImpl: fake })).toEqual({ kind: "none" });
+  expect(await askClaude({ prompt: "p", images: [{ mediaType: "image/jpeg", base64: "AAAA" }], apiKey: "k", model: "m", fetchImpl: fake })).toEqual({ kind: "none" });
   expect(calls[0][0]).toBe("https://api.anthropic.com/v1/messages");
   expect(calls[0][1].headers["x-api-key"]).toBe("k");
   expect(calls[0][1].headers["anthropic-version"]).toBe("2026-10-21");

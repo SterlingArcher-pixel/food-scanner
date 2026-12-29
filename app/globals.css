@@ -165,6 +165,7 @@ button[disabled]{opacity:.5;pointer-events:none}
 .plate__list .hint{font-weight:500}
 .plate__pair,.plate__quick{display:flex;flex-wrap:wrap;gap:8px}
 .plate__pair{flex:none}
+.plate__second{display:grid;gap:6px;justify-items:start}
 .made{padding:16px;border-radius:22px;border:2px solid var(--line);font-size:15px}
 .made dl{display:grid;gap:10px;margin:0}
 .made dt{font-weight:700}

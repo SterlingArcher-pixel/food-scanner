@@ -387,7 +387,7 @@ Built on 28 December 2026. A first-time tester pointed the app at a plate of foo
 
 - The photo model, Claude Haiku 5.5, reasons before it answers unless told not to, at medium effort. That reasoning counts against the 4,000 tokens the app allows for the answer, and it adds time.
 - An answer that runs out of room stops mid-way. The app now tells that case apart ("cut off") and logs it with the model's own counts.
-- This model generation uses images up to 2,576 px on the long side at full size. The 1,600 px the app sends is all used, so shrinking it further would cost legibility on labels.
+- This model generation uses images up to 2,576 px on the long side at full size. The 1,600 px the app sends is all used, so shrinking it further would cost legibility on labels. *Superseded: 1,600 px was below what the model can read. See "Sharper photos, and a second one".*
 
 **Left alone, on purpose.**
 
@@ -552,6 +552,30 @@ On 28 December 2026 the medication rules were checked against published studies,
 - Heavy green tea drinking with tacrolimus: case reports (PMID 42226872).
 
 **Accessibility.** BrowserStack's scan gave the site 92 of 100, but as a first-time visitor it saw only the welcome screen. The open-source axe checker was run on eight screens, light and dark. The one real fault was two sets of buttons whose spoken name didn't hold the words printed on them, which stops voice control finding them. Both are fixed. The header's white text on blue measures 6.1 to 1 (4.5 is the minimum).
+
+## Sharper photos, and a second one
+
+Built on 28 December 2026, after the owner asked what else would make photo reading more accurate.
+
+**Sharper.** The app shrank every photo to 1,600 px on its long side. The photo model reads up to 2,576 px, or 4,784 blocks of 28 by 28 px, whichever comes first (Anthropic's vision documentation). A photo is now sent at that size: 2,212 by 1,659 px for a usual phone photo, 1.9 times the detail. A photo smaller than that is sent as it is.
+
+- A photo that comes out too heavy to send is saved more tightly first and made smaller only after that. The most one may weigh went from 4,000,000 characters to 1,950,000, so that two fit in one request under the host's 4.5 MB limit. A test photo of pure noise, the worst case there is, fits at full size.
+- Cost if wrong: a slower upload on a weak signal. The one real photo in the log weighed about 0.7 million characters at the old size, so one like it should come to about 1.3 million.
+
+**A second photo.** Under "Did it miss anything?" a plate now has "Add a second photo", from another angle or after stirring. Both photos go to Claude in one call.
+
+- Why: in one study on the Nutrition5k photos, five of the models tested found about 8 to 10% more of the real ingredients with extra views of the same meal than with one, with the biggest step from the second view, and with slightly more wrong ones. At least one model got worse, and two were inconsistent. A wrong food can be taken off with one tap; a missed one can't be seen. Source: Wang and others, "A comparative study of vision-language models for food ingredient recognition and nutrient estimation". This app's model wasn't in it.
+- **It only adds.** A food from the first photo stays even when the second read leaves it out. Whatever the person settled, added, took off or typed is kept, including edits made while the second photo was being read.
+- One food described two ways becomes one row under the fuller name, but only where the extra words say how it is cut or cooked. "Meat" and "browned ground meat" are one row. "Milk" and "coconut milk" stay two.
+- The dish takes the second read's name unless the person typed or confirmed one, or the second read is a guess and the first wasn't.
+- If the photos don't show the same meal, Claude says so and the second isn't used. After any failure the message ends "The list from your first photo is still below."
+- The first photo is held in the page's memory, on the phone, until another photo is read or the page closes. It is not saved.
+- Two is the most. Labels and menus have no second photo.
+- The log line says `photos=2` and nothing else new. It counts as one read against the limits. Two photos cost about a third of a cent at most: about 12,000 tokens in at $0.10 a million and up to 4,000 out at $0.50 a million.
+
+**Checks.** 51 test files, 596 tests. In a browser at 375 and 320 px wide, light and dark, with stand-in answers and no real key: the size sent, a second photo that failed, one of something else, a list edited while the photo was out, and a late answer after moving on to a product.
+
+**Not checked.** Whether either change makes this app's reader more accurate. The key is set for Production only, so no real photo was read. The owner is running the same plates before and after.
 
 ## Deferred items
 

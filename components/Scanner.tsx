@@ -22,8 +22,8 @@ import { addToKitchen, kitchenHeadline, kitchenSaveMessage, kitchenState } from 
 import { MENU_MAX_LINES, PASSCODE_ON } from "@/lib/limits";
 import { resizeToJpeg } from "@/lib/image";
 import { lookupProduct } from "@/lib/lookup";
-import { mealAsRead, mealBlindSpots, mealDishName, mealFoodNames, mealItem, mealReduce, scanToMeal, type MealState } from "@/lib/meal";
-import { lookupMessage, noPasscodeMessage, NOT_FOOD_PHOTO, photoErrorMessage, sourceNote, waitStopMessage, type AskKind } from "@/lib/messages";
+import { mealAsRead, mealBlindSpots, mealDishName, mealFoodNames, mealItem, mealReduce, mealSecond, scanToMeal, secondLine, type MealState } from "@/lib/meal";
+import { lookupMessage, noPasscodeMessage, NOT_FOOD_PHOTO, photoErrorMessage, SECOND_NOT_SAME, sourceNote, waitStopMessage, type AskKind } from "@/lib/messages";
 import { CDC_PAGE, cdcNotices } from "@/lib/outbreaks";
 import { elapsedLabel, postJson, runBounded, waitLine } from "@/lib/photo-read";
 import { profileChip } from "@/lib/profile-label";
@@ -51,10 +51,13 @@ interface Made {
 const usualOf = (m: Made | undefined): UsualFood[] => (m ? [...(m.recipe?.status === "found" ? m.recipe.recipe.foods : []), ...m.claude] : []);
 
 /** "dish" is one dish asked about by itself. `among` is the menu it is on; a plate's dish is on none. */
-type Pending = { kind: "photo"; file: File } | { kind: "infer" } | { kind: "dish"; dish: Item; among: Item[] };
+type Pending = { kind: "photo" | "second"; file: File } | { kind: "infer" } | { kind: "dish"; dish: Item; among: Item[] };
 
 /** The hidden file picker behind every "Take a photo" button on the main screen. */
 const PHOTO_INPUT = "scan-photo";
+
+/** A photo as it is sent: shrunk, and in the shape the server reads. */
+type SentPhoto = Awaited<ReturnType<typeof resizeToJpeg>>;
 
 const EMPTY_PRODUCT: ProductFields = { brand: "", name: "", text: "" };
 const EMPTY_PROFILE: Profile = { meds: [], team: "" };
@@ -108,6 +111,8 @@ export default function Scanner() {
   const [meal, setMeal] = useState<MealState | null>(null);
   // Counts meal photos, so each one gets a fresh card and focus isn't moved by what the last one was doing.
   const [mealNo, setMealNo] = useState(0);
+  // The plate's first photo, as it was sent. Kept only in this page's memory, so a second one can be read with it.
+  const [plateShot, setPlateShot] = useState<SentPhoto | null>(null);
   const [product, setProduct] = useState<ProductFields>(EMPTY_PRODUCT);
   const [offUrl, setOffUrl] = useState("");
   // Where the looked-up ingredient list came from, and the rules its Open Food Facts categories point at.
@@ -227,6 +232,7 @@ export default function Scanner() {
     // Clear the last product first, so an old result can't be mistaken for this one.
     setMode("product");
     setMeal(null);
+    setPlateShot(null);
     setProduct(EMPTY_PRODUCT);
     setUnread(null);
     setOffUrl("");
@@ -251,7 +257,9 @@ export default function Scanner() {
     }
   };
 
-  const applyScan = (scan: ScanResult) => {
+  const applyScan = (scan: ScanResult, shot: SentPhoto | null = null) => {
+    // A photo that wasn't food leaves the plate on screen as it was, first photo included.
+    if (scan.kind !== "none" && scan.kind !== "different") setPlateShot(scan.kind === "meal" ? shot : null);
     if (scan.kind === "product") {
       // A photo of only the ingredient panel names no product, so one a barcode already found is kept.
       const read = scanToProduct(scan, product);
@@ -330,12 +338,33 @@ export default function Scanner() {
   const sendPhoto = async (file: File, code: string) => {
     // The wait is shown at the top of the page. A photo started from further down is brought back up to it.
     requestAnimationFrame(() => document.querySelector(".hero__status")?.scrollIntoView({ block: "center" }));
-    const j = await ask("photo", "/api/read", () => resizeToJpeg(file), code, { kind: "photo", file });
+    let shot: SentPhoto | null = null;
+    const prepare = async () => (shot = await resizeToJpeg(file));
+    const j = await ask("photo", "/api/read", prepare, code, { kind: "photo", file });
     try {
-      if (j) applyScan(j as ScanResult);
+      if (j) applyScan(j as ScanResult, shot);
     } catch {
       setStatus(photoErrorMessage(""));
     }
+  };
+
+  /** A second photo of the plate on screen. Both are read together, and what comes back is added to the list that is there. */
+  const sendSecond = async (file: File, code: string) => {
+    if (!meal || !plateShot) return;
+    requestAnimationFrame(() => document.querySelector(".hero__status")?.scrollIntoView({ block: "center" }));
+    const j = await ask("second", "/api/read", async () => ({ ...plateShot, second: await resizeToJpeg(file) }), code, { kind: "second", file });
+    if (!j) return;
+    const scan = j as ScanResult;
+    if (scan.kind !== "meal") return setStatus(SECOND_NOT_SAME);
+    // The list may have been edited while the photo was being read, so it is added to the list as it is now.
+    // Someone who has moved on to a product or a menu has no list left to add to.
+    const now = mealNow.current;
+    if (!now) return setStatus("");
+    const both = mealSecond(now, scan);
+    setMeal(both);
+    setPlateShot(null);
+    showAnswer();
+    setStatus(secondLine(now, both));
   };
 
   const sendInfer = async (code: string) => {
@@ -412,6 +441,7 @@ export default function Scanner() {
 
   const run = (pending: Pending, code: string) => {
     if (pending.kind === "photo") void sendPhoto(pending.file, code);
+    else if (pending.kind === "second") void sendSecond(pending.file, code);
     else if (pending.kind === "dish") void sendDish(pending.dish, pending.among, code);
     else void sendInfer(code);
   };
@@ -442,6 +472,12 @@ export default function Scanner() {
     }
     setCamera(true);
   };
+
+  // What the plate's card holds at this moment, for an answer that arrives after it was edited.
+  const mealNow = useRef(meal);
+  useEffect(() => {
+    mealNow.current = meal;
+  }, [meal]);
 
   const stopAsking = () => stopAsk.current?.abort();
   // While a request runs, the line says what is running. Otherwise it is whatever the last action left.
@@ -619,6 +655,11 @@ export default function Scanner() {
                     blind={mealResult ? mealBlindSpots(rules, mealResult.flags, mealFoodNames(meal)) : []}
                     rules={rules}
                     usual={mealDish?.usual}
+                    second={
+                      photo && plateShot ? (
+                        <PhotoButton id="scan-second" label="Add a second photo" ghost disabled={busy} onFile={(file) => withPasscode({ kind: "second", file })} />
+                      ) : undefined
+                    }
                     recipe={plateFound?.recipe ?? null}
                     more={
                       // The reader's list came with the dish it named. A dish typed in its place has none until someone asks.
@@ -724,7 +765,7 @@ export default function Scanner() {
           message={prompt.message}
           onCancel={() => {
             // Nothing was sent. Say so, and say what still works without the passcode.
-            setStatus(noPasscodeMessage(prompt.pending.kind === "photo" ? "photo" : "menu"));
+            setStatus(noPasscodeMessage(prompt.pending.kind === "photo" || prompt.pending.kind === "second" ? prompt.pending.kind : "menu"));
             setPrompt(null);
           }}
           onSubmit={(code) => {

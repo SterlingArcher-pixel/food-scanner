@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { ADDED_CHARS, type MealAction, type MealState } from "@/lib/meal";
 
 /** One tap for what a photo most often misses. Each is a kind of food some rule, or a line under the result, is about. */
@@ -13,12 +13,15 @@ export default function PlateFoods({
   draft,
   onDraft,
   onAction,
+  second,
 }: {
   meal: MealState;
   /** What is typed in the box but not added yet. The card holds it, so tapping its main button adds it too. */
   draft: string;
   onDraft: (text: string) => void;
   onAction: (a: MealAction) => void;
+  /** The button that adds a second photo of the same plate. Left out once there is one, and when photo reading is off. */
+  second?: ReactNode;
 }) {
   // Said aloud after a tap, because the button that was tapped is gone.
   const [said, setSaid] = useState("");
@@ -35,7 +38,7 @@ export default function PlateFoods({
     <section className="plate" ref={box} tabIndex={-1} aria-label="Foods on the plate">
       {rows && (
         <>
-          <h4 className="meal__h">What the photo shows</h4>
+          <h4 className="meal__h">{meal.photos === 2 ? "What the photos show" : "What the photo shows"}</h4>
           <ul className="plate__list">
             {meal.foods.map((f) =>
               f.sure ? (
@@ -73,6 +76,12 @@ export default function PlateFoods({
         </>
       )}
       <h4 className="meal__h">Did it miss anything?</h4>
+      {second && (
+        <div className="plate__second">
+          {second}
+          <span className="hint">From another angle, or after you stir it.</span>
+        </div>
+      )}
       <div className="plate__quick">
         {QUICK.filter((q) => !has(q)).map((q) => (
           <button type="button" className="chip" key={q} onClick={() => act({ type: "add", food: q.toLowerCase() }, `${q} added.`)}>
