@@ -20,8 +20,35 @@ export type ScanResult =
   | { kind: "meal"; name: string; sure: boolean; seen: Sighting[]; likely: Hint[] }
   | { kind: "none" };
 
+export type RefusalReason = "no_credit" | "billing" | "spend_limit" | "account_disabled" | "bad_key" | "no_permission" | "not_found" | "request_field" | "other";
+
+/**
+ * Why Claude refused a call, from the error it sent back. One status covers very different causes: a 400 is an empty
+ * balance, a spend limit and a malformed request alike. Only the word leaves here, never the message.
+ */
+export function refusalReason(body: unknown): RefusalReason {
+  const e = body && typeof body === "object" ? (body as { error?: unknown }).error : null;
+  const { type, message } = (e && typeof e === "object" ? e : {}) as { type?: unknown; message?: unknown };
+  const text = typeof message === "string" ? message : "";
+  if (/credit balance/i.test(text)) return "no_credit";
+  if (/usage limits|spend limit/i.test(text)) return "spend_limit";
+  if (/organization has been disabled/i.test(text)) return "account_disabled";
+  if (type === "billing_error") return "billing";
+  if (type === "authentication_error") return "bad_key";
+  if (type === "permission_error") return "no_permission";
+  if (type === "not_found_error") return "not_found";
+  if (type === "invalid_request_error" && /^[a-z_]+(\.[a-z0-9_]+)*: /.test(text)) return "request_field";
+  return "other";
+}
+
 export class ClaudeError extends Error {
-  constructor(public detail: string) {
+  constructor(
+    public detail: string,
+    /** For a call Claude refused: why, as one word from a fixed set. */
+    public why?: RefusalReason,
+    /** Anthropic's own number for the call, which finds it in the Claude Console. */
+    public requestId?: string,
+  ) {
     super("claude");
     this.name = "ClaudeError";
   }
@@ -258,7 +285,10 @@ export async function askClaude(opts: {
   } catch {
     throw new ClaudeError(signal.aborted ? "timeout" : "network");
   }
-  if (!res.ok) throw new ClaudeError("status " + res.status);
+  if (!res.ok) {
+    const refusal: unknown = await res.json().catch(() => null);
+    throw new ClaudeError("status " + res.status, refusalReason(refusal), res.headers.get("request-id") ?? undefined);
+  }
   let body: { content?: { type?: string; text?: string }[]; stop_reason?: unknown; usage?: { input_tokens?: unknown; output_tokens?: unknown } } | null;
   try {
     body = await res.json();
@@ -311,15 +341,16 @@ const logCount = (n: number | undefined) => (typeof n === "number" && Number.isF
  */
 export function claudeLogLine(
   route: "read" | "infer",
-  r: ({ ok: true; kind: string } | { ok: false; detail: string }) & { ms: number; chars?: number; report?: ClaudeReport },
+  r: ({ ok: true; kind: string } | { ok: false; detail: string; why?: RefusalReason; requestId?: string }) & { ms: number; chars?: number; report?: ClaudeReport },
 ): string {
   const parts = r.ok
     ? ["ok", "kind=" + (LOG_KINDS.has(r.kind) ? r.kind : "other")]
-    : ["failed", "reason=" + claudeFailure(r.detail), "detail=" + logWord(r.detail)];
+    : ["failed", "reason=" + claudeFailure(r.detail), "detail=" + logWord(r.detail), ...(r.why ? ["why=" + r.why] : [])];
   parts.push("ms=" + logCount(r.ms));
   if (r.chars !== undefined) parts.push("chars=" + logCount(r.chars));
   if (r.report) {
     parts.push("stop=" + logWord(r.report.stop), "in=" + logCount(r.report.inputTokens), "out=" + logCount(r.report.outputTokens), "thought=" + (r.report.thought ? "yes" : "no"));
   }
+  if (!r.ok && r.requestId && /^req_[A-Za-z0-9]{1,60}$/.test(r.requestId)) parts.push("req=" + r.requestId);
   return `[${route}] ` + parts.join(" ");
 }

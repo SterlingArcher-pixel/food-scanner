@@ -68,7 +68,7 @@ test("a key Claude refuses is reported as the site's photo reading not working, 
   const res = await read(photo());
   expect(res.status).toBe(502);
   expect(await res.json()).toEqual({ error: "claude_setup" });
-  expect(lines(warn)[0]).toMatch(/^\[read\] failed reason=claude_setup detail=status_401 ms=\d+ chars=4$/);
+  expect(lines(warn)[0]).toMatch(/^\[read\] failed reason=claude_setup detail=status_401 why=bad_key ms=\d+ chars=4$/);
 });
 
 test("an overloaded Claude is reported as busy, and a reply with no answer in it as unusable", async () => {
@@ -115,6 +115,6 @@ test("the menu question reports its failures the same way, and logs one line wit
   const busy = await infer(menu());
   expect(busy.status).toBe(502);
   expect(await busy.json()).toEqual({ error: "claude_busy" });
-  expect(lines(warn)[0]).toMatch(/^\[infer\] failed reason=claude_busy detail=status_429 ms=\d+$/);
+  expect(lines(warn)[0]).toMatch(/^\[infer\] failed reason=claude_busy detail=status_429 why=other ms=\d+$/);
   expect([...lines(log), ...lines(warn)].join("\n")).not.toMatch(/Caesar|romaine|Salads/);
 });

@@ -56,8 +56,8 @@ export async function POST(request: Request) {
     return json({ ...found, checked: dishes.length });
   } catch (e) {
     // Same as the photo route: the phone gets the kind of failure, and the log keeps the exact cause and no dish.
-    const detail = e instanceof ClaudeError ? e.detail : "unknown";
-    console.warn(claudeLogLine("infer", { ok: false, detail, ms: Date.now() - started, report }));
+    const { detail, why, requestId } = e instanceof ClaudeError ? e : { detail: "unknown", why: undefined, requestId: undefined };
+    console.warn(claudeLogLine("infer", { ok: false, detail, why, requestId, ms: Date.now() - started, report }));
     return json({ error: claudeFailure(detail) }, 502);
   }
 }

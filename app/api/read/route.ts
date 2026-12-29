@@ -57,8 +57,8 @@ export async function POST(request: Request) {
     return json(scan);
   } catch (e) {
     // The phone is told which kind of failure this was, so it can say what to do next. The log keeps the exact cause.
-    const detail = e instanceof ClaudeError ? e.detail : "unknown";
-    console.warn(claudeLogLine("read", { ok: false, detail, ms: Date.now() - started, chars: base64.length, report }));
+    const { detail, why, requestId } = e instanceof ClaudeError ? e : { detail: "unknown", why: undefined, requestId: undefined };
+    console.warn(claudeLogLine("read", { ok: false, detail, why, requestId, ms: Date.now() - started, chars: base64.length, report }));
     return json({ error: claudeFailure(detail) }, 502);
   }
 }

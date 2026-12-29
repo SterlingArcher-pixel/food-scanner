@@ -469,6 +469,12 @@ Built on 28 December 2026. The owner asked to take the passcode away while famil
 
 **What the first real call showed.** With no passcode in the way, one menu question with three made-up dishes was sent from the live site. It got past the gate, and Anthropic refused it with a 400 in 255 ms: `[infer] failed reason=claude_setup detail=status_400`. The screen said "Asking Claude isn't working on this site right now." A bad key gives a 401, so the key is recognised. The request holds nothing that API version removed. A 400 is also what Anthropic returns when the account has no credit left, or has reached a spend limit its owner set, and one of those is the likeliest cause. The log keeps the status and not Anthropic's reason, so this isn't confirmed. The photo route uses the same key, model and call, so photos fail the same way until it is fixed. The status check only sees that a key is set, not that it works.
 
+## Why Claude said no
+
+Built on 28 December 2026. The first real photo from a phone, a cup of soup, was opened, shrunk and sent, and Anthropic refused it with the same 400 in 277 ms: `[read] failed reason=claude_setup detail=status_400 ms=277 chars=639560`. The log had thrown away the reason that came with it.
+
+The log line now has `why=`, one word from a fixed set: no_credit, billing, spend_limit, account_disabled, bad_key, no_permission, not_found, request_field or other. It also has Anthropic's own request number, which finds the call in the Claude Console. Anthropic's message itself is never logged, because it can repeat part of a request. 45 test files, 519 tests. A call to a local copy with a placeholder key logged `why=bad_key`.
+
 ## Deferred items
 
 Small things found in review or live testing and left for later.
@@ -511,4 +517,3 @@ Small things found in review or live testing and left for later.
 - On some phones the page is reloaded while the phone's camera is open, and comes back without the photo. Nothing in the app can see that happen.
 - On a site with photo reading off, the photo choice shows for a moment before the status check answers, and then goes. Send the answer with the page.
 - The passcode is off. Turn it back on, or give each tester their own way in, before the address is shared beyond family.
-- The log line says "status_400" for no credit, a spend limit and a malformed request alike. Log which of those it was, from Anthropic's own error, as one short word.

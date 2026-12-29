@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { askClaude, ClaudeError, claudeFailure, claudeLogLine, CLAUDE_LIMIT_MS, type ClaudeReport } from "@/lib/claude";
+import { askClaude, ClaudeError, claudeFailure, claudeLogLine, CLAUDE_LIMIT_MS, refusalReason, type ClaudeReport } from "@/lib/claude";
 
 const ask = (fetchImpl: typeof fetch, extra: { limitMs?: number; report?: (r: ClaudeReport) => void } = {}) =>
   askClaude({ prompt: "p", apiKey: "k", model: "m", fetchImpl, ...extra });
@@ -106,4 +106,36 @@ test("the log line can't carry anything a person typed or photographed", () => {
   );
   // Counts that aren't whole numbers can't smuggle text in either.
   expect(claudeLogLine("read", { ok: false, detail: "network", ms: Number.NaN, chars: -4.2 })).toBe("[read] failed reason=claude_busy detail=network ms=0 chars=0");
+});
+
+const said = (type: string, message: string) => ({ type: "error", error: { type, message } });
+
+test("Claude's reason for refusing a call is boiled down to one word from a fixed set", () => {
+  expect(refusalReason(said("invalid_request_error", "Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgrade or purchase credits."))).toBe("no_credit");
+  expect(refusalReason(said("billing_error", "There is an issue with your billing."))).toBe("billing");
+  expect(refusalReason(said("invalid_request_error", "You have reached your specified API usage limits. You will regain access on 2027-01-01."))).toBe("spend_limit");
+  expect(refusalReason(said("invalid_request_error", "You have reached your specified workspace API usage limits."))).toBe("spend_limit");
+  expect(refusalReason(said("invalid_request_error", "This organization has been disabled."))).toBe("account_disabled");
+  expect(refusalReason(said("authentication_error", "invalid x-api-key"))).toBe("bad_key");
+  expect(refusalReason(said("permission_error", "no access"))).toBe("no_permission");
+  expect(refusalReason(said("not_found_error", "model: claude-x"))).toBe("not_found");
+  // A fault in the request names the part of it that was wrong, never what was in it.
+  expect(refusalReason(said("invalid_request_error", "messages.0.content.0.image.source.base64: image exceeds 10 MB maximum"))).toBe("request_field");
+  expect(refusalReason(said("invalid_request_error", "Something about Granola"))).toBe("other");
+  for (const junk of [null, "no", {}, { error: null }, { error: { type: 7 } }]) expect(refusalReason(junk)).toBe("other");
+});
+
+test("a refused call carries the reason and Anthropic's request number into the log line, and nothing else from the reply", async () => {
+  const refused = (async () =>
+    new Response(JSON.stringify(said("invalid_request_error", "Your credit balance is too low to access the Anthropic API.")), {
+      status: 400,
+      headers: { "request-id": "req_011CSHoEeqs5C35K2UUqR7Fy" },
+    })) as unknown as typeof fetch;
+  const e = await ask(refused).catch((x: unknown) => x as ClaudeError);
+  expect(e).toMatchObject({ detail: "status 400", why: "no_credit", requestId: "req_011CSHoEeqs5C35K2UUqR7Fy" });
+  expect(claudeLogLine("read", { ok: false, detail: "status 400", why: "no_credit", requestId: "req_011CSHoEeqs5C35K2UUqR7Fy", ms: 277, chars: 639560 })).toBe(
+    "[read] failed reason=claude_setup detail=status_400 why=no_credit ms=277 chars=639560 req=req_011CSHoEeqs5C35K2UUqR7Fy",
+  );
+  // A header that isn't a request number is left out rather than trusted.
+  expect(claudeLogLine("read", { ok: false, detail: "status 400", why: "other", requestId: "x Acme Granola", ms: 1 })).toBe("[read] failed reason=claude_setup detail=status_400 why=other ms=1");
 });
