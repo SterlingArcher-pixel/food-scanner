@@ -159,3 +159,15 @@ test("a usual ingredient is one food, without its cooking notes, and salt and pe
   // On a plate the note can be what matters, so it stays.
   expect(scan({ name: "Toast", sure: true, foods: [{ food: "egg, runny yolk", sure: true }] }).foods?.[0].name).toBe("egg, runny yolk");
 });
+
+test("a plant or a cheese named after an animal isn't asked about as meat or fish", () => {
+  const rules = activeRules({ meds: ["tac"], team: "" });
+  const cooked = (food: string) => mealBlindSpots(rules, [], [food]).filter((l) => /cooked through: /.test(l));
+  // A photo of a green salad on 28 December 2026 has white crumbles on it that could be read as the first of these.
+  for (const food of ["goat cheese", "crumbled goat cheese", "goat's cheese", "goats milk feta", "goat milk yogurt", "oyster mushrooms", "king oyster mushroom", "oyster crackers", "crab apple", "crabapples", "lamb's lettuce", "lambs lettuce", "celery ribs", "ribs of celery", "duck sauce"]) {
+    expect(cooked(food), food).toEqual([]);
+  }
+  for (const food of ["goat", "goat curry", "braised goat with cheese", "ham and goat cheese", "oysters", "fried oysters with mushrooms", "crab", "lamb", "lamb with lettuce", "pork ribs", "duck breast"]) {
+    expect(cooked(food), food).toHaveLength(1);
+  }
+});

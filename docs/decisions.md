@@ -577,6 +577,10 @@ Built on 28 December 2026, after the owner asked what else would make photo read
 
 **Not checked.** Whether either change makes this app's reader more accurate. The key is set for Production only, so no real photo was read. The owner is running the same plates before and after.
 
+## Goat cheese isn't goat
+
+Found on 28 December 2026 while looking into a photo of a green salad that wasn't read well. Under "A photo can't show", the app asks whether meat or fish on the plate is cooked through. It looked for animal words anywhere in a food's name, so goat cheese was asked about as goat, with the meat temperatures. Oyster mushrooms, crab apples, lamb's lettuce and celery ribs had the same fault. Those names are now taken out before the animal words are looked for, so "ham and goat cheese" is still asked about for its ham. The line about whether cheese is pasteurized is unchanged and still shows. No flag came from this, only the line under the result.
+
 ## Deferred items
 
 Small things found in review or live testing and left for later.

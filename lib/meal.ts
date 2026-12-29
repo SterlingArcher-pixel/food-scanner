@@ -229,12 +229,17 @@ const EGG = /(?<![a-z])eggs?(?![a-z])/;
 /** Words that make a meat, fish or egg name something else. */
 const NOT_ANIMAL = /plant[- ]based|vegan|vegetarian|veggie|meatless|(?<![a-z])(?:soy|tofu|seitan|tempeh|mock|imitation|substitute|broth|stock|sauce|noodles?)(?![a-z])/;
 
+/** Cheese, mushrooms and plants whose names hold an animal's. They are taken out of a name before it is read, so "ham and goat cheese" is still ham. */
+const NAMED_AFTER =
+  /(?<![a-z])(?:goat(?:'?s)?[- ](?:milk[- ])?(?:cheese|milk|feta|yogurt|yoghurt|butter|kefir|curd)|(?:king )?oyster (?:mushroom|cracker)s?|crab[- ]?apples?|lamb'?s (?:lettuce|quarters)|(?:celery|romaine|lettuce|kale|chard) ribs?|ribs? of (?:celery|romaine|lettuce|kale|chard))(?![a-z])/g;
+const kindOf = (food: string) => norm(food).replace(NAMED_AFTER, " ");
+
 /** One line for meat and one for fish that is on the plate: a photo can't show whether it is cooked through. */
 function cookedLines(open: Rule[], foods: string[]): string[] {
   const out: string[] = [];
   for (const [id, kind] of [["raw_meat", MEAT], ["raw_fish", FISH]] as const) {
     const rule = open.find((r) => r.id === id);
-    const on = foods.filter((f) => kind.test(norm(f)) && !NOT_ANIMAL.test(norm(f)));
+    const on = foods.filter((f) => kind.test(kindOf(f)) && !NOT_ANIMAL.test(norm(f)));
     if (rule && on.length) out.push(`Whether ${on.length > 1 ? "these are" : "this is"} cooked through: ${on.join(", ")}.${rule.safer ? " Safer: " + mid(rule.safer) : ""}`);
   }
   return out;
