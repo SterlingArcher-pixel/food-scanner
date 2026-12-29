@@ -41,7 +41,7 @@ export default function PlateFoods({
               f.sure ? (
                 <li key={f.name}>
                   <span>{f.name}</span>
-                  <button type="button" className="chip" aria-label={`Take ${f.name} off the list`} onClick={() => act({ type: "food", food: f.name, keep: false }, `${f.name} removed.`)}>
+                  <button type="button" className="chip" aria-label={`Remove ${f.name}`} onClick={() => act({ type: "food", food: f.name, keep: false }, `${f.name} removed.`)}>
                     Remove
                   </button>
                 </li>
@@ -64,7 +64,7 @@ export default function PlateFoods({
                 <span>
                   {name} <span className="hint">You added</span>
                 </span>
-                <button type="button" className="chip" aria-label={`Take ${name} off the list`} onClick={() => act({ type: "food", food: name, keep: false }, `${name} removed.`)}>
+                <button type="button" className="chip" aria-label={`Remove ${name}`} onClick={() => act({ type: "food", food: name, keep: false }, `${name} removed.`)}>
                   Remove
                 </button>
               </li>

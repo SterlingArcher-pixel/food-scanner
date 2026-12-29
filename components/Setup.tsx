@@ -15,7 +15,7 @@ const BRANDS: Record<MedId, string> = {
   cyc: "Neoral, Gengraf, Sandimmune",
   sir: "Rapamune",
   evr: "Zortress",
-  myc: "CellCept",
+  myc: "CellCept, Myfortic",
   oth: "Steroids, methotrexate, biologics, chemo. You still get every food-safety check.",
 };
 

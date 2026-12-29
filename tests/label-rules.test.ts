@@ -84,7 +84,66 @@ test("mycophenolate gets magnesium and aluminum antacids as a check", () => {
   const f = flags(["myc"], "Antacid liquid", "Aluminum hydroxide 400 mg, magnesium hydroxide 400 mg, simethicone");
   expect(f.map(x => [x.rule.id, x.level])).toEqual([["antacid", "check"]]);
   expect(f[0].why).toContain("2 hours");
+  // Myfortic is the same drug in another form. Its label gives no number of hours, and the card must not lend it CellCept's.
+  expect(f[0].why).toContain("Myfortic");
+  expect(f[0].why).toMatch(/CellCept[^.]*2 hours/);
+  expect(f[0].why).toMatch(/Myfortic[^.]*doesn't give a number of hours/);
+  expect(f[0].sources.map(s => s.short)).toEqual(["FDA label for CellCept", "FDA label for Myfortic"]);
   expect(ids(["myc"], "Magnesium supplement", "Magnesium citrate, magnesium oxide")).toEqual([]);
+});
+test("the CellCept link goes to the maker's current label, which is where the 2 hours is", () => {
+  // The first link was a 2017 copy of the Medication Guide that says only not to take them together.
+  expect(SRC.mycLabel.url).toContain("37241e87-4af4-4dc3-a1aa-ea6f20d8dc40");
+  expect(SRC.myfLabel.url).toContain("eed26501-890d-4ff6-88e7-6dbea4726e53");
+});
+test("Myfortic is found under mycophenolate, whichever name is on the bottle", () => {
+  const myc = MEDS.find(m => m.id === "myc")!;
+  expect(myc.name).toBe("Mycophenolate");
+  expect(myc.alias).toEqual(expect.arrayContaining(["cellcept", "myfortic", "mycophenolic acid"]));
+});
+
+/* Rules that rest on published studies, read on PubMed on 28 December 2026. */
+test("berberine is ask-your-team for the three drugs broken down the same way, and says which one was tested", () => {
+  for (const med of ["tac", "cyc", "sir"] as MedId[]) {
+    const f = flags([med], "Berberine 500 mg capsules", "Berberine HCl (Berberis aristata root extract)");
+    expect(f.map(x => [x.rule.sameAs || x.rule.id, x.level, x.rule.handout]), med).toEqual([["berberine", "check", true]]);
+  }
+  const why = (med: MedId) => flags([med], "Berberine", "berberine")[0].why;
+  expect(why("cyc")).toMatch(/104 kidney transplant patients/);
+  expect(why("tac")).toMatch(/cyclosporine/);
+  expect(why("tac")).toMatch(/a trial hasn't tested the two together/);
+  expect(sources(["cyc"], "Berberine", "berberine")).toEqual(["Cyclosporine and berberine trial", "Berberine and medicines review"]);
+  expect(sources(["tac"], "Berberine", "berberine")).toEqual(["Cyclosporine and berberine trial", "Tacrolimus and berberine case report", "Berberine and medicines review"]);
+  expect(sources(["sir"], "Berberine", "berberine")).not.toContain("Tacrolimus and berberine case report");
+  expect(ids(["myc"], "Berberine", "berberine")).toEqual([]);
+  expect(ids(["tac", "cyc"], "Berberine", "berberine").length).toBeLessThanOrEqual(2);
+});
+test("the plants berberine comes from count as supplements, and barberries in rice don't", () => {
+  for (const text of ["Coptis chinensis root", "Barberry root bark", "Oregon grape root", "Berberis vulgaris extract"]) expect(ids(["cyc"], "Herbal capsules", text), text).toEqual(["berberine_cyc"]);
+  expect(menu(["cyc"], "Zereshk polo - saffron rice with barberries and chicken").map(([id]) => id)).not.toContain("berberine_cyc");
+});
+test("pomelo is flagged for cyclosporine from a study, with the words of that study", () => {
+  const f = flags(["cyc"], "Fruit cup", "pomelo, pineapple");
+  expect(f.map(x => [x.rule.sameAs || x.rule.id, x.level])).toEqual([["pomelo", "check"]]);
+  expect(f[0].why).toMatch(/12 healthy volunteers/);
+  expect(f[0].why).not.toContain("UCLA");
+  expect(f[0].sources.map(s => s.short)).toEqual(["Cyclosporine and pomelo study", "FDA on grapefruit and medicines"]);
+  expect(sources(["tac"], "Fruit cup", "pomelo")).toContain("Tacrolimus and pomelo case report");
+  expect(ids(["sir"], "Fruit cup", "pomelo")).toEqual([]);
+});
+test("the CBD card for tacrolimus says how big the effect was, and at what dose", () => {
+  const f = flags(["tac"], "CBD oil", "cannabidiol")[0];
+  expect(f.level).toBe("check");
+  expect(f.why).toMatch(/tripled/);
+  expect(f.why).toMatch(/high, prescription-size dose/);
+  expect(f.why).toMatch(/Don't start it/);
+  expect(f.sources.map(s => s.short)).toEqual(["FDA label for tacrolimus", "Tacrolimus and CBD study"]);
+  // The study was of tacrolimus alone, so nobody else is told its result.
+  expect(flags(["sir"], "CBD oil", "cannabidiol")[0].why).not.toMatch(/tripled/);
+  expect(ids(["tac", "sir"], "CBD oil", "cannabidiol")).toEqual(["cbd"]);
+});
+test("every study a card cites opens on PubMed", () => {
+  for (const [k, s] of Object.entries(SRC)) if (/PubMed/.test(s.name)) expect(s.url, k).toMatch(/^https:\/\/pubmed\.ncbi\.nlm\.nih\.gov\/\d+\/?$/);
 });
 test("every medication a rule names can be chosen and saved", () => {
   const known = MEDS.map(m => m.id);

@@ -22,7 +22,7 @@ test("'something else, or none' is not counted or named as a medication on the h
 
 test("the line above the results says what was looked for and how many sources stand behind it, not a count of rules", () => {
   expect(checkedFor({ meds: ["tac", "myc"], team: "" }, { names: 320, dishes: 150, sources: 16, team: 0 })).toBe(
-    "Checked for Tacrolimus, Mycophenolate mofetil: 320 food and ingredient names and 150 dishes and drinks, from 16 sources.",
+    "Checked for Tacrolimus, Mycophenolate: 320 food and ingredient names and 150 dishes and drinks, from 16 sources.",
   );
   expect(checkedFor({ meds: ["tac", "oth"], team: "x" }, { names: 318, dishes: 150, sources: 15, team: 1 })).toBe(
     "Checked for Tacrolimus: 318 food and ingredient names and 150 dishes and drinks, from 15 sources. Plus 1 item from your care team's list.",

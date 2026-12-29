@@ -127,7 +127,7 @@ const card = (meal: MealState) => {
 test("before anything is checked, the person sees what was read and can say what it missed", () => {
   const html = card(scramble);
   expect(html).toContain("What the photo shows");
-  expect(html).toMatch(/aria-label="Take egg off the list"/);
+  expect(html).toMatch(/aria-label="Remove egg"/);
   expect(html).toContain("Could be ground meat");
   expect(html).toMatch(/aria-label="Yes, there is ground meat"/);
   expect(html).toMatch(/aria-label="No, there is no ground meat"/);
@@ -158,4 +158,11 @@ test("a food left in the box when the button is tapped is added, not lost", () =
 test("a dish USDA has only in versions says how many, and names one of them", () => {
   const recipe = { dish: "Stew, beef, with potatoes", url: "https://fdc.nal.usda.gov/food-details/1/nutrients", versions: 5, foods: [] };
   expect(show({ usual: [food("beef", "usda")], recipe: { status: "found", recipe } })).toContain("From USDA&#x27;s 5 recipes for this dish, such as");
+});
+
+test("a button's spoken name holds the words printed on it, so voice control can find it", () => {
+  const html = card(scramble);
+  const named = [...html.matchAll(/<button[^>]*aria-label="([^"]+)"[^>]*>([^<]+)</g)].map((m) => [m[1], m[2]]);
+  expect(named.length).toBeGreaterThan(2);
+  for (const [spoken, printed] of named) expect(spoken.toLowerCase(), printed).toContain(printed.trim().toLowerCase());
 });

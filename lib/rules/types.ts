@@ -65,7 +65,7 @@ export interface Rule {
   src: string[];
   /** How the concept is described to Claude. */
   ai: string;
-  /** Rests on a transplant center's handout alone, with no FDA label behind it. Shown as "Ask your team", never as Avoid. */
+  /** Rests on a transplant center's handout or a published study, with no FDA label behind it. Shown as "Ask your team", never as Avoid. */
   handout?: true;
 }
 

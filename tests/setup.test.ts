@@ -24,7 +24,7 @@ test("the medications step offers the six transplant medications by drug and bra
   expect(html).toContain("Step 1 of 2");
   expect(html).toMatch(/<h1[^>]*>Which of these do you take\?<\/h1>/);
   expect(count(html, /<input type="checkbox"/g)).toBe(7);
-  for (const word of ["Tacrolimus", "Prograf", "Envarsus XR", "Neoral", "Rapamune", "Zortress", "CellCept", "Something else, or none of these", "Steroids, methotrexate, biologics, chemo. You still get every food-safety check."]) {
+  for (const word of ["Tacrolimus", "Prograf", "Envarsus XR", "Neoral", "Rapamune", "Zortress", "CellCept", "Myfortic", "Something else, or none of these", "Steroids, methotrexate, biologics, chemo. You still get every food-safety check."]) {
     expect(html, word).toContain(word);
   }
   for (const gone of ["Methotrexate", "Rinvoq", "Humira", "Mine isn", "Other immunosuppressant"]) expect(html, gone).not.toContain(gone);
@@ -52,7 +52,7 @@ test("the care-team step asks one question and only shows the list box after a y
 test("the last screen sums up what will be checked, repeats the safety line and offers the Scan button", () => {
   const html = render("done", { meds: ["tac", "myc"], team: "Raw sprouts\nPomegranate\nSoft-serve ice cream" });
   expect(html).toMatch(/<h1[^>]*>You&#x27;re set up<\/h1>/);
-  expect(html).toContain("Tacrolimus and Mycophenolate mofetil");
+  expect(html).toContain("Tacrolimus and Mycophenolate");
   // What each part looks for, not a count of rules.
   expect(html).toMatch(/Looks for \d{2,3} food, drink and supplement names, and \d{2,3} dishes and drinks/);
   expect(html).toMatch(/Looks for \d{3} food names and \d{2,3} dishes, from CDC and USDA guidance/);

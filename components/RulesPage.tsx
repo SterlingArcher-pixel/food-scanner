@@ -43,7 +43,7 @@ export default function RulesPage() {
             <div className="step">
               <span className="n">Step 2</span>
               <b>Matches a fixed rule list</b>Claude only names ingredients. It never decides what&apos;s risky. A fixed
-              list built from official guidance does the flagging.
+              list built from official guidance and published studies does the flagging.
             </div>
             <div className="step">
               <span className="n">Step 3</span>
@@ -62,8 +62,8 @@ export default function RulesPage() {
               <b>Check:</b> an FDA drug label or CDC says to take care, such as watching the amount or the timing.
             </li>
             <li>
-              <b>Ask your team:</b> a transplant center&apos;s handout or the National Kidney Foundation&apos;s list names it, and centers
-              differ.
+              <b>Ask your team:</b> a transplant center&apos;s handout, the National Kidney Foundation&apos;s list or a published
+              study names it, and no FDA drug label does. Centers differ.
             </li>
             <li>
               <b>Turmeric and ginger</b> are flagged only where they are the main ingredient: a supplement, a shot, juice or

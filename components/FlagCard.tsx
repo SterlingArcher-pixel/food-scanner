@@ -4,7 +4,7 @@ import { EVIDENCE } from "@/lib/rules/data";
 import type { Flag } from "@/lib/rules/types";
 
 const TAB = { avoid: "Avoid", check: "Check", ask: "Ask" } as const;
-/** A printed ingredient that only a hospital handout lists: the reader's own team decides, so the card says to ask them. */
+/** A printed ingredient that only a hospital handout or a study names: the reader's own team decides, so the card says to ask them. */
 const levelWord = (f: Flag) => (f.level === "check" && f.rule.handout ? "Ask your team" : TAB[f.level]);
 const ICON = { avoid: <AvoidIcon />, check: <CheckIcon />, ask: <AskIcon /> } as const;
 

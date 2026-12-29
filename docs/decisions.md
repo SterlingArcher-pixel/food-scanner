@@ -518,6 +518,41 @@ The second live check, later on 28 December 2026, showed that asking again only 
 
 **Foods named twice.** USDA and Claude each named some foods, so chili listed "beef" and "ground beef". One food is now listed once, by its fuller name. How it was cut or packed doesn't make it another food; "fresh", "raw", "dried" and "smoked" do. Only meats take a fuller name, because "coconut milk" isn't milk and "peanut butter" isn't butter. A food that a rule is about is never merged into one that rule isn't about, so "sprouts" no longer disappears beside "brussels sprouts". The rules read the full list, before any merging.
 
+## Evidence check on PubMed
+
+On 28 December 2026 the medication rules were checked against published studies, and the two drug labels still unread were read to the end on DailyMed. The owner approved the changes below. No pharmacist or dietitian has reviewed them.
+
+**Labels**
+
+- **Myfortic (mycophenolic acid), label of July 2026.** Same drug as CellCept in another form, for kidney transplants. It says not to take antacids at the same time and gives no number of hours (section 7.1; a magnesium-aluminum antacid lowered the amount absorbed by 37%, section 12.3). It names no food, grapefruit, alcohol or herb. It is now listed with CellCept under "Mycophenolate", and the antacid card says which number of hours belongs to which label.
+- **CellCept.** The antacid card's link went to a 2017 copy of the Medication Guide that doesn't give the 2 hours the card quotes. It now goes to Genentech's current label, which does.
+- **Olumiant (baricitinib), label of October 2026.** Names no food, grapefruit, alcohol, antacid or herb, and isn't a transplant drug. Nothing to add.
+
+**What the studies changed**
+
+- **Berberine is new.** In a randomized trial of 104 kidney transplant patients, cyclosporine levels ended about 29% higher with it (Wu 2005, PMID 16133554). For tacrolimus there is one case report whose text wasn't available to read (PMID 23765408), and for sirolimus only animal work, so those two cards say a trial hasn't tested the two together. A 2026 review puts all three in its "avoid" group, two of them by reasoning and not by data (PMID 42653808). Shown as "Ask your team". Everolimus isn't covered: nothing read names it.
+- **Pomelo now covers cyclosporine.** A glass raised exposure by about 19% in 12 healthy volunteers (Grenier 2006, PMID 16513449). The tacrolimus card gained the published case (PMID 12698101).
+- **CBD with tacrolimus is worded more strongly.** Exposure rose 3.1-fold in 12 healthy volunteers at 5 mg/kg twice a day, a prescription-size dose (PMID 39601108, an interim analysis). It stays a "check", because the label says to watch the level and consider a lower dose, not to avoid it. The card says the study didn't test smaller amounts.
+- "Ask your team" now also means a rule that rests on a published study alone.
+
+**What the studies backed or didn't**
+
+- **Schisandra, tacrolimus: backed.** Eleven studies pooled show it raises the level (PMID 38150711). In China it is given on purpose for that, with monitoring.
+- **Pomegranate: weak.** No effect on cyclosporine in 14 volunteers (PMID 31924158). It stays "Ask your team" because the hospital sheets name it.
+- **Seville orange: mixed.** No effect on cyclosporine (PMID 10096255), a clear one on another drug broken down the same way (PMID 11180034).
+- **Clementine: weak.** One patient eating large amounts had a high tacrolimus level (PMID 27890698); two follow-up experiments showed no clear effect (PMID 30905614).
+- **Star fruit: laboratory only** (PMID 15155547).
+- **Cranberry juice stays unflagged:** a glass did nothing to cyclosporine (PMID 16513449). One case report has cranberry extract capsules lowering tacrolimus (PMID 27335715).
+
+**Left for a pharmacist, not built**
+
+- Purple grape juice and red wine taken with cyclosporine lowered it, by about 30% for the juice (PMIDs 20303792, 11719733). It is about timing, and grape juice is in a great many products.
+- The fiber supplement calcium polycarbophil halved mycophenolate absorption in 6 men (PMID 12412828). Iron: one small study found a large drop and two later ones, one in transplant patients, found none (PMIDs 11180021, 16995871, 14742982).
+- CBD with cyclosporine: one case report (PMID 38212169).
+- Heavy green tea drinking with tacrolimus: case reports (PMID 42226872).
+
+**Accessibility.** BrowserStack's scan gave the site 92 of 100, but as a first-time visitor it saw only the welcome screen. The open-source axe checker was run on eight screens, light and dark. The one real fault was two sets of buttons whose spoken name didn't hold the words printed on them, which stops voice control finding them. Both are fixed. The header's white text on blue measures 6.1 to 1 (4.5 is the minimum).
+
 ## Deferred items
 
 Small things found in review or live testing and left for later.
@@ -536,7 +571,6 @@ Small things found in review or live testing and left for later.
 - Open Food Facts allows 15 product lookups a minute from one address, and this server makes them for every visitor. Answers are kept for 24 hours, but a busy day could still hit the limit; the result would read as an outage.
 - A barcode that is in none of the three services now costs up to four calls before the phone hears "not found".
 - Still unused free sources: DailyMed label history (to date each medication rule), RxNorm brand names (built into the app, not looked up live), MedlinePlus pages, and USDA FoodKeeper storage times.
-- Baricitinib (Olumiant) and Myfortic labels haven't been read.
 - Schisandra for cyclosporine and sirolimus: "Avoid" with a handout as its only visible source. See "Left as it was" above.
 - The label-review sheet still lists the methotrexate and upadacitinib rows as built; both rules were removed with the shorter medication list.
 - The miss test still lacks the fifteen USDA label searches the demo key's rate limit stopped; run them with a real key and add the results as a new fresh set.

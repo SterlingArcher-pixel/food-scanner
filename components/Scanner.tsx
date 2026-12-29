@@ -602,7 +602,7 @@ export default function Scanner() {
                         <DishFoods usual={usualOf(m)} recipe={m.recipe} rules={rules} />
                       ) : (
                         <div>
-                          <button type="button" className="meal__change" disabled={busy} aria-label={`What's usually in ${d.name}?`} onClick={() => withPasscode({ kind: "dish", dish: d, among: dishes })}>
+                          <button type="button" className="meal__change" disabled={busy} aria-label={`What's usually in it? ${d.name}`} onClick={() => withPasscode({ kind: "dish", dish: d, among: dishes })}>
                             What&apos;s usually in it?
                           </button>
                         </div>

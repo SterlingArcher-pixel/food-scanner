@@ -22,7 +22,7 @@ test("with a medication that isn't listed, medication flags stay off and food-sa
   expect(f.rule.id).toBe("deli_meat"); expect(f.level).toBe("check");
   expect(f.labelNote).toContain("Fully cooked");
 });
-test("Avoid on a medication flag always rests on an FDA label, never on a hospital handout alone", () => {
+test("Avoid on a medication flag always rests on an FDA label, never on a hospital handout or a study alone", () => {
   const label = (id: string) => /Label$/.test(id);
   for (const r of RULES.filter(r => r.kind === "drug")) {
     if (r.action === "avoid") expect(r.src.some(label), r.id).toBe(true);
@@ -32,7 +32,7 @@ test("Avoid on a medication flag always rests on an FDA label, never on a hospit
     }
   }
   expect(RULES.filter(r => r.handout).map(r => r.id).sort()).toEqual(
-    ["clementine","ginger","herbal","herbal_nkf","listed_juice","pomegranate","pomelo","seville","starfruit","turmeric"]);
+    ["berberine","berberine_cyc","clementine","ginger","herbal","herbal_nkf","listed_juice","pomegranate","pomelo","pomelo_cyc","seville","starfruit","turmeric"]);
 });
 test("a handout-only flag shows as a check and tells the reader to ask their team", () => {
   const r = run({name:"Juice", text:"pomegranate juice"});
@@ -115,7 +115,7 @@ test("CBD is a check flag for tacrolimus, sourced to the FDA label", () => {
   const f = run({name:"Calm gummies", text:"Organic cane sugar, full spectrum hemp extract, cannabidiol (CBD) 25 mg"}).flags;
   expect(f.map(x => x.rule.id)).toEqual(["cbd"]);
   expect(f[0].level).toBe("check");
-  expect(f[0].sources.map(s => s.short)).toEqual(["FDA label for tacrolimus"]);
+  expect(f[0].sources.map(s => s.short)).toEqual(["FDA label for tacrolimus", "Tacrolimus and CBD study"]);
   expect(f[0].why).toContain("blood");
 });
 test("hemp seeds and hemp seed oil are not CBD", () => {

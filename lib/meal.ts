@@ -124,7 +124,7 @@ const orList = (labels: string[]) => [labels[0], ...labels.slice(1).map(mid)].jo
 
 const BLIND: { ids: string[]; text: (labels: string[]) => string }[] = [
   {
-    ids: ["grapefruit", "grapefruit_label", "pomegranate", "seville", "starfruit", "pomelo", "clementine"],
+    ids: ["grapefruit", "grapefruit_label", "pomegranate", "seville", "starfruit", "pomelo", "pomelo_cyc", "clementine"],
     text: (labels) =>
       labels.length > 2
         ? `${labels[0]}, ${mid(labels[1])} or another fruit on your medication's list, in a drink, sauce, glaze or marinade.`

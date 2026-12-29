@@ -10,11 +10,19 @@ export const SRC: Record<string, Source> = {
   sjwTac: {short:"Tacrolimus and St. John's wort study", name:"Study of St John's wort taken with tacrolimus by kidney transplant patients (PubMed)", url:"https://pubmed.ncbi.nlm.nih.gov/12637655/", only:["tac"]},
   sjwCyc: {short:"Cyclosporine and St. John's wort review", name:"Systematic review of St John's wort taken with cyclosporine (PubMed)", url:"https://pubmed.ncbi.nlm.nih.gov/11888457", only:["cyc"]},
   turmericCase: {short:"Turmeric and tacrolimus case report", name:"Case report: probable interaction between turmeric and tacrolimus, with acute kidney injury, after a high daily intake of turmeric (PubMed)", url:"https://pubmed.ncbi.nlm.nih.gov/28104136/", only:["tac"]},
+  /* Studies read on PubMed on 28 December 2026. docs/decisions.md says what each one found and how small it was. */
+  cbdTac: {short:"Tacrolimus and CBD study", name:"Study of CBD (cannabidiol) taken with tacrolimus by 12 healthy volunteers (PubMed)", url:"https://pubmed.ncbi.nlm.nih.gov/39601108/", only:["tac"]},
+  berbCyc: {short:"Cyclosporine and berberine trial", name:"Trial of berberine taken with cyclosporine by kidney transplant patients (PubMed)", url:"https://pubmed.ncbi.nlm.nih.gov/16133554/"},
+  berbTac: {short:"Tacrolimus and berberine case report", name:"Case report: tacrolimus and berberine taken together by a child with nephrotic syndrome (PubMed)", url:"https://pubmed.ncbi.nlm.nih.gov/23765408/", only:["tac"]},
+  berbReview: {short:"Berberine and medicines review", name:"Review of berberine and prescription medicines, 2026 (PubMed)", url:"https://pubmed.ncbi.nlm.nih.gov/42653808/"},
+  pomCyc: {short:"Cyclosporine and pomelo study", name:"Study of pomelo juice taken with cyclosporine by 12 healthy volunteers (PubMed)", url:"https://pubmed.ncbi.nlm.nih.gov/16513449/", only:["cyc"]},
+  pomTac: {short:"Tacrolimus and pomelo case report", name:"Case report: higher tacrolimus level after pomelo in a kidney transplant patient (PubMed)", url:"https://pubmed.ncbi.nlm.nih.gov/12698101/", only:["tac"]},
   tacLabel: {short:"FDA label for tacrolimus", name:"FDA prescribing information for Prograf (tacrolimus), sections 5.17 and 7.3", url:"https://www.accessdata.fda.gov/drugsatfda_docs/label/2023/050708s055,210115s007lbl.pdf", only:["tac"]},
   cycLabel: {short:"FDA label for cyclosporine", name:"FDA prescribing information for Neoral (cyclosporine)", url:"https://dailymed.nlm.nih.gov/dailymed/fda/fdaDrugXsl.cfm?setid=94461af3-11f1-4670-95d4-2965b9538ae3", only:["cyc"]},
   sirLabel: {short:"FDA label for sirolimus", name:"FDA prescribing information for sirolimus tablets", url:"https://dailymed.nlm.nih.gov/dailymed/fda/fdaDrugXsl.cfm?setid=5908cd1a-fc5a-462f-99ed-1d8983e253c9", only:["sir"]},
   evrLabel: {short:"FDA label for everolimus", name:"FDA Medication Guide for Zortress (everolimus)", url:"https://dailymed.nlm.nih.gov/dailymed/medguide.cfm?setid=e082a024-7850-400b-a5c2-2a140612562a", only:["evr"]},
-  mycLabel: {short:"FDA label for mycophenolate", name:"FDA Medication Guide for CellCept (mycophenolate mofetil)", url:"https://dailymed.nlm.nih.gov/dailymed/medguide.cfm?setid=81ca6530-76d1-46f1-9bf8-0ffac79d2523", only:["myc"]},
+  mycLabel: {short:"FDA label for CellCept", name:"FDA prescribing information for CellCept (mycophenolate mofetil), section 7.1", url:"https://dailymed.nlm.nih.gov/dailymed/fda/fdaDrugXsl.cfm?setid=37241e87-4af4-4dc3-a1aa-ea6f20d8dc40", only:["myc"]},
+  myfLabel: {short:"FDA label for Myfortic", name:"FDA prescribing information for Myfortic (mycophenolic acid), section 7.1", url:"https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=eed26501-890d-4ff6-88e7-6dbea4726e53", only:["myc"]},
   envLabel: {short:"FDA label for Envarsus XR", name:"FDA prescribing information for Envarsus XR (tacrolimus extended-release tablets)", url:"https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=de2315b0-6344-43ac-9aea-3e3b68d828e7", only:["tacxr"]},
   astLabel: {short:"FDA label for Astagraf XL", name:"FDA prescribing information for Astagraf XL (tacrolimus extended-release capsules)", url:"https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=550a5cd4-fbf2-4c09-b577-6bde8fcbdf6e", only:["tacxr"]},
   kcl:  {short:"FDA guidance on the name potassium salt", name:"FDA guidance for industry: The Use of an Alternate Name for Potassium Chloride in Food Labeling (December 2020)", url:"https://www.fda.gov/regulatory-information/search-fda-guidance-documents/guidance-industry-use-alternate-name-potassium-chloride-food-labeling"},
@@ -36,7 +44,7 @@ export const MEDS: { id: MedId; name: string; alias: string[] }[] = [
   {id:"cyc", name:"Cyclosporine", alias:["cyclosporine","cyclosporin","ciclosporin","neoral","gengraf","sandimmune"]},
   {id:"sir", name:"Sirolimus",    alias:["sirolimus","rapamune","rapamycin"]},
   {id:"evr", name:"Everolimus",   alias:["everolimus","zortress"]},
-  {id:"myc", name:"Mycophenolate mofetil", alias:["mycophenolate","cellcept"]},
+  {id:"myc", name:"Mycophenolate", alias:["mycophenolate","mycophenolic acid","cellcept","myfortic"]},
   {id:"oth", name:"Something else, or none of these", alias:[]}
 ];
 const CNI: MedId[] = ["tac","cyc","sir"];
@@ -45,6 +53,10 @@ const CNI: MedId[] = ["tac","cyc","sir"];
 const FRUIT_SWAP = "Don't assume a similar fruit or juice is fine. The Texas Children's sheet behind this flag also lists \"other oranges\" such as clementines and tangerines, and it names no fruit that's OK in its place. Ask your transplant pharmacist or dietitian what to have instead.";
 const HERBAL_SWAP = "Don't swap in another herbal product on your own. The Texas Children's sheet says to speak to your dietitian and pharmacist before taking any herbal or vitamin product.";
 const GRAPEFRUIT_TERMS = ["grapefruit","toronja","pamplemousse","citrus paradisi","pompelmo"];
+const POMELO_TERMS = ["pomelo","pummelo","shaddock","citrus maxima","citrus grandis","pomello","jabong"];
+const CBD_TERMS = ["cannabidiol","cbd","hemp extract"];
+/* Berberine and the plants supplements take it from. Barberries, the sour fruit in Persian rice, are left out: they are food, not the root. */
+const BERBERINE_TERMS = ["berberine","berberis","barberry root","barberry bark","barberry extract","coptis","goldthread","huang lian","oregon grape root"];
 const SJW_TERMS = ["st john's wort","st. john's wort","st johns wort","st. johns wort","saint john's wort","saint johns wort","hypericum","klamath weed","goatweed","hierba de san juan","millepertuis","johanniskraut"];
 /* Alcoholic drinks only. A food that just carries the word (wine vinegar, bourbon vanilla, vodka sauce, root beer) is left out,
    and so is wine listed among a sauce's ingredients: "white wine, garlic, butter". */
@@ -71,7 +83,11 @@ export const RULES: Rule[] = [
   {id:"starfruit", kind:"drug", label:"Star fruit", action:"check", handout:true, meds:CNI, terms:["star fruit","carambola","averrhoa"],
    why:"Texas Children's transplant sheet lists it next to grapefruit as a fruit to avoid with {med}." + HANDOUT,
    swapNote:FRUIT_SWAP, ask:"Is there star fruit in this?", src:["tch"], ai:"star fruit (carambola)"},
-  {id:"pomelo", kind:"drug", label:"Pomelo", action:"check", handout:true, meds:["tac"], terms:["pomelo","pummelo","shaddock","citrus maxima","citrus grandis","pomello","jabong"], why:LIMIT, ask:"Is there pomelo in this?", src:["ucla","fdaGf"], ai:"pomelo"},
+  {id:"pomelo", kind:"drug", label:"Pomelo", action:"check", handout:true, meds:["tac"], terms:POMELO_TERMS,
+   why:LIMIT + " A published case of a higher tacrolimus level followed eating pomelo.", ask:"Is there pomelo in this?", src:["ucla","pomTac","fdaGf"], ai:"pomelo"},
+  {id:"pomelo_cyc", sameAs:"pomelo", kind:"drug", label:"Pomelo", action:"check", handout:true, meds:["cyc"], terms:POMELO_TERMS,
+   why:"Pomelo is a close relative of grapefruit. In a study of 12 healthy volunteers, a glass of pomelo juice raised the amount of cyclosporine in the blood by about a fifth. Ask your team whether you should have it.",
+   ask:"Is there pomelo in this?", src:["pomCyc","fdaGf"], ai:"pomelo"},
   {id:"clementine", kind:"drug", label:"Clementine, tangerine or mandarin orange", action:"check", handout:true, meds:CNI, terms:["clementine","tangerine","mandarin orange","mandarin juice","cuties","satsuma","mandarin segments","mandarine","mandarin"],
    // Mandarin is also the language, a style of Chinese cooking and a common restaurant name, none of which is the fruit.
    termNotBefore:{mandarin:/^[ -]?(?:chinese|oriental|style|cuisine|kitchen|restaurant|garden|house|palace|express|language|dynasty|wok|bistro|cafe|buffet|grill|chicken(?! salad)|beef|pork|duck|noodles?|pancakes?)/},
@@ -96,15 +112,25 @@ export const RULES: Rule[] = [
    why:"The FDA label for cyclosporine warns that the drug can raise potassium and advises caution with potassium-rich diets. Potassium chloride is a salt substitute that adds potassium, and labels may call it potassium salt. The amount varies widely between products, so ask your team how much potassium is OK for you.",
    ask:"Is this made with a salt substitute?", src:["cycLabel","kcl"], ai:"potassium chloride, also labeled potassium salt, as used in salt substitutes and reduced-sodium foods"},
   /* Medication rules: supplements and herbals */
-  {id:"cbd", kind:"drug", label:"CBD (cannabidiol)", action:"check", meds:["tac","sir","evr"], terms:["cannabidiol","cbd","hemp extract"],
+  {id:"cbd", kind:"drug", label:"CBD (cannabidiol)", action:"check", meds:["tac"], terms:CBD_TERMS,
+   why:"The FDA label for {med} says CBD may raise the amount of the drug in your blood. In a study of 12 healthy volunteers, a high, prescription-size dose of CBD roughly tripled it. That study didn't test smaller amounts. Don't start it without talking to your transplant team: they may need to check your level and change your dose.",
+   ask:"Is there CBD or hemp extract in this?", src:["tacLabel","cbdTac"], ai:"cannabidiol (CBD) or hemp extract"},
+  {id:"cbd_label", sameAs:"cbd", kind:"drug", label:"CBD (cannabidiol)", action:"check", meds:["sir","evr"], unless:["tac"], terms:CBD_TERMS,
    why:"The FDA label for {med} says CBD may raise the amount of the drug in your blood. It tells prescribers to watch the level closely and consider lowering the dose. Tell your care team before you use it.",
-   ask:"Is there CBD or hemp extract in this?", src:["tacLabel","sirLabel","evrLabel"], ai:"cannabidiol (CBD) or hemp extract"},
+   ask:"Is there CBD or hemp extract in this?", src:["sirLabel","evrLabel"], ai:"cannabidiol (CBD) or hemp extract"},
+  /* Berberine: the one good trial was with cyclosporine. The other two are broken down by the same enzyme, so they get the flag and are told it wasn't their drug. */
+  {id:"berberine", kind:"drug", label:"Berberine", action:"check", handout:true, meds:["tac","sir"], unless:["cyc"], terms:BERBERINE_TERMS,
+   why:"A trial in kidney transplant patients found berberine raised cyclosporine levels. Your body breaks down {med} in much the same way, though a trial hasn't tested the two together. Ask your team before you take it.",
+   ask:"Is there berberine in this?", src:["berbCyc","berbTac","berbReview"], ai:"berberine, as a supplement or as barberry root, coptis (goldthread) or Oregon grape root"},
+  {id:"berberine_cyc", sameAs:"berberine", kind:"drug", label:"Berberine", action:"check", handout:true, meds:["cyc"], terms:BERBERINE_TERMS,
+   why:"In a trial of 104 kidney transplant patients, those taking berberine ended up with cyclosporine levels about 29% higher than those who weren't. Ask your team before you take it.",
+   ask:"Is there berberine in this?", src:["berbCyc","berbReview"], ai:"berberine, as a supplement or as barberry root, coptis (goldthread) or Oregon grape root"},
   {id:"orlistat", kind:"drug", label:"Orlistat (alli, Xenical)", action:"avoid", meds:["cyc"], terms:["orlistat","xenical","alli"],
    why:"The FDA label for cyclosporine says orlistat lowers how much cyclosporine is absorbed and should be avoided.",
    src:["cycLabel"], ai:"orlistat, the weight-loss drug sold as alli"},
   {id:"antacid", kind:"drug", label:"Antacid with magnesium or aluminum", action:"check", meds:["myc"], terms:["magnesium hydroxide","aluminum hydroxide","aluminium hydroxide","milk of magnesia","magaldrate"],
-   why:"The FDA label for mycophenolate (CellCept) says antacids with magnesium or aluminum lower how much of the drug you absorb. Don't take them at the same time: the label has the antacid taken at least 2 hours after the dose.",
-   src:["mycLabel"], ai:"an antacid with magnesium hydroxide or aluminum hydroxide"},
+   why:"The FDA labels for CellCept and Myfortic say antacids with magnesium or aluminum lower how much of the drug you absorb, so don't take them at the same time. For CellCept, take the antacid at least 2 hours after the dose. The Myfortic label doesn't give a number of hours, so ask your pharmacist.",
+   src:["mycLabel","myfLabel"], ai:"an antacid with magnesium hydroxide or aluminum hydroxide"},
   /* Medication rules: alcohol and label-only grapefruit */
   {id:"alcohol_xr", kind:"drug", label:"Alcohol", action:"avoid", meds:["tacxr"], terms:ALCOHOL_TERMS, notAfter:ALCOHOL_NOT_AFTER, notBefore:ALCOHOL_NOT_BEFORE,
    // On a sushi menu sake is salmon: sake nigiri, sake ikura don.
