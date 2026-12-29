@@ -475,6 +475,8 @@ Built on 28 December 2026. The first real photo from a phone, a cup of soup, was
 
 The log line now has `why=`, one word from a fixed set: no_credit, billing, spend_limit, account_disabled, bad_key, no_permission, not_found, request_field or other. It also has Anthropic's own request number, which finds the call in the Claude Console. Anthropic's message itself is never logged, because it can repeat part of a request. 45 test files, 519 tests. A call to a local copy with a placeholder key logged `why=bad_key`.
 
+**Published on 28 December 2026** (`536c87a` to `fc47ebf`), after a fresh run of every check. One question from the live site then gave the cause: `[infer] failed reason=claude_setup detail=status_400 why=no_credit ms=257`. The Claude API account behind the key has no credit. Nothing in the app needs to change for photos to work; the owner adds credit.
+
 ## Deferred items
 
 Small things found in review or live testing and left for later.
