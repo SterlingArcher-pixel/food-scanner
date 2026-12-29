@@ -2,6 +2,9 @@ import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { POST as infer } from "@/app/api/infer/route";
 import { POST as read } from "@/app/api/read/route";
 
+// These tests are about the site with its passcode on. tests/no-passcode.test.ts covers it switched off.
+vi.mock("@/lib/limits", async (load) => ({ ...(await load<typeof import("@/lib/limits")>()), PASSCODE_ON: true }));
+
 // Made up for these tests. No real key or passcode is used anywhere in this file.
 const PASS = "a-passcode-for-tests-only";
 const KEY = "not-a-real-key";

@@ -6,3 +6,14 @@ export const MENU_MAX_LINES = 60;
 export const MENU_PHOTO_DISHES = 40;
 /** How many products My kitchen holds. Each open rechecks all of them, so it stays a list a person could read. */
 export const KITCHEN_MAX = 60;
+
+/**
+ * Whether reading a photo, or asking Claude about a menu, needs the site's passcode. Switched off on 28 December 2026
+ * while family try the app. Anyone with the address can then spend the owner's Claude key, so the two limits below
+ * apply, and the owner's own spend limit in the Claude Console is what truly caps the cost. Set to true to bring it back.
+ */
+export const PASSCODE_ON: boolean = false;
+/** With the passcode off: photos and menu questions together, from one connection in an hour. */
+export const READS_PER_HOUR = 20;
+/** With the passcode off: photos and menu questions together, from everyone in a day. */
+export const READS_PER_DAY = 200;

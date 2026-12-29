@@ -69,6 +69,8 @@ export function photoErrorMessage(code: string, kind: AskKind = "photo"): string
       return "That photo is too large to send. Try a closer shot of just the label.";
     case "too_many":
       return "Too many wrong passcodes. Wait 10 minutes, then try again.";
+    case "too_many_reads":
+      return photo ? "That's the limit on photos for now. Try again later, or type it in." : "That's the limit on questions to Claude for now. Try again later.";
     case "weak_passcode":
     case "not_configured":
       return "Photo reading isn't set up on this site yet.";

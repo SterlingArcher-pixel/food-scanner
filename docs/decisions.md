@@ -451,6 +451,20 @@ Built on 28 December 2026, the evening the plate fix went live. The owner's ask:
 
 Checked on the live site right after, in a cloud browser with a made-up profile. No passcode was typed and no photo was sent. Both choices were there with their captions. Take photo opened the picker, which was closed without a file. Scan barcode opened the barcode camera view, which in a browser with no camera offered the photo or typing. The site's log for the past 55 minutes was empty: no errors, and no photo read by anyone yet.
 
+## The passcode switched off, for now
+
+Built on 28 December 2026. The owner asked to take the passcode away while family try the app.
+
+**What changed.**
+
+- One switch, `PASSCODE_ON` in `lib/limits.ts`, is false. Photo reading and the menu question then need only the Claude key, and nobody is asked for anything. Set it to true and publish to bring the passcode back; everything behind it is still there and still tested.
+- With it off, one connection gets 20 photo reads and menu questions an hour, and everyone together gets 200 a day. Past that the screen says "That's the limit on photos for now. Try again later, or type it in." A refused call isn't counted, and Claude isn't asked.
+- A passcode a phone saved earlier isn't sent while the switch is off, and stays on the phone.
+
+**What it exposes.** Anyone with the address can send photos that are read on the owner's Claude account, and the repository is public, so the address isn't a secret. The most one read can cost at that day's prices is about a third of a cent: up to about 7,000 tokens in at $0.10 a million, and 4,000 out at $0.50 a million. 200 of them is about 55 cents. The two limits live in the server's memory, so a restart or a second copy of the server starts the count again. The owner's own spend limit in the Claude Console is the only hard cap.
+
+**Checks.** 45 test files, 517 tests, with both settings of the switch covered; build, type check and lint clean. In a browser at 375 and 320 px with stand-in answers: a new phone goes from setup to a photo to the answer with nothing asked, the limit's line shows, and a saved passcode isn't sent. The two-choices and meal-photo checks passed again. One real request to a local copy with no passcode set got past the gate and was refused by Anthropic, because the key was a placeholder.
+
 ## Deferred items
 
 Small things found in review or live testing and left for later.
@@ -492,3 +506,4 @@ Small things found in review or live testing and left for later.
 - A very large photo is opened at full size before it is shrunk. On a phone short of memory that can reload the page, and the photo is lost. Ask the browser to shrink it while opening, where it can.
 - On some phones the page is reloaded while the phone's camera is open, and comes back without the photo. Nothing in the app can see that happen.
 - On a site with photo reading off, the photo choice shows for a moment before the status check answers, and then goes. Send the answer with the page.
+- The passcode is off. Turn it back on, or give each tester their own way in, before the address is shared beyond family.

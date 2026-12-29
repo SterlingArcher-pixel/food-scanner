@@ -1,7 +1,8 @@
-import { clientKey, passcodeAttempts } from "@/lib/attempts";
+import { claudeReads, clientKey, passcodeAttempts } from "@/lib/attempts";
 import { askClaude, ClaudeError, claudeFailure, claudeLogLine, DEFAULT_MODEL, normalizeScan, scanPrompt, type ClaudeReport } from "@/lib/claude";
 import { claudeGuard } from "@/lib/claude-guard";
 import { json } from "@/lib/http";
+import { PASSCODE_ON } from "@/lib/limits";
 import { builtInConcepts } from "@/lib/rules/engine";
 
 /**
@@ -15,7 +16,7 @@ export async function POST(request: Request) {
 
   const who = clientKey(request);
   if (passcodeAttempts.blocked(who)) return json({ error: "too_many" }, 429);
-  const early = claudeGuard({ apiKey, passcode, given });
+  const early = claudeGuard({ apiKey, passcode, given, needPasscode: PASSCODE_ON });
   if (early) {
     if (early.status === 401) passcodeAttempts.fail(who);
     return json({ error: early.error }, early.status);
@@ -31,8 +32,12 @@ export async function POST(request: Request) {
   const mediaType = typeof body?.mediaType === "string" ? body.mediaType : "";
   if (!base64 || !/^image\/(jpeg|png|webp|gif)$/.test(mediaType)) return json({ error: "bad_request" }, 400);
 
-  const sized = claudeGuard({ apiKey, passcode, given, base64 });
+  const sized = claudeGuard({ apiKey, passcode, given, base64, needPasscode: PASSCODE_ON });
   if (sized) return json({ error: sized.error }, sized.status);
+  if (!PASSCODE_ON && !claudeReads.take(who)) {
+    console.warn("[read] refused reason=limit");
+    return json({ error: "too_many_reads" }, 429);
+  }
 
   const concepts = builtInConcepts();
   const started = Date.now();

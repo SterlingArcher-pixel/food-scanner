@@ -18,7 +18,7 @@ import ScanPanel from "@/components/ScanPanel";
 import Setup from "@/components/Setup";
 import type { ScanResult } from "@/lib/claude";
 import { addToKitchen, kitchenHeadline, kitchenSaveMessage, kitchenState } from "@/lib/kitchen";
-import { MENU_MAX_LINES } from "@/lib/limits";
+import { MENU_MAX_LINES, PASSCODE_ON } from "@/lib/limits";
 import { resizeToJpeg } from "@/lib/image";
 import { lookupProduct } from "@/lib/lookup";
 import { mealBlindSpots, mealItem, mealReduce, scanToMeal, type MealState } from "@/lib/meal";
@@ -351,9 +351,11 @@ export default function Scanner() {
   };
 
   const withPasscode = (pending: Pending) => {
-    if (!passcode) return setPrompt({ pending });
-    if (pending.kind === "photo") void sendPhoto(pending.file, passcode);
-    else void sendInfer(passcode);
+    if (PASSCODE_ON && !passcode) return setPrompt({ pending });
+    // A passcode saved from before isn't sent while the site doesn't ask for one.
+    const code = PASSCODE_ON ? passcode : "";
+    if (pending.kind === "photo") void sendPhoto(pending.file, code);
+    else void sendInfer(code);
   };
 
   /**

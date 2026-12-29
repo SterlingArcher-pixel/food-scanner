@@ -1,8 +1,8 @@
-import { clientKey, passcodeAttempts } from "@/lib/attempts";
+import { claudeReads, clientKey, passcodeAttempts } from "@/lib/attempts";
 import { askClaude, ClaudeError, claudeFailure, claudeLogLine, DEFAULT_MODEL, fitDishes, inferPrompt, normalizeInfer, type ClaudeReport } from "@/lib/claude";
 import { claudeGuard } from "@/lib/claude-guard";
 import { json } from "@/lib/http";
-import { MENU_MAX_LINES } from "@/lib/limits";
+import { MENU_MAX_LINES, PASSCODE_ON } from "@/lib/limits";
 import { builtInConcepts, tidyHeading } from "@/lib/rules/engine";
 
 /** Ask Claude which unprinted ingredients each dish likely contains. Only menu text is sent: each dish and the heading it sits under. */
@@ -11,7 +11,7 @@ export async function POST(request: Request) {
   const passcode = process.env.SCAN_PASSCODE;
   const who = clientKey(request);
   if (passcodeAttempts.blocked(who)) return json({ error: "too_many" }, 429);
-  const guard = claudeGuard({ apiKey, passcode, given: request.headers.get("x-scan-passcode") });
+  const guard = claudeGuard({ apiKey, passcode, given: request.headers.get("x-scan-passcode"), needPasscode: PASSCODE_ON });
   if (guard) {
     if (guard.status === 401) passcodeAttempts.fail(who);
     return json({ error: guard.error }, guard.status);
@@ -32,6 +32,10 @@ export async function POST(request: Request) {
       section: typeof d.section === "string" ? tidyHeading(d.section) : "",
     }));
   if (!all.length) return json({ error: "bad_request" }, 400);
+  if (!PASSCODE_ON && !claudeReads.take(who)) {
+    console.warn("[infer] refused reason=limit");
+    return json({ error: "too_many_reads" }, 429);
+  }
   // Only whole dishes are sent. `checked` tells the screen how many were, so a long menu isn't read as fully covered.
   const dishes = all.slice(0, fitDishes(all));
 

@@ -91,3 +91,8 @@ test("closing the passcode box without one says the photo wasn't sent and what s
 test("a photo that was read and isn't food points to the same way forward", () => {
   expect(NOT_FOOD_PHOTO).toBe("That photo didn't look like a food label, a menu or a plate of food. Try another, or type it in.");
 });
+
+test("someone who reaches the photo limit is told to come back later, and that typing still works", () => {
+  expect(photoErrorMessage("too_many_reads")).toBe("That's the limit on photos for now. Try again later, or type it in.");
+  expect(photoErrorMessage("too_many_reads", "menu")).toBe("That's the limit on questions to Claude for now. Try again later.");
+});

@@ -19,14 +19,21 @@ it. "No flags found" never means safe.
 | Recall check (FDA and USDA) | Nothing. `OPENFDA_API_KEY` is optional and raises FDA's limit |
 | My kitchen: saved products, rechecked for recalls on every open | Nothing. The list is kept in the browser |
 | CDC outbreak notices | Nothing |
-| Reading a label, menu or meal photo, and likely-ingredient guesses | `ANTHROPIC_API_KEY` and a `SCAN_PASSCODE` of 12 characters or more |
+| Reading a label, menu or meal photo, and likely-ingredient guesses | `ANTHROPIC_API_KEY`. With `PASSCODE_ON` set to true, a `SCAN_PASSCODE` of 12 characters or more as well |
 
 See `.env.example` for the variables. Add secrets in Vercel yourself, under
 Project > Settings > Environment Variables, then redeploy. A variable set for
 Production only doesn't reach a branch's preview, so photo reading is off on a
 test link unless the key and the passcode are set for Preview as well.
 
-The passcode is the only thing between a stranger and your Claude key, so:
+**The passcode is switched off for now** (`PASSCODE_ON` in `lib/limits.ts`), so
+anyone with the address can have photos read on your Claude account. One
+connection gets 20 an hour and everyone together 200 a day, counted in the
+server's memory. Set a monthly spend limit in the Claude Console: that is the
+only hard cap.
+
+With the switch on, the passcode is the only thing between a stranger and your
+Claude key, so:
 
 - make it long and random, not a word or a date;
 - set a monthly spend limit on the key in the Claude Console;
