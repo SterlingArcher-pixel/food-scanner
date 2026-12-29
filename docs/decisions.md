@@ -654,11 +654,28 @@ Scored again on the same saved answers, 191 of the 192 have a card or a line tha
 2. *One food on its own wasn't food.* The reader was asked for "a plate, bowl, glass, tray or container of prepared food or drink", so a whole tangerine on a table was none of those and its rule never saw it. The reader is now told that one food or drink on its own counts, such as a whole fruit, and that a whole tangerine and a small orange are look-alikes to be unsure about.
 3. *A dish guessed from crumbs.* An empty plate now has its own answer and its own line on screen: "That looks like an empty plate, bowl or glass. Take the photo before the food is eaten, or type it in." The reader is told to give that answer. Where it describes residue, crumbs or a smear anyway, and nothing else on the plate is a food it was sure of, the app's own code calls the plate empty, unless the reader is sure of the dish.
 
-**Checked how.** The tests are built from what the reader really answered. All 400 saved answers, 150 from this run and 250 from the web photos, were sent through the old code and the new. Fourteen changed and all fourteen were meant to: the tulsi card is gone, and 13 empty plates now say so, the one with the raw-egg question among them. None of the 250 web answers changed, and no plate with food on it became "empty". The two changes to the reader's instructions, for whole fruit and for empty plates, can't be shown this way. Only reading photos on the live site can show those.
+**Checked how.** The tests are built from what the reader really answered. All 400 saved answers, 150 from this run and 250 from the web photos, were sent through the old code and the new. Fourteen changed and all fourteen were meant to: the tulsi card is gone, and 13 empty plates now say so, the one with the raw-egg question among them. None of the 250 web answers changed, and no plate with food on it became "empty". The two changes to the reader's instructions, for whole fruit and for empty plates, can't be shown this way. Only reading photos on the live site can show those. They were read there later the same day, 19 photos within the normal limits: all three tangerines are now named as a guess to confirm, five of the seven empty plates that had been given a dish name now say empty (the other two hold avocado scraps, and a blurred bowl), and the red wine in a mug is named. "Red wine" is one of the instruction's own examples, so seven other drinks and a small serving were read too: none was called red wine, and the serving wasn't called empty. No red juice was among them.
 
 **Left alone on purpose.** A single food the reader isn't sure of, such as "pink citrus segments" tied to grapefruit, stays a question: "could this be grapefruit?" is the one worth asking. Raw fish that can't be told from cooked in a mixed bowl still gets only the standing line. Cottage cheese described as "soft white cheese" is still asked about. A kombucha label that says it holds naturally occurring alcohol raised nothing; the labels behind the alcohol rule are about drinking alcohol, so that is a question for a pharmacist. Nothing here reaches a food that is hidden inside a dish.
 
 **What this doesn't show.** Eighty plates is a small set. These are study photos: taken from above, with a marker card on the table, mostly of home meals in the United States, and most of them small. No clinician reviewed the answer key.
+
+## A USDA recipe by the main part of a dish's name (29 December 2026)
+
+**Why.** Since the reader was told to put the foods it saw into the dish's name, most names have more in them than USDA's: "Eggs Benedict with ham and tomatoes" beside "Egg, Benedict". Only 23 of the 250 web photos found a recipe.
+
+**What changed.** The full name is still tried first. When USDA has nothing under it, the name is cut before "with", "w/" or "on", and the longest part USDA knows is used. The screen says what the recipe leaves out: "It doesn't cover "with ham and tomatoes"." It all happens on the phone, as before, so the name goes nowhere.
+
+**Where it is passed over.**
+
+- *Never cut at "and".* "Cheese and cured meat slices" would become plain cheese.
+- *Another meat, or a stand-in.* "Burger with grilled chicken patty" cut to "Burger" would have shown USDA's ground beef recipe. When the rest of the name is built on a meat, fish or plant stand-in that the recipe doesn't use, and the recipe does use another, there is no recipe. Bacon, ham and sausage don't count as a swap, because they are as often added on top. Neither does a meat added to a dish that has none.
+- *A plain food, or some other dish.* USDA files "Steak" as beef or pork, "Bun" as a hamburger, "Crisp" as an apple crisp. Eleven such words are never what a longer name is cut down to. Asked for by themselves they behave as before.
+- *"With no".* It says something was left off.
+
+**Checked how.** On the saved answers, 61 of the 250 web photos now find a recipe (23 before) and 27 of the 89 phone photos that have a dish name (14 before). Each new match was read by eye. No card and no "can't show" line changed on any of them; one card gives USDA's recipe as its reason instead of Claude's guess. Three names were passed over for another meat: Eggs Benedict with smoked salmon, Eggs Benedict with pulled pork, and Pad thai with shrimp.
+
+**What this doesn't do.** It doesn't make the photo reading better. It fills in "What's probably in it" more often. Three in four web dishes still have no USDA recipe.
 
 ## Deferred items
 

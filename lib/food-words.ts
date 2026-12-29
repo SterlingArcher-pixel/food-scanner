@@ -105,6 +105,33 @@ export function dropCookedInAlcohol(foods: string[], usual: UsualFood[], likely:
   };
 }
 
+/* ---------- A dish made with another meat ---------- */
+
+/** The meat, fish or stand-in a dish is built on. Bacon, ham and sausage aren't here: they are as often added on top. */
+const MAINS: RegExp[] = [
+  /(?<![a-z])(?:beef|steaks?|brisket|veal)(?![a-z])/,
+  /(?<![a-z])(?:pork|carnitas)(?![a-z])/,
+  /(?<![a-z])chicken(?![a-z])/,
+  /(?<![a-z])turkey(?![a-z])/,
+  /(?<![a-z])(?:lamb|goat)(?![a-z])/,
+  /(?<![a-z])(?:duck|venison|bison)(?![a-z])/,
+  /(?<![a-z])(?:fish|whitefish|salmon|tuna|cod|tilapia|halibut|trout|herring|mackerel|eel|snapper|sea ?bass|branzino|mahi|haddock|pollock|catfish|swordfish|flounder|sole|monkfish|yellowtail)(?![a-z])/,
+  /(?<![a-z])(?:shrimps?|prawns?|crab|crawfish|crayfish|langoustines?|lobster|clams?|mussels?|oysters?|scallops?|squid|calamari|octopus|seafood|shellfish)(?![a-z])/,
+  /tofu|tempeh|seitan|falafel|veggie|vegetarian|vegan|plant[- ]based|meatless|meat[- ]free|jackfruit|portobello|(?:beans?|lentil|chickpea|vegetable|mushroom) (?:patt(?:y|ies)|burgers?)/,
+];
+const IN_A_SAUCE = /[a-z]+ (?:sauce|gravy|broth|stock|seasoning)(?![a-z])/g;
+
+/**
+ * Whether the rest of a dish's name builds it on a meat that the recipe doesn't use: a burger "with grilled chicken
+ * patty" beside a recipe made with ground beef. A recipe with no meat in it has nothing to swap, so meat is only added.
+ */
+export function swapsMeat(rest: string, recipe: string[]): boolean {
+  const said = withoutNamesakes(rest).replace(IN_A_SAUCE, " ");
+  const named = MAINS.filter((k) => k.test(said));
+  const meats = recipe.map(withoutNamesakes).filter((f) => (MEAT.test(f) || FISH.test(f)) && !NOT_ANIMAL.test(f));
+  return named.length > 0 && meats.length > 0 && !meats.some((f) => named.some((k) => k.test(f)));
+}
+
 /* ---------- A plate with nothing left on it ---------- */
 
 /** What is left once the food is gone, in the reader's own words. "Crumb cake", "bread crumbs" over a dish and "pan drippings" are food. */

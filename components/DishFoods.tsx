@@ -94,6 +94,7 @@ export default function DishFoods({
               {usda.dish}
             </a>
             {claude ? ", with Claude's guess for the rest. " : ". "}
+            {usda.leftOut && `It doesn't cover "${usda.leftOut}". `}
           </>
         )}
         {recipe?.status === "none" && "USDA has no recipe under this name. "}

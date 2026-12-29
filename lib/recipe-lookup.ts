@@ -1,5 +1,5 @@
 /* Finding USDA's recipe for a dish. It all happens on the phone, so the dish's name goes nowhere. */
-import { findRecipe, isUsdaFile, type UsdaFile, type UsdaRecipe } from "@/lib/usda-recipe";
+import { isUsdaFile, recipeFor, type UsdaFile, type UsdaRecipe } from "@/lib/usda-recipe";
 
 /** "down" means the recipe file couldn't be loaded, which is never shown as USDA having no recipe. */
 export type RecipeAnswer = { status: "found"; recipe: UsdaRecipe } | { status: "none" } | { status: "down" };
@@ -24,7 +24,7 @@ function recipes(fetchImpl: typeof fetch): Promise<UsdaFile> {
 
 export async function lookupRecipe(name: string, fetchImpl: typeof fetch = fetch): Promise<RecipeAnswer> {
   try {
-    const recipe = findRecipe(await recipes(fetchImpl), name);
+    const recipe = recipeFor(await recipes(fetchImpl), name);
     return recipe ? { status: "found", recipe } : { status: "none" };
   } catch {
     return { status: "down" };
