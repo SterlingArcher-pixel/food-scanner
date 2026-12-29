@@ -1,16 +1,19 @@
 import type { ReactNode } from "react";
 import { BarcodeIcon } from "@/components/Icons";
+import type { EntryMode } from "@/lib/rules/types";
 
 /**
- * The top of the page: the app's name, the profile chip, and the ways to start a check. The two cameras do different
- * jobs, so each gets its own choice with what it is for under it. Nobody should have to find out by trying one.
+ * The top of the page: the app's name, the profile chip, and the open tab's way to start a check. The two cameras do
+ * different jobs, so each has its own tab, and its button says what it is for. Nobody should have to find out by trying one.
  */
 export default function Hero({
   chip,
   busy,
+  tab,
   onScan,
   onProfile,
   photo,
+  label,
   status,
   working,
   note,
@@ -18,12 +21,16 @@ export default function Hero({
   /** What the profile chip says, such as the chosen medication. */
   chip: string;
   busy: boolean;
+  /** Which tab is open. */
+  tab: EntryMode;
   /** Opens the barcode camera. */
   onScan: () => void;
   /** Reopens the profile questions. */
   onProfile: () => void;
-  /** The photo choice's button. Left out when photo reading is off. */
+  /** The Photo tab's button. Left out when photo reading is off. */
   photo?: ReactNode;
+  /** The Barcode tab's second way in: a photo of the label. Left out when photo reading is off. */
+  label?: ReactNode;
   status?: string;
   /** Set while a photo read or a menu question is running: how long it has taken so far, and the way to stop it. */
   working?: { elapsed: string; onCancel: () => void };
@@ -43,8 +50,8 @@ export default function Hero({
           <p className="hero__tag">What are you about to eat?</p>
         </div>
       </div>
-      <div className="hero__actions wrap">
-        <div className="choices">
+      <div className={"hero__actions wrap" + (tab === "menu" && !photo ? " hero__actions--plain" : "")}>
+        {tab === "product" ? (
           <div className="choice">
             <button type="button" className="scanbtn" disabled={busy} onClick={onScan} aria-describedby="for-barcode">
               <BarcodeIcon />
@@ -54,20 +61,17 @@ export default function Hero({
               Packaged food
             </span>
           </div>
-          {photo && (
+        ) : (
+          photo && (
             <div className="choice">
               {photo}
               <span className="choice__for" id="for-photo">
                 Plate or menu
               </span>
             </div>
-          )}
-        </div>
-        <div className="hero__more">
-          <a className="act" href="#entry">
-            Type it in
-          </a>
-        </div>
+          )
+        )}
+        {tab === "product" && label}
         {/* Always on the page, so a screen reader announces each new message. Empty means hidden. */}
         <p className="hero__status" role="status">
           {status}

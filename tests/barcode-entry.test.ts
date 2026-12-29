@@ -3,22 +3,14 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { expect, test } from "vitest";
 import BarcodeEntry from "@/components/BarcodeEntry";
 
-const render = (camera: boolean) =>
-  renderToStaticMarkup(createElement(BarcodeEntry, { busy: false, camera, onCamera: () => {}, onLookup: () => {} }));
+const html = renderToStaticMarkup(createElement(BarcodeEntry, { busy: false, value: "028400090896", onValue: () => {}, onLookup: () => {} }));
 
-test("the typed-number form leaves the camera to the header's Scan button", () => {
-  const html = render(false);
+test("the typed-number form leaves the camera to the Scan barcode button", () => {
   expect(html).toContain("Look up");
   expect(html).not.toContain("Scan with camera");
+  // The camera covers the whole screen, so it can't live inside a form that is folded away.
   expect(html).not.toContain('role="dialog"');
 });
-test("when the header opens the camera, the scanner dialog shows", () => {
-  expect(render(true)).toContain('aria-label="Scan a barcode"');
-});
-test("the open camera offers a photo when the screen passes one in, and not otherwise", () => {
-  const withPhoto = renderToStaticMarkup(
-    createElement(BarcodeEntry, { busy: false, camera: true, onCamera: () => {}, onLookup: () => {}, onPhoto: () => {} }),
-  );
-  expect(withPhoto).toMatch(/<button[^>]*>Take a photo instead<\/button>/);
-  expect(render(true)).not.toContain("Take a photo instead");
+test("a scanned number is filled in, so its digits can be compared with the package", () => {
+  expect(html).toMatch(/<input[^>]*id="barcode"[^>]*value="028400090896"/);
 });

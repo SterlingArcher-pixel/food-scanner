@@ -5,10 +5,14 @@ import { SAMPLES } from "@/lib/rules/data";
 import type { EntryMode } from "@/lib/rules/types";
 import type { ProductFields } from "@/lib/scan-apply";
 
-
+/**
+ * Typing, folded away until someone wants it: a product on the Barcode tab, a menu or a dish on the Photo tab. Its name
+ * is the one every failed read ends with, "type it in".
+ */
 export default function ScanPanel({
   mode,
-  onMode,
+  open,
+  onOpen,
   product,
   onProduct,
   menuText,
@@ -17,12 +21,11 @@ export default function ScanPanel({
   onPickProduct,
   onPickMenu,
   barcode,
-  actions,
-  status,
   note,
 }: {
   mode: EntryMode;
-  onMode: (m: EntryMode) => void;
+  open: boolean;
+  onOpen: (open: boolean) => void;
   product: ProductFields;
   onProduct: (p: ProductFields) => void;
   menuText: string;
@@ -31,21 +34,14 @@ export default function ScanPanel({
   onPickProduct: (id: string) => void;
   onPickMenu: (id: string) => void;
   barcode?: ReactNode;
-  actions?: ReactNode;
-  status?: string;
   note?: ReactNode;
 }) {
   return (
-    <section className="card scan" id="entry" aria-labelledby="h-scan">
-      <div className="card__head">
+    <details className="card scan" id="entry" open={open} onToggle={(e) => onOpen(e.currentTarget.open)}>
+      <summary>
         <h2 id="h-scan">Type it in</h2>
-        <div className="seg" role="radiogroup" aria-label="What are you scanning">
-          <input type="radio" className="sr" name="mode" id="mode-product" checked={mode === "product"} onChange={() => onMode("product")} />
-          <label htmlFor="mode-product">Product</label>
-          <input type="radio" className="sr" name="mode" id="mode-menu" checked={mode === "menu"} onChange={() => onMode("menu")} />
-          <label htmlFor="mode-menu">Menu or dish</label>
-        </div>
-      </div>
+        <span className="hint">{mode === "product" ? "Barcode number or ingredients" : "A menu or a dish"}</span>
+      </summary>
 
       {mode === "product" ? (
         <div className="pane" id="pane-product">
@@ -95,15 +91,8 @@ export default function ScanPanel({
             ))}
       </div>
 
-      {actions && <div className="actions">{actions}</div>}
-      {/* The header announces each message. This copy is for someone working down here, so it isn't read out twice. */}
-      {status && (
-        <p className="status" aria-hidden="true">
-          {status}
-        </p>
-      )}
       {note}
-      <p className="hint foot">Results update as you type. Fix anything a lookup or a photo got wrong before you rely on the result.</p>
-    </section>
+      <p className="hint foot">The result is under this form and updates as you type. Fix anything a lookup or a photo got wrong before you rely on it.</p>
+    </details>
   );
 }

@@ -35,17 +35,17 @@ button,input,textarea{font:inherit;color:inherit}
 /* The words stay on the blue part of the band at every width, where white text is easy to read. */
 .hero__tag{margin-top:6px;max-width:calc(70% - 10px);font-size:16px;color:var(--hero-sub);text-wrap:balance}
 .hero__actions{display:grid;justify-items:center;gap:14px;margin-top:-62px}
-/* Two ways to check a food, side by side: a barcode for a package, a photo for a plate, a menu or a label. */
-.choices{display:flex;justify-content:center;align-items:flex-start;gap:16px}
+/* With photo reading off the Photo tab has no button to sit across the band's edge. */
+.hero__actions--plain{margin-top:14px}
+/* One big button to a tab, with what it is for under it. */
 .choice{width:128px;display:grid;justify-items:center;gap:8px}
 .scanbtn{width:124px;height:124px;padding:0 14px;border-radius:50%;border:8px solid var(--paper);background:var(--lime);color:var(--lime-ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font:800 17px/1.1 var(--display);text-align:center;cursor:pointer;box-shadow:0 12px 26px rgba(198,244,50,.55);transition:transform .12s}
-/* Both drawings fill the same box, so neither choice looks like the lesser one. */
+/* Both drawings fill the same box, so the button doesn't change size from tab to tab. */
 .scanbtn svg{flex:none;width:34px;height:29px}
 .scanbtn:active{transform:scale(.96)}
 .scanbtn:focus-visible,.sr:focus-visible+.scanbtn{outline:3px solid var(--ink);outline-offset:3px}
 .scanbtn[aria-disabled="true"]{opacity:.5;pointer-events:none}
 .choice__for{font-size:14px;font-weight:600;line-height:1.25;color:var(--muted);text-align:center;text-wrap:balance}
-.hero__more{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
 .act{min-height:48px;display:inline-flex;align-items:center;gap:8px;padding:0 18px;border-radius:999px;background:var(--surface);color:var(--accent);font-weight:700;font-size:15px;text-decoration:none;cursor:pointer}
 .act[aria-disabled="true"]{opacity:.5;pointer-events:none}
 .hero__status{max-width:60ch;padding:10px 16px;border-radius:18px;background:var(--surface);border:2px solid var(--line);font-size:15px;font-weight:600;text-align:center}
@@ -69,7 +69,6 @@ main.wrap>.notice,main.wrap>.work,main.wrap>.kstrip{max-width:760px;margin-left:
 .rules-link{display:flex;flex-wrap:wrap;justify-content:center;gap:0 28px;padding:0 0 20px}
 .rules-link a,.setup__link{display:inline-flex;align-items:center;min-height:44px;font-weight:700}
 .setup__link{align-self:flex-start}
-.card__head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
 
 /* ---------- Form controls ---------- */
 .field{display:block;font-weight:700;font-size:14px;margin:0 0 6px;padding:0}
@@ -84,11 +83,24 @@ button[disabled]{opacity:.5;pointer-events:none}
 .status{margin-top:8px;padding:10px 14px;border-radius:14px;background:var(--tint);font-size:14px;font-weight:600}
 .status:empty{display:none}
 
+/* ---------- The two tabs ---------- */
+/* Fixed at the foot of the screen, below the camera and the passcode box. The page keeps room under its last line. */
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:10;display:flex;justify-content:center;gap:8px;padding:8px 16px calc(8px + env(safe-area-inset-bottom));background:var(--surface);border-top:2px solid var(--line)}
+.tab{flex:1 1 0;max-width:240px;min-height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:0;border-radius:18px;background:none;color:var(--muted);font:700 14px/1.2 var(--display);cursor:pointer}
+.tab svg{width:26px;height:22px}
+.tab[aria-current]{background:var(--accent-soft);color:var(--accent)}
+.mainview,.withtabs{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+html:has(.tabs){scroll-padding-bottom:88px}
+
 /* ---------- Type it in ---------- */
-.seg{display:inline-flex;padding:4px;border-radius:999px;background:var(--tint)}
-.seg label{min-height:44px;display:inline-flex;align-items:center;padding:0 16px;border-radius:999px;font-weight:700;font-size:14.5px;cursor:pointer;color:var(--accent)}
-.seg input:checked+label{background:var(--accent-solid);color:var(--accent-ink)}
-.seg input:focus-visible+label{outline:3px solid var(--ink);outline-offset:2px}
+main.wrap>.scan{max-width:760px;margin:18px auto 0;padding:0 18px}
+.scan>summary{display:flex;flex-wrap:wrap;align-items:center;gap:0 10px;min-height:60px;padding:10px 0;list-style:none;cursor:pointer}
+.scan>summary::-webkit-details-marker{display:none}
+.scan>summary h2{font-size:17px}
+.scan>summary .hint{flex:1 1 200px}
+.scan>summary::after{content:"";flex:none;order:1;margin-left:auto;width:10px;height:10px;border-right:3px solid var(--accent);border-bottom:3px solid var(--accent);transform:rotate(45deg) translate(-2px,-2px)}
+.scan[open]>summary::after{transform:rotate(-135deg) translate(-2px,-2px)}
+.scan[open]{padding-bottom:18px}
 .samples{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
 .chip{min-height:44px;padding:0 14px;border-radius:999px;border:2px solid var(--line);background:var(--surface);font-size:13.5px;font-weight:600;cursor:pointer}
 .chip[aria-pressed="true"]{border-color:var(--accent-solid);background:var(--accent-soft);color:var(--accent)}
@@ -145,6 +157,8 @@ button[disabled]{opacity:.5;pointer-events:none}
 .item__label{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .stmt{padding:3px 10px;border-radius:999px;background:var(--tint);font-size:12.5px;font-weight:600}
 .item__note{font-size:14px;color:var(--muted)}
+.results__tools{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin:-8px 0 14px}
+.results__tools .status{flex:1 1 100%;margin-top:0}
 .empty{padding:18px;border:2px dashed var(--line);border-radius:22px;color:var(--muted)}
 
 /* ---------- A photo of a meal ---------- */

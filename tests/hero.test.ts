@@ -2,16 +2,16 @@ import { createElement, type ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { expect, test } from "vitest";
 import Hero from "@/components/Hero";
+import type { EntryMode } from "@/lib/rules/types";
 
-const render = (props: { busy?: boolean; status?: string; photo?: ReactNode; working?: { elapsed: string; onCancel: () => void } } = {}) =>
-  renderToStaticMarkup(createElement(Hero, { chip: "Tacrolimus", busy: false, onScan: () => {}, onProfile: () => {}, ...props }));
+const render = (props: { tab?: EntryMode; busy?: boolean; status?: string; photo?: ReactNode; label?: ReactNode; working?: { elapsed: string; onCancel: () => void } } = {}) =>
+  renderToStaticMarkup(createElement(Hero, { chip: "Tacrolimus", busy: false, tab: "product", onScan: () => {}, onProfile: () => {}, ...props }));
 
-test("the header names the app, has a button that reopens the profile questions, and a link to typing", () => {
+test("the header names the app and has a button that reopens the profile questions", () => {
   const html = render();
   expect(html).toMatch(/<h1[^>]*>Food scanner<\/h1>/);
   expect(html).toMatch(/<button[^>]*class="hero__chip"[^>]*>.*Change your answers: .*Tacrolimus<\/button>/);
   expect(html.match(/<button/g)).toHaveLength(2);
-  expect(html).toMatch(/<a[^>]*href="#entry"[^>]*>Type it in<\/a>/);
 });
 test("the barcode choice says what it does, and under it what it is for", () => {
   const html = render();
@@ -20,10 +20,9 @@ test("the barcode choice says what it does, and under it what it is for", () => 
   expect(html).toMatch(/<button[^>]*class="scanbtn"[^>]*>.*Scan barcode<\/button>/);
   expect(html).toMatch(/<span[^>]*class="choice__for"[^>]*>Packaged food<\/span>/);
 });
-test("with photo reading on there are two choices side by side, barcode first, each with what it is for", () => {
-  const html = render({ photo: createElement("label", { className: "scanbtn" }, "Take photo") });
-  expect(html.match(/class="choice"/g)).toHaveLength(2);
-  expect(html).toMatch(/class="choices".*Scan barcode.*Packaged food.*Take photo.*Plate or menu/);
+test("the Photo tab's choice says what it is for", () => {
+  const html = render({ tab: "menu", photo: createElement("label", { className: "scanbtn" }, "Take photo") });
+  expect(html.match(/class="choice"/g)).toHaveLength(1);
   expect(html).toMatch(/<span[^>]*class="choice__for"[^>]*>Plate or menu<\/span>/);
 });
 test("with photo reading off there is one choice, and nothing about a plate", () => {
@@ -36,7 +35,7 @@ test("each choice's button is tied to the line that says what it is for", () => 
   const html = render({ photo: createElement("label", { className: "scanbtn" }, "Take photo") });
   expect(html).toMatch(/<button[^>]*class="scanbtn"[^>]*aria-describedby="for-barcode"/);
   expect(html).toMatch(/<span[^>]*id="for-barcode"[^>]*>Packaged food<\/span>/);
-  expect(html).toMatch(/<span[^>]*id="for-photo"[^>]*>Plate or menu<\/span>/);
+  expect(render({ tab: "menu", photo: createElement("label", { className: "scanbtn" }, "Take photo") })).toMatch(/<span[^>]*id="for-photo"[^>]*>Plate or menu<\/span>/);
 });
 test("the Scan button is switched off while a lookup or a photo read is running", () => {
   expect(render({ busy: true })).toMatch(/<button[^>]*class="scanbtn"[^>]*disabled=""/);

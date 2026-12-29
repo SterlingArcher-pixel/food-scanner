@@ -677,6 +677,27 @@ Scored again on the same saved answers, 191 of the 192 have a card or a line tha
 
 **What this doesn't do.** It doesn't make the photo reading better. It fills in "What's probably in it" more often. Three in four web dishes still have no USDA recipe.
 
+## Barcode and Photo as two tabs (29 December 2026)
+
+**Why.** The owner's ask: separate scanning a barcode from taking a photo, because the page was "just a long scroll". It was. On a 393 by 852 phone an idle page was 1,867 pixels tall, a little over two screens, and 936 of those were the typing form. The two buttons were a small part of it, so splitting only the buttons would have changed little.
+
+**What changed.**
+
+- A bar fixed at the foot of the screen has two tabs, Barcode and Photo. It stays in reach however long a result runs.
+- Each tab has one big button. Barcode also has "Photograph the label", for when a barcode isn't found.
+- "Type it in" is folded away on both tabs, a product on one and a menu or a dish on the other, so the switch inside it is gone. It sits above the result now, so a result that appears while someone types never pushes the box they are typing in.
+- Nothing is shown under Results until there is a result. The safety notice is on both tabs at all times.
+- Each result has a way back into the form: "Fix the name or ingredients", or "Fix the list" for a menu.
+- Each tab keeps its own result and its place on the page. Before, scanning a barcode threw away the plate.
+
+**Where an answer goes.** What was photographed decides. A label lands on Barcode, and a plate or a menu on Photo. When that isn't the tab the photo was taken on, the tab changes and a line says why: "That was a food label, so it's here under Barcode." Someone who has gone to the other tab while a photo was being read is not pulled back. A line there says "Your answer is ready under Photo."
+
+**Height, before and after, on that phone.** Idle: 1,867 to 852, which is one screen. After a photo of a plate: 3,526 to 2,591.
+
+**The trade-off.** On 28 December the two choices were put side by side so that nobody had to find out which camera did what. With tabs, the photo button is one tap away. The two names are always on screen, and the barcode camera still offers a photo. The app opens on Barcode.
+
+**Checked how.** In a browser at 393, 375, 320 and 1,200 pixels wide, light and dark, with stand-in answers: both tabs, every kind of photo from either tab, switching during a read, the camera over the bar, the first visit, the keyboard, and photo reading off. Not checked on a real iPhone, where Safari has a bar of its own at the foot of the screen.
+
 ## Deferred items
 
 Small things found in review or live testing and left for later.

@@ -1,26 +1,21 @@
 "use client";
 
 import { useState } from "react";
-import BarcodeCamera from "@/components/BarcodeCamera";
 import { lookupMessage } from "@/lib/messages";
 import { normalizeCode } from "@/lib/product";
 
-/** The typed barcode number. The camera is opened from the header's Scan button, and reads into the same lookup. */
+/** The typed barcode number. The camera covers the whole screen, so the page holds it, and a scanned number is filled in here. */
 export default function BarcodeEntry({
   busy,
-  camera,
-  onCamera,
-  onPhoto,
+  value,
+  onValue,
   onLookup,
 }: {
   busy: boolean;
-  camera: boolean;
-  onCamera: (open: boolean) => void;
-  /** Takes a photo instead, for a plate, a menu or a label. Left out when photo reading is off. */
-  onPhoto?: () => void;
+  value: string;
+  onValue: (v: string) => void;
   onLookup: (code: string) => void;
 }) {
-  const [value, setValue] = useState("");
   const [error, setError] = useState("");
 
   const submit = (raw: string) => {
@@ -30,7 +25,7 @@ export default function BarcodeEntry({
       return;
     }
     setError("");
-    setValue(code);
+    onValue(code);
     onLookup(code);
   };
 
@@ -51,7 +46,7 @@ export default function BarcodeEntry({
             inputMode="numeric"
             autoComplete="off"
             value={value}
-            onChange={(e) => setValue(e.target.value)}
+            onChange={(e) => onValue(e.target.value)}
           />
         </div>
         <button type="submit" className="btn" disabled={busy}>
@@ -62,16 +57,6 @@ export default function BarcodeEntry({
         <p className="status" role="status">
           {error}
         </p>
-      )}
-      {camera && (
-        <BarcodeCamera
-          onCode={(code) => {
-            onCamera(false);
-            submit(code);
-          }}
-          onPhoto={onPhoto}
-          onClose={() => onCamera(false)}
-        />
       )}
     </form>
   );

@@ -74,6 +74,9 @@ export default function Results({
   onPhoto,
   meal,
   made,
+  moved,
+  onFix,
+  tools,
 }: {
   mode: Mode;
   results: ItemResult[];
@@ -90,6 +93,12 @@ export default function Results({
   meal?: ReactNode;
   /** Menu mode: what the i-th dish is commonly made with, or the button that asks. */
   made?: (i: number) => ReactNode;
+  /** Why the open tab changed, when a photo turned out to be the other tab's kind of food. */
+  moved?: string;
+  /** Opens the typing form that this result was read into. */
+  onFix?: () => void;
+  /** What can be done with the whole list, such as asking Claude about a menu. */
+  tools?: ReactNode;
 }) {
   // "No flags" in the tally is only for items that were checked beyond their name.
   const n = { avoid: 0, check: 0, none: 0, unchecked: 0 };
@@ -113,18 +122,22 @@ export default function Results({
           </div>
         )}
       </div>
+      {moved && <p className="status">{moved}</p>}
       <p className="hint" id="basis">
         {basis}
       </p>
+      {!meal && (onFix || tools) && (
+        <div className="results__tools">
+          {onFix && (
+            <button type="button" className="meal__change" onClick={onFix}>
+              {mode === "product" ? "Fix the name or ingredients" : "Fix the list"}
+            </button>
+          )}
+          {tools}
+        </div>
+      )}
       <div className="items" id="items">
         {meal}
-        {!meal && results.length === 0 && (
-          <p className="empty">
-            {mode === "product"
-              ? "Scan a barcode, photograph a label, or type the ingredients to check a product."
-              : "Type or photograph a menu to check it."}
-          </p>
-        )}
         {!meal &&
           results.map((r, i) => {
             // A menu's heading shows once, above the dishes read under it, so it is plain which heading each dish was given.

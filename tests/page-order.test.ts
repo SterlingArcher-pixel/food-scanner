@@ -11,15 +11,16 @@ const at = (needle: string) => {
   return i;
 };
 
-test("the scanner runs header, safety notice, results, typed entry, then a link to the rules", () => {
-  const order = [at('class="mainview"'), at('class="scanbtn"'), at("Not medical advice."), at('id="h-results"'), at('id="entry"'), at('href="/rules"')];
+test("the scanner runs header, typed entry, safety notice, a link to the rules, then the tabs", () => {
+  // Typing sits above the results, so a result that appears while someone types never pushes the box they are typing in.
+  const order = [at('class="mainview"'), at('class="scanbtn"'), at('id="entry"'), at("Not medical advice."), at('href="/rules"'), at('class="tabs"')];
   expect(order).toEqual([...order].sort((a, b) => a - b));
 });
 test("the safety notice keeps its full wording", () => {
   expect(html).toContain("A result of No flags found never means safe");
   expect(html).toContain("care team&#x27;s instructions come first");
 });
-test("the typed entry panel is named for the header link that jumps to it", () => {
+test("the typed entry panel is named in the words a failed read uses", () => {
   expect(html).toMatch(/<h2 id="h-scan">Type it in<\/h2>/);
 });
 test("the profile card, the rules table and the source list are off the main screen", () => {
@@ -32,9 +33,9 @@ test("the welcome screen is sent along, marked so CSS can show it alone on a fir
 });
 test("both ways to check a food are on the page before the phone knows whether photo reading is on, so nothing moves when it finds out", () => {
   expect(html).toMatch(/<button[^>]*class="scanbtn"[^>]*>.*Scan barcode<\/button>/);
-  expect(html).toMatch(/<label[^>]*class="scanbtn"[^>]*for="scan-photo"[^>]*>.*Take photo<\/label>/);
   expect(html).toContain("Packaged food");
-  expect(html).toContain("Plate or menu");
+  expect(html).toMatch(/<label[^>]*for="scan-photo"[^>]*>Photograph the label<\/label>/);
+  expect(html).toMatch(/<nav[^>]*class="tabs".*Barcode<\/button>.*Photo<\/button>/);
 });
 test("the line under the choices says where a photo goes, and no longer explains the buttons", () => {
   expect(html).toContain("Keep other people out of a photo. Photos go to Claude to be read and aren&#x27;t stored. Your profile is never sent.");
