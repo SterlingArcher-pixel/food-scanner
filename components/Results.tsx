@@ -11,7 +11,7 @@ const VERDICT = {
   none: ["pill--none", "No flags found"],
 } as const;
 
-function ItemCard({ mode, r, ingredientsRead, onPhoto }: { mode: Mode; r: ItemResult; ingredientsRead: boolean; onPhoto?: () => void }) {
+function ItemCard({ mode, r, ingredientsRead, onPhoto, made }: { mode: Mode; r: ItemResult; ingredientsRead: boolean; onPhoto?: () => void; made?: ReactNode }) {
   const state = resultState(mode, r.name, r.text, r.flags.length, ingredientsRead);
   const v = VERDICT[r.verdict];
   // A product's flags can come from its name alone. Say so, or the list of flags reads as the whole answer.
@@ -58,6 +58,7 @@ function ItemCard({ mode, r, ingredientsRead, onPhoto }: { mode: Mode; r: ItemRe
           {n}
         </p>
       ))}
+      {made}
     </article>
   );
 }
@@ -72,6 +73,7 @@ export default function Results({
   ingredientsRead = true,
   onPhoto,
   meal,
+  made,
 }: {
   mode: Mode;
   results: ItemResult[];
@@ -86,6 +88,8 @@ export default function Results({
   onPhoto?: () => void;
   /** A meal photo's own card. When set, it stands in for the list of items. */
   meal?: ReactNode;
+  /** Menu mode: what the i-th dish is commonly made with, or the button that asks. */
+  made?: (i: number) => ReactNode;
 }) {
   // "No flags" in the tally is only for items that were checked beyond their name.
   const n = { avoid: 0, check: 0, none: 0, unchecked: 0 };
@@ -135,7 +139,7 @@ export default function Results({
                     // No heading after a headed group: a rule, so the dish doesn't read as part of the group above.
                     <hr className="menu-break" />
                   ))}
-                <ItemCard mode={mode} r={r} ingredientsRead={ingredientsRead} onPhoto={mode === "product" ? onPhoto : undefined} />
+                <ItemCard mode={mode} r={r} ingredientsRead={ingredientsRead} onPhoto={mode === "product" ? onPhoto : undefined} made={made?.(i)} />
               </Fragment>
             );
           })}

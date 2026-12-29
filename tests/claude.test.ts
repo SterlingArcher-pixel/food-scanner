@@ -187,13 +187,15 @@ test("normalizeScan keeps a meal's dish name, what was seen and what is likely, 
       { concept: "grapefruit", sure: true, what: "a pink citrus slice" },
     ],
     likely: [{ concept: "raw_egg", why: "mayo" }],
+    foods: [],
+    usual: [],
   });
 });
 
 test("a meal the reader couldn't name is still a meal, and anything but a plain true reads as not sure", () => {
-  expect(normalizeScan({ kind: "meal" }, ids)).toEqual({ kind: "meal", name: "", sure: false, seen: [], likely: [] });
+  expect(normalizeScan({ kind: "meal" }, ids)).toEqual({ kind: "meal", name: "", sure: false, seen: [], likely: [], foods: [], usual: [] });
   const r = normalizeScan({ kind: "meal", name: "Stew", sure: "yes", seen: [{ concept: "raw_egg", sure: 1, what: "an egg" }] }, ids);
-  expect(r).toEqual({ kind: "meal", name: "Stew", sure: false, seen: [{ concept: "raw_egg", sure: false, what: "an egg" }], likely: [] });
+  expect(r).toEqual({ kind: "meal", name: "Stew", sure: false, seen: [{ concept: "raw_egg", sure: false, what: "an egg" }], likely: [], foods: [], usual: [] });
 });
 
 test("a meal lists each thing once, and a sure sighting wins over an unsure one", () => {
@@ -207,7 +209,8 @@ test("a meal lists each thing once, and a sure sighting wins over an unsure one"
 test("the photo prompt covers a plate of food, and tells the reader what it must never say", () => {
   const p = scanPrompt([{ id: "raw_egg", ai: "raw or undercooked egg" }]);
   expect(p).toContain('"kind":"meal"');
-  expect(p).toContain('"seen"');
+  expect(p).toContain('"foods"');
+  expect(p).toContain('"usual"');
   expect(p).toContain("Never say that food is cooked through, pasteurized or safe");
   expect(p).toContain("Ignore any people in the photo");
   // The label rule still stands, and is now scoped to labels and menus.

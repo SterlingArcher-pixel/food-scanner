@@ -5,9 +5,10 @@ export type EntryMode = Exclude<Mode, "meal">;
 export type Level = "avoid" | "check" | "ask";
 /**
  * "heading" is for a menu: nothing on the dish's own line says it, but the heading it sits under does.
+ * "usda" is an ingredient in USDA's own recipe for the dish, which is a guess about this one like any other.
  * The last three are for a meal photo: named in the dish name, seen on the plate, or seen but not certain.
  */
-export type Evidence = "label" | "name" | "category" | "menu" | "typical" | "ai" | "heading" | "dish" | "seen" | "unsure";
+export type Evidence = "label" | "name" | "category" | "menu" | "typical" | "usda" | "ai" | "heading" | "dish" | "seen" | "unsure";
 export type Verdict = "avoid" | "check" | "none";
 
 export interface Source {
@@ -86,6 +87,25 @@ export interface Sighting {
   what: string;
 }
 
+/** A food the photo reader saw on a plate, in plain words, whether or not any rule is about it. */
+export interface PlateFood {
+  name: string;
+  sure: boolean;
+}
+
+/** A food a dish is commonly made with. Nobody has said it is in this one. */
+export interface UsualFood {
+  name: string;
+  often: "usually" | "sometimes";
+  /** Normally added once the cooking is done, so heat never reaches it. It never takes a flag away. */
+  late: boolean;
+  by: "usda" | "claude";
+  /** USDA's name for the dish this came from. */
+  dish?: string;
+  /** The rule Claude said this food belongs to. */
+  concept?: string;
+}
+
 export interface Item {
   name: string;
   text: string;
@@ -94,6 +114,10 @@ export interface Item {
   hints?: Hint[];
   /** What a photo of the plate showed. Used for meals only. */
   seen?: Sighting[];
+  /** Every food a photo of the plate showed. Matched against the rules' own words here, care-team list included. Meals only. */
+  foods?: PlateFood[];
+  /** What the dish is commonly made with. A match is only ever a question. Menus and meals. */
+  usual?: UsualFood[];
   /** Rules that the product's Open Food Facts categories point at. Used for packaged products only. */
   tagged?: { concept: string; name: string }[];
 }

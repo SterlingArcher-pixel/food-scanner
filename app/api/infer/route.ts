@@ -1,11 +1,14 @@
 import { claudeReads, clientKey, passcodeAttempts } from "@/lib/attempts";
-import { askClaude, ClaudeError, claudeFailure, claudeLogLine, DEFAULT_MODEL, fitDishes, inferPrompt, normalizeInfer, type ClaudeReport } from "@/lib/claude";
+import { askClaude, ClaudeError, claudeFailure, claudeLogLine, DEFAULT_MODEL, dishPrompt, fitDishes, inferPrompt, normalizeInfer, normalizeUsual, type ClaudeReport } from "@/lib/claude";
 import { claudeGuard } from "@/lib/claude-guard";
 import { json } from "@/lib/http";
 import { MENU_MAX_LINES, PASSCODE_ON } from "@/lib/limits";
 import { builtInConcepts, tidyHeading } from "@/lib/rules/engine";
 
-/** Ask Claude which unprinted ingredients each dish likely contains. Only menu text is sent: each dish and the heading it sits under. */
+/**
+ * Ask Claude which unprinted ingredients each dish likely contains. Only menu text is sent: each dish and the heading it
+ * sits under. With `detail`, one dish is asked about by itself and comes back with everything it is commonly made with.
+ */
 export async function POST(request: Request) {
   const apiKey = process.env.ANTHROPIC_API_KEY;
   const passcode = process.env.SCAN_PASSCODE;
@@ -17,15 +20,16 @@ export async function POST(request: Request) {
     return json({ error: guard.error }, guard.status);
   }
 
-  let body: { dishes?: unknown };
+  let body: { dishes?: unknown; detail?: unknown };
   try {
     body = await request.json();
   } catch {
     return json({ error: "bad_request" }, 400);
   }
+  const detail = body?.detail === true;
   const all = (Array.isArray(body?.dishes) ? body.dishes : [])
     .filter((d): d is { name: string; text?: unknown; section?: unknown } => !!d && typeof d === "object" && typeof (d as { name?: unknown }).name === "string")
-    .slice(0, MENU_MAX_LINES)
+    .slice(0, detail ? 1 : MENU_MAX_LINES)
     .map((d) => ({
       name: d.name.slice(0, 120),
       text: typeof d.text === "string" ? d.text.slice(0, 300) : "",
@@ -44,14 +48,16 @@ export async function POST(request: Request) {
   let report: ClaudeReport | undefined;
   try {
     const raw = await askClaude({
-      prompt: inferPrompt(concepts, dishes),
+      prompt: detail ? dishPrompt(concepts, dishes[0]) : inferPrompt(concepts, dishes),
       apiKey: apiKey as string,
       model: process.env.ANTHROPIC_MODEL || DEFAULT_MODEL,
       report: (r) => {
         report = r;
       },
     });
-    const found = normalizeInfer(raw, concepts.map((c) => c.id), dishes.length);
+    const ids = concepts.map((c) => c.id);
+    const made = detail ? normalizeUsual((raw as { usual?: unknown } | null)?.usual, ids) : null;
+    const found = made ? { items: made.usual.length ? [{ line: 1, ...made }] : [] } : normalizeInfer(raw, ids, dishes.length);
     console.log(claudeLogLine("infer", { ok: true, kind: "infer", ms: Date.now() - started, report }));
     return json({ ...found, checked: dishes.length });
   } catch (e) {

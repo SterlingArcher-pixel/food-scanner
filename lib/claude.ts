@@ -1,7 +1,7 @@
 /* Claude reads label, menu and meal photos and names likely, unprinted ingredients. It never decides what is risky. */
-import type { Hint, Sighting } from "@/lib/rules/types";
+import type { Hint, PlateFood, Sighting, UsualFood } from "@/lib/rules/types";
 import { MENU_PHOTO_DISHES } from "@/lib/limits";
-import { tidyHeading } from "@/lib/rules/engine";
+import { norm, tidyHeading } from "@/lib/rules/engine";
 
 const MESSAGES_URL = "https://api.anthropic.com/v1/messages";
 const API_VERSION = "2026-10-21";
@@ -17,7 +17,8 @@ export type ScanResult =
   /** `section` is the heading a dish is printed under, as written, or an empty string. */
   | { kind: "menu"; items: { name: string; text: string; section: string; likely: Hint[] }[]; truncated: boolean }
   /** A plate, bowl or glass of prepared food. `sure` is false when the dish name is a guess; `name` is empty when there is no guess. */
-  | { kind: "meal"; name: string; sure: boolean; seen: Sighting[]; likely: Hint[] }
+  /** `foods` is everything seen; `seen` is the part of it a rule is about. `usual` is what such a dish is commonly made with; `likely` is the part of that a rule is about. */
+  | { kind: "meal"; name: string; sure: boolean; seen: Sighting[]; likely: Hint[]; foods?: PlateFood[]; usual?: UsualFood[] }
   | { kind: "none" };
 
 export type RefusalReason = "no_credit" | "billing" | "spend_limit" | "account_disabled" | "bad_key" | "no_permission" | "not_found" | "request_field" | "other";
@@ -101,15 +102,35 @@ const TYPED_HEADING_RULE =
 /** How many things seen on one plate are kept. */
 const MEAL_SEEN = 12;
 
+/** How many foods seen on one plate, and how many usual ingredients of one dish, are kept. */
+const PLATE_FOODS = 14;
+const USUAL_FOODS = 12;
+
+/** One shape for "what is this dish commonly made with", shared by a plate and by a dish that was typed in. */
+const USUAL_SHAPE = '{"food":"a food, in one to four plain words","often":"usually","when":"cooked","concept":"one id from the list, else an empty string","why":"one short sentence when there is a concept, else an empty string"}';
+
+const usualRules = (unseen: string) =>
+  '- "usual" lists up to 10 ingredients this dish is commonly made with' +
+  unseen +
+  ', most important first. Skip water. "often" is "usually" when most recipes have it and "sometimes" when it is a common variation. "when" is "after" for something normally added once the cooking is done, such as a garnish, crumbled cheese, fresh herbs, raw vegetables, a swirl of cream or a dressing, and "cooked" for everything else. "concept" is an id from the list below when the food matches one.\n';
+
+/*
+ * The foods come before the name, so the name is made from what was seen. Asked for a name first, the reader called a
+ * dish by its two plainest foods and never mentioned the ground meat mixed through them (28 December 2026).
+ */
 const MEAL_RULES =
-  'Rules for a plate of food:\n- "name" is what the dish is usually called. Set "sure" to false when you are guessing, and use an empty string when you cannot tell.\n- "seen" lists only things you can see in the photo that match a concept id below. "what" says what you see in a few plain words, such as "cubes of raw tuna". Leave out anything you cannot see.\n- Set "sure" to false on a "seen" entry when it could be that or something that looks like it, such as sprouts or microgreens, or grapefruit or blood orange.\n- "likely" lists things this dish very probably contains in its usual recipe that you cannot see in the photo. Use only the concept ids below, and use an empty array when you are not sure.\n- Never say that food is cooked through, pasteurized or safe. When meat, fish or egg looks pink, raw or runny, list it. Otherwise say nothing about how it was cooked.\n- Ignore any people in the photo. Do not describe them.\n\n';
+  'Rules for a plate of food:\n- Fill in "foods" first. List every different food you can see, up to 12, in one to four plain words each. Look at each color, texture and shape in turn, then at the small pieces mixed through the rest: a mixed dish usually holds more than its main food, and crumbles that are browner or firmer than what is around them are often ground meat or sausage.\n- Be as exact as the photo allows and no more. Write "ground meat" when you cannot tell beef from turkey.\n- Set "sure" to false on a food when it could be that or something that looks like it, such as ground meat or a plant-based crumble, sprouts or microgreens, or grapefruit or blood orange. List it anyway. Leave out anything you cannot see.\n- "concept" is one of the ids below when the food matches it, else an empty string.\n- "name" comes next. It is what the dish is usually called, and it names the main foods you listed, any meat or fish included: "Fried rice with egg and pork", not "Fried rice". Set "sure" to false when you are guessing, and use an empty string when you cannot tell.\n' +
+  usualRules(" and that you cannot see in the photo") +
+  "- Never say that food is cooked through, pasteurized or safe. When meat, fish or egg looks pink, raw or runny, say so in its name, such as \"runny egg yolk\". Otherwise say nothing about how it was cooked.\n- Ignore any people in the photo. Do not describe them.\n\n";
 
 export function scanPrompt(concepts: Concept[]): string {
   return (
     "You read food labels, restaurant menus and photos of prepared food for a demo app. Look at the attached photo and reply with one JSON object and nothing else.\n\n" +
     'If it is a packaged food, drink or supplement label, reply:\n{"kind":"product","brand":"the brand name as printed, else an empty string","name":"the product name with its flavor or variety, copied from the photo, else an empty string","ingredients":"the ingredient list exactly as printed in the photo (for a supplement, the active ingredients and the other ingredients), else an empty string","notes":"label statements exactly as printed, such as pasteurized, unpasteurized, raw, keep refrigerated, refrigerate after opening, fully cooked, ready to eat, cook thoroughly or safe to eat raw, else an empty string"}\n\n' +
     'If it is a menu, reply:\n{"kind":"menu","items":[{"section":"the heading this dish is listed under, as written, else an empty string","name":"dish name as written","text":"its description as written, else an empty string","likely":[{"concept":"one id from the list","why":"one short sentence"}]}]}\n\n' +
-    'If it is a plate, bowl, glass or tray of prepared food or drink, reply:\n{"kind":"meal","name":"the usual name of the dish, else an empty string","sure":true,"seen":[{"concept":"one id from the list","sure":true,"what":"what you see, in a few words"}],"likely":[{"concept":"one id from the list","why":"one short sentence"}]}\n\n' +
+    'If it is a plate, bowl, glass, tray or container of prepared food or drink, reply:\n{"kind":"meal","foods":[{"food":"a food you see, in one to four plain words","sure":true,"concept":"one id from the list, else an empty string"}],"name":"the usual name of the dish, else an empty string","sure":true,"usual":[' +
+    USUAL_SHAPE +
+    "]}\n\n" +
     'If it is none of these, reply: {"kind":"none"}\n\n' +
     "For a label or a menu: Copy only what is printed in the photo. Never work out a brand, a flavor or an ingredient from the package colors, from the other text, or from what you know about the product. When a name, a flavor or an ingredient list is not printed in the photo or is not legible, use an empty string.\n\n" +
     MEAL_RULES +
@@ -172,6 +193,21 @@ export function inferPrompt(concepts: Concept[], dishes: MenuDish[]): string {
   );
 }
 
+/** One dish, asked about on its own: what it is commonly made with, and what goes in after the heat. */
+export function dishPrompt(concepts: Concept[], dish: MenuDish): string {
+  return (
+    "Below is one dish, for a demo app. Reply with one JSON object and nothing else:\n" +
+    '{"usual":[' +
+    USUAL_SHAPE +
+    "]}\n\nRules:\n" +
+    usualRules("") +
+    "- Go by the usual recipe for a dish of this name. Use an empty array when you do not know the dish.\n- Do not say whether anything is safe or unsafe.\n\nConcept ids:\n" +
+    vocab(concepts) +
+    "\n\nDish:\n" +
+    menuLines([dish]).join("\n")
+  );
+}
+
 const line = (v: unknown, max: number) => (typeof v === "string" ? v.replace(/\s+/g, " ").trim().slice(0, max) : "");
 const block = (v: unknown, max: number) => (typeof v === "string" ? v.trim().slice(0, max) : "");
 
@@ -181,6 +217,47 @@ function hints(v: unknown, conceptIds: string[]): Hint[] {
     .filter((h): h is { concept: string; why?: unknown } => !!h && typeof h === "object" && conceptIds.includes((h as { concept?: unknown }).concept as string))
     .slice(0, 6)
     .map((h) => ({ concept: h.concept, why: line(h.why, 200) }));
+}
+
+/** A food's name as a list shows it. Empty when there is nothing usable in it. */
+const foodName = (v: unknown) => line(v, 40).replace(/^[\s"'.,;:-]+|[\s"'.,;:-]+$/g, "");
+
+/** Every food seen on a plate, each once. A sure mention replaces an unsure one of the same food. */
+function plateFoods(v: unknown): PlateFood[] {
+  const out: PlateFood[] = [];
+  for (const raw of Array.isArray(v) ? v : []) {
+    const f = raw && typeof raw === "object" ? (raw as { food?: unknown; sure?: unknown }) : null;
+    const name = f ? foodName(f.food) : "";
+    if (!f || !name) continue;
+    const sure = f.sure === true;
+    const same = out.find((x) => norm(x.name) === norm(name));
+    if (!same) out.push({ name, sure });
+    else if (sure) same.sure = true;
+  }
+  return out.slice(0, PLATE_FOODS);
+}
+
+/** The foods seen that Claude tied to a rule, in the shape `sightings` reads. */
+const taggedFoods = (v: unknown): unknown[] =>
+  (Array.isArray(v) ? v : []).map((f) => (f && typeof f === "object" ? { concept: f.concept, sure: f.sure, what: foodName(f.food) } : null));
+
+/** What a dish is commonly made with, each food once, and the guesses among them that a rule is about. A "sometimes" is never a guess. */
+export function normalizeUsual(v: unknown, conceptIds: string[]): { usual: UsualFood[]; likely: Hint[] } {
+  const usual: UsualFood[] = [];
+  const likely: { concept: string; why: string }[] = [];
+  for (const raw of Array.isArray(v) ? v : []) {
+    if (!raw || typeof raw !== "object" || usual.length >= USUAL_FOODS) continue;
+    const u = raw as { food?: unknown; often?: unknown; when?: unknown; concept?: unknown; why?: unknown };
+    const name = foodName(u.food);
+    if (!name || usual.some((x) => norm(x.name) === norm(name))) continue;
+    const often = u.often === "usually" ? "usually" : "sometimes";
+    const known = typeof u.concept === "string" && conceptIds.includes(u.concept) ? u.concept : "";
+    usual.push({ name, often, late: u.when === "after", by: "claude", ...(known ? { concept: known } : {}) });
+    if (known && often === "usually" && !likely.some((h) => h.concept === known)) {
+      likely.push({ concept: known, why: line(u.why, 200) || `This dish is usually made with ${name}.` });
+    }
+  }
+  return { usual, likely };
 }
 
 /** What was seen on a plate: known concepts only, each once. A sure sighting replaces an unsure one of the same thing. */
@@ -223,7 +300,16 @@ export function normalizeScan(json: unknown, conceptIds: string[]): ScanResult {
   if (o.kind === "meal") {
     const name = line(o.name, 120);
     // A meal with no name is still a meal: the person types the name. A guess is never treated as sure.
-    return { kind: "meal", name, sure: Boolean(name) && o.sure === true, seen: sightings(o.seen, conceptIds), likely: hints(o.likely, conceptIds) };
+    const made = normalizeUsual(o.usual, conceptIds);
+    return {
+      kind: "meal",
+      name,
+      sure: Boolean(name) && o.sure === true,
+      seen: sightings([...taggedFoods(o.foods), ...(Array.isArray(o.seen) ? o.seen : [])], conceptIds),
+      likely: hints([...made.likely, ...(Array.isArray(o.likely) ? o.likely : [])], conceptIds),
+      foods: plateFoods(o.foods),
+      usual: made.usual,
+    };
   }
   return { kind: "none" };
 }

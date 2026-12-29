@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import BarcodeEntry from "@/components/BarcodeEntry";
+import DishFoods from "@/components/DishFoods";
 import Hero from "@/components/Hero";
 import { CameraIcon } from "@/components/Icons";
 import KitchenStrip from "@/components/KitchenStrip";
@@ -21,7 +22,7 @@ import { addToKitchen, kitchenHeadline, kitchenSaveMessage, kitchenState } from 
 import { MENU_MAX_LINES, PASSCODE_ON } from "@/lib/limits";
 import { resizeToJpeg } from "@/lib/image";
 import { lookupProduct } from "@/lib/lookup";
-import { mealBlindSpots, mealItem, mealReduce, scanToMeal, type MealState } from "@/lib/meal";
+import { mealAsRead, mealBlindSpots, mealDishName, mealFoodNames, mealItem, mealReduce, scanToMeal, type MealState } from "@/lib/meal";
 import { lookupMessage, noPasscodeMessage, NOT_FOOD_PHOTO, photoErrorMessage, sourceNote, waitStopMessage, type AskKind } from "@/lib/messages";
 import { CDC_PAGE, cdcNotices } from "@/lib/outbreaks";
 import { elapsedLabel, postJson, runBounded, waitLine } from "@/lib/photo-read";
@@ -30,18 +31,27 @@ import { asOf, fillFromBrowser } from "@/lib/recalls/browser-fallback";
 import type { SourceResult } from "@/lib/recalls/match";
 import { canMatch } from "@/lib/recalls/match";
 import { phoneReaders } from "@/lib/recalls/phone-readers";
+import { lookupRecipe, type RecipeAnswer } from "@/lib/recipe-lookup";
 import { ingredientsChecked } from "@/lib/result-state";
 import { SAMPLES } from "@/lib/rules/data";
 import { activeRules, checkItem, norm, parseMenu } from "@/lib/rules/engine";
-import type { EntryMode, Hint, ItemResult, Profile } from "@/lib/rules/types";
-import { menuOverflow, mergeHints, productResult, scanToMenu, scanToProduct, tagsFor, type HeldTags, type ProductFields } from "@/lib/scan-apply";
+import type { EntryMode, Hint, Item, ItemResult, Profile, UsualFood } from "@/lib/rules/types";
+import { forDish, heldFor, menuOverflow, mergeHints, perDish, productResult, scanToMenu, scanToProduct, tagsFor, type HeldTags, type ProductFields } from "@/lib/scan-apply";
 import { needsSetup } from "@/lib/setup";
 import { loadPasscode, loadProfile, loadSetupDone, savePasscode, saveProfile, saveSetupDone } from "@/lib/storage";
 import { useInBrowser } from "@/lib/use-in-browser";
 import { useKitchenRecalls, useSavedKitchen, writeKitchen } from "@/lib/use-kitchen";
 import { fmtTime } from "@/lib/when";
 
-type Pending = { kind: "photo"; file: File } | { kind: "infer" };
+/** What one dish is commonly made with, once someone has asked: USDA's answer, and Claude's list when Claude was asked. */
+interface Made {
+  recipe: RecipeAnswer | null;
+  claude: UsualFood[];
+}
+const usualOf = (m: Made | undefined): UsualFood[] => (m ? [...(m.recipe?.status === "found" ? m.recipe.recipe.foods : []), ...m.claude] : []);
+
+/** "dish" is one dish asked about by itself. `among` is the menu it is on; a plate's dish is on none. */
+type Pending = { kind: "photo"; file: File } | { kind: "infer" } | { kind: "dish"; dish: Item; among: Item[] };
 
 /** The hidden file picker behind every "Take a photo" button on the main screen. */
 const PHOTO_INPUT = "scan-photo";
@@ -105,6 +115,9 @@ export default function Scanner() {
   const [tagged, setTagged] = useState<HeldTags | null>(null);
   const [menuText, setMenuText] = useState("");
   const [hints, setHints] = useState<Record<string, Hint[]>>({});
+  // What each dish that was asked about is commonly made with. A plate's dish is kept apart from the menu's, by its name.
+  const [made, setMade] = useState<Record<string, Made>>({});
+  const [plateMade, setPlateMade] = useState<Record<string, Made>>({});
   const [pick, setPick] = useState<{ product: string | null; menu: string | null }>({ product: null, menu: null });
   const [photo, setPhoto] = useState<boolean | null>(null);
   const [photoReason, setPhotoReason] = useState("");
@@ -258,6 +271,7 @@ export default function Scanner() {
       setMode("menu");
       setMenuText(read.text);
       setHints(read.hints);
+      setMade({});
       setPick((k) => ({ ...k, menu: null }));
       showAnswer();
       setStatus(read.status);
@@ -333,14 +347,13 @@ export default function Scanner() {
       checked?: number;
     } | null;
     if (!j) return;
-    const next: Record<string, Hint[]> = {};
+    const found: (Hint[] | undefined)[] = dishes.map(() => undefined);
     for (const it of Array.isArray(j.items) ? j.items : []) {
-      const d = dishes[it.line - 1];
-      if (d && Array.isArray(it.likely) && it.likely.length) next[norm(d.name)] = it.likely;
+      if (dishes[it.line - 1] && Array.isArray(it.likely) && it.likely.length) found[it.line - 1] = it.likely;
     }
-    const n = Object.keys(next).length;
+    const n = found.filter(Boolean).length;
     // Add to what a photo read already found. A second look never removes a flag.
-    setHints((prev) => mergeHints(prev, next));
+    setHints((prev) => mergeHints(prev, perDish(dishes, found)));
     const looked = typeof j.checked === "number" && j.checked < dishes.length ? j.checked : dishes.length;
     const partial = looked < dishes.length ? ` Only the first ${looked} of ${dishes.length} dishes fit in one request, so the rest weren't looked at.` : "";
     setStatus(
@@ -350,12 +363,66 @@ export default function Scanner() {
     );
   };
 
+  /** USDA's recipe for a plate's dish, looked up as soon as the dish is confirmed. It is free, so nobody has to ask for it. */
+  const loadPlateRecipe = async (name: string) => {
+    const key = norm(name).trim();
+    if (!key || plateMade[key]?.recipe) return;
+    const recipe = await lookupRecipe(name);
+    setPlateMade((prev) => ({ ...prev, [key]: { recipe, claude: prev[key]?.claude ?? [] } }));
+  };
+
+  /** What one dish is commonly made with. USDA is asked about its name; Claude, when it's on, about its whole line. */
+  const sendDish = async (dish: Item, among: Item[], code: string) => {
+    const onPlate = among.length === 0;
+    const key = norm(dish.name).trim();
+    const looking = lookupRecipe(dish.name);
+    let claude: UsualFood[] = [];
+    let likely: Hint[] = [];
+    if (photo) {
+      const body = { dishes: [{ name: dish.name, text: dish.text, section: dish.section || "" }], detail: true };
+      const j = (await ask("menu", "/api/infer", async () => body, code, { kind: "dish", dish, among })) as {
+        items?: { likely?: Hint[]; usual?: UsualFood[] }[];
+      } | null;
+      if (!j) return;
+      const it = Array.isArray(j.items) ? j.items[0] : undefined;
+      claude = Array.isArray(it?.usual) ? it.usual : [];
+      likely = Array.isArray(it?.likely) ? it.likely : [];
+    } else {
+      setBusy(true);
+      setStatus("Looking up USDA's recipe.");
+    }
+    const recipe = await looking;
+    if (!photo) setBusy(false);
+    const next: Made = { recipe, claude };
+    if (onPlate) {
+      setPlateMade((prev) => ({ ...prev, [key]: next }));
+    } else {
+      setMade((prev) => ({ ...prev, ...perDish(among, among.map((d) => (d === dish ? next : undefined))) }));
+      if (likely.length) setHints((prev) => mergeHints(prev, perDish(among, among.map((d) => (d === dish ? likely : undefined)))));
+    }
+    const any = claude.length > 0 || recipe.status === "found";
+    setStatus(
+      any
+        ? `${dish.name}: here's what's usually in it. It's a guess about the dish, so ask to be sure.`
+        : recipe.status === "down"
+          ? "Couldn't check USDA's recipes right now. Try again in a minute."
+          : `Found no usual recipe for ${dish.name}. Ask what's in it.`,
+    );
+  };
+
+  const run = (pending: Pending, code: string) => {
+    if (pending.kind === "photo") void sendPhoto(pending.file, code);
+    else if (pending.kind === "dish") void sendDish(pending.dish, pending.among, code);
+    else void sendInfer(code);
+  };
+
   const withPasscode = (pending: Pending) => {
+    // With photo reading off, a dish is looked up at USDA alone, which needs no passcode.
+    if (pending.kind === "dish" && !photo) return run(pending, "");
     if (PASSCODE_ON && !passcode) return setPrompt({ pending });
     // A passcode saved from before isn't sent while the site doesn't ask for one.
     const code = PASSCODE_ON ? passcode : "";
-    if (pending.kind === "photo") void sendPhoto(pending.file, code);
-    else void sendInfer(code);
+    run(pending, code);
   };
 
   /**
@@ -384,7 +451,9 @@ export default function Scanner() {
   const displayName = [product.brand.trim(), product.name.trim()].filter(Boolean).join(" ");
   const dishes = mode === "menu" ? parseMenu(menuText) : [];
   const leftOut = mode === "menu" ? menuOverflow(menuText) : 0;
-  const mealDish = meal ? mealItem(meal) : null;
+  // What was looked up since the photo was read. The reader's own list comes with the photo and follows the name it read.
+  const plateFound = meal ? plateMade[norm(mealDishName(meal)).trim()] : undefined;
+  const mealDish = meal ? mealItem(meal, usualOf(plateFound)) : null;
   const mealResult = mealDish ? checkItem(mealDish, rules, profile, "meal") : null;
   const results: ItemResult[] = meal
     ? mealResult
@@ -394,7 +463,7 @@ export default function Scanner() {
       ? displayName || product.text.trim()
         ? [productResult(product, rules, profile, tagsFor(tagged, product.name))]
         : []
-      : dishes.map((d) => checkItem({ ...d, hints: hints[norm(d.name)] || [] }, rules, profile, "menu"));
+      : dishes.map((d) => checkItem({ ...d, hints: forDish(hints, d, dishes), usual: usualOf(heldFor(made, d, dishes)) }, rules, profile, "menu"));
   // False while the box holds only what a photo read without an ingredient list.
   const ingredientsRead = unread === null || product.text !== unread;
   const productChecked = ingredientsChecked(product.text, ingredientsRead);
@@ -524,16 +593,47 @@ export default function Scanner() {
           <div className="work">
             <Results mode={meal ? "meal" : mode} results={results} profile={profile} rules={rules} strips={strips} save={save} ingredientsRead={ingredientsRead}
               onPhoto={photo ? () => document.getElementById(PHOTO_INPUT)?.click() : undefined}
+              made={
+                !meal && mode === "menu"
+                  ? (i) => {
+                      const d = dishes[i];
+                      const m = heldFor(made, d, dishes);
+                      return m ? (
+                        <DishFoods usual={usualOf(m)} recipe={m.recipe} rules={rules} />
+                      ) : (
+                        <div>
+                          <button type="button" className="meal__change" disabled={busy} aria-label={`What's usually in ${d.name}?`} onClick={() => withPasscode({ kind: "dish", dish: d, among: dishes })}>
+                            What&apos;s usually in it?
+                          </button>
+                        </div>
+                      );
+                    }
+                  : undefined
+              }
               meal={
                 meal ? (
                   <MealCard
                     key={mealNo}
                     meal={meal}
                     result={mealResult}
-                    blind={mealResult ? mealBlindSpots(rules, mealResult.flags) : []}
+                    blind={mealResult ? mealBlindSpots(rules, mealResult.flags, mealFoodNames(meal)) : []}
+                    rules={rules}
+                    usual={mealDish?.usual}
+                    recipe={plateFound?.recipe ?? null}
+                    more={
+                      // The reader's list came with the dish it named. A dish typed in its place has none until someone asks.
+                      mealDish && photo && !mealAsRead(meal) && !plateFound?.claude.length ? (
+                        <div>
+                          <button type="button" className="btn btn--ghost" disabled={busy} onClick={() => withPasscode({ kind: "dish", dish: { name: mealDish.name, text: "" }, among: [] })}>
+                            What&apos;s usually in it?
+                          </button>
+                        </div>
+                      ) : undefined
+                    }
                     onAction={(a) => {
                       const next = mealReduce(meal, a);
                       setMeal(next);
+                      if (next.step === "done" && meal.step !== "done") void loadPlateRecipe(mealDishName(next));
                       if (next.step !== meal.step) setStatus(next.step === "done" ? "Checked the photo and the dish name. The result is below." : "");
                     }}
                   />
@@ -576,6 +676,7 @@ export default function Scanner() {
                 setMenuText(s.text);
                 setMeal(null);
                 setHints({});
+                setMade({});
                 setStatus("");
                 setPick((k) => ({ ...k, menu: id }));
               }}
@@ -631,8 +732,7 @@ export default function Scanner() {
             savePasscode(code);
             setPasscode(code);
             setPrompt(null);
-            if (pending.kind === "photo") void sendPhoto(pending.file, code);
-            else void sendInfer(code);
+            run(pending, code);
           }}
         />
       )}

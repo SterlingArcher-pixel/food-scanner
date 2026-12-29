@@ -8,7 +8,7 @@ import { MENU_MAX_LINES } from "@/lib/limits";
 import { SAMPLES } from "@/lib/rules/data";
 import { activeRules, checkItem, parseMenu } from "@/lib/rules/engine";
 import type { Item, Profile } from "@/lib/rules/types";
-import { menuOverflow, menuTextFromScan, scanToMenu } from "@/lib/scan-apply";
+import { forDish, menuOverflow, menuTextFromScan, scanToMenu } from "@/lib/scan-apply";
 
 /* Every menu line here is made up. The real menu lines are in tests/miss. */
 
@@ -138,7 +138,9 @@ describe("what a menu photo puts on the screen", () => {
       items: [dish("Brunch", "Caesar", [{ concept: "raw_egg", why: "dressing" }]), dish("Brunch", "Toast"), dish("Drinks", "Mimosa")],
     });
     expect(r.text).toBe("Brunch:\nCaesar\nToast\nDrinks:\nMimosa");
-    expect(r.hints).toEqual({ caesar: [{ concept: "raw_egg", why: "dressing" }] });
+    const menu = parseMenu(r.text);
+    expect(menu.map((d) => forDish(r.hints, d, menu).map((h) => h.why))).toEqual(menu.map((d) => (d.name === "Caesar" ? ["dressing"] : [])));
+    expect(menu.some((d) => d.name === "Caesar")).toBe(true);
   });
 
   test("the message counts the dishes and the headings, and asks for both to be checked", () => {

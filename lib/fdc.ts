@@ -7,8 +7,8 @@ import { reason, requestHeaders } from "@/lib/fetching";
 import type { ProductInfo } from "@/lib/product";
 import { cleanText } from "@/lib/text";
 
-const FDC_API = "https://api.nal.usda.gov/fdc/v1/foods/search";
-const FDC_PAGE = "https://fdc.nal.usda.gov/food-details/";
+export const FDC_API = "https://api.nal.usda.gov/fdc/v1/foods/search";
+export const FDC_PAGE = "https://fdc.nal.usda.gov/food-details/";
 /** USDA's public key for trying the service. It allows only a few lookups an hour from one address. */
 export const FDC_DEMO_KEY = "DEMO_KEY";
 
@@ -54,12 +54,12 @@ export function parseFdc(code: string, json: unknown): FdcProduct | null {
 }
 
 /**
- * Ask USDA for this barcode. The public demo key goes in the address, as USDA documents it.
+ * One question to USDA, answered with the JSON it sent. The public demo key goes in the address, as USDA documents it.
  * A private key goes in a header, so it never appears in an address or a log.
  */
-export async function fetchFdc(code: string, opts: { apiKey: string; fetchImpl?: typeof fetch }): Promise<FdcProduct | null> {
+export async function askFdc(address: string, opts: { apiKey: string; fetchImpl?: typeof fetch }): Promise<unknown> {
   const demo = opts.apiKey === FDC_DEMO_KEY;
-  const url = fdcSearchUrl(code) + (demo ? `&api_key=${FDC_DEMO_KEY}` : "");
+  const url = address + (demo ? `&api_key=${FDC_DEMO_KEY}` : "");
   const headers = { ...requestHeaders("application/json"), ...(demo ? {} : { "X-Api-Key": opts.apiKey }) };
   let res: Response;
   let text: string;
@@ -70,13 +70,16 @@ export async function fetchFdc(code: string, opts: { apiKey: string; fetchImpl?:
     throw new Error("unreachable: " + reason(e));
   }
   if (!res.ok) throw new Error(`unreachable: HTTP ${res.status} ${text.slice(0, 100).replace(/\s+/g, " ")}`);
-  let body: unknown;
   try {
-    body = JSON.parse(text);
+    return JSON.parse(text);
   } catch {
     throw new Error("unreadable: " + text.slice(0, 100).replace(/\s+/g, " "));
   }
-  return parseFdc(code, body);
+}
+
+/** Ask USDA for this barcode. */
+export async function fetchFdc(code: string, opts: { apiKey: string; fetchImpl?: typeof fetch }): Promise<FdcProduct | null> {
+  return parseFdc(code, await askFdc(fdcSearchUrl(code), opts));
 }
 
 /** Fill in USDA's ingredient list. The name and brand already found are kept; USDA's are used only when there were none. */

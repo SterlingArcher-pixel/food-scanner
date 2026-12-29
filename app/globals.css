@@ -156,6 +156,21 @@ button[disabled]{opacity:.5;pointer-events:none}
 .meal__change{display:inline-flex;align-items:center;min-height:44px;padding:0;border:0;background:none;color:var(--accent);font-weight:700;font-size:14.5px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .meal__part{display:grid;gap:10px}
 .meal__h{margin:0;font:800 16px/1.2 var(--display);letter-spacing:-.01em}
+.plate,.made{display:grid;gap:10px;min-width:0}
+.plate:focus{outline:none}
+.plate__list{list-style:none;margin:0;padding:0;border-top:2px solid var(--line)}
+.plate__list li{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;padding:5px 0;border-bottom:2px solid var(--line);font-weight:600}
+.plate__list li>span:first-child{min-width:0;overflow-wrap:anywhere}
+.plate__list li>span:first-child::first-letter{text-transform:uppercase}
+.plate__list .hint{font-weight:500}
+.plate__pair,.plate__quick{display:flex;flex-wrap:wrap;gap:8px}
+.plate__pair{flex:none}
+.made{padding:16px;border-radius:22px;border:2px solid var(--line);font-size:15px}
+.made dl{display:grid;gap:10px;margin:0}
+.made dt{font-weight:700}
+.made dd{margin:0;overflow-wrap:anywhere}
+.made dd .hint{display:block}
+.made mark{background:transparent;color:inherit;font-weight:700;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:2px}
 .blind{padding:16px;border-radius:22px;background:var(--tint)}
 .blind ul{margin:0;padding-left:20px;display:grid;gap:6px;font-size:15px}
 .blind p{font-size:14px;color:var(--muted)}

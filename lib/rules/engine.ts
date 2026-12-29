@@ -1,7 +1,7 @@
 /* Rule engine. Ported from the Claude demo page; behavior must stay identical. No DOM, no network. */
 import { MENU_MAX_LINES } from "../limits";
 import { EXTRAS_HEADING, HEADING_DROPS, HEADING_NOT, HEADING_WORDS, HEADINGS, INFER, MEDS, RULES, SRC } from "./data";
-import type { Evidence, Flag, Item, ItemResult, Level, MedId, Mode, Profile, Rule, Source } from "./types";
+import type { Evidence, Flag, Item, ItemResult, Level, MedId, Mode, Profile, Rule, Source, UsualFood } from "./types";
 
 function nfc(s: unknown): string {
   return String(s == null ? "" : s).normalize("NFC");
@@ -140,6 +140,21 @@ const concept = (r: Rule): string => r.sameAs || r.id;
  */
 export function builtInConcepts(): { id: string; ai: string }[] {
   return RULES.filter((r) => !r.sameAs).map((r) => ({ id: r.id, ai: r.ai }));
+}
+
+/**
+ * The rule a food in a list is about, or undefined. For a list of what a dish holds, not for a dish's own name.
+ * A rule about amount is left out: a pinch of turmeric or wine cooked into a stew is not what it is about.
+ */
+export function ruleForFood(food: { name: string; concept?: string }, rules: Rule[]): Rule | undefined {
+  const n = norm(food.name);
+  return rules.find((r) => !r.doseOnly && (findAll(n, r).length > 0 || (!!food.concept && concept(r) === food.concept)));
+}
+
+/** Why an ingredient the dish is commonly made with is worth asking about. */
+function usualWhy(u: UsualFood): string {
+  const from = u.by === "usda" && u.dish ? `USDA's recipe for "${u.dish}" includes ${u.name}.` : `This dish is usually made with ${u.name}.`;
+  return from + (u.late ? " It's often added after cooking." : "");
 }
 
 function medNames(rule: Rule, meds: MedId[]): string {
@@ -429,6 +444,17 @@ export function checkItem(item: Item, rules: Rule[], prof: Profile, mode: Mode):
         if (!sighting.sure) level = "ask";
       }
     }
+    if ((!ev || ev === "unsure") && mode === "meal" && !dose) {
+      // The reader also lists every food it saw. Matching those here catches a word it didn't tie to a rule, and a food
+      // on the care team's list, which the reader is never told.
+      const plate = (item.foods || []).filter((f) => findAll(norm(f.name), r).length > 0);
+      const food = plate.find((f) => f.sure) || (ev ? undefined : plate[0]);
+      if (food) {
+        ev = food.sure ? "seen" : "unsure";
+        matched = food.name;
+        level = food.sure ? r.action : "ask";
+      }
+    }
     if (!ev && mode === "product") {
       // Nothing on the product itself says it, but volunteers filed it under a category that does.
       const tag = (item.tagged || []).find((t) => t && t.concept === concept(r));
@@ -440,13 +466,16 @@ export function checkItem(item: Item, rules: Rule[], prof: Profile, mode: Mode):
     if (mode !== "product" && (!ev || ev === "seen" || ev === "unsure")) {
       const inf = INFER.find((x) => x.id === concept(r) && x.re.test(all) && !(x.not && x.not.test(all)));
       const hint = inferOnly ? undefined : (item.hints || []).find((h) => h && h.concept === concept(r));
-      const reason = inf ? inf.why : hint ? String(hint.why || "").slice(0, 200) : "";
+      // What the dish is commonly made with: USDA's recipe first, then Claude's list. A "sometimes" is shown, not flagged.
+      const usual = dose ? [] : (item.usual || []).filter((u) => u.often === "usually" && (findAll(norm(u.name), r).length > 0 || u.concept === concept(r)));
+      const made = usual.find((u) => u.by === "usda") || usual[0];
+      const reason = inf ? inf.why : made && made.by === "usda" ? usualWhy(made) : hint ? String(hint.why || "").slice(0, 200) : made ? usualWhy(made) : "";
       if (ev === "seen") {
         // Plainly on the plate already. The usual recipe's reason is kept beside it, because it says what a photo can't.
-        inferWhy = reason;
-      } else if (inf || hint) {
+        inferWhy = inf || hint ? reason : "";
+      } else if (inf || hint || made) {
         // Also what stands when the photo only showed a look-alike: the recipe says more than "could be".
-        ev = inf ? "typical" : "ai";
+        ev = inf ? "typical" : made && made.by === "usda" ? "usda" : "ai";
         matched = "";
         inferWhy = reason;
         level = "ask";

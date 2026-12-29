@@ -19,6 +19,7 @@ it. "No flags found" never means safe.
 | Recall check (FDA and USDA) | Nothing. `OPENFDA_API_KEY` is optional and raises FDA's limit |
 | My kitchen: saved products, rechecked for recalls on every open | Nothing. The list is kept in the browser |
 | CDC outbreak notices | Nothing |
+| What's usually in a dish, from USDA's survey recipes | Nothing. `FDC_API_KEY` is optional and lets the server ask USDA |
 | Reading a label, menu or meal photo, and likely-ingredient guesses | `ANTHROPIC_API_KEY`. With `PASSCODE_ON` set to true, a `SCAN_PASSCODE` of 12 characters or more as well |
 
 See `.env.example` for the variables. Add secrets in Vercel yourself, under
@@ -116,5 +117,11 @@ Node.js 22 or newer.
 - A photo of a meal shows only what is on top. The app asks for the dish's
   name before it checks anything, lists what a photo can't show, and never
   ends a meal as "No flags found".
+- The photo reader lists the foods it sees, and it misses some. The person can
+  take one off or add one before anything is checked.
+- "What's probably in it" is a guess about a kind of dish, from USDA's survey
+  recipes and Claude. It is never what is in the dish on the table, and it
+  never takes a flag away. The dish's name goes to USDA, from this app's
+  server or, when that can't ask, straight from the phone with USDA's demo key.
 
 Design and build plan: `docs/superpowers/`.
