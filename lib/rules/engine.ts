@@ -149,7 +149,17 @@ export function builtInConcepts(): { id: string; ai: string }[] {
  */
 export function ruleForFood(food: { name: string; concept?: string }, rules: Rule[]): Rule | undefined {
   const n = norm(food.name);
-  return rules.find((r) => !r.doseOnly && (findAll(n, r).length > 0 || (!!food.concept && concept(r) === food.concept)));
+  return rules.find((r) => !r.doseOnly && (findAll(n, r).length > 0 || tied(r, food.concept, food.name)));
+}
+
+/**
+ * Whether a link that the photo reader or a recipe guess made to a rule counts. A rule that rests on a published list
+ * of named products is reached only by that list's own words, so there the link counts when what it was made about
+ * holds one of them. The reader filed a tea bag tagged "tulsi" under the hospital sheet's herbal products, which
+ * doesn't name tulsi (29 December 2026).
+ */
+function tied(r: Rule, id: string | undefined, about: unknown): boolean {
+  return !!id && concept(r) === id && (!r.listed || findAll(norm(String(about || "")), r).length > 0);
 }
 
 /** Why an ingredient the dish is commonly made with is worth asking about. */
@@ -437,7 +447,7 @@ export function checkItem(item: Item, rules: Rule[], prof: Profile, mode: Mode):
     if (!ev && mode === "meal" && !inferOnly) {
       // Nothing in the dish's name says it, but the photo reader named it on the plate. A sure sighting counts as found.
       // One the reader couldn't settle, sprouts or microgreens, becomes a question and never more than that.
-      const sightings = (item.seen || []).filter((s) => s && s.concept === concept(r));
+      const sightings = (item.seen || []).filter((s) => s && tied(r, s.concept, s.what));
       const sighting = sightings.find((s) => s.sure) || sightings[0];
       if (sighting) {
         ev = sighting.sure ? "seen" : "unsure";
@@ -469,9 +479,9 @@ export function checkItem(item: Item, rules: Rule[], prof: Profile, mode: Mode):
     }
     if (mode !== "product" && (!ev || ev === "seen" || ev === "unsure")) {
       const inf = INFER.find((x) => x.id === concept(r) && x.re.test(all) && !(x.not && x.not.test(all)));
-      const hint = inferOnly ? undefined : (item.hints || []).find((h) => h && h.concept === concept(r));
+      const hint = inferOnly ? undefined : (item.hints || []).find((h) => h && tied(r, h.concept, h.why));
       // What the dish is commonly made with: USDA's recipe first, then Claude's list. A "sometimes" is shown, not flagged.
-      const usual = dose ? [] : (item.usual || []).filter((u) => u.often === "usually" && (findAll(norm(u.name), r).length > 0 || u.concept === concept(r)));
+      const usual = dose ? [] : (item.usual || []).filter((u) => u.often === "usually" && (findAll(norm(u.name), r).length > 0 || tied(r, u.concept, u.name)));
       const made = usual.find((u) => u.by === "usda") || usual[0];
       const reason = inf ? inf.why : made && made.by === "usda" ? usualWhy(made) : hint ? String(hint.why || "").slice(0, 200) : made ? usualWhy(made) : "";
       if (ev === "seen" || (ev === "unsure" && r.id === "raw_meat" && undercooked(norm(matched)) !== null)) {

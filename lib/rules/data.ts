@@ -95,7 +95,7 @@ export const RULES: Rule[] = [
    termNotBefore:{mandarin:/^[ -]?(?:chinese|oriental|style|cuisine|kitchen|restaurant|garden|house|palace|express|language|dynasty|wok|bistro|cafe|buffet|grill|chicken(?! salad)|beef|pork|duck|noodles?|pancakes?)/},
    why:"Texas Children's transplant sheet lists clementines, tangerines and Cuties with the oranges to avoid with {med}. UCLA's kidney program says to limit clementines with tacrolimus. Centers differ, so ask your team.",
    ask:"Is there clementine, tangerine or mandarin orange in this?", src:["tch","ucla"], ai:"clementine, tangerine or mandarin orange"},
-  {id:"listed_juice", kind:"drug", label:"Juice on a transplant center's avoid list", action:"check", handout:true, meds:CNI, terms:["noni","black mulberry juice","black raspberry juice","wild grape juice"],
+  {id:"listed_juice", kind:"drug", label:"Juice on a transplant center's avoid list", action:"check", handout:true, listed:true, meds:CNI, terms:["noni","black mulberry juice","black raspberry juice","wild grape juice"],
    why:"Texas Children's transplant sheet lists noni, black mulberry, black raspberry and wild grape juice among the drinks to avoid with {med}." + HANDOUT,
    ask:"Is there noni, black mulberry, black raspberry or wild grape juice in this?", src:["tch"], ai:"noni, black mulberry, black raspberry or wild grape juice"},
   /* Turmeric and ginger: UCLA says to limit them without saying how much. They are flagged where they are the main ingredient, not where they season food. */
@@ -154,7 +154,7 @@ export const RULES: Rule[] = [
   {id:"schisandra", kind:"drug", label:"Schisandra", action:"avoid", meds:CNI, terms:["schisandra","shisandra","schizandra","wuweizi","magnolia fruit","magnolia berry","omija","five flavor berry","five flavor fruit","wu wei zi"],
    why:"Texas Children's transplant sheet lists Schisandra extract among the herbal products to avoid with {med}. The FDA label for tacrolimus names it as something that may raise the level of that drug.",
    ask:"Is there Schisandra in this?", src:["tch","tacLabel"], ai:"schisandra (wuweizi, magnolia berry)"},
-  {id:"herbal", kind:"drug", label:"Herbal product on a transplant center's avoid list", action:"check", handout:true, meds:CNI,
+  {id:"herbal", kind:"drug", label:"Herbal product on a transplant center's avoid list", action:"check", handout:true, listed:true, meds:CNI,
    terms:["black cohosh","red clover","licorice root","red yeast rice","green tea extract","chamomile","valerian","ginseng","echinacea","goldenseal",
           /* the same herbs as printed on supplement labels */
           "actaea racemosa","cimicifuga","trifolium pratense","glycyrrhiza","monascus","camellia sinensis extract","camellia sinensis leaf extract","matricaria","chamaemelum","valeriana","panax","hydrastis","liquorice root","camomile","purple coneflower","golden seal","equinacea","monacolin",
@@ -164,7 +164,7 @@ export const RULES: Rule[] = [
    ask:"Which herbs are in this?", src:["tch","nkf"], ai:"an herbal product such as ginseng, echinacea, goldenseal, valerian, chamomile, black cohosh, red clover, licorice root, red yeast rice or green tea extract"},
   /* The National Kidney Foundation's list names herbs and herbal teas the hospital sheets don't. It is not a drug label, so this shows as "Ask your team".
      It also names green tea. Brewed green tea was left unflagged on purpose earlier (the hospital sheet names the extract), so that stays a decision for the owner. */
-  {id:"herbal_nkf", kind:"drug", label:"Herbal tea or herb on the National Kidney Foundation's list", action:"check", handout:true, meds:CNI,
+  {id:"herbal_nkf", kind:"drug", label:"Herbal tea or herb on the National Kidney Foundation's list", action:"check", handout:true, listed:true, meds:CNI,
    terms:["feverfew","tanacetum parthenium","dandelion root","dandelion tea","dandelion extract","peppermint tea"],
    why:"The National Kidney Foundation lists this among the herbs and herbal teas that can affect anti-rejection medicines. Ask your team whether it applies to you.",
    ask:"Is there peppermint tea, dandelion or feverfew in this?", src:["nkf"], ai:"peppermint tea, dandelion root or dandelion tea, or feverfew"},

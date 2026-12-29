@@ -69,6 +69,11 @@ export interface Rule {
   ai: string;
   /** Rests on a transplant center's handout or a published study, with no FDA label behind it. Shown as "Ask your team", never as Avoid. */
   handout?: true;
+  /**
+   * Rests on a published list of named products, such as a hospital sheet's herbal products. Only the list's own words
+   * reach it: a link the photo reader or a recipe guess makes counts when what it was made about holds one of them.
+   */
+  listed?: true;
 }
 
 export interface Profile {
