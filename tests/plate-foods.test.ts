@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import { normalizeScan, scanPrompt } from "@/lib/claude";
-import { mealBlindSpots, mealFoodNames, mealItem, mealReduce, scanToMeal } from "@/lib/meal";
+import { mealBlindSpots, mealFoodNames, mealItem, mealReduce, mealSecond, scanToMeal } from "@/lib/meal";
 import { activeRules, builtInConcepts, checkItem } from "@/lib/rules/engine";
 import type { Profile } from "@/lib/rules/types";
 
@@ -170,4 +170,18 @@ test("a plant or a cheese named after an animal isn't asked about as meat or fis
   for (const food of ["goat", "goat curry", "braised goat with cheese", "ham and goat cheese", "oysters", "fried oysters with mushrooms", "crab", "lamb", "lamb with lettuce", "pork ribs", "duck breast"]) {
     expect(cooked(food), food).toHaveLength(1);
   }
+});
+
+test("the reader is asked for a coating it can see and for chopped herbs, and told not to name a spice mix", () => {
+  const p = scanPrompt(builtInConcepts());
+  expect(p).toMatch(/coating, rub, glaze or spices that show/);
+  expect(p).toMatch(/chopped herbs, seeds and thin slices/);
+  expect(p).toMatch(/Never name the spices, the spice mix or a cuisine/);
+  // The photo that prompted this isn't quoted, so a good read of it shows the instruction works and not that it was given the answer.
+  expect(p.toLowerCase()).not.toMatch(/chickpea|scandinavian|feta salad/);
+});
+
+test("a second photo that calls a food spiced doesn't list it twice", () => {
+  const first = scanToMeal(scan({ foods: [{ food: "roasted chickpeas", sure: true }], name: "Chickpea salad", sure: true })).meal;
+  expect(mealSecond(first, scan({ foods: [{ food: "spiced roasted chickpeas", sure: true }], name: "Chickpea salad", sure: true })).foods).toEqual([{ name: "spiced roasted chickpeas", sure: true }]);
 });

@@ -581,6 +581,15 @@ Built on 28 December 2026, after the owner asked what else would make photo read
 
 Found on 28 December 2026 while looking into a photo of a green salad that wasn't read well. Under "A photo can't show", the app asks whether meat or fish on the plate is cooked through. It looked for animal words anywhere in a food's name, so goat cheese was asked about as goat, with the meat temperatures. Oyster mushrooms, crab apples, lamb's lettuce and celery ribs had the same fault. Those names are now taken out before the animal words are looked for, so "ham and goat cheese" is still asked about for its ham. The line about whether cheese is pasteurized is unchanged and still shows. No flag came from this, only the line under the result.
 
+## Raw cheddar, and a coating on the food
+
+Built on 28 December 2026, from the same salad photo and its recipe.
+
+- **A missed "avoid".** "Raw milk cheese" was flagged as unpasteurized and "raw goat cheese", "raw cheddar" and "raw gouda" were not. Labels and menus often leave the word milk out. 25 such names are added to the unpasteurized rule. "Raw cashew cheese" has no milk and isn't flagged by it, and neither is a dish with something raw next to a cheese ("raw kale, goat cheese").
+- **What the reader says about a coating.** It is told to say that a food is seasoned, glazed or rubbed when that shows, and to list chopped herbs, seeds and thin slices. It is told never to name the spices, the mix or a cuisine from how a food looks: ground spices of the same color can't be told apart in a photo, and a guess would read as a fact. "Roasted" and "spiced roasted" are one row when a second photo says it differently.
+- Not checked: the new instructions haven't been tried on the real model.
+- A recipe pasted into "Menu or dish" is read as one dish to a line, so an 18-line recipe becomes 18 results. The Product tab's ingredients box reads it as one. Nothing is missed either way.
+
 ## Deferred items
 
 Small things found in review or live testing and left for later.

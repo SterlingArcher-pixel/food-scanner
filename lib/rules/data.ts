@@ -57,6 +57,8 @@ const POMELO_TERMS = ["pomelo","pummelo","shaddock","citrus maxima","citrus gran
 const CBD_TERMS = ["cannabidiol","cbd","hemp extract"];
 /* Berberine and the plants supplements take it from. Barberries, the sour fruit in Persian rice, are left out: they are food, not the root. */
 const BERBERINE_TERMS = ["berberine","berberis","barberry root","barberry bark","barberry extract","coptis","goldthread","huang lian","oregon grape root"];
+/* A shop or a menu often leaves "milk" out: "raw goat cheese", "raw sharp cheddar". Each is cheese made from raw milk. */
+const RAW_CHEESES = ["raw goats milk","raw sheeps milk","raw cows milk","raw goat cheese","raw goat's cheese","raw goats cheese","raw sheep cheese","raw sheep's cheese","raw cow cheese","raw cheddar","raw sharp cheddar","raw extra sharp cheddar","raw mild cheddar","raw aged cheddar","raw gouda","raw feta","raw gruyere","raw parmesan","raw manchego","raw mozzarella","raw colby","raw monterey jack","raw jack cheese","raw swiss cheese","raw blue cheese"];
 const SJW_TERMS = ["st john's wort","st. john's wort","st johns wort","st. johns wort","saint john's wort","saint johns wort","hypericum","klamath weed","goatweed","hierba de san juan","millepertuis","johanniskraut"];
 /* Alcoholic drinks only. A food that just carries the word (wine vinegar, bourbon vanilla, vodka sauce, root beer) is left out,
    and so is wine listed among a sauce's ingredients: "white wine, garlic, butter". */
@@ -186,7 +188,7 @@ export const RULES: Rule[] = [
    notBefore:/^[ -]?(?:sprouts?[ -]?)?(?:powd|pdr|extr|conc|leaf|leav)/,
    why:"Raw or lightly cooked sprouts are a riskier choice.",
    safer:"Sprouts cooked until steaming hot.", ask:"Can I get it without sprouts, or with them cooked through?", src:["cdc","lis","usda","nkf","penn"], ai:"raw or lightly cooked sprouts such as alfalfa or bean sprouts"},
-  {id:"unpasteurized", kind:"food", label:"Unpasteurized milk, cheese or juice", action:"avoid", terms:["unpasteurized","unpasteurised","raw milk","raw cream","not pasteurized","non pasteurized","lait cru","leche cruda","raw goat milk","raw goat's milk","raw sheep milk","raw sheep's milk","raw cow milk","raw cow's milk","raw yogurt","raw kefir","raw butter","raw cheese","raw juice","raw cider","raw apple cider","latte crudo","rohmilch","leche bronca"],
+  {id:"unpasteurized", kind:"food", label:"Unpasteurized milk, cheese or juice", action:"avoid", terms:["unpasteurized","unpasteurised","raw milk","raw cream","not pasteurized","non pasteurized","lait cru","leche cruda","raw goat milk","raw goat's milk","raw sheep milk","raw sheep's milk","raw cow milk","raw cow's milk","raw yogurt","raw kefir","raw butter","raw cheese","raw juice","raw cider","raw apple cider",...RAW_CHEESES,"latte crudo","rohmilch","leche bronca"],
    why:"Unpasteurized milk, dairy made from it, and unpasteurized juice or cider are riskier choices.",
    safer:"The pasteurized version.", ask:"Is this pasteurized?", src:["cdc","lis","usda","nkf","chp","penn"], ai:"unpasteurized (raw) milk, cheese, juice or cider"},
   {id:"soft_cheese", kind:"food", label:"Soft or blue-veined cheese", action:"check", terms:["brie","camembert","blue cheese","bleu cheese","gorgonzola","roquefort","blue veined","stilton","danish blue","cambozola","cabrales","bleu d'auvergne","fourme d'ambert","saint agur","dolcelatte","maytag blue"],

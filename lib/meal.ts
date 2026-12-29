@@ -100,7 +100,7 @@ const foodKey = (name: string) => foodWords(name).join(" ");
 
 /** Words for how a food is cut, cooked or set out. They describe a food and never make it another one, as "coconut" does to milk. */
 const DESCRIBES = new Set(
-  "baked boiled browned chopped cooked creamy crispy crumbled cubed cut diced dried fresh fried grated grilled ground melted minced mixed piece pink raw roasted runny sauteed scrambled seared shredded sliced small soft steamed whole".split(" "),
+  "baked boiled browned chopped cooked creamy crispy crumbled cubed cut diced dried fresh fried grated grilled ground melted minced mixed piece pink raw roasted runny sauteed scrambled seared seasoned shredded sliced small soft spiced steamed whole".split(" "),
 );
 
 /** The fuller of two names for one food, or null when they may be two foods. "Browned ground meat" is a fuller "meat". */

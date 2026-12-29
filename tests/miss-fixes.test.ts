@@ -134,3 +134,15 @@ test("a grilled or minced chicken salad is a plate, not a premade deli salad", (
   expect(ids("Chicken salad sandwich")).toContain("deli_salad");
   expect(ids("Scoop of tuna salad")).toContain("deli_salad");
 });
+
+// Not from the miss test set. Found on 28 December 2026 while running a pasted recipe through the rules.
+test("a raw-milk cheese is caught when it is named by its animal or its kind", () => {
+  const rules = activeRules({ meds: [], team: "" });
+  const hit = (name: string, mode: "menu" | "product" | "meal" = "menu") => checkItem({ name, text: "" }, rules, { meds: [], team: "" }, mode).flags.some((f) => f.rule.id === "unpasteurized" && f.rule.action === "avoid");
+  for (const food of ["Raw goat cheese", "raw goat's cheese", "raw goats milk cheese", "Raw sheep cheese", "raw cow cheese", "Raw Cheddar", "Raw Sharp Cheddar Cheese", "raw extra sharp cheddar", "raw aged cheddar", "raw gouda", "raw feta", "raw monterey jack", "raw swiss cheese", "raw blue cheese", "raw gruyere", "raw parmesan"]) {
+    expect(hit(food), food).toBe(true);
+    expect(hit(food, "product"), food).toBe(true);
+  }
+  // Raw goes with something else here, or there is no milk in it.
+  for (const food of ["raw kale, goat cheese", "raw onion and feta", "raw cashew cheese", "raw vegan cheese", "raw swiss chard", "raw jackfruit", "raw spinach with cheddar", "goat cheese", "sharp cheddar"]) expect(hit(food), food).toBe(false);
+});
