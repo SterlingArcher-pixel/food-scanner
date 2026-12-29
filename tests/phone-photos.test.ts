@@ -1,5 +1,6 @@
 import { describe, expect, test } from "vitest";
-import { normalizeScan, type ScanResult } from "@/lib/claude";
+import { claudeLogLine, normalizeScan, scanPrompt, type ScanResult } from "@/lib/claude";
+import { EMPTY_PLATE } from "@/lib/messages";
 import { mealItem, mealReduce, scanToMeal } from "@/lib/meal";
 import { activeRules, builtInConcepts, checkItem, ruleForFood } from "@/lib/rules/engine";
 import type { Profile } from "@/lib/rules/types";
@@ -56,5 +57,63 @@ describe("a published list of named products is read by its own words, never by 
   test("a single food the reader isn't sure of is still asked about", () => {
     // Grapefruit is one food, not a list. "Could this be grapefruit?" is the question worth asking.
     expect(plate("Breakfast plate", [["pink citrus segments", false, "grapefruit"]])).toEqual(["grapefruit ask unsure"]);
+  });
+});
+
+describe("one food on its own is still food", () => {
+  // Three whole tangerines came back as "not a plate of food", so the fruit rule never saw them.
+  test("the reader is told that a whole fruit or a single drink counts", () => {
+    const prompt = scanPrompt(builtInConcepts());
+    expect(prompt).toContain("or one food or drink on its own, such as a whole fruit");
+    expect(prompt).not.toContain("of prepared food or drink");
+    expect(prompt).toContain("a whole tangerine or a small orange");
+  });
+  test("a whole tangerine then gets the card its rule gives", () => {
+    expect(plate("Tangerine", [["whole tangerine", true, "clementine"]])).toEqual(["clementine check dish"]);
+  });
+  test("and a fruit that might be one is asked about", () => {
+    expect(plate("Whole citrus fruit", [["tangerine or small orange", false, "clementine"]])).toEqual(["clementine ask unsure"]);
+  });
+});
+
+describe("an empty plate is called empty, and no dish is guessed from what is left on it", () => {
+  const kind = (name: string, sure: boolean, foods: Food[], usual: Usual[] = []) =>
+    normalizeScan({ kind: "meal", name, sure, foods: foods.map(([food, s, concept]) => ({ food, sure: s, concept: concept || "" })), usual }, ids).kind;
+
+  test("the reader's own answer that a plate is empty is kept", () => {
+    expect(normalizeScan({ kind: "empty" }, ids)).toEqual({ kind: "empty" });
+  });
+  test("the reader is told what an empty plate is", () => {
+    expect(scanPrompt(builtInConcepts())).toContain('is empty, or holds only crumbs, smears or drips of what was eaten, reply: {"kind":"empty"}');
+  });
+  test.each<[string, string, Food[], Usual[]]>([
+    ["a plate with a yellow smear", "", [["yellow food residue", false]], []],
+    ["a bowl with pesto traces, read as pesto pasta", "Pesto pasta", [["green herb sauce residue", false], ["yellow crumbs", false]], []],
+    ["a bowl with oatmeal traces, read as cereal with milk", "Cereal with milk", [["cereal or granola crumbs", false], ["pale tan crumbs", false]], []],
+    [
+      "a plate of crumbs, read as fried rice and asked about raw egg",
+      "Fried rice with seasoned meat",
+      [["orange sauce residue", true], ["seasoned rice", false], ["small brown crumbles", false], ["red-brown bits", false]],
+      [{ food: "egg", often: "usually", concept: "raw_egg", why: "Eggs are commonly scrambled into fried rice." }],
+    ],
+  ])("%s", (_what, name, foods, usual) => {
+    expect(kind(name, false, foods, usual)).toBe("empty");
+  });
+  test.each<[string, string, boolean, Food[]]>([
+    ["watermelon rinds with flesh left", "Watermelon", true, [["watermelon rind with flesh", true]]],
+    ["a tub of cottage cheese the reader isn't sure of", "Cottage cheese", false, [["soft white cheese", false]]],
+    ["a dark drink in a mug", "", false, [["dark red drink", false]]],
+    ["macaroni under bread crumbs", "Baked macaroni and cheese", false, [["elbow macaroni", true], ["toasted bread crumbs", true]]],
+    ["a slice of crumb cake", "Crumb cake", false, [["crumb cake slice", false]]],
+    ["a soup the reader is sure of, nearly finished", "Tomato soup", true, [["tomato soup residue", true]]],
+    ["chicken with its pan drippings", "Roast chicken", false, [["roast chicken", true], ["pan drippings", false]]],
+  ])("still a meal: %s", (_what, name, sure, foods) => {
+    expect(kind(name, sure, foods)).toBe("meal");
+  });
+  test("the screen says so in plain words", () => {
+    expect(EMPTY_PLATE).toBe("That looks like an empty plate, bowl or glass. Take the photo before the food is eaten, or type it in.");
+  });
+  test("the server's one log line names it", () => {
+    expect(claudeLogLine("read", { ok: true, kind: "empty", ms: 10 })).toBe("[read] ok kind=empty ms=10");
   });
 });

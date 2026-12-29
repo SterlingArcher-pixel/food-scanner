@@ -632,6 +632,34 @@ Scored again on the same saved answers, 191 of the 192 have a card or a line tha
 
 **The limits.** The site's photo limits were raised to 300 an hour and 500 a day while the photos ran, and put back to 20 and 200 straight afterwards.
 
+## 150 phone photos through the live site (29 December 2026)
+
+**Why.** The 250 web photos were well lit and taken to be published. This ran 150 photos from USDA's SNAPMe study through the live site: 80 plates photographed before eating, 40 after eating, and 30 ingredient labels. Study participants took them on their own phones and kept a written food record alongside. The set is licensed CC BY-SA 4.0 for testing, not for training, and none of it is kept here. Eleven photos that showed a hand or a lap were swapped for others before the run.
+
+**How it was scored.** The answer key came from each photo's food record and a look at the photo, and it was written and fingerprinted before any photo was read. Three rows were corrected afterwards: a fried egg whose yolk was in fact running (the app was right and the key wasn't), a tea whose tag reads "Tulsi" (allowed at first, then counted against the app once the hospital sheet was checked), and a misspelt check word.
+
+**What it found.**
+
+- All 150 were read, in 4 seconds at the median. 130 of the photos are only 800 pixels on the long side, so a phone sends more detail than this test did.
+- Plates before eating: 39 risky foods were in view. 34 got a card, a question or a line that names them. Raw salmon under spicy mayonnaise got only the standing "cooked through" line. Four got nothing: three whole tangerines were answered "not food", and red wine in a stoneware mug came back with no name.
+- 70 of the 80 plates were right throughout. Four more had a needless question and one had a wrong card.
+- The 15 dim photos did no worse than the rest (13 right).
+- Ten risky foods were in the record but out of sight. Five were flagged or asked about anyway. Five got nothing specific: blue cheese dressing three times, ham under a bun, and tuna salad inside a wrap.
+- Labels: all 30 were read as labels. The 28 ingredient lists matched every spot check, three with tiny print among them, and the two photos with no ingredient list said so. Both potassium chloride labels were flagged, one printed as "potassium salt" and one photographed sideways. No needless cards.
+- Empty plates: of 32, six were answered "not food", 19 came back with no dish name, and seven got a dish name guessed from what was left. One of those seven was asked about raw egg.
+
+**What was wrong, and what changed.**
+
+1. *The reader's own link stood in for a published list.* A tea bag tagged "Tulsi Green" was shown as a herbal product on a transplant center's avoid list. The sheet doesn't name tulsi; the reader filed it there. Three rules rest on a list of named products: the hospital sheet's herbal products, the kidney foundation's herbs and teas, and the sheet's four juices. They are now marked `listed`, and a link the reader or a recipe guess makes to one counts only when the food's name, or the guess's reason, holds a word from that list. The list's own words still find chamomile, ginseng, peppermint tea and noni wherever they appear.
+2. *One food on its own wasn't food.* The reader was asked for "a plate, bowl, glass, tray or container of prepared food or drink", so a whole tangerine on a table was none of those and its rule never saw it. The reader is now told that one food or drink on its own counts, such as a whole fruit, and that a whole tangerine and a small orange are look-alikes to be unsure about.
+3. *A dish guessed from crumbs.* An empty plate now has its own answer and its own line on screen: "That looks like an empty plate, bowl or glass. Take the photo before the food is eaten, or type it in." The reader is told to give that answer. Where it describes residue, crumbs or a smear anyway, and nothing else on the plate is a food it was sure of, the app's own code calls the plate empty, unless the reader is sure of the dish.
+
+**Checked how.** The tests are built from what the reader really answered. All 400 saved answers, 150 from this run and 250 from the web photos, were sent through the old code and the new. Fourteen changed and all fourteen were meant to: the tulsi card is gone, and 13 empty plates now say so, the one with the raw-egg question among them. None of the 250 web answers changed, and no plate with food on it became "empty". The two changes to the reader's instructions, for whole fruit and for empty plates, can't be shown this way. Only reading photos on the live site can show those.
+
+**Left alone on purpose.** A single food the reader isn't sure of, such as "pink citrus segments" tied to grapefruit, stays a question: "could this be grapefruit?" is the one worth asking. Raw fish that can't be told from cooked in a mixed bowl still gets only the standing line. Cottage cheese described as "soft white cheese" is still asked about. A kombucha label that says it holds naturally occurring alcohol raised nothing; the labels behind the alcohol rule are about drinking alcohol, so that is a question for a pharmacist. Nothing here reaches a food that is hidden inside a dish.
+
+**What this doesn't show.** Eighty plates is a small set. These are study photos: taken from above, with a marker card on the table, mostly of home meals in the United States, and most of them small. No clinician reviewed the answer key.
+
 ## Deferred items
 
 Small things found in review or live testing and left for later.

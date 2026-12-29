@@ -51,6 +51,9 @@ export function sourceNote(source?: "usda" | "dsld"): { site: string; caution: s
 /** For a photo that was read and is none of the three things the app checks. */
 export const NOT_FOOD_PHOTO = "That photo didn't look like a food label, a menu or a plate of food. Try another, or type it in.";
 
+/** For a photo of a plate, bowl or glass with nothing left on it. Nothing is guessed from crumbs. */
+export const EMPTY_PLATE = "That looks like an empty plate, bowl or glass. Take the photo before the food is eaten, or type it in.";
+
 /** What a request was for: a photo to read, a second photo of the same plate, or a typed menu Claude was asked about. */
 export type AskKind = "photo" | "second" | "menu";
 

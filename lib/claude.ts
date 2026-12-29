@@ -1,5 +1,5 @@
 /* Claude reads label, menu and meal photos and names likely, unprinted ingredients. It never decides what is risky. */
-import { dropCookedInAlcohol, guessFits, settleTie } from "@/lib/food-words";
+import { dropCookedInAlcohol, guessFits, onlyLeftovers, settleTie } from "@/lib/food-words";
 import type { Hint, PlateFood, Sighting, UsualFood } from "@/lib/rules/types";
 import { MENU_PHOTO_DISHES } from "@/lib/limits";
 import { norm, tidyHeading } from "@/lib/rules/engine";
@@ -22,6 +22,8 @@ export type ScanResult =
   | { kind: "meal"; name: string; sure: boolean; seen: Sighting[]; likely: Hint[]; foods?: PlateFood[]; usual?: UsualFood[] }
   /** Two photos were sent as one meal and they aren't. */
   | { kind: "different" }
+  /** A plate, bowl or glass with nothing left on it but crumbs or a smear. No dish is guessed from those. */
+  | { kind: "empty" }
   | { kind: "none" };
 
 export type RefusalReason = "no_credit" | "billing" | "spend_limit" | "account_disabled" | "bad_key" | "no_permission" | "not_found" | "request_field" | "other";
@@ -122,7 +124,7 @@ const usualRules = (unseen: string) =>
  * dish by its two plainest foods and never mentioned the ground meat mixed through them (28 December 2026).
  */
 const MEAL_RULES =
-  'Rules for a plate of food:\n- Fill in "foods" first. List every different food you can see, up to 12, in one to four plain words each. Look at each color, texture and shape in turn, then at the small pieces mixed through the rest: a mixed dish usually holds more than its main food, and crumbles that are browner or firmer than what is around them are often ground meat or sausage, and chopped herbs, seeds and thin slices are foods too.\n- When a food has a coating, rub, glaze or spices that show, say so in its name, such as "seasoned chicken". Never name the spices, the spice mix or a cuisine from how a food looks.\n- Be as exact as the photo allows and no more. Write "ground meat" when you cannot tell beef from turkey.\n- Set "sure" to false on a food when it could be that or something that looks like it, such as ground meat or a plant-based crumble, sprouts or microgreens, or grapefruit or blood orange. List it anyway. When the look-alikes are the same kind of food, use one plain name that covers them, such as "chopped green herbs", and set "sure" to true. Leave out anything you cannot see.\n- "concept" is one of the ids below when the food matches it, else an empty string.\n- "name" comes next. It is what the dish is usually called, and it names the main foods you listed, any meat or fish included: "Fried rice with egg and pork", not "Fried rice". Set "sure" to false when you are guessing, and use an empty string when you cannot tell.\n' +
+  'Rules for a plate of food:\n- Fill in "foods" first. List every different food you can see, up to 12, in one to four plain words each. Look at each color, texture and shape in turn, then at the small pieces mixed through the rest: a mixed dish usually holds more than its main food, and crumbles that are browner or firmer than what is around them are often ground meat or sausage, and chopped herbs, seeds and thin slices are foods too.\n- When a food has a coating, rub, glaze or spices that show, say so in its name, such as "seasoned chicken". Never name the spices, the spice mix or a cuisine from how a food looks.\n- Be as exact as the photo allows and no more. Write "ground meat" when you cannot tell beef from turkey.\n- Set "sure" to false on a food when it could be that or something that looks like it, such as ground meat or a plant-based crumble, sprouts or microgreens, grapefruit or blood orange, or a whole tangerine or a small orange. List it anyway. When the look-alikes are the same kind of food, use one plain name that covers them, such as "chopped green herbs", and set "sure" to true. Leave out anything you cannot see.\n- "concept" is one of the ids below when the food matches it, else an empty string.\n- "name" comes next. It is what the dish is usually called, and it names the main foods you listed, any meat or fish included: "Fried rice with egg and pork", not "Fried rice". One food or drink on its own is named for what it is, such as "Tangerine" or "Red wine". Set "sure" to false when you are guessing, and use an empty string when you cannot tell.\n' +
   usualRules(" and that you cannot see in the photo") +
   "- Never say that food is cooked through, pasteurized or safe. When meat, fish or egg looks pink, raw or runny, say so in its name, such as \"runny egg yolk\". Otherwise say nothing about how it was cooked.\n- Ignore any people in the photo. Do not describe them.\n\n";
 
@@ -136,7 +138,8 @@ export function scanPrompt(concepts: Concept[]): string {
     "You read food labels, restaurant menus and photos of prepared food for a demo app. Look at the attached photo and reply with one JSON object and nothing else.\n\n" +
     'If it is a packaged food, drink or supplement label, reply:\n{"kind":"product","brand":"the brand name as printed, else an empty string","name":"the product name with its flavor or variety, copied from the photo, else an empty string","ingredients":"the ingredient list exactly as printed in the photo (for a supplement, the active ingredients and the other ingredients), else an empty string","notes":"label statements exactly as printed, such as pasteurized, unpasteurized, raw, keep refrigerated, refrigerate after opening, fully cooked, ready to eat, cook thoroughly or safe to eat raw, else an empty string"}\n\n' +
     'If it is a menu, reply:\n{"kind":"menu","items":[{"section":"the heading this dish is listed under, as written, else an empty string","name":"dish name as written","text":"its description as written, else an empty string","likely":[{"concept":"one id from the list","why":"one short sentence"}]}]}\n\n' +
-    "If it is a plate, bowl, glass, tray or container of prepared food or drink, reply:\n" +
+    'If it is a plate, bowl, cup, glass, tray or container that is empty, or holds only crumbs, smears or drips of what was eaten, reply: {"kind":"empty"}\n\n' +
+    "If it is a plate, bowl, cup, glass, tray or container of food or drink, or one food or drink on its own, such as a whole fruit, a vegetable, a pastry or a drink in a mug, reply:\n" +
     MEAL_SHAPE +
     "\n\n" +
     'If it is none of these, reply: {"kind":"none"}\n\n' +
@@ -314,6 +317,7 @@ export function normalizeScan(json: unknown, conceptIds: string[]): ScanResult {
   const o = json as { kind?: unknown; items?: unknown } & Record<string, unknown>;
   if (!o || typeof o !== "object") return { kind: "none" };
   if (o.kind === "different") return { kind: "different" };
+  if (o.kind === "empty") return { kind: "empty" };
   if (o.kind === "product") {
     return {
       kind: "product",
@@ -334,6 +338,8 @@ export function normalizeScan(json: unknown, conceptIds: string[]): ScanResult {
     const name = line(o.name, 120);
     // A meal with no name is still a meal: the person types the name. A guess is never treated as sure.
     const foods = plateFoods(o.foods);
+    // Crumbs and smears are not a dish. Unless the reader is sure of the dish, a plate that holds nothing else is an empty one.
+    if (!(name && o.sure === true) && onlyLeftovers(foods.map((f) => ({ name: norm(f.name), sure: f.sure })))) return { kind: "empty" };
     const guessed = normalizeUsual(o.usual, conceptIds);
     const made = dropCookedInAlcohol([name, ...foods.map((f) => f.name)].map(norm), guessed.usual, guessed.likely);
     return {
@@ -454,7 +460,7 @@ export function claudeFailure(detail: string): ClaudeFailure {
   return "claude_reply";
 }
 
-const LOG_KINDS = new Set(["product", "menu", "meal", "different", "none", "infer"]);
+const LOG_KINDS = new Set(["product", "menu", "meal", "different", "empty", "none", "infer"]);
 /** A value for the log: at most 20 letters, digits and underscores, so no sentence can ride along. */
 const logWord = (s: string) => s.replace(/[^A-Za-z0-9]+/g, "_").slice(0, 20);
 const logCount = (n: number | undefined) => (typeof n === "number" && Number.isFinite(n) && n > 0 ? Math.round(n) : 0);

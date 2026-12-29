@@ -23,7 +23,7 @@ import { MENU_MAX_LINES, PASSCODE_ON } from "@/lib/limits";
 import { resizeToJpeg } from "@/lib/image";
 import { lookupProduct } from "@/lib/lookup";
 import { mealAsRead, mealBlindSpots, mealDishName, mealFoodNames, mealItem, mealReduce, mealSecond, scanToMeal, secondLine, type MealState } from "@/lib/meal";
-import { lookupMessage, noPasscodeMessage, NOT_FOOD_PHOTO, photoErrorMessage, SECOND_NOT_SAME, sourceNote, waitStopMessage, type AskKind } from "@/lib/messages";
+import { EMPTY_PLATE, lookupMessage, noPasscodeMessage, NOT_FOOD_PHOTO, photoErrorMessage, SECOND_NOT_SAME, sourceNote, waitStopMessage, type AskKind } from "@/lib/messages";
 import { CDC_PAGE, cdcNotices } from "@/lib/outbreaks";
 import { elapsedLabel, postJson, runBounded, waitLine } from "@/lib/photo-read";
 import { profileChip } from "@/lib/profile-label";
@@ -258,8 +258,8 @@ export default function Scanner() {
   };
 
   const applyScan = (scan: ScanResult, shot: SentPhoto | null = null) => {
-    // A photo that wasn't food leaves the plate on screen as it was, first photo included.
-    if (scan.kind !== "none" && scan.kind !== "different") setPlateShot(scan.kind === "meal" ? shot : null);
+    // A photo that wasn't food, or of a plate with nothing left on it, leaves the plate on screen as it was, first photo included.
+    if (scan.kind !== "none" && scan.kind !== "different" && scan.kind !== "empty") setPlateShot(scan.kind === "meal" ? shot : null);
     if (scan.kind === "product") {
       // A photo of only the ingredient panel names no product, so one a barcode already found is kept.
       const read = scanToProduct(scan, product);
@@ -291,7 +291,7 @@ export default function Scanner() {
       showAnswer();
       setStatus(read.status);
     } else {
-      setStatus(NOT_FOOD_PHOTO);
+      setStatus(scan.kind === "empty" ? EMPTY_PLATE : NOT_FOOD_PHOTO);
     }
   };
 

@@ -105,6 +105,21 @@ export function dropCookedInAlcohol(foods: string[], usual: UsualFood[], likely:
   };
 }
 
+/* ---------- A plate with nothing left on it ---------- */
+
+/** What is left once the food is gone, in the reader's own words. "Crumb cake", "bread crumbs" over a dish and "pan drippings" are food. */
+const LEFTOVER = /(?<![a-z])(?:residue|crumbs|traces?|smears?|scraps|dregs|drips?|stains?|remnants?)(?![a-z])/;
+
+/**
+ * An empty plate the reader still described: something on it is named as residue, crumbs or a smear, and nothing else
+ * on it is a food the reader was sure of. Seven empty plates out of 32 came back with a dish name guessed from what was
+ * left, and one of them with a question about raw egg (29 December 2026).
+ */
+export function onlyLeftovers(foods: { name: string; sure: boolean }[]): boolean {
+  const left = (f: { name: string }) => LEFTOVER.test(f.name);
+  return foods.some(left) && foods.every((f) => left(f) || !f.sure);
+}
+
 /* ---------- A filling nobody can see ---------- */
 
 const CLOSED = /(?<![a-z])(?:sandwich(?:es)?|subs?|hoagie|hero|grinder|panini|wraps?|burritos?|baguette|banh mi|torta|pita pocket|calzone)(?![a-z])/;
