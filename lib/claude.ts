@@ -1,4 +1,5 @@
 /* Claude reads label, menu and meal photos and names likely, unprinted ingredients. It never decides what is risky. */
+import { dropCookedInAlcohol, guessFits, settleTie } from "@/lib/food-words";
 import type { Hint, PlateFood, Sighting, UsualFood } from "@/lib/rules/types";
 import { MENU_PHOTO_DISHES } from "@/lib/limits";
 import { norm, tidyHeading } from "@/lib/rules/engine";
@@ -280,7 +281,7 @@ export function normalizeUsual(v: unknown, conceptIds: string[]): { usual: Usual
     const name = foodName(u.food);
     if (!name || usual.some((x) => norm(x.name) === norm(name))) continue;
     const often = u.often === "usually" ? "usually" : "sometimes";
-    const known = typeof u.concept === "string" && conceptIds.includes(u.concept) ? u.concept : "";
+    const known = typeof u.concept === "string" && conceptIds.includes(u.concept) && guessFits(u.concept, norm(name), norm(line(u.why, 200))) ? u.concept : "";
     usual.push({ name, often, late: u.when === "after", by: "claude", ...(known ? { concept: known } : {}) });
     if (known && often === "usually" && !likely.some((h) => h.concept === known)) {
       likely.push({ concept: known, why: line(u.why, 200) || `This dish is usually made with ${name}.` });
@@ -298,7 +299,9 @@ function sightings(v: unknown, conceptIds: string[]): Sighting[] {
     const s = raw as { concept?: unknown; sure?: unknown; what?: unknown };
     if (typeof s.concept !== "string" || !conceptIds.includes(s.concept)) continue;
     // Only a plain true counts as sure. Anything else, a string or a number, is read as not sure.
-    const next: Sighting = { concept: s.concept, sure: s.sure === true, what: line(s.what, 80) };
+    const what = line(s.what, 80);
+    const next = settleTie({ concept: s.concept, sure: s.sure === true, what }, norm(what));
+    if (!next) continue;
     const at = out.findIndex((x) => x.concept === next.concept);
     if (at < 0) out.push(next);
     else if (next.sure && !out[at].sure) out[at] = next;
@@ -330,14 +333,16 @@ export function normalizeScan(json: unknown, conceptIds: string[]): ScanResult {
   if (o.kind === "meal") {
     const name = line(o.name, 120);
     // A meal with no name is still a meal: the person types the name. A guess is never treated as sure.
-    const made = normalizeUsual(o.usual, conceptIds);
+    const foods = plateFoods(o.foods);
+    const guessed = normalizeUsual(o.usual, conceptIds);
+    const made = dropCookedInAlcohol([name, ...foods.map((f) => f.name)].map(norm), guessed.usual, guessed.likely);
     return {
       kind: "meal",
       name,
       sure: Boolean(name) && o.sure === true,
       seen: sightings([...taggedFoods(o.foods), ...(Array.isArray(o.seen) ? o.seen : [])], conceptIds),
       likely: hints([...made.likely, ...(Array.isArray(o.likely) ? o.likely : [])], conceptIds),
-      foods: plateFoods(o.foods),
+      foods,
       usual: made.usual,
     };
   }

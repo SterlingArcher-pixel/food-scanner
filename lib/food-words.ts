@@ -1,0 +1,114 @@
+/*
+ * What a food's own name says about it. The photo reader names foods well, but it ties some of them to the wrong rule,
+ * such as feta to queso fresco. So a tie is held against the food's name here, in code, before anything is flagged.
+ * Every function takes text that has been through norm(): lower case, no accents.
+ */
+import type { Hint, Sighting, UsualFood } from "@/lib/rules/types";
+
+export const MEAT = /(?<![a-z])(?:meat|beef|pork|chicken|turkey|lamb|veal|duck|goat|venison|bison|sausages?|chorizo|bacon|ham|steaks?|burgers?|meatballs?|brisket|ribs|carnitas|barbacoa|gyro)(?![a-z])/;
+export const FISH =
+  /(?<![a-z])(?:fish|whitefish|salmon|tuna|cod|tilapia|halibut|trout|herring|mackerel|eel|snapper|sea ?bass|branzino|mahi|haddock|pollock|catfish|swordfish|flounder|sole|monkfish|yellowtail|shrimps?|prawns?|crab|crawfish|crayfish|langoustines?|lobster|clams?|cockles?|mussels?|oysters?|scallops?|squid|calamari|octopus|seafood|shellfish)(?![a-z])/;
+export const EGG = /(?<![a-z])eggs?(?![a-z])/;
+/** Words that make a meat, fish or egg name something else. */
+export const NOT_ANIMAL = /plant[- ]based|vegan|vegetarian|veggie|meatless|(?<![a-z])(?:soy|tofu|seitan|tempeh|mock|imitation|substitute|broth|stock|sauce|noodles?)(?![a-z])/;
+
+/** Cheese, mushrooms and plants whose names hold an animal's. They are taken out of a name before it is read, so "ham and goat cheese" is still ham. */
+const NAMED_AFTER =
+  /(?<![a-z])(?:goat(?:'?s)?[- ](?:milk[- ])?(?:cheese|milk|feta|yogurt|yoghurt|butter|kefir|curd)|(?:king )?oyster (?:mushroom|cracker)s?|crab[- ]?apples?|lamb'?s (?:lettuce|quarters)|(?:celery|romaine|lettuce|kale|chard) ribs?|ribs? of (?:celery|romaine|lettuce|kale|chard))(?![a-z])/g;
+export const withoutNamesakes = (food: string) => food.replace(NAMED_AFTER, " ");
+
+/* ---------- Meat that looks undercooked ---------- */
+
+/** Fresh meat. Cured, smoked and deli meats are pink by nature, and salmon and shrimp are pink cooked or not. */
+const FRESH_MEAT = /(?<![a-z])(?:beef|steaks?|pork|chicken|turkey|lamb|veal|duck|venison|bison|ground meat|(?:cheese|ham)?burgers?|patt(?:y|ies)|meatballs?)(?![a-z])/;
+const PINK_BY_NATURE = /(?<![a-z])(?:ham|bacon|sausages?|salami|cured|corned|smoked|deli|pastrami|jerky|hot dogs?|brisket|barbecued?|bbq|brined?|sauce|gravy|spread|broth|stock)(?![a-z])/;
+const LOOKS_RAW = /(?<![a-z])(?:raw|rare|bloody|undercooked|pink(?! (?:pepper|salt|onion|radish|pickle|sauce)))(?![a-z])/;
+/** Pink because it was cured or smoked. A sausage that is called raw is still raw. */
+const curedNotRaw = (food: string) => PINK_BY_NATURE.test(food) && !/(?<![a-z])(?:raw|undercooked|bloody)(?![a-z])/.test(food);
+const SAYS_RAW = /(?<![a-z])(?:raw|rare|bloody|undercooked|tartare?|carpaccio)(?![a-z])/;
+/** Meat that has to be cooked past pink. A steak or a roast can be pink at 145°F, which is where CDC sets whole cuts. */
+const NEVER_PINK = /(?<![a-z])(?:ground|patt(?:y|ies)|(?:cheese|ham)?burgers?|meatballs?|chicken|turkey)(?![a-z])/;
+/**
+ * What the reader's own words for a fresh meat say about how far it was cooked. "plain": raw, rare, or ground meat or
+ * poultry that is pink. "maybe": a whole cut that is pink inside, which a photo can't settle.
+ */
+export function undercooked(food: string): "plain" | "maybe" | null {
+  if (!LOOKS_RAW.test(food) || !FRESH_MEAT.test(withoutNamesakes(food)) || curedNotRaw(food) || NOT_ANIMAL.test(food)) return null;
+  return SAYS_RAW.test(food) || NEVER_PINK.test(food) ? "plain" : "maybe";
+}
+
+/* ---------- Cheese ---------- */
+
+/** Cheeses CDC lists as safer when they're made with pasteurized milk, and others its soft-cheese entry doesn't name. */
+const NOT_ON_CDCS_LIST =
+  /(?<![a-z])(?:feta|mozzarella|burrata|cottage cheese|cream cheese|string cheese|ricotta|mascarpone|halloumi|paneer|goat(?:'?s)?(?: milk)? cheese|chevre|parmesan|cheddar|swiss|gruyere|gouda|provolone|asiago|manchego|pecorino|romano|monterey jack|american cheese|hard cheese)(?![a-z])/;
+const FRESH_BY_NAME = /(?<![a-z])(?:feta|mozzarella|burrata|cottage cheese|cream cheese|ricotta|mascarpone|halloumi|paneer|goat(?:'?s)?(?: milk)? cheese|chevre)(?![a-z])/;
+const CHEESE = /(?<![a-z])cheeses?(?![a-z])/;
+/** Words on a cheese nobody could name that leave a fresh, soft or blue one open. A yellow, hard, sliced or melted cheese isn't one. */
+const COULD_BE_SOFT = /(?<![a-z])(?:crumbled|crumbly|crumbles|crumbs|white|soft|fresh|herbed|round|creamy|spread)(?![a-z])/;
+const FIRM = /(?<![a-z])(?:hard|semi[- ]hard|firm|aged|melted|grated|shredded|shaved|yellow|orange|sauce|swiss)(?![a-z])/;
+
+/** "named": a fresh cheese worth asking about the milk. "which": a cheese that could be on CDC's list. */
+export function cheeseKind(food: string): "named" | "which" | null {
+  // "Chicken or paneer" isn't a cheese anyone can ask about yet.
+  if (/ or /.test(food)) return null;
+  if (FRESH_BY_NAME.test(food)) return "named";
+  // White slices on a sandwich are deli slices, unless they're called soft.
+  if (/(?<![a-z])slices?d?(?![a-z])/.test(food) && !/soft|fresh|rind/.test(food)) return null;
+  return CHEESE.test(food) && COULD_BE_SOFT.test(food) && !FIRM.test(food) ? "which" : null;
+}
+
+/* ---------- The reader's ties to a rule ---------- */
+
+/**
+ * never: the food's own name says it is something else, so the tie is dropped.
+ * plainly: a sure sighting stays sure only when the name says so. Otherwise it is a question.
+ */
+const TIES: Record<string, { never?: (food: string) => boolean; plainly?: (food: string) => boolean }> = {
+  queso_fresco: { never: (f) => NOT_ON_CDCS_LIST.test(f), plainly: (f) => /queso|requeson|panela/.test(f) },
+  soft_cheese: { never: (f) => NOT_ON_CDCS_LIST.test(f) && !/blue|bleu|gorgonzola/.test(f), plainly: (f) => /blue|bleu|brie|camembert|gorgonzola|roquefort|stilton|rind|soft/.test(f) },
+  raw_meat: { never: curedNotRaw, plainly: (f) => SAYS_RAW.test(f) || undercooked(f) === "plain" },
+  melon: { never: (f) => /radish/.test(f) },
+  sprouts: { never: (f) => /brussels?/.test(f) },
+};
+
+/** The reader's tie between a food it saw and a rule, held against the food's own name. Null when the name says otherwise. */
+export function settleTie(s: Sighting, name: string): Sighting | null {
+  const t = TIES[s.concept];
+  if (!t || !name) return s;
+  if (t.never?.(name)) return null;
+  return s.sure && t.plainly && !t.plainly(name) ? { ...s, sure: false } : s;
+}
+
+/**
+ * Whether a guess about the usual recipe says what the rule says. "Ground meat" isn't raw meat, and an egg the reader
+ * itself calls baked isn't a raw one. The reader raised these, so letting one go hides nothing a person or a source said.
+ */
+export function guessFits(concept: string, name: string, why: string): boolean {
+  if (concept === "raw_meat" || concept === "raw_fish")
+    return /(?<![a-z])(?:raw|rare|pink|undercooked|medium|lightly|seared|tartare?|carpaccio|sashimi|sushi|ceviche|cured|half shell|cooked through|fully cooked|doneness)(?![a-z])/.test(name + " | " + why);
+  // Only the reader's plain word that it isn't raw counts, and not where the same sentence calls the egg soft or runny.
+  if (concept === "raw_egg") return !/(?:rather than|not|isn't|aren't) raw(?![a-z])/.test(why) || /runny|soft|lightly|undercooked|partly/.test(why);
+  return true;
+}
+
+const DRINK = /(?<![a-z])(?:drinks?|cocktails?|mocktails?|glass|ice|beverage|liquid|liquor|juice|soda|cola|beer|ale|lager|cider|wine|champagne|prosecco|spritz|sangria|punch|margarita|martini|mule|sour|fizz|tonic|coffee)(?![a-z])/;
+/**
+ * The alcohol rule is about a drink. The labels behind it say nothing of wine cooked into food, so a guess about the
+ * recipe counts only when a drink is what was photographed.
+ */
+export function dropCookedInAlcohol(foods: string[], usual: UsualFood[], likely: Hint[]): { usual: UsualFood[]; likely: Hint[] } {
+  if (!foods.length || foods.some((f) => DRINK.test(f))) return { usual, likely };
+  return {
+    usual: usual.map((u) => (u.concept === "alcohol_xr" ? { ...u, concept: undefined } : u)),
+    likely: likely.filter((h) => h.concept !== "alcohol_xr"),
+  };
+}
+
+/* ---------- A filling nobody can see ---------- */
+
+const CLOSED = /(?<![a-z])(?:sandwich(?:es)?|subs?|hoagie|hero|grinder|panini|wraps?|burritos?|baguette|banh mi|torta|pita pocket|calzone)(?![a-z])/;
+const FILLING = /peanut|jelly|(?<![a-z])jam(?![a-z])|cheese|hummus|falafel|avocado|tofu|beans?(?![a-z])|mushroom|eggplant|tempeh|nutella|banana/;
+/** True when the plate is a closed sandwich or wrap and not one food that could fill it was seen. */
+export const hidesFilling = (dish: string, foods: string[]) =>
+  CLOSED.test(dish) && !foods.some((f) => MEAT.test(f) || FISH.test(f) || EGG.test(f) || FILLING.test(f) || /salami|pepperoni|prosciutto|pastrami|pate|deli/.test(f));

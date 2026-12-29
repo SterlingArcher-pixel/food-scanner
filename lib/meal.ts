@@ -1,6 +1,7 @@
 /* A photo of a plate of food: confirming the dish, and saying what a photo can't show. Kept out of the screen so it can be tested. */
 import type { ScanResult } from "@/lib/claude";
 import { plain, single } from "@/lib/dish-words";
+import { cheeseKind, EGG, FISH, hidesFilling, MEAT, NOT_ANIMAL, withoutNamesakes } from "@/lib/food-words";
 import { norm, parseMenu } from "@/lib/rules/engine";
 import type { Flag, Hint, Item, PlateFood, Rule, Sighting, UsualFood } from "@/lib/rules/types";
 
@@ -223,16 +224,7 @@ const BLIND: { ids: string[]; text: (labels: string[]) => string }[] = [
   { ids: ["raw_meat", "raw_fish"], text: () => "Whether meat, fish or shellfish is cooked through." },
 ];
 
-const MEAT = /(?<![a-z])(?:meat|beef|pork|chicken|turkey|lamb|veal|duck|goat|venison|bison|sausages?|chorizo|bacon|ham|steaks?|burgers?|meatballs?|brisket|ribs|carnitas|barbacoa|gyro)(?![a-z])/;
-const FISH = /(?<![a-z])(?:fish|salmon|tuna|cod|tilapia|halibut|trout|shrimps?|prawns?|crab|lobster|clams?|mussels?|oysters?|scallops?|squid|calamari|octopus|seafood|shellfish)(?![a-z])/;
-const EGG = /(?<![a-z])eggs?(?![a-z])/;
-/** Words that make a meat, fish or egg name something else. */
-const NOT_ANIMAL = /plant[- ]based|vegan|vegetarian|veggie|meatless|(?<![a-z])(?:soy|tofu|seitan|tempeh|mock|imitation|substitute|broth|stock|sauce|noodles?)(?![a-z])/;
-
-/** Cheese, mushrooms and plants whose names hold an animal's. They are taken out of a name before it is read, so "ham and goat cheese" is still ham. */
-const NAMED_AFTER =
-  /(?<![a-z])(?:goat(?:'?s)?[- ](?:milk[- ])?(?:cheese|milk|feta|yogurt|yoghurt|butter|kefir|curd)|(?:king )?oyster (?:mushroom|cracker)s?|crab[- ]?apples?|lamb'?s (?:lettuce|quarters)|(?:celery|romaine|lettuce|kale|chard) ribs?|ribs? of (?:celery|romaine|lettuce|kale|chard))(?![a-z])/g;
-const kindOf = (food: string) => norm(food).replace(NAMED_AFTER, " ");
+const kindOf = (food: string) => withoutNamesakes(norm(food));
 
 /** Dressings and sauces that are often made with egg that is never cooked. */
 const EGGY = /(?<![a-z])(?:dressing|aioli|mayo(?:nnaise)?|caesar|remoulade|tartare? sauce|creamy(?: [a-z]+)? sauce)(?![a-z])/;
@@ -249,7 +241,21 @@ function cookedLines(open: Rule[], foods: string[]): string[] {
   return out;
 }
 
-export function mealBlindSpots(rules: Rule[], flags: Flag[], /** The foods known to be on the plate. */ foods: string[] = [], /** Foods the reader wasn't sure of that nobody has settled. */ maybe: string[] = []): string[] {
+/** One line for fresh cheeses the plate names, and one for a cheese that could be a kind on CDC's list. A cheese with a card of its own is left out. */
+function cheeseLines(foods: string[], flags: Flag[]): string[] {
+  const carded = new Set(flags.map((f) => norm(f.matched)));
+  const open = foods.filter((f) => !carded.has(norm(f)));
+  const named = open.filter((f) => cheeseKind(norm(f)) === "named");
+  // Either cheese card already asks what kind it is and how it was made.
+  const asked = flags.some((f) => f.rule.id === "queso_fresco" || f.rule.id === "soft_cheese");
+  const which = asked ? [] : open.filter((f) => cheeseKind(norm(f)) === "which");
+  const out: string[] = [];
+  if (named.length) out.push(`Whether ${named.length > 1 ? "these are" : "this is"} made with pasteurized milk: ${named.join(", ")}. Safer: the pasteurized version.`);
+  if (which.length) out.push(`Which cheese this is: ${which.join(", ")}. Queso fresco is a riskier choice even when it's pasteurized, and so is a soft or blue cheese made from raw milk.`);
+  return out;
+}
+
+export function mealBlindSpots(rules: Rule[], flags: Flag[], /** The foods known to be on the plate. */ foods: string[] = [], /** Foods the reader wasn't sure of that nobody has settled. */ maybe: string[] = [], /** The dish as confirmed. */ dish = ""): string[] {
   const flagged = new Set(flags.map((f) => f.rule.id));
   // A line about a food on this plate says more than a general one, so those come first.
   const named: string[] = [];
@@ -266,8 +272,14 @@ export function mealBlindSpots(rules: Rule[], flags: Flag[], /** The foods known
     const eggy = b.ids.includes("raw_egg") ? [...foods, ...maybe].filter((f) => EGGY.test(norm(f)) && !NO_EGG.test(norm(f))) : [];
     if (eggy.length) named.push(`Whether ${eggy.length > 1 ? "these are" : "this is"} made with raw egg, as Caesar dressing, aioli and homemade mayonnaise often are: ${eggy.join(", ")}. Safer: made with pasteurized eggs.`);
     named.push(...cooked);
-    if (!cooked.length && !eggy.length) out.push(b.text(labels));
+    const cheeses = b.ids.includes("unpasteurized") ? cheeseLines([...new Set([...foods, ...maybe])], flags) : [];
+    named.push(...cheeses);
+    if (!cooked.length && !eggy.length && !cheeses.length) out.push(b.text(labels));
     if (b.ids.includes("raw_egg") && foods.some((f) => EGG.test(norm(f)) && !NOT_ANIMAL.test(norm(f)))) named.push("Whether the egg is cooked until the yolk and white are firm.");
+  }
+  // A closed sandwich shows its bread. Whatever is in it is asked about only when no filling was seen at all.
+  if (rules.some((r) => r.id === "deli_meat") && !flagged.has("deli_meat") && !flagged.has("pate") && hidesFilling(norm([dish, ...foods].join(", ")), [...foods, ...maybe].map(norm))) {
+    named.push("What is inside the bread or wrap, such as cold deli meat or pâté. Open it and take a second photo, or add the filling above.");
   }
   if (rules.some((r) => r.kind === "team")) {
     out.push("Foods on your care team's list that nobody has named. The photo reader is never told what is on it, so add any food it missed.");

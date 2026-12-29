@@ -1,7 +1,8 @@
 /* Rule engine. Ported from the Claude demo page; behavior must stay identical. No DOM, no network. */
+import { undercooked } from "../food-words";
 import { MENU_MAX_LINES } from "../limits";
 import { EXTRAS_HEADING, HEADING_DROPS, HEADING_NOT, HEADING_WORDS, HEADINGS, INFER, MEDS, RULES, SRC } from "./data";
-import type { Evidence, Flag, Item, ItemResult, Level, MedId, Mode, Profile, Rule, Source, UsualFood } from "./types";
+import type { Evidence, Flag, Item, ItemResult, Level, MedId, Mode, PlateFood, Profile, Rule, Source, UsualFood } from "./types";
 
 function nfc(s: unknown): string {
   return String(s == null ? "" : s).normalize("NFC");
@@ -24,7 +25,7 @@ function termRes(rule: Rule): RegExp[] {
   let res = termCache.get(rule);
   if (!res) {
     res = rule.terms.map(
-      (t) => new RegExp("(^|[^a-z])(" + escRe(norm(t)).replace(/[ -]/g, "[ -]?") + "(?:e?s)?)(?![a-z])", "g"),
+      (t) => new RegExp("(^|[^a-z])(" + escRe(norm(t)).replace(/[ -]/g, "[ -]?") + (rule.noPlural?.includes(t) ? "" : "(?:e?s)?") + ")(?![a-z])", "g"),
     );
     termCache.set(rule, res);
   }
@@ -447,12 +448,15 @@ export function checkItem(item: Item, rules: Rule[], prof: Profile, mode: Mode):
     if ((!ev || ev === "unsure") && mode === "meal" && !dose) {
       // The reader also lists every food it saw. Matching those here catches a word it didn't tie to a rule, and a food
       // on the care team's list, which the reader is never told.
-      const plate = (item.foods || []).filter((f) => findAll(norm(f.name), r).length > 0);
-      const food = plate.find((f) => f.sure) || (ev ? undefined : plate[0]);
+      const plate = (item.foods || []).filter((f) => findAll(norm(f.name), r).length > 0 || (r.id === "raw_meat" && undercooked(norm(f.name)) !== null));
+      // A steak that is pink inside may have been cooked enough, so it is a question even where the reader is sure of the steak.
+      const settled = (f: PlateFood) => f.sure && (r.id !== "raw_meat" || undercooked(norm(f.name)) !== "maybe");
+      const vague = !ev || (r.id === "raw_meat" && undercooked(norm(matched)) === null);
+      const food = plate.find(settled) || (vague ? plate[0] : undefined);
       if (food) {
-        ev = food.sure ? "seen" : "unsure";
+        ev = settled(food) ? "seen" : "unsure";
         matched = food.name;
-        level = food.sure ? r.action : "ask";
+        level = ev === "seen" ? r.action : "ask";
       }
     }
     if (!ev && mode === "product") {
@@ -470,8 +474,8 @@ export function checkItem(item: Item, rules: Rule[], prof: Profile, mode: Mode):
       const usual = dose ? [] : (item.usual || []).filter((u) => u.often === "usually" && (findAll(norm(u.name), r).length > 0 || u.concept === concept(r)));
       const made = usual.find((u) => u.by === "usda") || usual[0];
       const reason = inf ? inf.why : made && made.by === "usda" ? usualWhy(made) : hint ? String(hint.why || "").slice(0, 200) : made ? usualWhy(made) : "";
-      if (ev === "seen") {
-        // Plainly on the plate already. The usual recipe's reason is kept beside it, because it says what a photo can't.
+      if (ev === "seen" || (ev === "unsure" && r.id === "raw_meat" && undercooked(norm(matched)) !== null)) {
+        // Plainly on the plate already, or meat that looks pink. The usual recipe's reason is kept beside what was seen, because it says what a photo can't.
         inferWhy = inf || hint ? reason : "";
       } else if (inf || hint || made) {
         // Also what stands when the photo only showed a look-alike: the recipe says more than "could be".

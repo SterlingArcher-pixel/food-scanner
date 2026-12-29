@@ -172,6 +172,8 @@ export const RULES: Rule[] = [
   {id:"deli_meat", kind:"food", label:"Deli meat, cold cuts or hot dogs", action:"check",
    terms:["deli meat","deli turkey","deli ham","deli chicken","deli beef","deli roast beef","deli slice","deli sliced","lunch meat","luncheon meat","cold cut","salami","prosciutto","pepperoni","bologna","mortadella","capicola","soppressata","hot dog","frankfurter","pastrami","summer sausage","dry sausage","liverwurst","bresaola","capocollo","speck","serrano ham","jamon serrano","jamon iberico","saucisson","landjaeger","nduja","finocchiona","braunschweiger","head cheese","olive loaf","baloney","hotdog","teewurst","mettwurst","salumi","cured meat","fermented sausage","sopressata","lunchmeat","shaved turkey","shaved ham","shaved roast beef","shaved chicken","deli shaved","frank","wiener","corned beef"],
    // A frank is a hot dog; Frank's RedHot, a restaurant named for a Frank and the Frank Family winery are not. A Wiener schnitzel is a veal cutlet. Corned beef hash is cooked.
+   // Speck is a cured ham. "Specks" are what pepper leaves on an egg.
+   noPlural:["speck"],
    termNotBefore:{frank:/^(?:'s(?![a-z])|[ -]?red ?hot|[ -]family(?![a-z]))/, wiener:/^[ -]?(?:schnitzel|melange)/, "corned beef":/^[ -]?(?:hash|and cabbage|& cabbage|n cabbage)/},
    why:"Deli meat, cold cuts, hot dogs and dry sausages are a riskier choice when they're eaten unheated.",
    safer:"The same meat heated to 165°F or until steaming hot.", ask:"Can you heat the meat until it's steaming?", src:["cdc","lis","usda","chp"], ai:"cold deli meat, cold cuts, cured sausage or hot dogs served unheated"},
@@ -217,7 +219,7 @@ export const RULES: Rule[] = [
    // Bitter melon and winter melon are gourds cooked as vegetables.
    notAfter:/(?:^|[^a-z])(?:bitter|winter|wax|fuzzy|hairy)[ -]?$/,
    // Melon de Bourgogne and Melon Blanc are wine grapes, and a wine list names one before its maker.
-   notBefore:/^(?: de bourgogne| blanc|, (?:domaine|chateau))(?![a-z])/,
+   notBefore:/^(?: de bourgogne| blanc|[ -]radish(?:es)?|, (?:domaine|chateau))(?![a-z])/,
    why:"Cut melon is a riskier choice once it has sat out for more than 2 hours.",
    safer:"Melon that was just cut, or cut melon kept cold for 7 days or less.", ask:"When was the fruit cut, and has it been kept cold?", src:["cdc","lis"], ai:"pre-cut melon"},
   {id:"enoki", kind:"food", label:"Raw enoki mushrooms", action:"check", terms:["enoki","enokitake","golden needle mushroom"],
@@ -254,7 +256,7 @@ export const INFER: { re: RegExp; not?: RegExp; /** Stops the line being read fr
   {re:/seared (ahi|tuna)|tataki|ahi tuna/, not:/(beef|wagyu|chicken|venison|duck) tataki/, id:"raw_fish", why:"Seared tuna is usually left raw in the middle."},
   {re:/whitefish salad/, id:"smoked_fish", why:"Whitefish salad is made from smoked whitefish."},
   {re:/philadelphia roll|philly roll|eggs? royale/, id:"smoked_fish", why:"Made with smoked salmon."},
-  {re:/burger|slider|patty melt/, not:/veggie|vegan|black bean|plant[- ]based|impossible|beyond|well[- ]done/, id:"raw_meat", why:"Burgers are often cooked to medium."},
+  {re:/burger|slider|patty melt/, not:/veggie|vegan|black bean|plant[- ]based|impossible|beyond|well[- ]done|(?<![a-z])(?:chicken|turkey|fish|salmon|tuna|shrimp|crab|cod|falafel|portobello|mushroom)(?: patty)? (?:burgers?|sliders?)(?![a-z])/, id:"raw_meat", why:"Burgers are often cooked to medium."},
   {re:/beef tataki|wagyu tataki|chicken tataki|venison tataki|duck tataki/, id:"raw_meat", why:"Tataki is seared on the outside and left raw in the middle."},
   {re:/prime rib|roast beef|beef wellington|duck breast|magret|rack of lamb|lamb chop/, id:"raw_meat", why:"Often served rare or medium rare."},
   {re:/nam ?tok|waterfall beef|crying tiger|suea rong hai/, id:"raw_meat", why:"Thai grilled beef salads are usually made with beef left pink."},
@@ -264,7 +266,7 @@ export const INFER: { re: RegExp; not?: RegExp; /** Stops the line being read fr
   // A deli-counter brand named in the line itself. "Boar's Head dill pickle" names no meat, so it isn't matched.
   {re:/(?:boar'?s head|dietz (?:&|and) watson)(?: [a-z'-]+){0,3} (?:turkey|ham|chicken|beef|pastrami|salami|bologna|london broil)(?![a-z])/, id:"deli_meat", why:"The brand named here sells sliced deli meat, so this is most likely a cold cut."},
   {re:/banh mi/, id:"pate", why:"Traditionally spread with pâté."},
-  {re:/fruit (salad|cup|plate|bowl)|seasonal fruit|fruit platter|fruit tray|fruit skewer|fruit kabob/, not:/ \| .*(?:apple|banana|berr|grape|kiwi|mango|orange|peach|pear|papaya|cherr|citrus|plum|fig|pomegranate|guava|lychee|clementine|tangerine)/, id:"melon", why:"Fruit cups usually include cut melon."},
+  {re:/(?<![a-z])(?<!(?:passion|dragon|star|bread|kiwi) )fruit (salad|cup|plate|bowl)|seasonal fruit|fruit platter|fruit tray|fruit skewer|fruit kabob/, not:/ \| .*(?:apple|banana|berr|grape|kiwi|mango|orange|peach|pear|papaya|cherr|citrus|plum|fig|pomegranate|guava|lychee|clementine|tangerine)/, id:"melon", why:"Fruit cups usually include cut melon."},
   {re:/fresh[- ]squeezed|freshly squeezed|fresh[- ]pressed|cold[- ]pressed|fresh juice|house[- ]?made juice|pressed juice|green juice|wheatgrass/, id:"unpasteurized", why:"Fresh-squeezed juice is usually unpasteurized."},
   {re:/^(?=[^|]*juice)(?=.*fresh)/, id:"unpasteurized", why:"Juice made with fresh fruit at a restaurant is often unpasteurized, and juice sold by the glass needs no warning label."},
   {re:/paloma|greyhound|salty dog|sea breeze|hemingway special|hemingway daiquiri|papa doble|brown derby|cantarito/, id:"grapefruit", why:"This drink is made with grapefruit juice or grapefruit soda."},

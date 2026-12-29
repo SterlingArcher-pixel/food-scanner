@@ -39,6 +39,8 @@ export interface Rule {
   notAfter?: RegExp;
   /** Skip a match when the text just after it matches this. */
   notBefore?: RegExp;
+  /** Terms whose plural is a different word, so only the word as written counts. */
+  noPlural?: string[];
   /** Like notBefore, for one term only, keyed by the term as written in `terms`. */
   termNotBefore?: Record<string, RegExp>;
   /**

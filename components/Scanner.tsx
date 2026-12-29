@@ -652,7 +652,7 @@ export default function Scanner() {
                     key={mealNo}
                     meal={meal}
                     result={mealResult}
-                    blind={mealResult ? mealBlindSpots(rules, mealResult.flags, mealFoodNames(meal), meal.foods.filter((f) => !f.sure).map((f) => f.name)) : []}
+                    blind={mealResult ? mealBlindSpots(rules, mealResult.flags, mealFoodNames(meal), meal.foods.filter((f) => !f.sure).map((f) => f.name), mealDishName(meal)) : []}
                     rules={rules}
                     usual={mealDish?.usual}
                     second={

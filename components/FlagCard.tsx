@@ -43,7 +43,9 @@ export default function FlagCard({
         )}
         {f.evidence === "category" && <p>Volunteers file products there, so check the package itself.</p>}
         {f.evidence === "seen" && <p>Claude read this from the photo. Check it against your plate.</p>}
-        {f.evidence === "unsure" && <p>The photo isn&apos;t clear enough to tell which.</p>}
+        {f.evidence === "unsure" && (
+          <p>{f.rule.id === "raw_meat" ? "Color can't show whether it got hot enough inside. A food thermometer can." : "The photo isn't clear enough to tell which."}</p>
+        )}
         {f.inferWhy && <p>{f.inferWhy}</p>}
         <p>{f.why}</p>
         {f.labelNote && <p>{f.labelNote}</p>}

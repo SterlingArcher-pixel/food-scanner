@@ -599,6 +599,39 @@ Built on 28 December 2026. A photo of a "Japanese Caesar" was read well: all sev
 - **Fewer needless questions.** Four of the seven foods were shown as "Could be", and all four were right. The reader is told to use one plain name when the look-alikes are the same kind of food, and to keep the question for when they aren't. Not tried on the real model.
 - Typing the dish's real name still raises more than any photo can. The name box is there for that.
 
+## 250 web photos through the live site (28 December 2026)
+
+**Why.** Until now the photo reader had been tried on a handful of plates. This ran 250 openly licensed food photos from Wikimedia Commons through the live site, one at a time, sized the way the app sizes a phone photo. The photos aren't kept in this repo.
+
+**How it was scored.** For each photo, the risky foods on it and the plain foods anyone could see were written down before any photo was read. Nine of those answers were corrected afterwards, each because the photo's own title or a closer look settled it (watermelon taken for grapefruit, herb butter taken for blue cheese, a beer nobody had written down) or because a rule leaves the food out on purpose (pickled ginger). The profile had every medication on. About 180 of the photos held at least one risky food and 70 held none.
+
+**What it found.**
+
+- All 250 were read. None failed.
+- 192 risky foods were in view or in the dish by name. 182 got a card (two of those, feta and mozzarella, the wrong card), 5 got a line that names the food, 3 got only a general line, and 2 got nothing: a banh mi whose filling is out of sight, and queso fresco inside a burrito.
+- The reader names dishes well. Where it and the answer key disagreed, it was right more often than the key.
+- The faults were nearly all in this app's own code, or in the reader tying a food it had named correctly to the wrong rule.
+
+**What was wrong, and what changed.**
+
+1. *Safer cheeses shown as Avoid.* The reader tied feta, mozzarella and cottage cheese to queso fresco, and cream cheese to soft cheese. CDC lists all four as safer when pasteurized. The reader's tie is now held against the food's own name (`lib/food-words.ts`), and those cheeses get a line asking about the milk.
+2. *A cheese nobody could name got no question.* "Crumbled white cheese" was asked about only when the reader happened to tie it to a rule. It now gets a line of its own.
+3. *Pink meat got only a small line.* A steak read as "pink inside" had no card. Raw, rare, or pink ground meat or poultry now shows as seen. A pink whole cut is a question, because CDC's 145°F for a steak can still be pink.
+4. *A plain cooked patty shown as Avoid.* A tie to the raw meat rule now needs the food's name to say raw, rare or pink to count as seen.
+5. *Words inside other words.* "Watermelon radish" raised cut melon, "pepper specks" raised speck (a cured ham), and "grapefruit salad" was taken for a fruit salad.
+6. *A fried chicken burger was asked about as a burger cooked to medium.* Chicken, turkey and fish burgers no longer are.
+7. *Guesses about the recipe that didn't say what the rule says.* Ground meat as "the usual filling", an egg the reader itself called baked, and wine cooked into mussels no longer raise raw meat, raw egg and alcohol.
+8. *A closed sandwich or wrap.* When no filling was seen, a line says so and suggests a second photo with it open.
+9. *Fish names.* Herring, mackerel, eel, snapper and a dozen more now count as fish in the "cooked through" line.
+
+Scored again on the same saved answers, 191 of the 192 have a card or a line that names them, and photos with a wrong or needless card fell from 31 to 16. That is a check that the fixes do what they say, not a measure of how the app does on photos it hasn't met.
+
+**Left alone on purpose.** "Could be sprouts" on microgreens and pea shoots (four photos, none with sprouts): the question is cheap and a missed sprout isn't. Bean sprouts asked about on pho and bibimbap that show none, because they often come on the side. USDA's seafood paella lists salami. Paneer in a curry is asked about when the reader calls it only "cheese chunks".
+
+**What this doesn't show.** These are mostly well-lit photos of restaurant and home plates taken by people who meant to publish them. A phone photo of a half-eaten dinner is harder. Web photos also come with well-known dish names. No clinician has reviewed the rules or these results.
+
+**The limits.** The site's photo limits were raised to 300 an hour and 500 a day while the photos ran, and put back to 20 and 200 straight afterwards.
+
 ## Deferred items
 
 Small things found in review or live testing and left for later.
