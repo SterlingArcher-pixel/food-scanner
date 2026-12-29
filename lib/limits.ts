@@ -14,6 +14,6 @@ export const KITCHEN_MAX = 60;
  */
 export const PASSCODE_ON: boolean = false;
 /** With the passcode off: photos and menu questions together, from one connection in an hour. */
-export const READS_PER_HOUR = 300; // Raised for one supervised photo test on 28 December 2026. Normally 20.
+export const READS_PER_HOUR = 20;
 /** With the passcode off: photos and menu questions together, from everyone in a day. */
-export const READS_PER_DAY = 500; // Raised for the same test. Normally 200.
+export const READS_PER_DAY = 200;
