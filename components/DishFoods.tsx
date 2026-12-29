@@ -34,7 +34,7 @@ export default function DishFoods({
   added?: string[];
   heading?: "h3" | "h4";
 }) {
-  const g = groupFoods(usual, [...plate.map((f) => f.name), ...added]);
+  const g = groupFoods(usual, [...plate.map((f) => f.name), ...added], rules);
   const guesses = [...g.usually, ...g.sometimes, ...g.late];
   const onPlate = [...plate.filter((f) => f.sure).map((f) => f.name), ...added, ...plate.filter((f) => !f.sure).map((f) => f.name + " (not sure)")];
   if (!guesses.length && !onPlate.length && !recipe) return null;

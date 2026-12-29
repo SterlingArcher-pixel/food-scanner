@@ -29,6 +29,52 @@ test("a food already on the plate isn't repeated as a guess", () => {
   expect(names(g.sometimes)).toEqual(["chorizo"]);
 });
 
+test("one food named twice is listed once, by its fuller name", () => {
+  // What USDA and Claude said about chili on the live site on 28 December 2026.
+  const chili = groupFoods(
+    [...["beef", "tomato puree", "onion", "green pepper", "salt"].map((n) => food(n, "usda")), food("kidney beans", "usda", "sometimes"), ...["ground beef", "canned tomatoes", "garlic", "beef broth", "bell pepper"].map((n) => food(n, "claude"))],
+    [],
+  );
+  expect(names(chili.usually)).toEqual(["ground beef", "tomato puree", "onion", "green pepper", "salt", "garlic", "beef broth"]);
+  expect(names(chili.sometimes)).toEqual(["kidney beans"]);
+  const quesadilla = groupFoods([food("flour tortillas", "usda"), food("cheese", "usda"), food("monterey jack cheese", "usda", "sometimes"), food("shredded Monterey Jack cheese", "claude")], []);
+  expect(names(quesadilla.usually)).toEqual(["flour tortillas", "cheese"]);
+  expect(names(groupFoods([food("beef", "usda"), food("beef chuck", "claude")], []).usually)).toEqual(["beef chuck"]);
+});
+
+test("two foods that only share a word both stay", () => {
+  const pairs = [["beef", "beef broth"], ["beef", "beef liver"], ["butter", "peanut butter"], ["milk", "coconut milk"], ["cream", "sour cream"], ["cheese", "cream cheese"], ["cheese", "goat cheese"], ["pepper", "bell pepper"], ["potato", "sweet potato"], ["onion", "onion powder"], ["egg", "egg noodles"], ["chicken", "fried chicken skin"]];
+  for (const [usda, claude] of pairs) expect(names(groupFoods([food(usda, "usda"), food(claude, "claude")], []).usually), claude).toEqual([usda, claude]);
+  // A guess that is only sometimes true doesn't rename what is usual.
+  const g = groupFoods([food("beef", "usda"), food("ground beef", "claude", "sometimes")], []);
+  expect([names(g.usually), names(g.sometimes)]).toEqual([["beef"], ["ground beef"]]);
+  // USDA's own two peppers are two foods.
+  expect(names(groupFoods([food("red pepper", "usda"), food("green pepper", "usda")], []).usually)).toEqual(["red pepper", "green pepper"]);
+});
+
+test("a food a rule is about is never merged into one it isn't about", () => {
+  const all = (list: UsualFood[], plate: string[] = []) => {
+    const g = groupFoods(list, plate, rules);
+    return [...names(g.usually), ...names(g.sometimes), ...names(g.late)];
+  };
+  expect(all([food("brussels sprouts", "usda"), { ...food("sprouts", "claude", "sometimes"), concept: "sprouts" }])).toContain("sprouts");
+  expect(all([food("turkey", "usda"), food("deli turkey", "claude")])).toEqual(["turkey", "deli turkey"]);
+  expect(all([food("cheese", "usda"), food("blue cheese", "claude")])).toEqual(["cheese", "blue cheese"]);
+  // Seen on the plate, so it isn't repeated, whatever the rule.
+  expect(all([food("queso fresco", "claude")], ["queso fresco"])).toEqual([]);
+});
+
+test("when both name the same food and only Claude says why it matters, that one is shown", () => {
+  const g = groupFoods([food("cheese", "usda"), { ...food("cheese", "claude", "sometimes"), concept: "queso_fresco" }], [], rules);
+  expect([names(g.usually), names(g.sometimes)]).toEqual([[], ["cheese"]]);
+  expect(g.sometimes[0].concept).toBe("queso_fresco");
+});
+
+test("a rule's food that Claude says goes on after the heat is listed there, once", () => {
+  const g = groupFoods([food("queso fresco", "usda", "sometimes"), food("crumbled queso fresco", "claude", "usually", true)], [], rules);
+  expect([names(g.sometimes), names(g.late)]).toEqual([[], ["crumbled queso fresco"]]);
+});
+
 const show = (over: Partial<Parameters<typeof DishFoods>[0]>) =>
   renderToStaticMarkup(createElement(DishFoods, { usual: [], recipe: null, rules, ...over }));
 

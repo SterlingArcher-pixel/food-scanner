@@ -514,6 +514,10 @@ The second live check, later on 28 December 2026, showed that asking again only 
 - **Checked.** Of 143 everyday dishes, 102 are found (hummus, risotto, lo mein, butter chicken and hot-and-sour soup are among those USDA doesn't have, or not as a recipe). Every one of the 102 lists was read by eye. 144 of the 3,515 dishes raise a question from a "usual" food, nearly all deli meats and bean sprouts.
 - **Limits.** These are American survey recipes. USDA's Cobb salad has no blue cheese, its Caesar salad comes without dressing, and its miso soup is made on chicken broth. A list that doesn't name a food is no sign the dish is without it, and the card says so.
 
+**Published on 28 December 2026.** Seven dishes were asked about on the live site, among them the three USDA had refused, and all seven came back with USDA's recipe. A photo of the plate that started the food list was read again, and its meat was named this time. That is one photo, not a measure of how often the reader misses.
+
+**Foods named twice.** USDA and Claude each named some foods, so chili listed "beef" and "ground beef". One food is now listed once, by its fuller name. How it was cut or packed doesn't make it another food; "fresh", "raw", "dried" and "smoked" do. Only meats take a fuller name, because "coconut milk" isn't milk and "peanut butter" isn't butter. A food that a rule is about is never merged into one that rule isn't about, so "sprouts" no longer disappears beside "brussels sprouts". The rules read the full list, before any merging.
+
 ## Deferred items
 
 Small things found in review or live testing and left for later.
