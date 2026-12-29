@@ -89,7 +89,7 @@ export default function DishFoods({
       <p className="hint">
         {usda && (
           <>
-            From USDA&apos;s recipe for{" "}
+            From USDA&apos;s {usda.versions ? `${usda.versions} recipes for this dish, such as` : "recipe for"}{" "}
             <a href={usda.url} target="_blank" rel="noreferrer">
               {usda.dish}
             </a>
@@ -97,7 +97,7 @@ export default function DishFoods({
           </>
         )}
         {recipe?.status === "none" && "USDA has no recipe under this name. "}
-        {recipe?.status === "down" && "Couldn't check USDA's recipes right now. "}
+        {recipe?.status === "down" && "Couldn't load USDA's recipes right now. "}
         {!usda && claude && "This is Claude's guess. "}
         {guesses.length > 0 && "It shows what's common in this dish, not what is in yours."}
       </p>

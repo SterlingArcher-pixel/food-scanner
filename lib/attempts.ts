@@ -1,4 +1,4 @@
-import { READS_PER_DAY, READS_PER_HOUR, RECIPES_PER_DAY, RECIPES_PER_HOUR } from "./limits";
+import { READS_PER_DAY, READS_PER_HOUR } from "./limits";
 
 /*
  * A small brake on passcode guessing. It lives in the server's memory, so it resets when the server restarts
@@ -43,9 +43,6 @@ export function createReadLimit(opts: { perHour: number; perDay: number }) {
 
 /** Shared by the two routes that spend the Claude key. Used only while the passcode is off. */
 export const claudeReads = createReadLimit({ perHour: READS_PER_HOUR, perDay: READS_PER_DAY });
-
-/** Recipe lookups at USDA. They cost nothing, but the owner's USDA key has an hourly limit that barcode lookups share. */
-export const recipeReads = createReadLimit({ perHour: RECIPES_PER_HOUR, perDay: RECIPES_PER_DAY });
 
 /** The caller's address as the hosting platform reports it. */
 export function clientKey(request: Request): string {

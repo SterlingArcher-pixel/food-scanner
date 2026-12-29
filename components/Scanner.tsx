@@ -363,7 +363,7 @@ export default function Scanner() {
     );
   };
 
-  /** USDA's recipe for a plate's dish, looked up as soon as the dish is confirmed. It is free, so nobody has to ask for it. */
+  /** USDA's recipe for a plate's dish, looked up as soon as the dish is confirmed. It is free and sends nothing, so nobody has to ask for it. */
   const loadPlateRecipe = async (name: string) => {
     const key = norm(name).trim();
     if (!key || plateMade[key]?.recipe) return;
@@ -371,7 +371,7 @@ export default function Scanner() {
     setPlateMade((prev) => ({ ...prev, [key]: { recipe, claude: prev[key]?.claude ?? [] } }));
   };
 
-  /** What one dish is commonly made with. USDA is asked about its name; Claude, when it's on, about its whole line. */
+  /** What one dish is commonly made with. USDA's recipe is found on the phone; Claude, when it's on, is asked about its whole line. */
   const sendDish = async (dish: Item, among: Item[], code: string) => {
     const onPlate = among.length === 0;
     const key = norm(dish.name).trim();
@@ -405,7 +405,7 @@ export default function Scanner() {
       any
         ? `${dish.name}: here's what's usually in it. It's a guess about the dish, so ask to be sure.`
         : recipe.status === "down"
-          ? "Couldn't check USDA's recipes right now. Try again in a minute."
+          ? "Couldn't load USDA's recipes right now. Try again in a minute."
           : `Found no usual recipe for ${dish.name}. Ask what's in it.`,
     );
   };
@@ -417,7 +417,7 @@ export default function Scanner() {
   };
 
   const withPasscode = (pending: Pending) => {
-    // With photo reading off, a dish is looked up at USDA alone, which needs no passcode.
+    // With photo reading off, a dish is looked up in USDA's recipes alone, which needs no passcode.
     if (pending.kind === "dish" && !photo) return run(pending, "");
     if (PASSCODE_ON && !passcode) return setPrompt({ pending });
     // A passcode saved from before isn't sent while the site doesn't ask for one.

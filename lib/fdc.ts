@@ -7,8 +7,8 @@ import { reason, requestHeaders } from "@/lib/fetching";
 import type { ProductInfo } from "@/lib/product";
 import { cleanText } from "@/lib/text";
 
-export const FDC_API = "https://api.nal.usda.gov/fdc/v1/foods/search";
-export const FDC_PAGE = "https://fdc.nal.usda.gov/food-details/";
+const FDC_API = "https://api.nal.usda.gov/fdc/v1/foods/search";
+const FDC_PAGE = "https://fdc.nal.usda.gov/food-details/";
 /** USDA's public key for trying the service. It allows only a few lookups an hour from one address. */
 export const FDC_DEMO_KEY = "DEMO_KEY";
 
@@ -63,7 +63,7 @@ const passing = (status: number) => status === 400 || status >= 500;
  * One question to USDA, answered with the JSON it sent. A passing refusal is asked again twice. The public demo key goes in the address, as USDA documents it.
  * A private key goes in a header, so it never appears in an address or a log.
  */
-export async function askFdc(address: string, opts: { apiKey: string; fetchImpl?: typeof fetch }): Promise<unknown> {
+async function askFdc(address: string, opts: { apiKey: string; fetchImpl?: typeof fetch }): Promise<unknown> {
   const demo = opts.apiKey === FDC_DEMO_KEY;
   const url = address + (demo ? `&api_key=${FDC_DEMO_KEY}` : "");
   const headers = { ...requestHeaders("application/json"), ...(demo ? {} : { "X-Api-Key": opts.apiKey }) };

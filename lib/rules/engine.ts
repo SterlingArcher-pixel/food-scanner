@@ -153,7 +153,7 @@ export function ruleForFood(food: { name: string; concept?: string }, rules: Rul
 
 /** Why an ingredient the dish is commonly made with is worth asking about. */
 function usualWhy(u: UsualFood): string {
-  const from = u.by === "usda" && u.dish ? `USDA's recipe for "${u.dish}" includes ${u.name}.` : `This dish is usually made with ${u.name}.`;
+  const from = u.by === "usda" ? (u.dish ? `USDA's recipe for "${u.dish}" includes ${u.name}.` : `Most of USDA's recipes for this dish include ${u.name}.`) : `This dish is usually made with ${u.name}.`;
   return from + (u.late ? " It's often added after cooking." : "");
 }
 

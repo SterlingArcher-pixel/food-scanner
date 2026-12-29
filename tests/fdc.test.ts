@@ -45,6 +45,24 @@ test("a refusal or a rate limit throws, so it is never read as USDA having nothi
   await expect(fetchFdc("028400199148", { apiKey: "DEMO_KEY", fetchImpl: down })).rejects.toThrow(/unreachable/);
 });
 
+test("USDA turning a good search away is asked again, and a rate limit never is", async () => {
+  // USDA's service refuses good searches with a 400 page in bursts, seen on the live site on 28 December 2026.
+  const run = async (statuses: number[]) => {
+    let asked = 0;
+    const fake = (async () => {
+      const status = statuses[asked++] ?? 500;
+      return status === 200 ? json(lays) : new Response("<html>400 Bad Request</html>", { status });
+    }) as typeof fetch;
+    const got = await fetchFdc("028400199148", { apiKey: "my-own-key", fetchImpl: fake }).then((r) => r?.brand, (e: Error) => e.message.slice(0, 21));
+    return { got, asked };
+  };
+  expect(await run([400, 200])).toEqual({ got: "LAY'S", asked: 2 });
+  expect(await run([400, 502, 200])).toEqual({ got: "LAY'S", asked: 3 });
+  expect(await run([400, 400, 400, 200])).toEqual({ got: "unreachable: HTTP 400", asked: 3 });
+  expect(await run([429, 200])).toEqual({ got: "unreachable: HTTP 429", asked: 1 });
+  expect(await run([403, 200])).toEqual({ got: "unreachable: HTTP 403", asked: 1 });
+});
+
 test("the public demo key rides in the address, and a private key rides in a header", async () => {
   const seen: { url: string; key: string | null }[] = [];
   const fake = (async (url: string | URL | Request, init?: RequestInit) => {

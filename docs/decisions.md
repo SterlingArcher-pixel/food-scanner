@@ -500,6 +500,20 @@ The log line now has `why=`, one word from a fixed set: no_credit, billing, spen
 - **Claude put cooking notes in a name** ("corn tortillas, fried into strips") and salt and pepper in one. Each is one food now.
 - Avgolemono now lists egg. It is listed as cooked in, so it raises no question by itself.
 
+## USDA's recipes, built in
+
+The second live check, later on 28 December 2026, showed that asking again only half worked. USDA's service refuses good searches in bursts: beef stew, tortilla soup and chicken noodle soup were each refused three times within half a minute. So the recipes now ship with the app.
+
+- **What it is.** `public/usda-dishes.json`, made by `scripts/usda-dishes.mjs` from USDA's own survey file (release of 31 October 2024, public domain). It holds dish names, USDA's ids and ingredient names: about 3,500 dishes under 4,600 names, 96 KB to download. The phone fetches it the first time a dish is looked up.
+- **What went away.** The live search, its server route, its limits and its demo-key fallback. A dish's name is no longer sent to USDA. Barcode lookups still ask USDA, and still ask again after a refusal.
+- **Matching.** Only the same words count as the same dish, in any order. One word matches only a dish that goes by that word: "Lasagna" and "Pho", but not "Bacon" (USDA has a bacon biscuit) or "Tortilla" as a soup. A plain food, whose recipe comes down to oil and salt, gives nothing.
+- **"Usually" and "sometimes".** "Usually" is what is in USDA's own version of the dish. Where USDA has only variations, it is what at least 60% of them share, and the card says how many there are. Other versions' additions are "sometimes".
+- **A choice in a name is only "sometimes".** USDA has one entry for eggs "with potatoes and/or onions". Read as eggs with onions, it can't say potato is usual.
+- **Blends are spelled out.** USDA's "cheese and queso" stands for five cheeses, a quarter of it queso fresco, so enchiladas and quesadillas now say to ask about queso fresco. "Vegetables" in a stew names the potato, carrot, onion and green beans.
+- **Words the rules need are kept.** The first build turned "Mung beans, sprouted, raw" into "mung beans", which would have hidden the raw-sprout question for pho and pad thai. Sprouts, deli meats, smoked fish and blue cheese dressing keep their names, and tests hold them there.
+- **Checked.** Of 143 everyday dishes, 102 are found (hummus, risotto, lo mein, butter chicken and hot-and-sour soup are among those USDA doesn't have, or not as a recipe). Every one of the 102 lists was read by eye. 144 of the 3,515 dishes raise a question from a "usual" food, nearly all deli meats and bean sprouts.
+- **Limits.** These are American survey recipes. USDA's Cobb salad has no blue cheese, its Caesar salad comes without dressing, and its miso soup is made on chicken broth. A list that doesn't name a food is no sign the dish is without it, and the card says so.
+
 ## Deferred items
 
 Small things found in review or live testing and left for later.
@@ -542,7 +556,7 @@ Small things found in review or live testing and left for later.
 - On some phones the page is reloaded while the phone's camera is open, and comes back without the photo. Nothing in the app can see that happen.
 - On a site with photo reading off, the photo choice shows for a moment before the status check answers, and then goes. Send the answer with the page.
 - The passcode is off. Turn it back on, or give each tester their own way in, before the address is shared beyond family.
-- Read more of USDA's survey recipes and check how their ingredient names come out in plain words. Five have been seen so far.
+- USDA's dressings are left out of its salads ("no dressing"), so a Caesar salad's list doesn't mention raw egg. Claude's list may. Consider saying "without its dressing" on those cards.
 - When USDA couldn't be checked for a dish, offer to try again without asking Claude a second time.
 - Keep a small private set of real meal photos with what was truly in each, and run every change to the reader's instructions against it. They stay out of this repo.
 - Two foods the person confirmed aren't added to the dish's name, so the card's title can still leave out the meat that the list under it shows.

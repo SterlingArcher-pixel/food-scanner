@@ -55,9 +55,9 @@ test("a sometimes ingredient a rule is about is marked, with the question to ask
   expect(html).toContain("If it has blue cheese, ask: Is the cheese pasteurized, and can it be served hot?");
 });
 
-test("an outage at USDA reads as an outage, and nothing at all shows no empty list", () => {
-  expect(show({ usual: [food("salt", "claude")], recipe: { status: "down" } })).toContain("Couldn&#x27;t check USDA&#x27;s recipes right now.");
-  expect(show({ recipe: { status: "down" } })).toContain("Couldn&#x27;t check USDA&#x27;s recipes right now.");
+test("a recipe file that didn't load reads as an outage, and nothing at all shows no empty list", () => {
+  expect(show({ usual: [food("salt", "claude")], recipe: { status: "down" } })).toContain("Couldn&#x27;t load USDA&#x27;s recipes right now.");
+  expect(show({ recipe: { status: "down" } })).toContain("Couldn&#x27;t load USDA&#x27;s recipes right now.");
   const none = show({ usual: [food("salt", "claude")], recipe: { status: "none" } });
   expect(none).not.toContain("Couldn");
   expect(none).toContain("USDA has no recipe under this name");
@@ -107,4 +107,9 @@ test("a food left in the box when the button is tapped is added, not lost", () =
   expect(mealReduce(scramble, { type: "yes", also: "chorizo" }).added).toEqual(["chorizo"]);
   expect(mealReduce(mealReduce(scramble, { type: "type" }), { type: "check", also: "chorizo" })).toMatchObject({ added: ["chorizo"], step: "done" });
   expect(mealReduce(scramble, { type: "yes", also: "  " }).added).toEqual([]);
+});
+
+test("a dish USDA has only in versions says how many, and names one of them", () => {
+  const recipe = { dish: "Stew, beef, with potatoes", url: "https://fdc.nal.usda.gov/food-details/1/nutrients", versions: 5, foods: [] };
+  expect(show({ usual: [food("beef", "usda")], recipe: { status: "found", recipe } })).toContain("From USDA&#x27;s 5 recipes for this dish, such as");
 });

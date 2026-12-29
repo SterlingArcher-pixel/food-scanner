@@ -19,7 +19,7 @@ it. "No flags found" never means safe.
 | Recall check (FDA and USDA) | Nothing. `OPENFDA_API_KEY` is optional and raises FDA's limit |
 | My kitchen: saved products, rechecked for recalls on every open | Nothing. The list is kept in the browser |
 | CDC outbreak notices | Nothing |
-| What's usually in a dish, from USDA's survey recipes | Nothing. `FDC_API_KEY` is optional and lets the server ask USDA |
+| What's usually in a dish, from USDA's survey recipes | Nothing. The recipes are a file in `public/` |
 | Reading a label, menu or meal photo, and likely-ingredient guesses | `ANTHROPIC_API_KEY`. With `PASSCODE_ON` set to true, a `SCAN_PASSCODE` of 12 characters or more as well |
 
 See `.env.example` for the variables. Add secrets in Vercel yourself, under
@@ -121,7 +121,10 @@ Node.js 22 or newer.
   take one off or add one before anything is checked.
 - "What's probably in it" is a guess about a kind of dish, from USDA's survey
   recipes and Claude. It is never what is in the dish on the table, and it
-  never takes a flag away. The dish's name goes to USDA, from this app's
-  server or, when that can't ask, straight from the phone with USDA's demo key.
+  never takes a flag away. USDA's recipes are a file on this site
+  (`public/usda-dishes.json`, from USDA FoodData Central's 2024 survey release)
+  that the phone downloads and searches itself, so the dish's name isn't sent to
+  USDA. `node scripts/usda-dishes.mjs surveyDownload.json` rebuilds it from
+  USDA's next release, due about every two years.
 
 Design and build plan: `docs/superpowers/`.
