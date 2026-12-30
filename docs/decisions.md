@@ -875,7 +875,7 @@ The owner asked for every mention of the AI's brand name to come off the site. I
 
 ### Four fixes from a stranger's test of the live site (30 December 2026)
 
-Somebody the owner asked to look tried two risky meals and several products. Each report was run through the app's own code first. Four were real and are fixed on the `plate-fixes` branch. The rules, their levels and their sources did not change.
+A tester's written report covered two risky meals and several products. Each claim was run through the app's own code first. Four were real and are fixed on the `plate-fixes` branch. The rules, their levels and their sources did not change.
 
 - **A pink burger.** The reader called a cut burger a "dark purple patty", which no rule read as meat that isn't cooked. Red or purple inside now counts as pink does. A patty that is itself red or purple is a question and never more, because raw beef can be purple and so can beets. A burger named for a plant is left out; a pink beet burger used to say Avoid.
 - **A grapefruit drink.** A cocktail with a grapefruit wedge was read as a "drink with orange slice". A pink drink, or an unnamed drink with a slice of orange or citrus on it, now asks whether there is grapefruit in it, for a medicine with a grapefruit rule. Flagging every citrus was suggested and turned down: too many false alarms, and people stop reading them. A drink that says what it is, lemon and lime, mandarins, and an orange slice somebody has settled are all left alone.

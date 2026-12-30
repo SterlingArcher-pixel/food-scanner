@@ -2,6 +2,7 @@
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, test } from "vitest";
+import FlagCard from "@/components/FlagCard";
 import OutbreakStrip from "@/components/OutbreakStrip";
 import { normalizeScan, scanPrompt } from "@/lib/claude";
 import { mealItem, mealReduce, plateEntries, scanToMeal, type MealState } from "@/lib/meal";
@@ -52,6 +53,11 @@ describe("a drink that could be grapefruit", () => {
     expect(f.matched).toBe("drink with orange slice");
     expect(f.ask).toBe("Is there grapefruit or grapefruit juice in this?");
     expect(f.inferWhy).toMatch(/could be grapefruit/i);
+  });
+  test("its card says the drink could be it, not that grapefruit could be a drink", () => {
+    const html = renderToStaticMarkup(createElement(FlagCard, { flag: flags("Lunch plate", [["drink with orange slice", false]])[0] }));
+    expect(html).toContain("This could be it: ");
+    expect(html).not.toContain("Could be: ");
   });
   test("so does a slice of citrus nobody could name, and an orange slice only until it is settled", () => {
     expect(said("Brunch plate", [["pink citrus wedge", true]])).toEqual(["grapefruit ask unsure"]);

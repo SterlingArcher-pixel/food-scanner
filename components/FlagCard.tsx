@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { AskIcon, AvoidIcon, CheckIcon } from "@/components/Icons";
 import { More } from "@/components/Row";
+import { GRAPEFRUIT_WHY } from "@/lib/food-words";
 import { EVIDENCE } from "@/lib/rules/data";
 import type { Flag } from "@/lib/rules/types";
 
@@ -14,7 +15,7 @@ const unseenMakings = (f: Flag) => f.evidence === "unsure" && f.rule.id === "raw
 
 /** How a card introduces the words it matched. A photo sighting says so, and an unsure one says it only could be. */
 const found = (f: Flag) =>
-  f.evidence === "category" ? "Open Food Facts lists it under: " : f.evidence === "seen" || unseenMakings(f) ? "Seen: " : f.evidence === "unsure" ? "Could be: " : "Found: ";
+  f.evidence === "category" ? "Open Food Facts lists it under: " : f.evidence === "seen" || unseenMakings(f) ? "Seen: " : f.inferWhy === GRAPEFRUIT_WHY ? "This could be it: " : f.evidence === "unsure" ? "Could be: " : "Found: ";
 
 /** A card names its strongest sources. The rest are on the rules page, so a card stays short. */
 const SHOWN_SOURCES = 3;
