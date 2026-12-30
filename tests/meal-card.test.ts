@@ -63,8 +63,8 @@ test("a confirmed meal shows what was seen, what the name adds, and what a photo
   expect(html).toContain("Ask before you eat: ");
   expect(html).not.toContain("Ask your server");
   expect(html).toContain("Change the dish name");
-  // Deli meat is a Check rule, so the meal as a whole reads as ask or check first.
-  expect(html).toContain("pill--check");
+  // The answer for the meal as a whole is the banner above this card, so the card doesn't say it again.
+  expect(html).not.toContain("pill");
 });
 
 test("a meal with nothing flagged never says no flags found; it says that isn't a clear result", () => {

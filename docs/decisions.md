@@ -714,6 +714,37 @@ Scored again on the same saved answers, 191 of the 192 have a card or a line tha
 
 **What this doesn't do.** It doesn't name the dish. A photo that looks like a butter lettuce salad will go on being called one. Typing the real name still raises more.
 
+## Second Beet: the app opens on a kitchen fridge (29 December 2026)
+
+The app has a name, Second Beet, and a look nearly everyone knows. It opens on a closed fridge with the name in magnets. The
+design note is in `docs/superpowers/specs/2026-12-29-second-beet-fridge-design.md`. No rule, message about risk, route or
+saved format changed. What was decided while building it:
+
+- **The answer is a banner.** One food gets a full-width band: a shape, a word and a color. Red is Avoid, amber is Ask or
+  check first, and gray is everything that isn't a warning, including a food that wasn't checked. "No flags found" has "No
+  flags never means safe" directly under it. A menu with several dishes has no one answer, so it keeps a label on each dish.
+- **A plate still never ends as No flags found.** With nothing flagged its banner says "Can't tell from a photo".
+- **A possible recall outranks No flags found.** The band says "Possible recall" in its place, and sits above Avoid.
+- **A failed read can't borrow the last answer.** With a banner this large, an old one under "couldn't read that" could be
+  taken for the new food's. It is now headed "This is your last answer", under the way to try again.
+- **The food in the picture isn't the food someone saved.** The tags sit on the shelf edges in order of what matters, nine at
+  most, and the words under them say how many more are in the list.
+- **The doors are a link.** They work before the pictures or the script have loaded. The moving pictures load once the page is
+  idle, and never with data saving or reduced motion on.
+- **Back goes to the fridge.** The answer screen has its own address, `#answer`, which holds nothing about the food. Going
+  back stops whatever was being read. An address left over from an earlier visit opens the fridge.
+- **A barcode lookup can be cancelled.** An answer that comes in after that is ignored.
+- **The answer comes first in the page as well as on the screen,** so a screen reader or a keyboard reaches it before the
+  typing form. While someone types, the form stays on top, so the box never moves.
+- **Colors.** Teal is only on the fridge. On the paper everything but the flags is black, white or gray.
+- **The font is Atkinson Hyperlegible,** drawn for readers with low vision. It comes from Google like the last one did.
+
+Checked in Chrome at six sizes from 320 by 568 to 1280 by 860, light and dark, with stand-in answers: every control, each way
+a read can fail or be stopped, first visit, photo reading off, reduced motion, and an accessibility scan of nine screens with
+nothing found. Not yet tried on a real phone, and not in Safari.
+
+The dressing card from the section above was read five times on the live site after it was published. It came up five times.
+
 ## Deferred items
 
 Small things found in review or live testing and left for later.
@@ -759,3 +790,6 @@ Small things found in review or live testing and left for later.
 - When USDA couldn't be checked for a dish, offer to try again without asking Claude a second time.
 - Keep a small private set of real meal photos with what was truly in each, and run every change to the reader's instructions against it. They stay out of this repo.
 - Two foods the person confirmed aren't added to the dish's name, so the card's title can still leave out the meat that the list under it shows.
+- The app icon is the beet magnet from the picture, as a stand-in until there is a logo.
+- Try the fridge in Safari on an iPhone: the swing, the height with the browser's bars out, and the Back swipe.
+- A food's place on the shelves is only an order. Letting someone move a tag would make the fridge more theirs.

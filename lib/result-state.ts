@@ -1,3 +1,4 @@
+import type { SourceResult } from "@/lib/recalls/match";
 import type { Evidence, Mode } from "@/lib/rules/types";
 
 export type ResultState = "empty" | "needs_ingredients" | "flags" | "no_flags" | "name_only" | "cant_tell";
@@ -45,6 +46,17 @@ export function resultState(mode: Mode, name: string, text: string, flagCount: n
   if (mode === "meal") return "cant_tell";
   if (mode === "product") return ingredientsChecked(text, ingredientsRead) ? "no_flags" : "needs_ingredients";
   return text.trim() ? "no_flags" : "name_only";
+}
+
+/** Goes with every "No flags found", so it is never the last word on a food. */
+export const NEVER_SAFE = "No flags never means safe. A label can't show how the food was stored or handled.";
+
+/** The same for a dish typed or read from a menu. */
+export const NEVER_SAFE_MENU = "No flags never means safe. A menu can't show how the food was made, stored or handled.";
+
+/** Whether a recall names something like this product. One that only shares its brand or a food word doesn't count. */
+export function recalledFirst(results: SourceResult[]): boolean {
+  return results.some((r) => r.status === "ok" && r.hits.some((h) => h.near));
 }
 
 /** Where a product's flags came from when no ingredient list was checked. */

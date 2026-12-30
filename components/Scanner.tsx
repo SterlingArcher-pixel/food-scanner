@@ -1,13 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import BarcodeCamera from "@/components/BarcodeCamera";
 import BarcodeEntry from "@/components/BarcodeEntry";
+import CheckTop from "@/components/CheckTop";
 import DishFoods from "@/components/DishFoods";
-import Hero from "@/components/Hero";
+import FridgeHome from "@/components/FridgeHome";
 import { CameraIcon } from "@/components/Icons";
-import KitchenStrip from "@/components/KitchenStrip";
 import MealCard from "@/components/MealCard";
 import OutbreakStrip, { type OutbreakState } from "@/components/OutbreakStrip";
 import PasscodePrompt from "@/components/PasscodePrompt";
@@ -17,7 +17,6 @@ import Results from "@/components/Results";
 import SafetyNotice from "@/components/SafetyNotice";
 import SaveToKitchen from "@/components/SaveToKitchen";
 import ScanPanel from "@/components/ScanPanel";
-import TabBar from "@/components/TabBar";
 import Setup from "@/components/Setup";
 import type { ScanResult } from "@/lib/claude";
 import { addToKitchen, kitchenHeadline, kitchenSaveMessage, kitchenState } from "@/lib/kitchen";
@@ -35,13 +34,15 @@ import { canMatch } from "@/lib/recalls/match";
 import { phoneReaders } from "@/lib/recalls/phone-readers";
 import { lookupRecipe, type RecipeAnswer } from "@/lib/recipe-lookup";
 import { normalizeCode } from "@/lib/product";
-import { ingredientsChecked } from "@/lib/result-state";
+import { ingredientsChecked, recalledFirst } from "@/lib/result-state";
 import { SAMPLES } from "@/lib/rules/data";
 import { activeRules, checkItem, norm, parseMenu } from "@/lib/rules/engine";
 import type { EntryMode, Hint, Item, ItemResult, Profile, UsualFood } from "@/lib/rules/types";
 import { forDish, heldFor, menuOverflow, mergeHints, perDish, productResult, scanToMenu, scanToProduct, tagsFor, type HeldTags, type ProductFields } from "@/lib/scan-apply";
 import { needsSetup } from "@/lib/setup";
 import { loadPasscode, loadProfile, loadSetupDone, savePasscode, saveProfile, saveSetupDone } from "@/lib/storage";
+import { buzz } from "@/lib/fridge-frames";
+import { answerIsOpen, closeAnswer, openAnswer, useAnswerOpen } from "@/lib/use-answer-screen";
 import { useInBrowser } from "@/lib/use-in-browser";
 import { useKitchenRecalls, useSavedKitchen, writeKitchen } from "@/lib/use-kitchen";
 import { fmtTime } from "@/lib/when";
@@ -54,10 +55,11 @@ interface Made {
 const usualOf = (m: Made | undefined): UsualFood[] => (m ? [...(m.recipe?.status === "found" ? m.recipe.recipe.foods : []), ...m.claude] : []);
 
 /** "dish" is one dish asked about by itself. `among` is the menu it is on; a plate's dish is on none. */
-type Pending = { kind: "photo" | "second"; file: File } | { kind: "infer" } | { kind: "dish"; dish: Item; among: Item[] };
+type Pending = { kind: "photo"; file: File; from: EntryMode } | { kind: "second"; file: File } | { kind: "infer" } | { kind: "dish"; dish: Item; among: Item[] };
 
-/** The hidden file picker behind every "Take a photo" button on the main screen. */
+/** The hidden file picker that other parts of the page open: the barcode camera's "Take a photo instead", and a result with no ingredient list. */
 const PHOTO_INPUT = "scan-photo";
+
 
 /** A photo as it is sent: shrunk, and in the shape the server reads. */
 type SentPhoto = Awaited<ReturnType<typeof resizeToJpeg>>;
@@ -99,7 +101,12 @@ async function fetchOutbreaks(): Promise<OutbreakState> {
 
 const recallKey = (brand: string, name: string) => norm(brand).trim() + "|" + norm(name).trim();
 
-export default function Scanner() {
+/** A big key that takes a photo. It shows until the site says photo reading is off, so it is there from the first moment and nothing moves. */
+function PhotoKey({ label, sub, disabled, onFile }: { label: string; sub: string; disabled: boolean; onFile: (file: File) => void }) {
+  return <PhotoButton id="photo-key" label={label} sub={sub} className="key" icon={<CameraIcon />} disabled={disabled} onFile={onFile} />;
+}
+
+export default function Scanner({ start = "home" }: { /** Which screen to begin on. Only a test asks for the second. */ start?: "home" | "check" }) {
   // The saved profile and passcode live in the browser. Until the person changes one, the saved value is used.
   const inBrowser = useInBrowser();
   const [profileEdit, setProfileEdit] = useState<Profile | null>(null);
@@ -109,6 +116,11 @@ export default function Scanner() {
   const savedSetupDone = useMemo(() => (inBrowser ? loadSetupDone() : false), [inBrowser]);
   const [setup, setSetup] = useState<"edit" | "closed" | null>(null);
   const showSetup = setup === "closed" ? null : (setup ?? (inBrowser && needsSetup(savedProfile, savedSetupDone) ? "first" : null));
+  // The fridge, or the screen that holds an answer. While something is being read the fridge shows, moved in on its door.
+  const answerOpen = useAnswerOpen() || start === "check";
+  // A barcode being looked up. The ref holds which lookup is the current one, so one that was cancelled can't answer late.
+  const [looking, setLooking] = useState(false);
+  const lookingNow = useRef<symbol | null>(null);
   // The open tab: Barcode holds a product, and Photo a plate or a menu. Each keeps its own result while the other is open.
   const [mode, setMode] = useState<EntryMode>("product");
   // A photo of a plate. While it is set, its card stands in for the typed menu on the Photo tab.
@@ -124,6 +136,8 @@ export default function Scanner() {
   // Whether each tab's typing form is open, and why the tab changed by itself, when a photo changed it.
   const [typing, setTyping] = useState<Record<EntryMode, boolean>>({ product: false, menu: false });
   const [moved, setMoved] = useState("");
+  // True from the moment a new food is tried until it has an answer. An answer still held then is for the food before it.
+  const [old, setOld] = useState(false);
   // Where each tab was scrolled to, so coming back to it shows the same place.
   const scrolled = useRef<Record<EntryMode, number>>({ product: 0, menu: 0 });
   // Counts meal photos, so each one gets a fresh card and focus isn't moved by what the last one was doing.
@@ -187,12 +201,37 @@ export default function Scanner() {
     return () => cancelAnimationFrame(frame);
   }, [answer]);
 
+  /** Stops whatever is running, as Cancel does. A barcode lookup can't be called off, so its answer is ignored when it comes. */
+  const stopAll = useCallback(() => {
+    stopAsk.current?.abort();
+    if (!lookingNow.current) return;
+    lookingNow.current = null;
+    setLooking(false);
+    setBusy(false);
+  }, []);
+  // Back on the phone or in the browser: the fridge again, with nothing left running behind it.
+  useEffect(() => {
+    const left = () => {
+      if (answerIsOpen()) return;
+      stopAll();
+      setStatus("");
+      setMoved("");
+      setOld(false);
+      window.scrollTo({ top: 0, behavior: "instant" });
+    };
+    window.addEventListener("popstate", left);
+    return () => window.removeEventListener("popstate", left);
+  }, [stopAll]);
+
   /**
    * Put an answer on its own tab. `from` is the tab the request was made on, and `why` says what the food turned out to be
    * when that isn't the tab it belongs to. Someone who has gone to the other tab since isn't pulled away from it.
    */
   const arrive = (tab: EntryMode, from: EntryMode, line: string, why = "") => {
     if (tabNow.current !== from && tabNow.current !== tab) return setStatus(readyLine(tab));
+    openAnswer();
+    buzz([12, 40, 12]);
+    setOld(false);
     setMode(tab);
     setMoved(tab === from ? "" : why);
     setStatus(line);
@@ -257,7 +296,11 @@ export default function Scanner() {
   );
 
   const lookup = async (code: string) => {
+    const mine = Symbol();
+    lookingNow.current = mine;
     setBusy(true);
+    setLooking(true);
+    openAnswer();
     setStatus("Looking up the barcode.");
     // Clear the last product first, so an old result can't be mistaken for this one. A plate stays on its own tab.
     setMode("product");
@@ -270,6 +313,7 @@ export default function Scanner() {
     setPick((k) => ({ ...k, product: null }));
     try {
       const found = await lookupProduct(code);
+      if (lookingNow.current !== mine) return;
       if (found.product) {
         setProduct({ brand: found.product.brand, name: found.product.name, text: found.product.ingredients });
         setOffUrl(found.product.url);
@@ -281,13 +325,19 @@ export default function Scanner() {
       if (found.product) arrive("product", "product", line);
       else setStatus(line);
     } catch {
-      setStatus(lookupMessage("unreachable"));
+      if (lookingNow.current === mine) setStatus(lookupMessage("unreachable"));
     } finally {
-      setBusy(false);
+      if (lookingNow.current === mine) {
+        lookingNow.current = null;
+        setBusy(false);
+        setLooking(false);
+      }
     }
   };
 
-  const applyScan = (scan: ScanResult, shot: SentPhoto | null, from: EntryMode) => {
+  const applyScan = (scan: ScanResult, shot: SentPhoto | null, from: EntryMode, fromFridge: boolean) => {
+    // The fridge's one Photo key takes anything, so nothing has moved from where the person put it.
+    const why = (kind: "product" | "menu" | "meal") => (fromFridge ? "" : movedLine(kind));
     // A photo that wasn't food, or of a plate with nothing left on it, leaves the plate on screen as it was, first photo included.
     if (scan.kind === "meal" || scan.kind === "menu") setPlateShot(scan.kind === "meal" ? shot : null);
     // What was photographed decides the tab. A label goes with the barcodes, and a plate or a menu goes under Photo.
@@ -300,7 +350,7 @@ export default function Scanner() {
       setPick((k) => ({ ...k, product: null }));
       void checkRecallsFor(read.fields.brand, read.fields.name);
       setTyping((t) => ({ ...t, product: false }));
-      arrive("product", from, read.status, movedLine("product"));
+      arrive("product", from, read.status, why("product"));
     } else if (scan.kind === "menu") {
       // The headings go into the menu box with the dishes, so a heading that was read wrong can be seen and fixed there.
       const read = scanToMenu(scan);
@@ -310,14 +360,14 @@ export default function Scanner() {
       setMade({});
       setPick((k) => ({ ...k, menu: null }));
       setTyping((t) => ({ ...t, menu: false }));
-      arrive("menu", from, read.status, movedLine("menu"));
+      arrive("menu", from, read.status, why("menu"));
     } else if (scan.kind === "meal") {
       // Nothing is checked yet. The dish is confirmed first, because its name raises things a photo can't show.
       const read = scanToMeal(scan);
       setMeal(read.meal);
       setMealNo((n) => n + 1);
       setTyping((t) => ({ ...t, menu: false }));
-      arrive("menu", from, read.status, movedLine("meal"));
+      arrive("menu", from, read.status, why("meal"));
     } else {
       setStatus(scan.kind === "empty" ? EMPTY_PLATE : NOT_FOOD_PHOTO);
     }
@@ -363,15 +413,18 @@ export default function Scanner() {
     }
   };
 
-  const sendPhoto = async (file: File, code: string) => {
-    // The wait is shown at the top of the page. A photo started from further down is brought back up to it.
-    requestAnimationFrame(() => document.querySelector(".hero__status")?.scrollIntoView({ block: "center" }));
+  const sendPhoto = async (file: File, from: EntryMode, code: string) => {
+    // The fridge door fills the screen while the photo is read, whatever screen it was taken from.
+    const fromFridge = !answerOpen;
+    setMode(from);
+    setOld(true);
+    openAnswer();
+    window.scrollTo({ top: 0, behavior: "instant" });
     let shot: SentPhoto | null = null;
-    const from = mode;
     const prepare = async () => (shot = await resizeToJpeg(file));
-    const j = await ask("photo", "/api/read", prepare, code, { kind: "photo", file });
+    const j = await ask("photo", "/api/read", prepare, code, { kind: "photo", file, from });
     try {
-      if (j) applyScan(j as ScanResult, shot, from);
+      if (j) applyScan(j as ScanResult, shot, from, fromFridge);
     } catch {
       setStatus(photoErrorMessage(""));
     }
@@ -468,7 +521,7 @@ export default function Scanner() {
   };
 
   const run = (pending: Pending, code: string) => {
-    if (pending.kind === "photo") void sendPhoto(pending.file, code);
+    if (pending.kind === "photo") void sendPhoto(pending.file, pending.from, code);
     else if (pending.kind === "second") void sendSecond(pending.file, code);
     else if (pending.kind === "dish") void sendDish(pending.dish, pending.among, code);
     else void sendInfer(code);
@@ -495,17 +548,33 @@ export default function Scanner() {
   const scanned = (raw: string) => {
     setCamera(false);
     const real = normalizeCode(raw);
-    if (!real) return setStatus(lookupMessage("bad_code"));
+    if (!real) {
+      setMode("product");
+      setOld(true);
+      openAnswer();
+      return setStatus(lookupMessage("bad_code"));
+    }
     setCode(real);
     void lookup(real);
   };
 
-  /** A tap on the bar. The other tab comes back as it was left, at the same place. A read that is running keeps its line and its Cancel button. */
+  /** "Type it in" on the fridge: a menu or a dish, or a product. */
+  const typeIt = (menu: boolean) => {
+    const tab: EntryMode = menu ? "menu" : "product";
+    setMode(tab);
+    setTyping((t) => ({ ...t, [tab]: true }));
+    setOld(false);
+    openAnswer();
+    requestAnimationFrame(() => document.getElementById("entry")?.scrollIntoView({ block: "start", behavior: "instant" }));
+  };
+
+  /** A tap on the tabs. The other tab comes back as it was left, at the same place. A read that is running keeps its line and its Cancel button. */
   const openTab = (tab: EntryMode) => {
     if (tab === mode) return window.scrollTo({ top: 0 });
     scrolled.current[mode] = window.scrollY;
     setMode(tab);
     setMoved("");
+    setOld(false);
     if (!busy) setStatus("");
     requestAnimationFrame(() => window.scrollTo({ top: scrolled.current[tab], behavior: "instant" }));
   };
@@ -589,6 +658,177 @@ export default function Scanner() {
       </div>
     ) : null;
 
+  /** Whether the open tab holds an answer, and whether its typing form is open. With photo reading off, typing is all the second tab has. */
+  const answered = Boolean(meal) || results.length > 0;
+  const typingOpen = typing[mode] || (mode === "menu" && photo === false);
+  // A photo or a barcode being read takes the whole screen. A question about what is already on screen doesn't.
+  const reading = looking || asking?.kind === "photo";
+  const onFridge = reading || !answerOpen;
+
+  const typeForm = (
+    <ScanPanel
+      key={"type-" + mode}
+      mode={mode}
+      // With photo reading off, typing is all the second tab has, so its form starts open.
+      open={typingOpen}
+      onOpen={(open) => setTyping((t) => (t[mode] === open ? t : { ...t, [mode]: open }))}
+      product={product}
+      onProduct={(p) => {
+        setProduct(p);
+        setMoved("");
+        setOld(false);
+        setPick((k) => ({ ...k, product: null }));
+      }}
+      menuText={menuText}
+      onMenuText={(t) => {
+        setMenuText(t);
+        setMeal(null);
+        setMoved("");
+        setOld(false);
+        setPick((k) => ({ ...k, menu: null }));
+      }}
+      pick={pick}
+      onPickProduct={(id) => {
+        const s = SAMPLES.product.find((x) => x.id === id);
+        if (!s) return;
+        setProduct({ brand: "", name: s.name, text: s.text });
+        setUnread(null);
+        setOffUrl("");
+        setStatus("");
+        setMoved("");
+        setOld(false);
+        setPick((k) => ({ ...k, product: id }));
+        showAnswer();
+      }}
+      onPickMenu={(id) => {
+        const s = SAMPLES.menu.find((x) => x.id === id);
+        if (!s) return;
+        setMenuText(s.text);
+        setMeal(null);
+        setHints({});
+        setMade({});
+        setStatus("");
+        setMoved("");
+        setOld(false);
+        setPick((k) => ({ ...k, menu: id }));
+        showAnswer();
+      }}
+      barcode={<BarcodeEntry busy={busy} value={code} onValue={setCode} onLookup={(c) => void lookup(c)} />}
+      note={
+        mode === "product" && offUrl ? (
+          <p className="source-line">
+            From{" "}
+            <a href={offUrl} target="_blank" rel="noreferrer">
+              {sourceNote(source).site}
+            </a>
+            . {sourceNote(source).caution}
+          </p>
+        ) : undefined
+      }
+    />
+  );
+  const standing = (
+    <Fragment key="standing">
+      <SafetyNotice />
+      {answered && photo !== false && <p className="hint privacy">Photos go to Claude to be read and aren&apos;t stored. Your profile is never sent.</p>}
+    </Fragment>
+  );
+  const resultArea = (
+    <div className="work" key="work">
+      {/* Nothing here until there is an answer, so a tab nobody has used yet is one screen. */}
+      {answered && (
+      <Results mode={meal ? "meal" : mode} results={results} profile={profile} rules={rules} strips={strips} save={save} ingredientsRead={ingredientsRead}
+        recalled={!meal && mode === "product" && recallState.status === "done" && recalledFirst(recallState.results)}
+        moved={moved}
+        old={old}
+        said={asking || old ? "" : status}
+        onFix={fixIt}
+        tools={
+          photo && mode === "menu" && !meal ? (
+            <>
+              <button type="button" className="btn btn--ghost" disabled={busy} onClick={() => withPasscode({ kind: "infer" })}>
+                Ask Claude what&apos;s likely in each dish
+              </button>
+              {/* The header has the same button and the same line. These are for someone working down here, so the line isn't read out twice. */}
+              {asking && (
+                <button type="button" className="btn btn--ghost" onClick={stopAsking}>
+                  Cancel
+                </button>
+              )}
+              {asking && (
+                <p className="status" aria-hidden="true">
+                  {shown}
+                </p>
+              )}
+            </>
+          ) : undefined
+        }
+        onPhoto={photo ? () => document.getElementById(PHOTO_INPUT)?.click() : undefined}
+        made={
+          !meal && mode === "menu"
+            ? (i) => {
+                const d = dishes[i];
+                const m = heldFor(made, d, dishes);
+                return m ? (
+                  <DishFoods usual={usualOf(m)} recipe={m.recipe} rules={rules} />
+                ) : (
+                  <div>
+                    <button type="button" className="meal__change" disabled={busy} aria-label={`What's usually in it? ${d.name}`} onClick={() => withPasscode({ kind: "dish", dish: d, among: dishes })}>
+                      What&apos;s usually in it?
+                    </button>
+                  </div>
+                );
+              }
+            : undefined
+        }
+        meal={
+          meal ? (
+            <MealCard
+              key={mealNo}
+              meal={meal}
+              result={mealResult}
+              blind={mealResult ? mealBlindSpots(rules, mealResult.flags, mealFoodNames(meal), meal.foods.filter((f) => !f.sure).map((f) => f.name), mealDishName(meal)) : []}
+              rules={rules}
+              usual={mealDish?.usual}
+              second={
+                photo && plateShot ? (
+                  <PhotoButton id="scan-second" label="Add a second photo" ghost disabled={busy} onFile={(file) => withPasscode({ kind: "second", file })} />
+                ) : undefined
+              }
+              recipe={plateFound?.recipe ?? null}
+              more={
+                // The reader's list came with the dish it named. A dish typed in its place has none until someone asks.
+                mealDish && photo && !mealAsRead(meal) && !plateFound?.claude.length ? (
+                  <div>
+                    <button type="button" className="btn btn--ghost" disabled={busy} onClick={() => withPasscode({ kind: "dish", dish: { name: mealDish.name, text: "" }, among: [] })}>
+                      What&apos;s usually in it?
+                    </button>
+                  </div>
+                ) : undefined
+              }
+              onAction={(a) => {
+                const next = mealReduce(meal, a);
+                setMeal(next);
+                setOld(false);
+                if (next.step === "done" && meal.step !== "done") {
+                  void loadPlateRecipe(mealDishName(next));
+                  buzz([12, 40, 12]);
+                  showAnswer();
+                }
+                if (next.step !== meal.step) setStatus(next.step === "done" ? "Checked the photo and the dish name." : "");
+              }}
+            />
+          ) : undefined
+        }
+      />
+      )}
+      <p className="rules-link">
+        <Link href="/kitchen">My kitchen</Link>
+        <Link href="/rules">See every rule and where it comes from</Link>
+      </p>
+    </div>
+  );
+
   if (showSetup) {
     return (
       <Setup
@@ -612,212 +852,86 @@ export default function Scanner() {
     <>
       {/* Until the phone has said whether this is a first visit, both screens are on the page and CSS shows one of them. */}
       {!inBrowser && <Setup boot profile={EMPTY_PROFILE} firstTime onSave={nothing} onSkip={nothing} onClose={nothing} />}
-      <div className={inBrowser ? "withtabs" : "mainview"}>
-        <Hero
-          chip={profileChip(profile)}
-          busy={busy}
-          tab={mode}
-          onScan={() => setCamera(true)}
-          onProfile={() => setSetup("edit")}
-          photo={
-            // Shown until the site says photo reading is off, so the button is there from the first moment and nothing moves.
-            photo !== false ? (
-              <PhotoButton
-                id={PHOTO_INPUT}
-                label="Take photo"
-                className="scanbtn"
-                icon={<CameraIcon />}
-                disabled={busy}
-                onFile={(file) => withPasscode({ kind: "photo", file })}
-              />
-            ) : undefined
-          }
-          label={
-            photo !== false ? (
-              <PhotoButton
-                id={PHOTO_INPUT}
-                label="Photograph the label"
-                className="act"
-                disabled={busy}
-                onFile={(file) => withPasscode({ kind: "photo", file })}
-              />
-            ) : undefined
-          }
-          status={shown}
-          working={asking ? { elapsed: elapsedLabel(now - asking.since), onCancel: stopAsking } : undefined}
-          note={
-            <>
-              {photo !== false && (
-                <p className="hint">
-                  Keep other people out of a photo. Photos go to Claude to be read and aren&apos;t stored. Your profile is never sent.
-                </p>
-              )}
-              {photo === false && (
-                <p className="hint">
-                  {photoReason === "weak_passcode"
-                    ? "Photo reading is off: the passcode set for this site is shorter than 12 characters."
-                    : "Photo reading isn't switched on for this site yet."}
-                </p>
-              )}
-            </>
-          }
+      <div className={inBrowser ? "app" : "app mainview"}>
+        {/* The one line a screen reader hears about how things are going. It stays on the page from screen to screen, so nothing is missed when they change. */}
+        <p className="sr" role="status">
+          {shown}
+        </p>
+        {/* Opened by other buttons, never by itself, so it is out of the way of a keyboard and a screen reader. */}
+        <input
+          type="file"
+          id={PHOTO_INPUT}
+          className="sr"
+          accept="image/*"
+          tabIndex={-1}
+          aria-hidden="true"
+          onChange={(e) => {
+            const file = e.target.files?.[0];
+            e.target.value = "";
+            if (file) withPasscode({ kind: "photo", file, from: mode });
+          }}
         />
-
-        <main className="wrap">
-          <ScanPanel
-            key={mode}
-            mode={mode}
-            // With photo reading off, typing is all the second tab has, so its form starts open.
-            open={typing[mode] || (mode === "menu" && photo === false)}
-            onOpen={(open) => setTyping((t) => (t[mode] === open ? t : { ...t, [mode]: open }))}
-            product={product}
-            onProduct={(p) => {
-              setProduct(p);
-              setMoved("");
-              setPick((k) => ({ ...k, product: null }));
+        {onFridge ? (
+          <FridgeHome
+            chip={profileChip(profile)}
+            busy={busy}
+            photo={photo !== false && <PhotoKey label="Photo" sub="Plate, menu or label" disabled={busy} onFile={(file) => withPasscode({ kind: "photo", file, from: "menu" })} />}
+            onScan={() => {
+              buzz();
+              setMode("product");
+              setCamera(true);
             }}
-            menuText={menuText}
-            onMenuText={(t) => {
-              setMenuText(t);
-              setMeal(null);
-              setMoved("");
-              setPick((k) => ({ ...k, menu: null }));
-            }}
-            pick={pick}
-            onPickProduct={(id) => {
-              const s = SAMPLES.product.find((x) => x.id === id);
-              if (!s) return;
-              setProduct({ brand: "", name: s.name, text: s.text });
-              setUnread(null);
-              setOffUrl("");
-              setStatus("");
-              setMoved("");
-              setPick((k) => ({ ...k, product: id }));
-              showAnswer();
-            }}
-            onPickMenu={(id) => {
-              const s = SAMPLES.menu.find((x) => x.id === id);
-              if (!s) return;
-              setMenuText(s.text);
-              setMeal(null);
-              setHints({});
-              setMade({});
-              setStatus("");
-              setMoved("");
-              setPick((k) => ({ ...k, menu: id }));
-              showAnswer();
-            }}
-            barcode={<BarcodeEntry busy={busy} value={code} onValue={setCode} onLookup={(c) => void lookup(c)} />}
-            note={
-              mode === "product" && offUrl ? (
-                <p className="source-line">
-                  From{" "}
-                  <a href={offUrl} target="_blank" rel="noreferrer">
-                    {sourceNote(source).site}
-                  </a>
-                  . {sourceNote(source).caution}
-                </p>
-              ) : undefined
+            onProfile={() => setSetup("edit")}
+            onType={typeIt}
+            onLast={answered ? openAnswer : undefined}
+            kitchen={
+              kitchen.length > 0
+                ? {
+                    count: kitchen.length,
+                    headline: kitchenHeadline(
+                      kitchen,
+                      kitchenCheck.busy ? { status: "loading" } : kitchenCheck.recalls,
+                      kitchenCheck.recalls.status === "done" ? fmtTime(kitchenCheck.recalls.checkedAt) : "",
+                    ),
+                  }
+                : undefined
             }
+            waiting={reading ? { line: shown, elapsed: asking ? elapsedLabel(now - asking.since) : undefined, onCancel: asking ? stopAsking : closeAnswer } : undefined}
           />
-          <SafetyNotice />
-          {mode === "product" && kitchen.length > 0 && (
-            <KitchenStrip
-              count={kitchen.length}
-              headline={kitchenHeadline(
-                kitchen,
-                kitchenCheck.busy ? { status: "loading" } : kitchenCheck.recalls,
-                kitchenCheck.recalls.status === "done" ? fmtTime(kitchenCheck.recalls.checkedAt) : "",
-              )}
-            />
-          )}
-          <div className="work">
-            {/* Nothing here until there is a result, so a tab nobody has used yet is one screen. */}
-            {(meal || results.length > 0) && (
-            <Results mode={meal ? "meal" : mode} results={results} profile={profile} rules={rules} strips={strips} save={save} ingredientsRead={ingredientsRead}
-              moved={moved}
-              onFix={fixIt}
-              tools={
-                photo && mode === "menu" && !meal ? (
-                  <>
-                    <button type="button" className="btn btn--ghost" disabled={busy} onClick={() => withPasscode({ kind: "infer" })}>
-                      Ask Claude what&apos;s likely in each dish
-                    </button>
-                    {/* The header has the same button and the same line. These are for someone working down here, so the line isn't read out twice. */}
-                    {asking && (
-                      <button type="button" className="btn btn--ghost" onClick={stopAsking}>
-                        Cancel
-                      </button>
-                    )}
-                    {shown && (
-                      <p className="status" aria-hidden="true">
-                        {shown}
-                      </p>
-                    )}
-                  </>
-                ) : undefined
-              }
-              onPhoto={photo ? () => document.getElementById(PHOTO_INPUT)?.click() : undefined}
-              made={
-                !meal && mode === "menu"
-                  ? (i) => {
-                      const d = dishes[i];
-                      const m = heldFor(made, d, dishes);
-                      return m ? (
-                        <DishFoods usual={usualOf(m)} recipe={m.recipe} rules={rules} />
-                      ) : (
-                        <div>
-                          <button type="button" className="meal__change" disabled={busy} aria-label={`What's usually in it? ${d.name}`} onClick={() => withPasscode({ kind: "dish", dish: d, among: dishes })}>
-                            What&apos;s usually in it?
-                          </button>
-                        </div>
-                      );
-                    }
-                  : undefined
-              }
-              meal={
-                meal ? (
-                  <MealCard
-                    key={mealNo}
-                    meal={meal}
-                    result={mealResult}
-                    blind={mealResult ? mealBlindSpots(rules, mealResult.flags, mealFoodNames(meal), meal.foods.filter((f) => !f.sure).map((f) => f.name), mealDishName(meal)) : []}
-                    rules={rules}
-                    usual={mealDish?.usual}
-                    second={
-                      photo && plateShot ? (
-                        <PhotoButton id="scan-second" label="Add a second photo" ghost disabled={busy} onFile={(file) => withPasscode({ kind: "second", file })} />
-                      ) : undefined
-                    }
-                    recipe={plateFound?.recipe ?? null}
-                    more={
-                      // The reader's list came with the dish it named. A dish typed in its place has none until someone asks.
-                      mealDish && photo && !mealAsRead(meal) && !plateFound?.claude.length ? (
-                        <div>
-                          <button type="button" className="btn btn--ghost" disabled={busy} onClick={() => withPasscode({ kind: "dish", dish: { name: mealDish.name, text: "" }, among: [] })}>
-                            What&apos;s usually in it?
-                          </button>
-                        </div>
-                      ) : undefined
-                    }
-                    onAction={(a) => {
-                      const next = mealReduce(meal, a);
-                      setMeal(next);
-                      if (next.step === "done" && meal.step !== "done") void loadPlateRecipe(mealDishName(next));
-                      if (next.step !== meal.step) setStatus(next.step === "done" ? "Checked the photo and the dish name. The result is below." : "");
-                    }}
-                  />
-                ) : undefined
+        ) : (
+          <div className={"check" + (answered && !typingOpen ? " check--answer" : "")}>
+            <CheckTop
+              tab={mode}
+              photoOn={photo !== false}
+              answered={answered && !old}
+              busy={busy}
+              onScan={() => setCamera(true)}
+              onTab={openTab}
+              photo={photo !== false && <PhotoKey label="Take photo" sub="Plate or menu" disabled={busy} onFile={(file) => withPasscode({ kind: "photo", file, from: "menu" })} />}
+              label={photo !== false && <PhotoKey label="Photograph the label" sub="If a barcode isn't found" disabled={busy} onFile={(file) => withPasscode({ kind: "photo", file, from: "product" })} />}
+              status={shown}
+              working={asking ? { elapsed: elapsedLabel(now - asking.since), onCancel: stopAsking } : undefined}
+              note={
+                <p className="hint privacy">
+                  {photo !== false
+                    ? "Keep other people out of a photo. Photos go to Claude to be read and aren't stored. Your profile is never sent."
+                    : photoReason === "weak_passcode"
+                      ? "Photo reading is off: the passcode set for this site is shorter than 12 characters."
+                      : "Photo reading isn't switched on for this site yet."}
+                </p>
               }
             />
-            )}
-            <p className="rules-link">
-              <Link href="/kitchen">My kitchen</Link>
-              <Link href="/rules">See every rule and where it comes from</Link>
-            </p>
+
+            {/* An answer comes first, on the screen and in the page. While someone types, the form stays above it, so the box never moves. */}
+            <main className="sheet">{answered && !typingOpen ? [resultArea, typeForm, standing] : [typeForm, standing, resultArea]}</main>
+            <footer className="foot">
+              <button type="button" className="key key--wide" onClick={closeAnswer}>
+                {answered ? "Check another" : "Back to the fridge"}
+              </button>
+              <p>Not medical advice.</p>
+            </footer>
           </div>
-        </main>
-        <TabBar tab={mode} photo={photo !== false} onTab={openTab} />
+        )}
       </div>
 
       {camera && <BarcodeCamera onCode={scanned} onPhoto={photo ? photoInstead : undefined} onClose={() => setCamera(false)} />}
@@ -826,6 +940,11 @@ export default function Scanner() {
           message={prompt.message}
           onCancel={() => {
             // Nothing was sent. Say so, and say what still works without the passcode.
+            if (prompt.pending.kind === "photo") {
+              setMode(prompt.pending.from);
+              setOld(true);
+            }
+            openAnswer();
             setStatus(noPasscodeMessage(prompt.pending.kind === "photo" || prompt.pending.kind === "second" ? prompt.pending.kind : "menu"));
             setPrompt(null);
           }}

@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import Band from "@/components/Band";
 import { MEDS } from "@/lib/rules/data";
 import { activeRules, coverage } from "@/lib/rules/engine";
 import type { MedId, Profile } from "@/lib/rules/types";
@@ -252,11 +253,9 @@ export default function Setup({
 
   return (
     <div className={"setup" + (boot ? " setup--boot" : "")}>
-      <div className="setup__band">
-        <div className="wrap">
-          <span className="setup__brand">Food scanner</span>
-        </div>
-      </div>
+      <header>
+        <Band />
+      </header>
       <main className="setup__body wrap">{body}</main>
     </div>
   );

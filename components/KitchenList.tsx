@@ -5,6 +5,7 @@ import FlagCard from "@/components/FlagCard";
 import { RecallDetails } from "@/components/RecallStrip";
 import { KITCHEN_GROUPS, kitchenStripKind, nearHits, type KitchenHeadline, type KitchenRow } from "@/lib/kitchen";
 import { savedNoListNote } from "@/lib/result-state";
+import { cardId } from "@/lib/shelf";
 import { fmtDay } from "@/lib/when";
 
 const PILL = {
@@ -14,7 +15,7 @@ const PILL = {
 } as const;
 const LEVEL = { avoid: "Avoid", check: "Check", ask: "Ask" } as const;
 
-function KitchenCard({ row, onRemove }: { row: KitchenRow; onRemove: (id: string) => void }) {
+function KitchenCard({ row, id, onRemove }: { row: KitchenRow; /** Where a tag on the fridge shelf leads. */ id: string; onRemove: (id: string) => void }) {
   const { item, result, recall } = row;
   const results = recall?.status === "ok" ? recall.results : null;
   const near = nearHits(recall).length > 0;
@@ -24,7 +25,7 @@ function KitchenCard({ row, onRemove }: { row: KitchenRow; onRemove: (id: string
   const pill = row.group === "unchecked" ? (["pill--none", "No ingredients"] as const) : near && result.verdict === "none" ? null : PILL[result.verdict];
   const saved = fmtDay(item.savedAt);
   return (
-    <article className="item">
+    <article className="item" id={id} tabIndex={-1}>
       <div className="item__head">
         <div>
           <div className="item__name">{result.name}</div>
@@ -110,9 +111,9 @@ export default function KitchenList({
   }, [removed]);
 
   return (
-    <div className="kitchen">
+    <div className="kitchen" id="kitchen-list" tabIndex={-1}>
       {rows.length === 0 ? (
-        <p className="empty">Nothing saved yet. Scan or type a product on the scanner, then tap Save to my kitchen.</p>
+        <p className="empty">Nothing saved yet. Check a packaged food, then tap Save to my kitchen.</p>
       ) : (
         <>
           <div className={"strip strip--" + kitchenStripKind(headline.kind)}>
@@ -138,7 +139,7 @@ export default function KitchenList({
               <section className="kgroup" key={g.id} aria-labelledby={"kg-" + g.id}>
                 <h2 id={"kg-" + g.id}>{g.title}</h2>
                 {mine.map((row) => (
-                  <KitchenCard row={row} onRemove={onRemove} key={row.item.id} />
+                  <KitchenCard row={row} id={cardId(rows.indexOf(row))} onRemove={onRemove} key={row.item.id} />
                 ))}
               </section>
             );

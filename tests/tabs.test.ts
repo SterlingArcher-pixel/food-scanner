@@ -1,7 +1,6 @@
-import { createElement, type ReactNode } from "react";
+import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, test } from "vitest";
-import Hero from "@/components/Hero";
 import Results from "@/components/Results";
 import Scanner from "@/components/Scanner";
 import ScanPanel from "@/components/ScanPanel";
@@ -12,12 +11,12 @@ import type { EntryMode } from "@/lib/rules/types";
 /*
  * Barcode and Photo are two tabs (29 December 2026). The page was two phone screens tall before anything was scanned,
  * and half of that was the typing form. Each tab now has one main button, its own form folded away, and its own result.
+ * They sit at the top of the screen an answer opens on. The buttons themselves are tested with the fridge screens.
  */
 const nothing = () => {};
-const el = (label: string): ReactNode => createElement("label", { className: "scanbtn" }, label);
-const page = renderToStaticMarkup(createElement(Scanner));
+const page = renderToStaticMarkup(createElement(Scanner, { start: "check" }));
 
-describe("the bar at the foot of the screen", () => {
+describe("the two tabs", () => {
   const bar = (tab: EntryMode, photo = true) => renderToStaticMarkup(createElement(TabBar, { tab, photo, onTab: nothing }));
   test("has two tabs, Barcode then Photo, and marks the one that is open", () => {
     expect(bar("product")).toMatch(/<nav[^>]*aria-label="What to check"/);
@@ -28,23 +27,9 @@ describe("the bar at the foot of the screen", () => {
     expect(bar("product", false)).toContain("Menu or dish");
     expect(bar("product", false)).not.toContain("Photo");
   });
-  test("is on the page from the first moment, with Barcode open", () => {
+  test("Barcode is the one that is open to begin with", () => {
     expect(page).toMatch(/<nav[^>]*class="tabs"/);
     expect(page).toMatch(/<button[^>]*aria-current="page"[^>]*>.*?Barcode<\/button>/);
-  });
-});
-
-describe("each tab has one way to start", () => {
-  const hero = (tab: EntryMode) => renderToStaticMarkup(createElement(Hero, { chip: "Tacrolimus", busy: false, tab, onScan: nothing, onProfile: nothing, photo: el("Take photo"), label: el("Photograph the label") }));
-  test("Barcode: the barcode button, and a photo of the label for when a barcode isn't found", () => {
-    expect(hero("product")).toMatch(/Scan barcode.*Packaged food.*Photograph the label/);
-    expect(hero("product")).not.toContain("Take photo");
-    expect(hero("product")).not.toContain("Plate or menu");
-  });
-  test("Photo: the photo button alone", () => {
-    expect(hero("menu")).toMatch(/Take photo.*Plate or menu/);
-    expect(hero("menu")).not.toContain("Scan barcode");
-    expect(hero("menu")).not.toContain("Photograph the label");
   });
 });
 

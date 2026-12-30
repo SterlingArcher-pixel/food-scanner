@@ -2,8 +2,8 @@ import { BarcodeIcon, CameraIcon } from "@/components/Icons";
 import type { EntryMode } from "@/lib/rules/types";
 
 /**
- * The bar fixed at the foot of the screen: a package on one tab, a plate or a menu on the other. It stays in reach
- * however long a result runs, and each tab keeps its own result.
+ * Two tabs under the magnets: a package on one, a plate or a menu on the other. Each keeps its own answer, so a food can
+ * be compared with the last one.
  */
 export default function TabBar({ tab, photo, onTab }: { tab: EntryMode; /** False when photo reading is off, which leaves typing. */ photo: boolean; onTab: (t: EntryMode) => void }) {
   const here = (t: EntryMode) => (tab === t ? ("page" as const) : undefined);

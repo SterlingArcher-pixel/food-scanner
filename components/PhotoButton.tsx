@@ -6,6 +6,7 @@ import type { ReactNode } from "react";
 export default function PhotoButton({
   id,
   label,
+  sub,
   disabled,
   ghost,
   className,
@@ -14,15 +15,17 @@ export default function PhotoButton({
 }: {
   id: string;
   label: string;
+  /** What it is for, in a smaller line under the label. Used on the big keys. */
+  sub?: string;
   disabled?: boolean;
   ghost?: boolean;
-  /** Replaces the button look, for the header's lighter actions. */
+  /** Replaces the button look, for the big keys. */
   className?: string;
   icon?: ReactNode;
   onFile: (file: File) => void;
 }) {
   return (
-    <span>
+    <span className="pick">
       <input
         type="file"
         id={id}
@@ -37,7 +40,14 @@ export default function PhotoButton({
       />
       <label className={className ?? "btn" + (ghost ? " btn--ghost" : "")} htmlFor={id} aria-disabled={disabled || undefined}>
         {icon}
-        {label}
+        {sub ? (
+          <span>
+            <b>{label}</b>
+            <small>{sub}</small>
+          </span>
+        ) : (
+          label
+        )}
       </label>
     </span>
   );

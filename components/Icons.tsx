@@ -61,3 +61,31 @@ export function AskIcon() {
     </svg>
   );
 }
+
+/** An open box with an arrow going back into it: this may have to go back. */
+export function RecallIcon() {
+  return (
+    <svg {...line} width="24" height="24" strokeWidth="2.6">
+      <path d="M9 5L4 10l5 5" />
+      <path d="M4 10h10a6 6 0 0 1 0 12h-3" />
+    </svg>
+  );
+}
+
+export function KeyboardIcon() {
+  return (
+    <svg {...line} width="30" height="25" strokeWidth="2.2">
+      <rect x="1.5" y="5" width="21" height="14" rx="2.5" />
+      <path d="M6 9.5v.1M10 9.5v.1M14 9.5v.1M18 9.5v.1M7.5 14.5h9" />
+    </svg>
+  );
+}
+
+/** A plain bar, for an answer with nothing to report. It is not a tick, because nothing was cleared. */
+export function NoneIcon() {
+  return (
+    <svg {...line} width="24" height="24" strokeWidth="3.2">
+      <path d="M5 12h14" />
+    </svg>
+  );
+}

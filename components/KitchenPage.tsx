@@ -1,8 +1,8 @@
 "use client";
 
-import Link from "next/link";
 import { useMemo, useState } from "react";
 import KitchenList from "@/components/KitchenList";
+import KitchenShelves from "@/components/KitchenShelves";
 import SafetyNotice from "@/components/SafetyNotice";
 import { kitchenHeadline, kitchenRows, removeFromKitchen, restoreToKitchen, type KitchenItem } from "@/lib/kitchen";
 import { checkedFor } from "@/lib/profile-label";
@@ -12,7 +12,7 @@ import { useKitchenRecalls, useSavedKitchen, writeKitchen } from "@/lib/use-kitc
 import { useSavedProfile } from "@/lib/use-saved-profile";
 import { fmtTime } from "@/lib/when";
 
-/** My kitchen: the products saved on this phone, checked again for recalls and against today's answers. */
+/** My kitchen: the products saved on this phone, checked again for recalls and against today's answers. Tags in the open fridge, then the full list. */
 export default function KitchenPage() {
   const inBrowser = useInBrowser();
   const items = useSavedKitchen();
@@ -28,20 +28,12 @@ export default function KitchenPage() {
   const stillGone = removed && !items.some((i) => i.id === removed.item.id) ? removed : null;
 
   return (
-    <>
-      <header className="setup__band">
-        <div className="wrap pagehead">
-          <span className="setup__brand">Food scanner</span>
-          <Link className="hero__chip" href="/">
-            Back to the scanner
-          </Link>
-        </div>
-      </header>
-      <main className="kpage wrap">
-        <div>
-          <h1>My kitchen</h1>
-          <p className="lede">Products you saved. Each one is checked against the FDA and USDA recall lists every time you open the app.</p>
-        </div>
+    <main>
+      <div className="stagewrap">
+        <KitchenShelves ready={inBrowser} rows={rows} headline={headline} />
+      </div>
+      <div className="kpage sheet">
+        <p className="lede">Products you saved. Each one is checked against the FDA and USDA recall lists every time you open the app.</p>
         <SafetyNotice />
         {inBrowser ? (
           <>
@@ -66,7 +58,7 @@ export default function KitchenPage() {
             />
           </>
         ) : (
-          <p className="hint">Reading the list saved on this phone.</p>
+          <p className="hint">Your list shows here once this phone has read it.</p>
         )}
         <div>
           <h2>What to know about this list</h2>
@@ -86,7 +78,7 @@ export default function KitchenPage() {
             <li>Flags come from each label as it was on the day you saved it, checked against your answers today. If a recipe changes, scan the product again.</li>
           </ul>
         </div>
-      </main>
-    </>
+      </div>
+    </main>
   );
 }

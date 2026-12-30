@@ -179,8 +179,8 @@ describe("the kitchen page before the phone's list is read", () => {
   const html = renderToStaticMarkup(createElement(KitchenPage));
 
   test("it has its name, a way back and the safety notice", () => {
-    expect(html).toContain("<h1>My kitchen</h1>");
-    expect(html).toMatch(/<a class="hero__chip" href="\/">Back to the scanner<\/a>/);
+    expect(html).toMatch(/<h1[^>]*>My kitchen<\/h1>/);
+    expect(html).toMatch(/<a[^>]*href="\/"[^>]*>Close the fridge<\/a>/);
     expect(html).toContain("Not medical advice.");
   });
 
@@ -202,7 +202,7 @@ describe("the kitchen page before the phone's list is read", () => {
   });
 });
 
-describe("the kitchen line on the scanner screen", () => {
+describe("the kitchen line on the fridge door", () => {
   const strip = (recalls: KitchenRecalls) => renderToStaticMarkup(createElement(KitchenStrip, { count: items.length, headline: kitchenHeadline(items, recalls, "2:14 PM") }));
 
   test("it links to the list, says how many are saved, and carries the recall line", () => {
@@ -281,9 +281,10 @@ describe("where saving sits on the scanner", () => {
   });
 
   test("the scanner always has a way into the kitchen, below the typed entry, and no kitchen line until something is saved", () => {
-    const html = renderToStaticMarkup(createElement(Scanner));
+    const html = renderToStaticMarkup(createElement(Scanner, { start: "check" }));
     expect(html).toMatch(/<a href="\/kitchen">My kitchen<\/a>/);
     expect(html.indexOf('id="entry"')).toBeLessThan(html.indexOf('href="/kitchen"'));
     expect(html).not.toContain("kstrip");
+    expect(renderToStaticMarkup(createElement(Scanner))).not.toContain("kstrip");
   });
 });

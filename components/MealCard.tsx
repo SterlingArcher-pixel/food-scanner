@@ -8,11 +8,6 @@ import type { MealAction, MealState } from "@/lib/meal";
 import type { RecipeAnswer } from "@/lib/recipe-lookup";
 import type { Flag, ItemResult, Rule, UsualFood } from "@/lib/rules/types";
 
-const VERDICT = {
-  avoid: ["pill--avoid", "Avoid"],
-  check: ["pill--check", "Ask or check first"],
-} as const;
-
 /** Flags the photo itself raised, and flags the dish's name raised. */
 const fromPhoto = (f: Flag) => f.evidence === "seen" || f.evidence === "unsure";
 
@@ -128,7 +123,6 @@ export default function MealCard({
 
   const seen = result.flags.filter(fromPhoto);
   const named = result.flags.filter((f) => !fromPhoto(f));
-  const v = result.verdict === "none" ? null : VERDICT[result.verdict];
   return (
     <article className="item meal">
       <div className="item__head">
@@ -138,7 +132,6 @@ export default function MealCard({
           </h3>
           {result.text && <div className="item__text">{result.text}</div>}
         </div>
-        {v && <span className={"pill " + v[0]}>{v[1]}</span>}
       </div>
       <div>
         <button type="button" className="meal__change" onClick={() => onAction({ type: "change" })}>

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Band from "@/components/Band";
 import RulesTable, { SourceList } from "@/components/RulesTable";
 import { MEDS, RULES } from "@/lib/rules/data";
 import { coverage } from "@/lib/rules/engine";
@@ -18,15 +19,10 @@ export default function RulesPage() {
   const profile = useSavedProfile();
   return (
     <>
-      <header className="setup__band">
-        <div className="wrap pagehead">
-          <span className="setup__brand">Food scanner</span>
-          <Link className="hero__chip" href="/">
-            Back to the scanner
-          </Link>
-        </div>
+      <header>
+        <Band />
       </header>
-      <main className="about wrap">
+      <main className="about sheet">
         <div>
           <h1>How it decides</h1>
           <p className="lede">
@@ -88,6 +84,11 @@ export default function RulesPage() {
           Drug-to-drug interactions are out of scope on purpose.
         </p>
       </main>
+      <footer className="foot">
+        <Link className="key key--wide" href="/">
+          Back to the fridge
+        </Link>
+      </footer>
     </>
   );
 }

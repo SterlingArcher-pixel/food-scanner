@@ -67,7 +67,7 @@ test("the last screen leads to the main screen, where the two ways to check a fo
   // It used to end on one Scan button, which opened the barcode camera whatever the person was about to eat.
   const first = render("done");
   expect(first).toMatch(/<button[^>]*class="btn btn--big"[^>]*>Check your first food<\/button>/);
-  expect(first).not.toContain("scanbtn");
+  expect(first).not.toContain("Scan barcode");
   expect(first).not.toContain("Scan your first");
   expect(first.match(/<button/g)).toHaveLength(1);
 });
