@@ -6,6 +6,7 @@ import FlagCard from "@/components/FlagCard";
 import FoodName, { FoodCard } from "@/components/FoodName";
 import PlateFoods from "@/components/PlateFoods";
 import Row from "@/components/Row";
+import AnswerHead from "@/components/Verdict";
 import type { MealAction, MealState } from "@/lib/meal";
 import type { RecipeAnswer } from "@/lib/recipe-lookup";
 import type { Flag, ItemResult, Rule, UsualFood } from "@/lib/rules/types";
@@ -125,7 +126,7 @@ export default function MealCard({
   const named = result.flags.filter((f) => !fromPhoto(f));
   return (
     <article className="item meal">
-      <FoodCard name={result.name} from="From your photo" photo={thumb} />
+      <FoodCard answer={<AnswerHead mode="meal" results={[result]} />} name={result.name} from="From your photo" photo={thumb} />
       {result.text && <div className="item__text">{result.text}</div>}
       <Cards title="Seen on the plate" flags={seen} />
       <Cards title={meal.added.length ? "From the dish name and what you added" : "From the dish name"} flags={named} />

@@ -62,7 +62,9 @@ test("a confirmed meal shows what was seen, what the name adds, and what a photo
   expect(html).toContain("Ask before you eat: ");
   expect(html).not.toContain("Ask your server");
   expect(html).toContain("Change the dish name");
-  // The answer for the meal as a whole is the banner above this card, so the card doesn't say it again.
+  // The answer for the meal as a whole is at the top of its card, once.
+  expect(html.match(/<h1 class="verdict/g)).toHaveLength(1);
+  expect(html).toContain("Ask or check first");
   expect(html).not.toContain("pill");
 });
 

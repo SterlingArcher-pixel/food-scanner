@@ -2,20 +2,20 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, test } from "vitest";
 import Results from "@/components/Results";
-import AnswerHead, { answerTone, verdictWords } from "@/components/Verdict";
+import AnswerHead, { verdictWords } from "@/components/Verdict";
 import { activeRules, checkItem } from "@/lib/rules/engine";
 import { productResult } from "@/lib/scan-apply";
 import type { ItemResult, Mode, Profile } from "@/lib/rules/types";
 import { recalledFirst } from "@/lib/result-state";
 
-/* The overall answer is the first thing on screen, in the band at the top: a shape, words and a color, never a color alone. */
+/* The overall answer is the first thing on screen, at the top of the food's card: a shape, words and a color, never a color alone. */
 
 const tac: Profile = { meds: ["tac"], team: "" };
 const rules = activeRules(tac);
-/** The band and what is under it, as the screen puts them together. */
+/** An answer as it is on screen. A plate's card is a stand-in here, so its answer is drawn beside it. */
 const show = (mode: Mode, results: ItemResult[], over: object = {}) => {
   const all = { mode, results, profile: tac, rules, ...over };
-  return renderToStaticMarkup(createElement(AnswerHead, all)) + renderToStaticMarkup(createElement(Results, all));
+  return (mode === "meal" ? renderToStaticMarkup(createElement(AnswerHead, all)) : "") + renderToStaticMarkup(createElement(Results, all));
 };
 const product = (name: string, text: string) => productResult({ brand: "", name, text }, rules, tac);
 const banner = (html: string) => html.match(/<h1 class="verdict[^>]*>.*?<\/h1>/)?.[0] ?? "";
@@ -28,15 +28,17 @@ describe("the answer banner", () => {
     expect(banner(html)).toContain("<svg");
     expect(words(html)).toBe("Avoid");
   });
-  test("the band takes the answer's color, and gray stands for everything that isn't a warning", () => {
-    const tone = (mode: Mode, results: ItemResult[], over: object = {}) => answerTone({ mode, results, ...over });
+  test("sits on top of the food's own card, in one piece with its name and photo", () => {
+    const html = show("product", [product("Citrus Blend Juice", "Water, grapefruit juice concentrate.")]);
+    expect(html).toMatch(/<div class="card"><div class="answer"><h1 class="verdict verdict--avoid[^>]*>.*?<\/h1><\/div><div class="food">/);
+  });
+  test("is gray for everything that isn't a warning", () => {
+    const kind = (html: string) => banner(html).match(/verdict--(avoid|check|none|recall)/)?.[1];
     const plain = product("Plain Crackers", "Wheat flour, canola oil, salt.");
-    expect(tone("product", [product("Citrus Blend Juice", "Water, grapefruit juice concentrate.")])).toBe("avoid");
-    expect(tone("product", [product("Dry Salami", "Pork, salt, spices.")])).toBe("check");
-    expect(tone("product", [plain])).toBe("none");
-    expect(tone("product", [product("Mystery Snack", "")])).toBe("none");
-    expect(tone("product", [plain], { recalled: true })).toBe("avoid");
-    expect(tone("meal", [checkItem({ name: "Steamed rice", text: "" }, rules, tac, "meal")])).toBe("none");
+    expect(kind(show("product", [plain]))).toBe("none");
+    expect(kind(show("product", [product("Mystery Snack", "")]))).toBe("none");
+    expect(kind(show("meal", [checkItem({ name: "Steamed rice", text: "" }, rules, tac, "meal")]))).toBe("none");
+    expect(kind(show("product", [plain], { recalled: true }))).toBe("recall");
   });
   test("No flags found has a plain bar, never a tick", () => {
     const html = banner(show("product", [product("Plain Crackers", "Wheat flour, canola oil, salt.")]));
@@ -66,7 +68,7 @@ describe("the answer banner", () => {
     const html = show("product", [product("Citrus Blend Juice", "Water, grapefruit juice concentrate.")]);
     expect(html).not.toContain('class="pill');
   });
-  test("a menu of several dishes: the worst of it in the band, then the count, and each dish keeps its own", () => {
+  test("a menu of several dishes: the worst of it first, then the count, and each dish keeps its own", () => {
     const html = show("menu", [
       checkItem({ name: "Baked potato", text: "russet potato, salt" }, rules, tac, "menu"),
       checkItem({ name: "Grapefruit salad", text: "grapefruit, mint" }, rules, tac, "menu"),
@@ -166,7 +168,7 @@ describe("a possible recall", () => {
     expect(html.match(/<(?:h1|p) class="verdict /g)).toHaveLength(2);
     expect(html.indexOf("Possible recall")).toBeLessThan(html.indexOf("verdict--avoid"));
   });
-  test("puts the recall's details before the flags, because the band is about the recall", () => {
+  test("puts the recall's details before the flags, because the recall is the first answer", () => {
     const html = show("product", [product("Citrus Blend Juice", "Water, grapefruit juice concentrate.")], { recalled: true, strips: createElement("div", { id: "strips-probe" }) });
     expect(html.indexOf("strips-probe")).toBeLessThan(html.indexOf('class="flag '));
     expect(html.match(/strips-probe/g)).toHaveLength(1);

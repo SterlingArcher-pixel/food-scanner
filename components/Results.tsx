@@ -3,6 +3,7 @@ import FlagCard from "@/components/FlagCard";
 import { FoodCard } from "@/components/FoodName";
 import IngredientList from "@/components/IngredientList";
 import Row, { Fact } from "@/components/Row";
+import AnswerHead from "@/components/Verdict";
 import { menuCount } from "@/lib/menu-answer";
 import { ingredientsChecked, noListNote, resultState } from "@/lib/result-state";
 import { checkedFor } from "@/lib/profile-label";
@@ -61,8 +62,8 @@ function DishLine({ r, made }: { r: ItemResult; made?: ReactNode }) {
 }
 
 /**
- * What goes under the answer. One food: its name, the reasons, then what the label lists, recalls and the fine print, each a tap
- * away. Several dishes: the count, then a line for each. The answer itself is in the band above (Verdict.tsx).
+ * An answer, from its card down. One food: the answer and its name, the reasons, then what the label lists, recalls and the fine
+ * print, each a tap away. Several dishes: the worst answer and the count, then a line for each.
  */
 export default function Results({
   mode,
@@ -110,6 +111,7 @@ export default function Results({
   /** What can be done with the whole list, such as asking Claude about a menu. */
   tools?: ReactNode;
 }) {
+  const answer = <AnswerHead mode={mode} results={results} ingredientsRead={ingredientsRead} recalled={recalled} />;
   const basis = (
     <p className="hint" id="basis">
       {checkedFor(profile, coverage(rules, profile.meds))}
@@ -139,7 +141,7 @@ export default function Results({
     const nameFlagsOnly = mode === "product" && state === "flags" && !ingredientsChecked(r.text, ingredientsRead);
     return (
       <section className="results" id="results" aria-label="Answer">
-        <FoodCard name={r.name || "Unnamed food"} from={from} photo={thumb} />
+        <FoodCard answer={answer} name={r.name || "Unnamed food"} from={from} photo={thumb} />
         {mode !== "product" && r.text && <p className="item__text">{r.text}</p>}
         {state === "needs_ingredients" && <p className="lead">{said || "No ingredients on file yet. Add them or photograph the label."}</p>}
         {nameFlagsOnly && <p className="item__note">{noListNote(r.flags.map((f) => f.evidence))}</p>}
@@ -168,20 +170,23 @@ export default function Results({
   const n = menuCount(results);
   return (
     <section className="results" id="results" aria-label="Answer">
-      <div className="food food--count">
-        {thumb}
-        <div className="food__text">
-          <h2 className="name">{results.length} dishes checked</h2>
-          {from && <p className="hint">{from}</p>}
-          <div className="facts">
-            <Fact label="Avoid" value={n.avoid} tone={n.avoid ? "avoid" : undefined} />
-            <Fact label="Ask or check first" value={n.check} tone={n.check ? "check" : undefined} />
-            <Fact label="No flags found" value={n.none} />
-            {n.unchecked > 0 && <Fact label="Only the name was checked" value={n.unchecked} />}
+      <div className="card">
+        {answer}
+        <div className="food food--count">
+          {thumb}
+          <div className="food__text">
+            <h2 className="name">{results.length} dishes checked</h2>
+            {from && <p className="hint">{from}</p>}
+            <div className="facts">
+              <Fact label="Avoid" value={n.avoid} tone={n.avoid ? "avoid" : undefined} />
+              <Fact label="Ask or check first" value={n.check} tone={n.check ? "check" : undefined} />
+              <Fact label="No flags found" value={n.none} />
+              {n.unchecked > 0 && <Fact label="Only the name was checked" value={n.unchecked} />}
+            </div>
           </div>
         </div>
       </div>
-      {/* Under a gray answer, the band has already said it. */}
+      {/* A gray answer has already said it. */}
       {(n.avoid > 0 || n.check > 0) && <p className="verdict__never">No flags never means safe. Tap a dish to see why.</p>}
       {how}
       <div className="folds" id="items">

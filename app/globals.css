@@ -1,17 +1,17 @@
 /* Periwinkle and peach. A soft blue-violet band with a peach slant at the top, white for everything there is to read, and deep blue
-   buttons at the foot. On an answer the band takes the answer's color: red, yellow or gray. Red and yellow belong to flags and are used
-   for nothing else, and there is no green anywhere, so nothing beside an answer can read as an all-clear. Peach is only on screens where
-   no food is being answered about, so a warm color near a food is always a warning. A phone set to dark gets the same bright look.
+   buttons at the foot. The band is the same on every screen. An answer's color is on its own card: red, yellow or gray. Red and yellow
+   belong to flags and are used for nothing else, and there is no green anywhere, so nothing beside an answer can read as an all-clear.
+   A phone set to dark gets the same bright look.
    Tokens first, then one block per part. */
 @font-face{font-family:"Hyper";src:url("/fonts/next.woff2") format("woff2");font-weight:200 800;font-display:swap}
 :root{
-  --band:#A9BCFF;--band-2:#D2DCFF;--band-ink:#141E6B;--peach:#FFC39B;
+  --band:#A9BCFF;--band-ink:#141E6B;--peach:#FFC39B;
   --go:#1F2C96;--go-ink:#FFFFFF;
   --paper:#F6F8FF;--surface:#FFFFFF;--ink:#141E6B;--muted:#4C5480;--line:#D3DAF3;--box:#6B75A9;--tint:#E7ECFF;
   --act:#1F2C96;--act-ink:#FFFFFF;--link:#1F2C96;
-  --avoid:#A80F16;--avoid-solid:#C4161C;--avoid-2:#A80F16;
-  --check:#7A4F00;--check-solid:#F6B80C;--check-2:#E5A500;--check-ink:#17130A;
-  --none-solid:#DADBE0;--none-2:#CBCDD4;--none-ink:#1D2030;
+  --avoid:#A80F16;--avoid-solid:#C4161C;
+  --check:#7A4F00;--check-solid:#F6B80C;--check-ink:#17130A;
+  --none-solid:#DDDEE4;--none-ink:#1D2030;
   --shadow:0 8px 24px rgba(20,30,107,.14);
   --round:min(164px,42vw,25svh);--spring:cubic-bezier(.3,1.7,.4,1);color-scheme:only light}
 *{box-sizing:border-box}[hidden]{display:none!important}
@@ -25,7 +25,7 @@ button{border:0;padding:0;background:none;cursor:pointer}
 button,label,summary,a{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 summary{list-style:none;cursor:pointer}summary::-webkit-details-marker{display:none}
 :focus-visible{outline:3px solid var(--link);outline-offset:2px;border-radius:6px}
-h1:focus{outline:none}
+h1:focus{outline:none;border-radius:0}
 .hint{color:var(--muted);font-size:15.5px;line-height:1.4;font-weight:400}
 .lead{font-size:18.5px;line-height:1.42}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
@@ -35,15 +35,10 @@ h1:focus{outline:none}
 .screen{display:flex;flex-direction:column;min-height:100vh;overflow:clip}
 @supports (height:100svh){.screen{min-height:100svh}}
 .screen__main{flex:1 0 auto;display:flex;flex-direction:column}
-[data-tone="brand"]{--a:var(--band);--b:var(--peach);--on:var(--band-ink)}
-[data-tone="plain"]{--a:var(--band);--b:var(--band-2);--on:var(--band-ink)}
-[data-tone="avoid"]{--a:var(--avoid-solid);--b:var(--avoid-2);--on:#FFFFFF}
-[data-tone="check"]{--a:var(--check-solid);--b:var(--check-2);--on:var(--check-ink)}
-[data-tone="none"]{--a:var(--none-solid);--b:var(--none-2);--on:var(--none-ink)}
-.band{position:relative;flex:none;overflow:hidden;border-radius:0 0 40px 40px;color:var(--on)}
-/* Two flat colors with one slanted edge. A new answer comes in along the same slant. */
-.band__color{position:absolute;inset:0;background:linear-gradient(106deg,var(--a) 0 69%,var(--b) 69.3%)}
-.band__color--new{animation:sweep .42s cubic-bezier(.2,.75,.2,1)}
+/* Two flat colors with one slanted edge. An answer's color comes in along the same slant. */
+.band{position:relative;flex:none;overflow:hidden;border-radius:0 0 40px 40px;background:linear-gradient(106deg,var(--band) 0 69%,var(--peach) 69.3%);color:var(--band-ink)}
+.band--behind{height:calc(248px + env(safe-area-inset-top))}
+.band--behind+.body{margin-top:-178px;padding-top:0}
 @keyframes sweep{from{clip-path:polygon(125% 0,125% 0,125% 100%,104% 100%)}to{clip-path:polygon(0 0,125% 0,125% 100%,-21% 100%)}}
 .band__in,.body,.dock>*{width:100%;max-width:480px;margin-left:auto;margin-right:auto}
 .band__in{position:relative;padding:calc(12px + env(safe-area-inset-top)) 20px 30px}
@@ -51,7 +46,7 @@ h1:focus{outline:none}
 .band__name{font-size:16.5px;font-weight:700;line-height:1.1;letter-spacing:-.01em;text-wrap:balance}
 .back+.band__name{text-align:right}
 .back{display:inline-flex;align-items:center;gap:10px;min-height:44px;margin-left:-8px;padding:0 10px 0 8px;color:inherit;font-weight:700;font-size:17px;text-decoration:none;white-space:nowrap}
-.band :focus-visible{outline-color:var(--on)}
+.band :focus-visible{outline-color:var(--band-ink)}
 .band__head{margin-top:16px;animation:show .24s ease-out}
 .band__head h1{font-size:clamp(29px,8.8vw,36px);line-height:1.04;letter-spacing:-.028em}
 .band__head p{margin-top:8px;font-size:17px;font-weight:600}
@@ -119,22 +114,25 @@ h1:focus{outline:none}
 .way[disabled],.way[aria-disabled="true"]{opacity:.45;pointer-events:none}
 
 /* ---------- The answer ---------- */
-.band__head .verdict{display:flex;align-items:center;gap:15px;margin:0}
-.verdict svg{flex:none;width:clamp(58px,19vw,76px);height:clamp(58px,19vw,76px);animation:settle .44s .1s var(--spring) backwards}
-.verdict--none svg{width:48px;height:48px;margin:0 -4px 0 -8px;animation:none}
+/* One card: the answer in its color, then the food. The warning colors are the biggest thing on it. */
+.card{overflow:hidden;border-radius:28px;background:var(--surface);box-shadow:var(--shadow)}
+.answer{animation:sweep .42s cubic-bezier(.2,.75,.2,1)}
+.verdict{display:flex;align-items:center;gap:15px;min-height:134px;padding:20px;text-wrap:balance}
+.verdict svg{flex:none;width:clamp(56px,19vw,78px);height:clamp(56px,19vw,78px);animation:settle .44s .1s var(--spring) backwards}
 @keyframes settle{from{transform:scale(.55) rotate(-9deg)}}
-.band__head h1.verdict{font-size:clamp(33px,10.900vw,44px);line-height:1;letter-spacing:-.03em}
-.band__head h1.verdict--short{font-size:clamp(52px,16vw,64px)}
-.band__head h1.verdict--none{font-size:clamp(31px,9.4vw,38px)}
-/* The second answer, beside a possible recall. */
-.band__head .verdict--also{display:inline-flex;gap:9px;margin-top:14px;padding:7px 14px 7px 10px;border-radius:22px;background:#FFFFFF;color:#A80F16;font-size:18px;font-weight:800;line-height:1.1}
-.band__head .verdict--also.verdict--check{background:var(--check-solid);color:var(--check-ink)}
-.verdict--also svg{width:26px;height:26px;animation:none}
-.band__head .verdict__never{margin-top:12px;font-size:17px;font-weight:700;line-height:1.32}
-.screen[data-screen="answer"] .band__in{padding-bottom:78px}
-.screen[data-screen="answer"] .body{padding-top:0}
+h1.verdict{font-size:clamp(28px,10.4vw,42px);line-height:1;letter-spacing:-.03em}
+h1.verdict--short{font-size:clamp(54px,18vw,72px)}
+.verdict--avoid,.verdict--recall{background:var(--avoid-solid);color:#FFFFFF}
+.verdict--check{background:var(--check-solid);color:var(--check-ink)}
+.verdict--none{min-height:92px;background:var(--none-solid);color:var(--none-ink)}
+h1.verdict--none{font-size:clamp(27px,8.900vw,36px)}
+.verdict--none svg{width:46px;height:46px;margin:0 -4px 0 -8px;animation:none}
+/* The second answer, under a possible recall. */
+.verdict--also{min-height:0;gap:11px;padding:12px 20px;border-top:2px solid var(--surface);font-weight:800;font-size:21px;line-height:1.1}
+.verdict--also svg{width:28px;height:28px;animation:none}
+.answer .verdict__never{margin-top:-6px;padding:0 20px 18px;background:var(--none-solid);color:var(--none-ink);font-weight:700;font-size:17px;line-height:1.32}
 .results,.meal{display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
-.food{display:flex;align-items:center;gap:15px;min-height:88px;margin-top:-56px;padding:13px;border-radius:26px;background:var(--surface);box-shadow:var(--shadow)}
+.food{display:flex;align-items:center;gap:15px;min-height:88px;padding:13px}
 .food__text{flex:1;min-width:0;padding:5px 9px 5px 7px}
 .photo{display:block;width:100%;height:auto;border-radius:22px;object-fit:cover}
 .photo--small{flex:none;width:94px;height:94px;border-radius:16px}
@@ -262,9 +260,8 @@ textarea:focus-visible,input:focus-visible{border-color:var(--link);outline-offs
 /* ---------- A photo of a meal ---------- */
 .meal>.photo{margin-top:-52px;aspect-ratio:1.55;max-height:38svh;border-radius:26px;box-shadow:var(--shadow)}
 .meal>.lead:first-child,.meal>.meal__form:first-child{margin-top:0}
-.screen[data-screen="answer"] .band:has(h1:not(.verdict)) .band__in{padding-bottom:74px}
-.screen[data-screen="answer"]:not(:has(.food,.meal>.photo:first-child)) .band .band__in{padding-bottom:28px}
-.screen[data-screen="answer"]:not(:has(.food,.meal>.photo:first-child)) .body{padding-top:22px}
+.screen:has(.meal>.photo:first-child) .band__in{padding-bottom:74px}
+.screen:has(.meal>.photo:first-child) .body{padding-top:0}
 .meal>.photo:not(:first-child){margin-top:0}
 .meal__form,.meal__part{display:grid;gap:14px}
 .part__h{font-size:18px}
@@ -321,8 +318,8 @@ html[data-setup] .mainview{display:none}
 .setup__steps{display:grid;gap:9px;margin-bottom:16px}
 .setup__stepno{font-weight:700;font-size:16px}
 .setup__bar{display:flex;gap:7px}
-.setup__bar span{flex:1;height:7px;border-radius:7px;background:color-mix(in srgb,var(--on) 24%,transparent)}
-.setup__bar .on{background:var(--on)}
+.setup__bar span{flex:1;height:7px;border-radius:7px;background:color-mix(in srgb,var(--band-ink) 24%,transparent)}
+.setup__bar .on{background:var(--band-ink)}
 .setup__plan{list-style:none;display:grid;border-top:1.5px solid var(--line)}
 .setup__plan li{display:flex;gap:15px;align-items:center;padding:15px 0;border-bottom:1.5px solid var(--line)}
 .setup__plan b{display:block;font-size:19px}
@@ -372,15 +369,18 @@ tr.off td{color:var(--muted)}
   .btn--big{min-height:52px}
   .dock{padding-top:8px;padding-bottom:calc(6px + env(safe-area-inset-bottom))}
   .stages li{font-size:17px;padding-top:5px;padding-bottom:5px}.stages li::before{top:7px}.stages li:not(:last-child)::after{top:27px}
-  .verdict svg{width:56px;height:56px}
+  .band--behind{height:calc(206px + env(safe-area-inset-top))}
+  .band--behind+.body{margin-top:-146px;padding-top:0}
+  .verdict{min-height:112px;padding-top:15px;padding-bottom:15px}.verdict--none{min-height:78px}.verdict--also{min-height:0;padding-top:10px;padding-bottom:10px}
+  .verdict svg{width:60px;height:60px}.verdict--none svg{width:44px;height:44px}.verdict--also svg{width:26px;height:26px}
   .photo--small{width:80px;height:80px}
 }
 /* A phone on its side, or a page zoomed to twice its size: the foot stops following, so it doesn't cover what is being read. */
 @media (max-height:460px){.dock{position:static}}
 @media (max-width:280px){
-  .band__head .verdict{flex-wrap:wrap;gap:8px}
+  .verdict{flex-wrap:wrap;gap:8px}
   .verdict svg{width:44px;height:44px}
-  .band__head h1.verdict,.band__head h1.verdict--short,.band__head h1.verdict--none{font-size:30px}
+  h1.verdict,h1.verdict--short,h1.verdict--none{font-size:28px}
   .food{flex-direction:column;align-items:stretch}
   .dock__keys{grid-auto-flow:row}
   .choose{grid-template-columns:minmax(0,1fr)}

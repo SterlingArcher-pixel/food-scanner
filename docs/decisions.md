@@ -775,23 +775,26 @@ in `docs/superpowers/specs/2026-12-29-receipt-design.md`.
 colorway, simple and professional, and enjoyable to use. He picked "Clear Sky" from four colorways drawn on the same two screens.
 
 - **The name is Transplant Food Scan.** It is in `lib/brand.ts` and nowhere else in the app, and a test checks that. Cost if wrong: one edit.
-- **The band at the top is the one idea.** It is one soft color on every screen, and on an answer it takes the answer's color: red, yellow
-  or gray. The answer used to be a small tag beside the food's name. A review of the live app found it was the last thing people saw.
+- **The answer is one card: its color on top, then the food's photo and name.** Red, yellow or gray. The answer used to be a small tag
+  beside the food's name, and a review of the live app found it was the last thing people saw. The first build turned the whole top band
+  into the answer's color. The owner found it odd that those pages lost the app's own colors, saw three versions, and picked this one
+  with the peach kept in. Cost if wrong: the warning color covers less of the screen, about 13 in every 100 parts of it in the drawing
+  against 22 before. The words, the shape and the card's top were made larger to make up for some of it.
+- **The band at the top is the same on every screen.** It glides to a new height from one screen to the next, and the answer's color
+  sweeps across its card along the band's slant.
 - **Red and yellow are used for flags and nothing else, and there is no green.** Blue carries everything the app says about itself. Four colorways were compared, and the green one was turned down because green beside a food reads as "fine to eat".
 - **The colors became periwinkle and peach the same day, and the dark version was taken out.** The owner opened the test link on a phone
   set to dark, saw mostly dark blue and called it a little sad. Everyone now gets one bright look. Cost if wrong: it is brighter at night,
   and a night version is one block of colors to put back. He saw fourteen versions of the first screen and picked periwinkle and peach
-  because it felt more calming. Peach is the header's slant, the photo button, the scan line and the setup numbers. It is never on an
-  answer, on the question before one, on "No answer yet" or on the saved foods, so a warm color near a food is always a warning. An
-  all-coral header was tried and turned down because it looked like Avoid. A test holds this. The gray of "No flags found" has almost no
-  blue in it, so it can't be taken for the app's own color.
+  because it felt more calming. Peach is the header's slant, the photo button, the scan line and the setup numbers. An all-coral header was tried and turned
+  down because it looked like Avoid. The gray of "No flags found" has almost no blue in it, so it can't be taken for the app's own color.
 - **No claim is made that the colors make anyone happy.** Studies show which colors people link with joy or rate as pleasant, and they
   disagree about yellow.
-- **"No flags found" is gray with a plain bar, and "No flags never means safe" sits in the band with it.** It gets no movement and no buzz.
+- **"No flags found" is gray with a plain bar, and "No flags never means safe" sits right under it on the card.** It gets no movement and no buzz.
   A flag's shape settles into place with one short buzz, the same for every flag.
 - **A menu's answer is the worst thing on it:** "2 dishes to avoid", then "3 dishes to ask about". With no flags it says so only when every
   dish was checked past its name. Otherwise it says "No flags found on 1 of 2". Rules are in `lib/menu-answer.ts`.
-- **A possible recall is the band's answer, and its details now come before the flags.** They used to be further down.
+- **A possible recall is the first answer on the card, and its details now come before the flags.** They used to be further down.
 - **Both ways to check a food are round buttons on the first screen,** with what each is for under it. A tap on either gives under the
   finger and springs back.
 - **One frame for everything the camera sees.** The barcode camera has it, then the bars that were read appear in it, then a photo while it
@@ -806,7 +809,7 @@ colorway, simple and professional, and enjoyable to use. He picked "Clear Sky" f
 - **On a small page, or one zoomed to twice its size, the foot stops following the scroll,** so it can't cover what is being read.
 - **Gone:** the paper, the tear, the stamp, the print sound, the typewriter face and the black-dot photo. One typeface is left.
 - **Unchanged:** the rules, their sources, what is sent and to whom, and what is kept on the phone.
-- **Found while testing:** the food's name was hidden behind the band on every answer, and the walk through the screens didn't notice. It
+- **Found while testing:** the food's name was hidden behind the top band on every answer, and the walk through the screens didn't notice. It
   now checks that nothing sits on top of a heading. "Avoid" was cut off with the page at twice its size. Both fixed.
 - **Not tested:** a real phone, Safari, the beep and the buzz themselves, and a photo read by Claude on the test link, where the key isn't set.
 

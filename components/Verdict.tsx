@@ -2,7 +2,6 @@
 
 import { useEffect, type ReactNode } from "react";
 import { AvoidIcon, CheckIcon, NoneIcon, RecallIcon } from "@/components/Icons";
-import type { Tone } from "@/components/Screen";
 import { buzz } from "@/lib/effects";
 import { menuAnswer } from "@/lib/menu-answer";
 import { NEVER_SAFE, NEVER_SAFE_MENU, resultState } from "@/lib/result-state";
@@ -38,14 +37,8 @@ function parts({ mode, results, ingredientsRead = true, recalled = false }: Answ
   return results.length ? verdictWords(mode, results[0], ingredientsRead, recalled).map((words) => ({ kind: kindOf(words), words })) : [];
 }
 
-/** The band's color for an answer. Gray for anything that isn't a warning, including a food that wasn't checked. */
-export function answerTone(a: Answer): Tone {
-  const kind = parts(a)[0]?.kind ?? "none";
-  return kind === "recall" ? "avoid" : kind;
-}
-
 /**
- * The answer, in the band at the top: a shape and words as well as a color. A flag's shape settles into place with one short buzz,
+ * The answer, at the top of the food's card: a shape and words as well as a color. A flag's shape settles into place with one short buzz,
  * the same for every flag. Gray does neither, so nothing about "No flags found" feels like a pass, and it never says safe.
  */
 export default function AnswerHead(a: Answer) {
@@ -54,8 +47,9 @@ export default function AnswerHead(a: Answer) {
   useEffect(() => {
     if (flagged) buzz(35);
   }, [flagged]);
+  if (!said.length) return null;
   return (
-    <>
+    <div className="answer">
       {said.map(({ kind, words }, i) => {
         const Tag = i === 0 ? "h1" : "p";
         return (
@@ -68,6 +62,6 @@ export default function AnswerHead(a: Answer) {
       {said[0]?.words.startsWith("No flags found") && (
         <p className="verdict__never">{a.results.length > 1 ? "No flags never means safe. Tap a dish to see why." : a.mode === "product" ? NEVER_SAFE : NEVER_SAFE_MENU}</p>
       )}
-    </>
+    </div>
   );
 }

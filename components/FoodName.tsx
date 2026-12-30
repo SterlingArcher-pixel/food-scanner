@@ -14,14 +14,17 @@ export default function FoodName({ name, before, as: Tag = "h2" }: { name: strin
   );
 }
 
-/** The food an answer is about, lapped over the foot of the answer's band: its photo, its name, and where it came from. */
-export function FoodCard({ name, from, photo }: { name: string; from?: string; photo?: ReactNode }) {
+/** An answer and the food it is about, in one card: the answer on top, then the food's photo, its name and where it came from. */
+export function FoodCard({ answer, name, from, photo }: { answer: ReactNode; name: string; from?: string; photo?: ReactNode }) {
   return (
-    <div className="food">
-      {photo}
-      <div className="food__text">
-        <FoodName name={name} />
-        {from && <p className="hint">{from}</p>}
+    <div className="card">
+      {answer}
+      <div className="food">
+        {photo}
+        <div className="food__text">
+          <FoodName name={name} />
+          {from && <p className="hint">{from}</p>}
+        </div>
       </div>
     </div>
   );

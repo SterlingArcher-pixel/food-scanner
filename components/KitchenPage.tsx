@@ -33,7 +33,6 @@ export default function KitchenPage() {
     <Screen
       name="saved"
       screen="saved"
-      tone="plain"
       backHref="/"
       head={<h1>Saved foods</h1>}
       keys={

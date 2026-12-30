@@ -18,10 +18,10 @@ import Row from "@/components/Row";
 import SafetyNotice from "@/components/SafetyNotice";
 import SaveToKitchen from "@/components/SaveToKitchen";
 import ScanPanel from "@/components/ScanPanel";
-import Screen, { type Tone } from "@/components/Screen";
+import Screen from "@/components/Screen";
 import Setup from "@/components/Setup";
 import SoundButton from "@/components/SoundButton";
-import AnswerHead, { answerTone, verdictWords } from "@/components/Verdict";
+import { verdictWords } from "@/components/Verdict";
 import Waiting from "@/components/Waiting";
 import type { ScanResult } from "@/lib/claude";
 import { addToKitchen, kitchenHeadline, kitchenSaveMessage, kitchenState } from "@/lib/kitchen";
@@ -851,9 +851,8 @@ export default function Scanner({ start }: { /** Which screen to begin on. Only 
   const typedSomething = mode === "product" ? Boolean(product.name.trim() || product.text.trim()) : dishes.length > 0;
   const asked = meal && meal.step !== "done" ? meal : null;
   const slow = asking !== null && now - asking.since >= STILL_WAITING_MS;
-  const answerParts = { mode: meal ? ("meal" as const) : mode, results, ingredientsRead, recalled };
 
-  const screens: Record<typeof here, { head: ReactNode; body: ReactNode; keys?: ReactNode; tone?: Tone; top?: ReactNode; back?: boolean; say?: string; fine?: string }> = {
+  const screens: Record<typeof here, { head?: ReactNode; body: ReactNode; keys?: ReactNode; top?: ReactNode; back?: boolean; say?: string; fine?: string }> = {
     home: {
       top: (
         <button
@@ -965,7 +964,6 @@ export default function Scanner({ start }: { /** Which screen to begin on. Only 
       ),
     },
     problem: {
-      tone: "plain",
       back: true,
       head: <h1>{photo === false && !status ? "Photo reading is off" : "No answer yet"}</h1>,
       body: (
@@ -1001,8 +999,8 @@ export default function Scanner({ start }: { /** Which screen to begin on. Only 
     },
     answer: {
       back: !!asked,
-      tone: asked ? "plain" : answerTone(answerParts),
-      head: asked ? <MealHead meal={asked} /> : <AnswerHead {...answerParts} />,
+      // An answer has its heading on its own card.
+      head: asked ? <MealHead meal={asked} /> : undefined,
       body: (
         <>
           {answer()}
@@ -1091,7 +1089,6 @@ export default function Scanner({ start }: { /** Which screen to begin on. Only 
         <Screen
           name={here === "reading" ? here : here + sheet}
           screen={here}
-          tone={current.tone}
           top={current.top}
           onBack={current.back ? closeAnswer : undefined}
           head={current.head}

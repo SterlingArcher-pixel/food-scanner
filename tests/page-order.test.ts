@@ -65,16 +65,11 @@ describe("every screen", () => {
       expect(text.includes("Beep on. Turn it off"), name).toBe(name === "scan");
     }
   });
-  test("has peach only before there is a food to answer about, so a warm color near a food is always a warning", () => {
-    const tone = (text: string) => text.match(/<div class="band" data-tone="(\w+)">/)?.[1];
-    expect([screens.home, screens.type, screens.scan].map(tone)).toEqual(["brand", "brand", "brand"]);
-    expect(tone(screens.problem)).toBe("plain");
-    expect(tone(renderToStaticMarkup(createElement(KitchenPage)))).toBe("plain");
-    // The only places the stylesheet may use it. None of them is part of an answer.
-    const css = readFileSync("app/globals.css", "utf8");
-    const uses = css.split("\n").filter((l) => l.includes("var(--peach)"));
-    expect(uses.length).toBeGreaterThan(0);
-    for (const l of uses) expect(l, l).toMatch(/^(\[data-tone="brand"\]|\.way|\.frame__line|\.setup__num)/);
+  test("has the same header, so the only big color that changes is the answer's own card", () => {
+    const all = [...Object.values(screens), page("answer"), renderToStaticMarkup(createElement(KitchenPage))];
+    for (const text of all) expect(text).toContain('<div class="band"><div class="band__in">');
+    const css = readFileSync("app/globals.css", "utf8").split("\n");
+    for (const l of css.filter((x) => /^\.band|data-tone/.test(x))) expect(l, l).not.toMatch(/avoid|check|none-/);
   });
   test("looks the same on a phone set to dark, so everyone gets the bright version", () => {
     expect(readFileSync("app/globals.css", "utf8")).not.toMatch(/prefers-color-scheme|data-theme/);

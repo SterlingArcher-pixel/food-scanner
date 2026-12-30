@@ -1,29 +1,22 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, type ReactNode } from "react";
 import { BackIcon } from "@/components/Icons";
 import { BRAND } from "@/lib/brand";
 import { buzz, wantsMotion } from "@/lib/effects";
 
-/**
- * The color of the band at the top. On an answer it is the answer's own color, so it is seen before a word is read. "brand" has the
- * peach slant. "plain" doesn't, for screens about a food in hand: a warm color there should only ever be a warning.
- */
-export type Tone = "brand" | "plain" | "avoid" | "check" | "none";
-
-/** How the band changes height from one screen to the next. The stylesheet moves its color over about the same time. */
+/** How the band changes height from one screen to the next. */
 const GLIDE = { duration: 320, easing: "cubic-bezier(.2,.8,.2,1)" };
 
 /**
- * Every screen: a colored band with the one thing to know, what goes with it on white, and the buttons at the foot. The band
- * stays from screen to screen. It changes height and its new color sweeps across, which is the app's one big movement. The words
- * are there from the first moment, so nothing waits for it.
+ * Every screen: the app's band at the top, what there is to read on white, and the buttons at the foot. The band looks the same
+ * everywhere and glides to its new height from one screen to the next. On an answer it has no heading of its own: the answer's card
+ * sits on it, and the card's color is the only one that changes.
  */
 export default function Screen({
   name,
   screen,
-  tone = "brand",
   top,
   onBack,
   backHref,
@@ -37,14 +30,13 @@ export default function Screen({
   /** Names what is on screen. A new name is a new screen. */
   name: string;
   screen: string;
-  tone?: Tone;
   /** What sits at the top right. */
   top?: ReactNode;
   /** Shows Back at the top left, as a button or as a link to another page. */
   onBack?: () => void;
   backHref?: string;
-  /** What is in the band: the screen's one heading. */
-  head: ReactNode;
+  /** What is in the band: the screen's one heading. Left out when a card with its own heading sits on the band. */
+  head?: ReactNode;
   /** The buttons at the foot. */
   keys?: ReactNode;
   /** What is being waited for, above the buttons, when something runs while an answer stays on screen. */
@@ -58,9 +50,6 @@ export default function Screen({
   const root = useRef<HTMLDivElement>(null);
   const band = useRef<HTMLDivElement>(null);
   const height = useRef(0);
-  // The last color stays under the new one while that sweeps across it.
-  const [tones, setTones] = useState({ now: tone, was: tone });
-  if (tones.now !== tone) setTones({ now: tone, was: tones.now });
 
   useLayoutEffect(() => {
     const el = band.current;
@@ -81,15 +70,6 @@ export default function Screen({
     first?.focus({ preventScroll: true });
   }, [name]);
 
-  // Phones that color the bar around the page take the band's color, so a warning reaches the very top of the screen.
-  useEffect(() => {
-    const color = band.current && getComputedStyle(band.current).getPropertyValue("--a").trim();
-    if (!color) return;
-    document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]').forEach((m) => {
-      if (!m.media || window.matchMedia(m.media).matches) m.content = color;
-    });
-  }, [tone]);
-
   const back = (
     <>
       <BackIcon />
@@ -107,9 +87,7 @@ export default function Screen({
       }}
     >
       <main className="screen__main">
-        <div className="band" data-tone={tone} ref={band}>
-          <span className="band__color" data-tone={tones.was} aria-hidden="true" />
-          <span className="band__color band__color--new" data-tone={tone} key={tone} aria-hidden="true" />
+        <div className={head ? "band" : "band band--behind"} ref={band}>
           <div className="band__in">
             <div className="band__top">
               {onBack && (
@@ -125,9 +103,11 @@ export default function Screen({
               <span className="band__name">{BRAND.name}</span>
               {top}
             </div>
-            <div className="band__head" key={name}>
-              {head}
-            </div>
+            {head && (
+              <div className="band__head" key={name}>
+                {head}
+              </div>
+            )}
           </div>
         </div>
         <div className="body" key={name}>
