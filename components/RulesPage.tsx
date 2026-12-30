@@ -40,7 +40,7 @@ export default function RulesPage() {
               <span className="n">Step 1</span>
               <b>Reads the product</b>A barcode pulls the ingredient list from Open Food Facts, then from USDA FoodData
               Central, then, for supplements and herbal products, from NIH&apos;s Dietary Supplement Label Database. A
-              photo is read by an outside AI service, which normally deletes it within 30 days. You can correct either before you rely on the result.
+              photo is read by an outside AI service, which normally deletes it within 30 days. Whatever is in the picture is sent, so keep names, tray cards and prescription labels out of it. You can correct either before you rely on the result.
             </div>
             <div className="step">
               <span className="n">Step 2</span>

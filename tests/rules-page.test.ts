@@ -31,7 +31,7 @@ test("the rules page says what a photo of a meal can and can't show", () => {
 
 test("the rules page says how much the rules look for, and names what stands behind Ask your team", () => {
   const html = renderToStaticMarkup(createElement(RulesPage));
-  expect(html).toMatch(/The 39 rules look for \d{3} food and ingredient names and \d{3} dishes and drinks, from 31 sources\./);
+  expect(html).toMatch(/The 39 rules look for \d{3} food and ingredient names and \d{3} dishes and drinks, from 30 sources\./);
   expect(html).toContain("a transplant center&#x27;s handout, the National Kidney Foundation&#x27;s list or a published");
   expect(html).toContain("are flagged only where they are the main ingredient");
   for (const s of ["USDA Food Safety and Inspection Service", "FDA consumer update: Grapefruit Juice", "National Kidney Foundation: Diet After Kidney Transplant", "Penn Medicine", "UChicago Medicine", "UPMC Children", "NIH National Center for Complementary and Integrative Health"]) expect(html, s).toContain(s);

@@ -47,6 +47,11 @@ export const OFF_TAG_RULES: Record<string, [string, string]> = {
   // Deli meat, cold cuts or hot dogs. The wider "Prepared meats" family also holds raw sausage and bacon, so it is not used.
   "en:hams": ["deli_meat", "Hams"],
   "en:white-hams": ["deli_meat", "White hams"],
+  // Sliced turkey and chicken breast, and sandwiches built with cold cuts, are filed under names of their own.
+  "en:poultry-hams": ["deli_meat", "Poultry hams"],
+  "en:cooked-turkey-breast-slices": ["deli_meat", "Cooked turkey breast slices"],
+  "en:cooked-chicken-breast-slices": ["deli_meat", "Cooked chicken breast slices"],
+  "en:sandwiches-filled-with-cold-cuts": ["deli_meat", "Sandwiches filled with cold cuts"],
   "en:frankfurter-sausages": ["deli_meat", "Frankfurter sausages"],
   "en:bologna-type-sausages": ["deli_meat", "Bologna-type sausages"],
   "en:mortadella": ["deli_meat", "Mortadella"],

@@ -3,7 +3,7 @@ import type { Evidence, MedId, Rule, Source } from "./types";
 
 export const SRC: Record<string, Source> = {
   cdc:  {short:"CDC safer food choices", name:"CDC: Safer food choices for people with weakened immune systems", url:"https://www.cdc.gov/food-safety/foods/weakened-immune-systems.html"},
-  lis:  {short:"CDC Listeria guidance", name:"CDC: Listeria and people with weakened immune systems", url:"https://www.cdc.gov/listeria/weakened-immunity.html"},
+  lis:  {short:"CDC on preventing Listeria", name:"CDC: Preventing Listeria infection, its list of foods to avoid and what to choose instead (updated December 2026)", url:"https://www.cdc.gov/listeria/prevention/index.html"},
   tch:  {short:"Texas Children's transplant sheet", name:"Texas Children's Hospital: food and drug interaction sheet for cyclosporine, sirolimus and tacrolimus", url:"https://www.texaschildrens.org/sites/tc/files/uploads/documents/tranplant/TRANSP-DNICyclosporine-FruitSheet-2024.pdf"},
   uw:   {short:"UW Medicine transplant manual", name:"UW Medicine heart transplant manual: tacrolimus", url:"https://healthonline.washington.edu/sites/default/files/record_pdfs/Heart-Transplant-Tacrolimus.pdf", only:["tac"]},
   ucla: {short:"UCLA Health kidney program", name:"UCLA Health CORE Kidney: tacrolimus interactions", url:"https://uclahealth.org/programs/core-kidney/patient-resources/nutrition/tacrolimus-interactions", only:["tac"]},
@@ -28,7 +28,6 @@ export const SRC: Record<string, Source> = {
   kcl:  {short:"FDA guidance on the name potassium salt", name:"FDA guidance for industry: The Use of an Alternate Name for Potassium Chloride in Food Labeling (December 2020)", url:"https://www.fda.gov/regulatory-information/search-fda-guidance-documents/guidance-industry-use-alternate-name-potassium-chloride-food-labeling"},
   /* Added December 2026. Each was read that day; docs/decisions.md records what each one names. */
   usda: {short:"USDA guide for people at risk", name:"USDA Food Safety and Inspection Service: Food Safety, A Need-to-Know Guide for Those at Risk (revised 2019, updated March 2025)", url:"https://www.fsis.usda.gov/sites/default/files/media_file/2021-04/at-risk-booklet.pdf"},
-  cdcEnoki: {short:"CDC on preventing Listeria", name:"CDC: Preventing Listeria infection, including its advice on enoki mushrooms", url:"https://www.cdc.gov/listeria/prevention.html"},
   fdaGf: {short:"FDA on grapefruit and medicines", name:"FDA consumer update: Grapefruit Juice and Some Drugs Don't Mix (current as of July 2021)", url:"https://www.fda.gov/consumers/consumer-updates/grapefruit-juice-and-some-drugs-dont-mix"},
   nkf:  {short:"National Kidney Foundation", name:"National Kidney Foundation: Diet After Kidney Transplant (updated October 2024)", url:"https://kidney.org/kidney-topics/diet-after-kidney-transplant"},
   uchi: {short:"UChicago Medicine", name:"UChicago Medicine: Food safety and foods to avoid after an organ transplant (January 2020)", url:"https://www.uchicagomedicine.org/forefront/transplant-articles/2020/january/safe-preparation-and-foods-to-avoid-after-an-organ-transplant"},
@@ -107,10 +106,10 @@ export const RULES: Rule[] = [
    doseOnly:{name:/(?<![a-z])ginger(?![a-z])[^|]*?(?:shot|juice|tonic|elixir|extract|powder|root|paste|capsule|supplement|tablet|gumm|drops|tincture|concentrate|tea|chews?)|(?:ground|organic|pure|fresh|dried|crystallized|candied)\s+ginger(?![a-z])|^ginger$/},
    why:"UCLA's kidney program lists ginger as a food to limit with tacrolimus, without saying how much. This is flagged because ginger is the main ingredient here, as in a supplement, shot or tea, or the root itself. Ask your team how much is OK.",
    ask:"How much ginger is in this?", src:["ucla"], ai:"ginger as a supplement, a shot, juice or tea, or the root itself"},
-  {id:"potassium_chloride", kind:"drug", label:"Potassium chloride (potassium salt)", action:"check", meds:["tac"], terms:["potassium chloride","potassium salt"],
+  {id:"potassium_chloride", listed:true, kind:"drug", label:"Potassium chloride (potassium salt)", action:"check", meds:["tac"], terms:["potassium chloride","potassium salt"],
    why:"UCLA's kidney program says tacrolimus can make potassium build up and tells patients to limit it. Potassium chloride is a salt substitute that adds potassium, and labels may call it potassium salt. The amount varies widely between products, so ask your team how much potassium is OK for you.",
    ask:"Is this made with a salt substitute?", src:["ucla","kcl"], ai:"potassium chloride, also labeled potassium salt, as used in salt substitutes and reduced-sodium foods"},
-  {id:"potassium_chloride_cyc", sameAs:"potassium_chloride", kind:"drug", label:"Potassium chloride (potassium salt)", action:"check", meds:["cyc"], terms:["potassium chloride","potassium salt"],
+  {id:"potassium_chloride_cyc", sameAs:"potassium_chloride", listed:true, kind:"drug", label:"Potassium chloride (potassium salt)", action:"check", meds:["cyc"], terms:["potassium chloride","potassium salt"],
    why:"The FDA label for cyclosporine warns that the drug can raise potassium and advises caution with potassium-rich diets. Potassium chloride is a salt substitute that adds potassium, and labels may call it potassium salt. The amount varies widely between products, so ask your team how much potassium is OK for you.",
    ask:"Is this made with a salt substitute?", src:["cycLabel","kcl"], ai:"potassium chloride, also labeled potassium salt, as used in salt substitutes and reduced-sodium foods"},
   /* Medication rules: supplements and herbals */
@@ -190,7 +189,9 @@ export const RULES: Rule[] = [
    notBefore:/^[ -]?(?:sprouts?[ -]?)?(?:powd|pdr|extr|conc|leaf|leav)/,
    why:"Raw or lightly cooked sprouts are a riskier choice.",
    safer:"Sprouts cooked until steaming hot.", ask:"Can I get it without sprouts, or with them cooked through?", src:["cdc","lis","usda","nkf","penn"], ai:"raw or lightly cooked sprouts such as alfalfa or bean sprouts"},
-  {id:"unpasteurized", kind:"food", label:"Unpasteurized milk, cheese or juice", action:"avoid", terms:["unpasteurized","unpasteurised","raw milk","raw cream","not pasteurized","non pasteurized","lait cru","leche cruda","raw goat milk","raw goat's milk","raw sheep milk","raw sheep's milk","raw cow milk","raw cow's milk","raw yogurt","raw kefir","raw butter","raw cheese","raw juice","raw cider","raw apple cider",...RAW_CHEESES,"latte crudo","rohmilch","leche bronca"],
+  {id:"unpasteurized", kind:"food", label:"Unpasteurized milk, cheese or juice", action:"avoid", terms:["unpasteurized","unpasteurised","raw milk","raw cream","not pasteurized","not pasteurised","non pasteurized","non pasteurised",
+         // FDA's warning on untreated juice says "has not been pasteurized" (21 CFR 101.17(g)).
+         "not been pasteurized","not been pasteurised","not yet pasteurized","never pasteurized","isn't pasteurized","hasn't been pasteurized","haven't been pasteurized","sin pasteurizar","lait cru","leche cruda","raw goat milk","raw goat's milk","raw sheep milk","raw sheep's milk","raw cow milk","raw cow's milk","raw yogurt","raw kefir","raw butter","raw cheese","raw juice","raw cider","raw apple cider",...RAW_CHEESES,"latte crudo","rohmilch","leche bronca"],
    why:"Unpasteurized milk, dairy made from it, and unpasteurized juice or cider are riskier choices.",
    safer:"The pasteurized version.", ask:"Is this pasteurized?", src:["cdc","lis","usda","nkf","chp","penn"], ai:"unpasteurized (raw) milk, cheese, juice or cider"},
   {id:"soft_cheese", kind:"food", label:"Soft or blue-veined cheese", action:"check", terms:["brie","camembert","blue cheese","bleu cheese","gorgonzola","roquefort","blue veined","stilton","danish blue","cambozola","cabrales","bleu d'auvergne","fourme d'ambert","saint agur","dolcelatte","maytag blue"],
@@ -209,7 +210,7 @@ export const RULES: Rule[] = [
   {id:"smoked_fish", kind:"food", label:"Refrigerated smoked fish", action:"avoid", terms:["lox","smoked salmon","smoked trout","smoked whitefish","smoked mackerel","smoked fish","nova salmon","nova lox","nova style","kippered","smoked seafood","smoked sable","smoked sablefish","smoked sturgeon","smoked herring","smoked eel","smoked bluefish","smoked tuna","nova scotia salmon","kipper","salmon jerky","fish jerky","smoked rainbow trout","smoked steelhead","smoked sockeye","smoked king salmon","smoked coho","smoked atlantic salmon","smoked arctic char","smoked cod","smoked haddock","smoked halibut","finnan haddie"],
    why:"Refrigerated smoked seafood is a riskier choice unless it's in a cooked dish.",
    safer:"Shelf-stable smoked fish in airtight packaging, or smoked fish cooked into a dish.", ask:"Is the smoked fish served cold, or cooked into the dish?", src:["cdc","lis","usda"], ai:"cold smoked fish such as lox or nova"},
-  {id:"raw_meat", kind:"food", label:"Raw or undercooked meat", action:"avoid", terms:["steak tartare","beef tartare","carpaccio","raw beef","medium rare","rare steak","served rare","cooked rare","blue rare","kibbeh nayyeh","kibbe nayyeh","kibbeh nayeh","yukhoe","yukhwe","steak tartar","beef tartar","veal tartare","lamb tartare","venison tartare","bison tartare","rare roast beef","rare burger","rare hamburger","carne cruda","carne apache","gored gored","tere siga","mettbrotchen","hackepeter","cannibal sandwich","tiger meat","basashi","torisashi","yuk hoe","yook hoe"],
+  {id:"raw_meat", kind:"food", label:"Raw or undercooked meat", action:"avoid", terms:["steak tartare","beef tartare","carpaccio","raw beef","medium rare","rare steak","served rare","cooked rare","blue rare","kibbeh nayyeh","kibbe nayyeh","kibbeh nayeh","yukhoe","yukhwe","steak tartar","beef tartar","veal tartare","lamb tartare","venison tartare","bison tartare","pork tartare","pork tartar","elk tartare","duck tartare","chicken tartare","rare roast beef","rare burger","rare hamburger","carne cruda","carne apache","gored gored","tere siga","mettbrotchen","hackepeter","cannibal sandwich","tiger meat","basashi","torisashi","yuk hoe","yook hoe"],
    why:"Raw or undercooked meat and poultry are riskier choices.",
    safer:"Ground meat cooked to 160°F, whole cuts to 145°F with a 3-minute rest, poultry to 165°F.", ask:"Can it be cooked through, to 160°F for ground meat?", src:["cdc","usda","nkf","chp","penn"], ai:"raw or undercooked meat or poultry, such as a rare burger, tartare or carpaccio"},
   {id:"raw_dough", kind:"food", label:"Raw dough or batter", action:"check", terms:["cookie dough","raw dough","raw batter","cake batter","brownie batter","raw flour","unbaked dough"],
@@ -224,7 +225,7 @@ export const RULES: Rule[] = [
    safer:"Melon that was just cut, or cut melon kept cold for 7 days or less.", ask:"When was the fruit cut, and has it been kept cold?", src:["cdc","lis"], ai:"pre-cut melon"},
   {id:"enoki", kind:"food", label:"Raw enoki mushrooms", action:"check", terms:["enoki","enokitake","golden needle mushroom"],
    why:"CDC says people at higher risk for Listeria should not eat enoki mushrooms raw.",
-   safer:"Enoki mushrooms cooked thoroughly.", ask:"Are the enoki mushrooms cooked through?", src:["cdcEnoki"], ai:"enoki mushrooms served raw or only lightly cooked"}
+   safer:"Enoki mushrooms cooked thoroughly.", ask:"Are the enoki mushrooms cooked through?", src:["lis"], ai:"enoki mushrooms served raw or only lightly cooked"}
 ];
 
 /* Dish names that usually imply an ingredient the menu doesn't print. Menu mode only. */
@@ -260,6 +261,9 @@ export const INFER: { /** Also read from a package's own name, where there is no
   {re:/seafood tower|shellfish tower|fruits de mer/, id:"raw_fish", why:"Usually built around raw oysters and clams."},
   {re:/tuna steak/, id:"raw_fish", why:"Tuna steaks are usually seared and left rare in the middle."},
   {re:/oyster/, not:/fried|grilled|rockefeller|baked|roasted|steamed|stew|chowder|po.?boy/, id:"raw_fish", why:"Oysters are usually served raw unless the menu says otherwise."},
+  // A raw bar often prints only the oyster's own name. The beer, the beef and the ramen that share one are left out.
+  {re:/(?<![a-z])(?:blue ?points?|kumamotos?|malpeques?|wellfleets?|beausoleils?|kusshis?|shigokus?|duxbury|fanny bays?|hama hamas?|raspberry points?|rappahannocks?|pemaquids?|east beach blondes?|totten inlets?|island creeks?)(?![a-z])/,
+   not:/fried|grilled|rockefeller|baked|roasted|steamed|stew|chowder|po.?boy|casino|beer|lager|(?<![a-z])(?:ales?|ipa|cod|wine)(?![a-z])|pilsner|stout|brew|wagyu|beef|pork|ramen|noodle|tonkotsu|clam|scallop|lobster|mussel|crab|cranberr|vineyard/, id:"raw_fish", why:"This is the name of a kind of oyster, and oysters listed by name are usually served raw."},
   {re:/seared (ahi|tuna)|tataki|ahi tuna/, not:/(beef|wagyu|chicken|venison|duck) tataki/, id:"raw_fish", why:"Seared tuna is usually left raw in the middle."},
   {re:/whitefish salad/, id:"smoked_fish", why:"Whitefish salad is made from smoked whitefish."},
   {re:/philadelphia roll|philly roll|eggs? royale/, id:"smoked_fish", why:"Made with smoked salmon."},
@@ -270,6 +274,8 @@ export const INFER: { /** Also read from a package's own name, where there is no
   {re:/kitfo/, id:"raw_meat", why:"Kitfo is traditionally served raw or only warmed."},
   // In a heading, "Kids Club" and "Supper Club" are not sandwiches. "Clubs" and "Club Sandwiches" are.
   {re:/(?<!clover )club(?! soda)|italian sub|hoagie|charcuterie|antipasto|muffuletta|turkey sandwich|ham sandwich|ham and cheese|cubano|cuban sandwich|reuben|chef salad|ploughman|banh mi/, notHeading:/(?<![a-z])club(?![a-z])(?! (?:sandwich|sub|wrap))/, id:"deli_meat", why:"Usually built with cold deli meat."},
+  // A tray that never says what is on it. "BBQ meat platter" and "crab cake sandwich platter" say something else.
+  {package:true, re:/(?<![a-z])(?:deli|cold cuts?) (?:platters?|trays?|boards?|plates?|sandwich(?:es)?|wraps?|subs?)(?![a-z])|(?<![a-z])meats? (?:and|&|n'?|\+) cheeses? (?:trays?|platters?|boards?|plates?|box(?:es)?)(?![a-z])|^(?:(?:assorted|mixed|party|mini|finger) )*sandwich(?:es)? (?:platters?|trays?)(?= \||$)/, not:/veg(?:gie|an|etarian)|grilled/, notHeading:/deli|sandwich|meat|cold cut/, id:"deli_meat", why:"Usually built with cold deli meat."},
   // A deli-counter brand named in the line itself. "Boar's Head dill pickle" names no meat, so it isn't matched.
   {package:true, re:READY_SANDWICH, not:NOT_SLICED, id:"deli_meat", why:"A ready-made sandwich with turkey or ham is usually built with cold, sliced deli meat."},
   {re:/(?:boar'?s head|dietz (?:&|and) watson)(?: [a-z'-]+){0,3} (?:turkey|ham|chicken|beef|pastrami|salami|bologna|london broil)(?![a-z])/, id:"deli_meat", why:"The brand named here sells sliced deli meat, so this is most likely a cold cut."},

@@ -11,6 +11,7 @@ import MealCard, { MEAL_FORM, MealHead } from "@/components/MealCard";
 import OutbreakStrip, { type OutbreakState } from "@/components/OutbreakStrip";
 import PasscodePrompt from "@/components/PasscodePrompt";
 import PhotoButton from "@/components/PhotoButton";
+import { PHOTO_PRIVACY, PhotoNote } from "@/components/PhotoNote";
 import PhotoPicture from "@/components/PhotoPicture";
 import RecallStrip, { type RecallState } from "@/components/RecallStrip";
 import Results from "@/components/Results";
@@ -831,7 +832,7 @@ export default function Scanner({ start }: { /** Which screen to begin on. Only 
     />
   );
 
-  const PRIVATE = "An outside AI service reads your photos. This app doesn't keep them. Your medicines stay on this phone. Not medical advice.";
+  const beforePhoto = <PhotoNote />;
   const hasPhoto = photo !== false;
   const onPhoto = (file: File) => withPasscode({ kind: "photo", file });
   const takePhoto = (label: string, quiet = false) => <PhotoButton id="photo-key" label={label} className={"btn btn--big" + (quiet ? " btn--ghost" : "")} disabled={busy} onFile={onPhoto} />;
@@ -850,7 +851,7 @@ export default function Scanner({ start }: { /** Which screen to begin on. Only 
   const asked = meal && meal.step !== "done" ? meal : null;
   const slow = asking !== null && now - asking.since >= STILL_WAITING_MS;
 
-  const screens: Record<typeof here, { head?: ReactNode; body: ReactNode; keys?: ReactNode; top?: ReactNode; back?: boolean; say?: string; fine?: string }> = {
+  const screens: Record<typeof here, { head?: ReactNode; body: ReactNode; keys?: ReactNode; top?: ReactNode; back?: boolean; say?: string; fine?: ReactNode }> = {
     home: {
       top: (
         <button
@@ -903,7 +904,7 @@ export default function Scanner({ start }: { /** Which screen to begin on. Only 
           onExample={() => showSample(SAMPLES.product[0])}
         />
       ),
-      fine: hasPhoto ? PRIVATE : undefined,
+      fine: hasPhoto ? beforePhoto : undefined,
     },
     scan: {
       top: <SoundButton />,
@@ -922,7 +923,7 @@ export default function Scanner({ start }: { /** Which screen to begin on. Only 
           )}
         </>
       ),
-      fine: hasPhoto ? PRIVATE : undefined,
+      fine: hasPhoto ? beforePhoto : undefined,
     },
     reading: {
       top: asking && (
@@ -945,7 +946,7 @@ export default function Scanner({ start }: { /** Which screen to begin on. Only 
           Cancel
         </button>
       ),
-      fine: looking ? undefined : PRIVATE,
+      fine: looking ? undefined : PHOTO_PRIVACY,
     },
     type: {
       back: true,
@@ -993,7 +994,7 @@ export default function Scanner({ start }: { /** Which screen to begin on. Only 
           {takePhoto(tried ? "New photo" : "Take photo")}
         </>
       ),
-      fine: hasPhoto ? PRIVATE : undefined,
+      fine: hasPhoto ? beforePhoto : undefined,
     },
     answer: {
       back: !!asked,
@@ -1007,7 +1008,7 @@ export default function Scanner({ start }: { /** Which screen to begin on. Only 
       ),
       say: asking ? shown : undefined,
       // Wherever a photo can be taken, where it goes is on screen.
-      fine: hasPhoto && (asked || needsLabel) ? PRIVATE : undefined,
+      fine: hasPhoto && (asked || needsLabel) ? beforePhoto : undefined,
       keys: asking ? (
         <button type="button" className="btn btn--big btn--ghost" onClick={stopAsking}>
           Cancel

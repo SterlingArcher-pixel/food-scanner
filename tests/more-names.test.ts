@@ -157,7 +157,7 @@ test("each new source is attached to the rules it names, and only shown to the p
   // NIH's page names cyclosporine, so it is cited for cyclosporine only.
   expect(src("sjw", on("cyc"), "St. John's wort tea")).toContain("NIH on St. John's wort");
   expect(src("sjw", tac, "St. John's wort tea")).not.toContain("NIH on St. John's wort");
-  for (const k of ["usda", "cdcEnoki", "fdaGf", "nkf", "uchi", "chp", "penn", "nccih"]) expect(SRC[k]?.url, k).toMatch(/^https:\/\//);
+  for (const k of ["usda", "lis", "fdaGf", "nkf", "uchi", "chp", "penn", "nccih"]) expect(SRC[k]?.url, k).toMatch(/^https:\/\//);
 });
 
 test("a card shows its three strongest sources and says how many more there are", () => {
@@ -177,7 +177,7 @@ test("coverage counts what the rules that are on look for, and never counts a ca
   expect(all.names).toBeGreaterThan(food.names + 80);
   expect(food.dishes).toBeGreaterThan(90);
   expect(all.dishes).toBeGreaterThan(food.dishes + 30);
-  expect(food.sources).toBeGreaterThanOrEqual(7);
+  expect(food.sources).toBeGreaterThanOrEqual(6);
   expect(all.sources).toBeGreaterThanOrEqual(13);
   expect(all.team).toBe(0);
   const mine: Profile = { meds: ["tac"], team: "papaya, durian" };

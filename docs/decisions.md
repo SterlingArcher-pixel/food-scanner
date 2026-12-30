@@ -903,3 +903,20 @@ Not covered: "Sunrise juice", two words and no brand, would still be called clos
 - **A turkey and gouda ciabatta** with no ingredient list raised nothing. A ready-made sandwich with turkey or ham now asks about deli meat, from a package's name and on a menu. It is a question, because the name doesn't say the meat is a cold cut. Turkey burgers, meatballs, bacon and sausage, and meatless kinds, are left out. None of the 1,043 saved labels and menu lines and none of the 361 saved plates changed, but only two of those items came close to the rule, so that is thin evidence about false alarms.
 - **The heading** stayed on "Fix what's here" after a switch to the barcode number. It now follows the choice.
 - **The rules page** counted the care team's own foods as rules in one place and not in another. It counts the 39 built-in rules in both, and mentions the team's foods apart.
+
+### Six gaps found by the seven-viewpoint review (30 December 2026)
+
+Research on what a pharmacist, cardiologist, dietitian, transplant surgeon, RN, LPN and director of nursing would look for turned up six faults that need no clinician to settle. The 39 rules and their levels did not change. They now recognize more, and one link was replaced.
+
+- **Packaged lunch meat.** CDC's list says "unheated deli meat, cold cuts". The package says "Smoked Turkey Breast", so it came back with no flags. A package whose name and ingredients read like sliced turkey, ham, chicken breast or roast beef now asks, and so does a ready-made sandwich or a lunch kit built on them. It never says more than Ask, because a name can't say whether the meat will be eaten cold. A label that says to cook it first is left alone.
+- **FDA's juice warning.** The words FDA requires on untreated juice are "has not been pasteurized" (21 CFR 101.17(g)). The app read "pasteurized" in that sentence and showed the Pasteurized tag. It now raises the unpasteurized rule, in the other ways of putting it too, and never shows that tag.
+- **Words people type.** "Runny scrambled eggs", "chicken, pink inside", "pork tartare", "Blue Points" and "meat and cheese tray" raised nothing. They do now. Words that leave it open ask instead: a soft scramble, or a whole cut that is pink, which can still have reached 145°F.
+- **A dead CDC link.** Nine rules pointed to a page CDC has taken down. They now point to CDC's page on preventing Listeria, which lists the same foods. The enoki rule already used an older address for that page, so the two are one source and the count goes from 31 to 30.
+- **Potassium from ordinary salt.** The photo reader tied plain salt on eggs to the potassium rule. That rule now needs the words potassium chloride or potassium salt behind it, the way the herbal lists already do.
+- **Before a photo.** Every screen where a photo can be taken now says to photograph only the food and to cover names, tray cards and prescription labels. Whatever is in the picture is sent.
+
+**Lunch meat on real labels.** 2,564 labels from USDA FoodData Central, split in two before any were read. The wording was tuned on one half. On the other half, before it had been looked at, 486 of 524 cold cuts were asked about, up from 39; 149 of 191 sandwiches, up from 54; and 23 of 28 lunch kits, up from 1. Most of the sandwiches left are egg, tuna or chicken salad. Of 487 labels filed elsewhere, 56 were newly asked about. Most were deli meat filed under another heading, and about 5 to 8 were wrong, such as a cookie kit and chicken fries. Four of those kinds were then excluded, so that half has now been seen too.
+
+- Not covered: about 1 in 14 cold cuts still raises nothing, mostly names that give no hint. Canned chicken breast that doesn't say it is canned is asked about, because its label reads the same as sliced chicken.
+- 361 saved plates and the saved menus were run through the old and the new code. No plate changed. On the menus, five oysters listed only by name are now caught and nothing else moved. Among USDA's dish names, only "chicken deli sandwich" and its close relatives changed; they now ask.
+- No photo was read for this, so the salt fix is tested on the app's side only.

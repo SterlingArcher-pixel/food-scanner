@@ -72,6 +72,7 @@ export interface Rule {
   /**
    * Rests on a published list of named products, such as a hospital sheet's herbal products. Only the list's own words
    * reach it: a link the photo reader or a recipe guess makes counts when what it was made about holds one of them.
+   * Also used for potassium chloride, so a guess that a dish has ordinary salt in it is never read as a salt substitute.
    */
   listed?: true;
 }

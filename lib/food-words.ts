@@ -48,6 +48,92 @@ export function undercooked(food: string): "plain" | "maybe" | null {
   return inside && (SAYS_RAW.test(food) || NEVER_PINK.test(food)) ? "plain" : "maybe";
 }
 
+/* ---------- Doneness, in the words people type ---------- */
+
+const NOT_DONE = "(?:under[- ]?cooked|underdone|half[- ]cooked|barely cooked|not (?:fully |all the way |quite )?(?:cooked|done)(?: (?:through|all the way))?)";
+/** Up to two words between the doneness and the food: "runny scrambled eggs". A joining word means it belongs to something else. */
+const BETWEEN = "(?:(?!(?:and|with|over|on|in|or|n) )[a-z-]+ ){0,2}";
+/** What can stand between the food and a doneness that follows it: "eggs, a bit runny". */
+const THEN = "[ ,(:|-]+(?:(?:that|which|is|are|still|left|cooked|served|a|bit|little|slightly|very|too) ){0,3}";
+const EGGS = "(?:eggs?|yolks?|omelett?es?|omelets?|frittatas?)";
+const RUNNY = new RegExp(`(?<![a-z])(?<!(?:not|no|never|without|n't) )(?:runny|${NOT_DONE}) ${BETWEEN}${EGGS}(?![a-z])|(?<![a-z])${EGGS}${THEN}(?:runny|${NOT_DONE})(?![a-z])(?! (?!yolks?|whites?|cent(?:er|re)|middle|inside)[a-z])`);
+const SOFT_SCRAMBLE = new RegExp(`(?<![a-z])(?:soft|wet|loose)(?:ly)?[- ]scrambled?(?: ${EGGS})?(?![a-z])|(?<![a-z])scrambled eggs?${THEN}(?:soft|wet|loose)(?![a-z])(?! [a-z])`);
+const MEATS = "(?:chicken|turkey|duck|pork|beef|steaks?|burgers?|hamburgers?|cheeseburgers?|patt(?:y|ies)|lamb|veal|venison|boar|bison|livers?|meat|meatballs?|sausages?)";
+const CUT = "(?: (?:breasts?|thighs?|loins?|tenderloins?|chops?|medallions?|patt(?:y|ies)|livers?|roasts?))?";
+const SAID_PINK = new RegExp(
+  `(?<![a-z])(?<!(?:not|no|never|without|n't) )(?:${NOT_DONE} ${BETWEEN}${MEATS}|pink (?:(?:ground|fried|roast(?:ed)?|grilled|baked|bbq|leftover|cooked|sliced|calf'?s?|chicken|beef|pork) ){0,2}${MEATS})${CUT}(?![a-z])` +
+    `|(?<![a-z])${MEATS}${CUT}${THEN}(?:pink|${NOT_DONE})(?: (?:inside|(?:in the )?(?:middle|cent(?:er|re))|interior))?(?![a-z])(?! [a-z])`,
+);
+
+/**
+ * An egg or a meat typed with its doneness, in either order: "runny scrambled eggs", "chicken, pink inside". The rule's own
+ * words have to sit side by side, so these came back as "Name only" (30 December 2026). `why` is empty when the words are
+ * plain. When it isn't, they leave it open, and the card asks: a soft scramble, or a whole cut that can be pink at 145°F.
+ */
+export function saidUnderdone(rule: "raw_egg" | "raw_meat", typed: string): { words: string; why: string } | null {
+  if (NOT_ANIMAL.test(typed) && !/broth|stock|sauce|noodle/.test(typed)) return null;
+  if (rule === "raw_egg") {
+    const plain = typed.match(RUNNY);
+    if (plain) return { words: tidy(plain[0]), why: "" };
+    const soft = typed.match(SOFT_SCRAMBLE);
+    return soft ? { words: tidy(soft[0]), why: "Soft or wet scrambled eggs can still be runny." } : null;
+  }
+  const pink = withoutNamesakes(typed).match(SAID_PINK);
+  if (!pink) return null;
+  const plain = NEVER_PINK.test(pink[0]) || new RegExp(NOT_DONE).test(pink[0]);
+  return { words: tidy(pink[0]), why: plain ? "" : "A whole cut can still be pink at 145°F, so color alone doesn't settle it." };
+}
+const tidy = (words: string) => words.replace(/\s*\|\s*/g, ", ").trim();
+
+/* ---------- A package of sliced deli meat, or something built with it ---------- */
+
+/** The meats a deli counter slices whose names alone don't say so. Salami, bologna and the like are in the rule's own words. */
+const SLICED_MEAT = /(?<![a-z])(?:turkey|hams?|chicken breasts?|roast(?:ed)? (?:thin sliced )?beef)(?![a-z])/;
+/** How a deli meat's name describes it. Raw poultry is sold by its cut instead. */
+const DELI_STYLE =
+  /(?<![a-z])(?:(?:oven|honey|pan|slow|home ?style)[- ]?roasted|roasted|(?:[a-z]+[- ])?smoked|honey|maple|mesquite|hickory|applewood|black forest|virginia|cajun|jerk|chipotle|buffalo(?:[- ]style)?|pepper(?:ed|corn)?|cracked pepper|rotisserie|browned|golden|seasoned|cured|uncured|deli|sliced|slices|shaved|carved|carving board|thin|ultra[- ]thin|low[- ]sodium|(?:lower|reduced|less)[- ]sodium|no salt added)(?![a-z])/;
+/** A curing or binding ingredient. Plain raw poultry has none, and a name of just "Turkey breast" can't tell the two apart. */
+const DELI_INGREDIENT = /dextrose|carrageenan|sodium (?:nitrite|lactate|diacetate|erythorbate)|celery (?:powder|juice)|cultured (?:celery|dextrose|corn|cane)|vinegar|food starch|(?<![a-z])sugar/;
+/** Meat sold raw, breaded, canned or already part of a hot dish. None of it is sliced deli meat. */
+const OTHER_MEAT =
+  /(?<![a-z])(?:steaks?|hocks?|shanks?|necks?|wings?|wingettes?|drum(?:stick|ette)?s?|legs?|thighs?|tails?|gizzards?|giblets?|tender(?:loin)?s?|fil+ets?|cutlets?|scall?op(?:ini|pini)|nuggets?|patt(?:y|ies)|strips?|fajitas?|diced|cubed?|cubes|chunks?|bites?|bits|pieces|pulled|shredded|breaded|battered|breading|fritters?|crispy|fried|popcorn|stuffed|stuffing|cordon|croquettes?|meat ?balls?|meat ?loaf|burgers?|ground|sausages?|kielbasa|bacon|jerky|sticks?|teriyaki|rings|melts?|dips?|skewers?|kabobs?|fries|canned|in water|cookies?|decorating|scrambl[a-z]*|egg ?wraps?|soups?|chili|chowder|stews?|broth|stock|bouillon|base|gravy|sauce|au jus|seasonings?|rub|marinade|marinated|brine|glaze|flavou?r(?:ed|ings?)?(?! (?:chicken|turkey|ham)(?![a-z]))|mix|dinners?|entrees?|meals?|bowls?|pies?|pizzas?|calzones?|stromboli|pockets?|burritos?|tacos?|taquitos?|quesadillas?|empanadas?|casserole|pasta|noodles?|rice|beans?|peas|potato(?:es)?|vegetables|macaroni|omelet(?:te)?s?|eggs?|quiche|breakfast|biscuits?|hash|spread|salad|deviled|potted|grilled|broiled|chips?|pickles?|pot roast|chuck|round roast(?! beef)|raw|uncooked|ready to cook|whole|half|halves|bone[- ]?in|smoked turkey (?:part|wing)s?|spiral(?:ly)?|butts?|country ham|fresh ham|vegan|vegetarian|veggie|meatless|unmeat|plant[- ]based|tofu|imitation|roast beef style)(?![a-z])/;
+/** Sold raw by its cut, unless the same name also says it was smoked, roasted or made for the deli. */
+const RAW_CUT = /(?<![a-z])(?:boneless|skinless|rib meat|family pack|value pack|air[- ]chilled|frozen|ice glazed|(?<!(?:beef|turkey|ham)[a-z, ]*)roasts?(?! (?:thin sliced )?beef)|portions?|halal chicken breasts?)(?![a-z])/;
+const COOKED_STYLE = /(?<![a-z])(?:roasted|smoked|rotisserie|deli|browned|buffalo)(?![a-z])/;
+
+const SANDWICH_WORD = /(?<![a-z])(?:sandwich(?:es)?|subs?|wraps?|hoagies?|heroe?s?|grinders?|paninis?|pinwheels?|sliders?|tortas?|wedges?|croissants?|ciabatta|focaccia|baguettes?|flatbreads?|pretzels?|(?:on|with) (?:(?:a|an|whole|whole[- ]grain|toasted|soft|artisan) )*(?:wheat|white|rye|multigrain|sourdough|pretzel|brioche|pumpernickel|hawaiian|roll|bun|bread|bagel))(?![a-z])/;
+/** A sandwich that is hot by nature, or isn't built on cold cuts. */
+const OTHER_SANDWICH =
+  /(?<![a-z])(?:eggs?|breakfast|biscuits?|muffins?|sausages?|burgers?|patt(?:y|ies)|meat ?balls?|meat ?loaf|breaded|crispy|fried|grilled cheese|pockets?|stuffed|bbq|barbecued?|pulled|shredded|pot roast|(?:sandwich|ham|turkey|deviled) spread|jerky|melts?|filled|vegan|vegetarian|veggie|meatless|plant[- ]based|tofu|cookies?|ice cream)(?![a-z])/;
+const KIT_WORD = /(?<![a-z])(?:lunch(?:eon)? (?:kits?|kitz|combinations?|packs?|makers?|trays?)|lunch ?ables|crackers?|cracker stackers?|snack(?:ing)? (?:kits?|trays?|packs?|plates?)|party trays?)(?![a-z])/;
+const NOT_A_KIT = /(?<![a-z])(?:salad|spread|deviled|potted|sausages?|soup|(?:ham|turkey)[- ]flavou?red|eggs?|scrambl[a-z]*|jerky|decorating|vegan|vegetarian|meatless)(?![a-z])/;
+const HAM = /(?<![a-z])hams?(?![a-z])/;
+const SANDWICH_MEAT = /(?<![a-z])(?:turkey|hams?|roast(?:ed)? beef)(?![a-z])/;
+/** Sandwiches named for being built on cold cuts. */
+const CLUB = /(?<![a-z])(?:club (?:sandwich(?:es)?|subs?|wraps?|hoagies?)|italian(?: style)? (?:subs?|hoagies?|heroe?s?|sandwich(?:es)?|wraps?|sandwich wraps?)|deli(?: combo)? sandwich(?:es)?)(?![a-z])(?! (?:bread|roll|bun|loaf|thins?|cookie|cracker|spread|dressing|sauce))/;
+const SANDWICH_WHY = "A ready-made sandwich like this is usually built with cold, sliced deli meat.";
+const WITH_CHEESE = /(?<![a-z])(?:cheeses?|cheddar|swiss|provolone|colby|gouda|havarti|muenster|american|pepper ?jack|monterey)(?![a-z])/;
+
+/**
+ * Why a package is most likely sliced deli meat, or a sandwich or lunch kit made with it, from its name and ingredients.
+ * CDC's list says "unheated deli meat, cold cuts", but the package says "Smoked Turkey Breast": three real ones came
+ * back with no flags (30 December 2026). It only ever asks, because a name can't say whether the meat will be eaten cold.
+ */
+export function deliPackage(name: string, text: string): string | null {
+  if (CLUB.test(name) && !OTHER_SANDWICH.test(name)) return SANDWICH_WHY;
+  if (!SLICED_MEAT.test(name)) return null;
+  if (KIT_WORD.test(name) && !NOT_A_KIT.test(name)) return "A lunch or snack kit with turkey, ham or chicken is usually packed with sliced deli meat.";
+  if (SANDWICH_WORD.test(name)) return OTHER_SANDWICH.test(name) || !SANDWICH_MEAT.test(name.replace(/turkey bacon/g, " ")) ? null : SANDWICH_WHY;
+  // Diced or cubed ham is the same ready-to-eat ham, cut smaller.
+  if (OTHER_MEAT.test(name.replace(/(?<![a-z])(?:diced|cubed?|cubes|chunks?|strips?)(?![a-z])/g, (w) => (HAM.test(name) && !/turkey|chicken|beef/.test(name) ? "" : w))) || (RAW_CUT.test(name) && !COOKED_STYLE.test(name))) return null;
+  const sliced = "Packaged turkey, ham, chicken breast or roast beef with a name like this is usually sliced deli meat.";
+  if (HAM.test(name) || /beef/.test(name) || WITH_CHEESE.test(name)) return sliced;
+  // Raw pieces are sold in the plural, thin-sliced ones too, so "Chicken breasts" needs more than a word like "seasoned".
+  if (/breasts/.test(name)) return COOKED_STYLE.test(name) ? sliced : null;
+  // A name of nothing but "Turkey breast" leaves it to what was added to the meat.
+  return DELI_STYLE.test(name) || DELI_INGREDIENT.test(text) ? sliced : null;
+}
+
 /* ---------- Cheese ---------- */
 
 /** Cheeses CDC lists as safer when they're made with pasteurized milk, and others its soft-cheese entry doesn't name. */

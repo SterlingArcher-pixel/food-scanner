@@ -1,5 +1,5 @@
 /* Rule engine. Ported from the Claude demo page; behavior must stay identical. No DOM, no network. */
-import { couldBeGrapefruit, DRESSING_WHY, GRAPEFRUIT_WHY, saladDressing, undercooked } from "../food-words";
+import { couldBeGrapefruit, deliPackage, DRESSING_WHY, GRAPEFRUIT_WHY, saidUnderdone, saladDressing, undercooked } from "../food-words";
 import { MENU_MAX_LINES } from "../limits";
 import { EXTRAS_HEADING, HEADING_DROPS, HEADING_NOT, HEADING_WORDS, HEADINGS, INFER, MEDS, RULES, SRC } from "./data";
 import type { Evidence, Flag, Item, ItemResult, Level, MedId, Mode, PlateFood, Profile, Rule, Source, UsualFood } from "./types";
@@ -349,8 +349,9 @@ export const STATEMENT_LABELS: Record<string, string> = {
 /** Statements printed on a package that change how a flag should be read. Product mode only. Takes normalized text. */
 export function labelStatements(t: string): Record<string, true> {
   const s: Record<string, true> = {};
-  if (/unpasteuri[sz]ed|not pasteuri[sz]ed|non[- ]?pasteuri[sz]ed|raw milk|lait cru|leche cruda/.test(t)) s.unpast = true;
-  else if (/(^|[^a-z])pasteuri[sz]ed/.test(t)) s.past = true;
+  if (/unpasteuri[sz]ed|(?:not|n't|never) (?:been |yet (?:been )?)?pasteuri[sz]ed|non[- ]?pasteuri[sz]ed|sin pasteurizar|raw milk|lait cru|leche cruda/.test(t)) s.unpast = true;
+  // "Not heat pasteurized" and "not ultra-pasteurized" say what wasn't done, so neither of those words counts as "Pasteurized".
+  else if (/(?<!(?:not|n't|never) (?:been )?(?:heat|flash|ultra|cold|thermally)[- ]?)(?<![a-z])pasteuri[sz]ed/.test(t)) s.past = true;
   if (/(keep|store) refrigerated(?! after opening)|must be refrigerated(?! after opening)|keep cold/.test(t)) s.cold = true;
   if (/shelf[- ]stable|refrigerated? after opening|no refrigeration|(^|[^a-z])canned/.test(t)) s.shelf = true;
   if (/cook thoroughly|cook before eating|must be cooked|do not eat raw|not ready[- ]to[- ]eat|bake before/.test(t))
@@ -444,6 +445,17 @@ export function checkItem(item: Item, rules: Rule[], prof: Profile, mode: Mode):
         spot = { inText: false, i: hn[0].i, end: hn[0].i + hn[0].len };
       }
     }
+    if (!ev && (r.id === "raw_egg" || r.id === "raw_meat")) {
+      // "Runny scrambled eggs" and "chicken, pink inside" say it in words that don't sit side by side. A package's ingredient
+      // list never does, so there only the name is read.
+      const said = saidUnderdone(r.id, mode === "menu" ? all : nName);
+      if (said) {
+        ev = mode === "product" ? "name" : mode === "meal" ? "dish" : "menu";
+        matched = said.words;
+        inferWhy = said.why;
+        if (said.why) level = "ask";
+      }
+    }
     if (!ev && mode === "meal" && !inferOnly) {
       // Nothing in the dish's name says it, but the photo reader named it on the plate. A sure sighting counts as found.
       // One the reader couldn't settle, sprouts or microgreens, becomes a question and never more than that.
@@ -458,7 +470,7 @@ export function checkItem(item: Item, rules: Rule[], prof: Profile, mode: Mode):
     if ((!ev || ev === "unsure") && mode === "meal" && !dose) {
       // The reader also lists every food it saw. Matching those here catches a word it didn't tie to a rule, and a food
       // on the care team's list, which the reader is never told.
-      const plate = (item.foods || []).filter((f) => findAll(norm(f.name), r).length > 0 || (r.id === "raw_meat" && undercooked(norm(f.name)) !== null));
+      const plate = (item.foods || []).filter((f) => findAll(norm(f.name), r).length > 0 || (r.id === "raw_meat" && undercooked(norm(f.name)) !== null) || (r.id === "raw_egg" && saidUnderdone("raw_egg", norm(f.name))?.why === ""));
       // A steak that is pink inside may have been cooked enough, so it is a question even where the reader is sure of the steak.
       const settled = (f: PlateFood) => f.sure && (r.id !== "raw_meat" || undercooked(norm(f.name)) !== "maybe");
       const vague = !ev || (r.id === "raw_meat" && undercooked(norm(matched)) === null);
@@ -484,6 +496,14 @@ export function checkItem(item: Item, rules: Rule[], prof: Profile, mode: Mode):
         ev = "typical";
         inferWhy = made.why;
         level = "ask";
+      } else if (r.id === "deli_meat" && !st.cookfirst) {
+        // The package calls it "Smoked turkey breast", never "deli meat". One that says to cook it first is raw.
+        const why = deliPackage(nName, nText);
+        if (why) {
+          ev = "typical";
+          inferWhy = why;
+          level = "ask";
+        }
       }
     }
     if (mode !== "product" && (!ev || ev === "seen" || ev === "unsure")) {
