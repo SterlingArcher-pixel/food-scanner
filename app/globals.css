@@ -102,7 +102,7 @@ h1:focus{outline:none}
 .row:active{background:linear-gradient(90deg,transparent,var(--tint) 8% 92%,transparent)}
 .row:active .go{transform:translateX(4px)}
 .more .row__name{flex:1 1 auto;min-width:0}
-.more>.row .go{transform:rotate(90deg)}
+.more>.row .go{margin-right:3px;transform:rotate(90deg)}
 .more[open]>.row .go{transform:rotate(-90deg)}
 .more[open]>.row{border-bottom-color:transparent}
 .more__in{display:grid;grid-template-columns:minmax(0,1fr);gap:11px;padding:2px 0 18px;border-bottom:1.5px solid var(--line);font-size:16.5px;overflow-wrap:anywhere}
