@@ -8,6 +8,9 @@ import type { ProductFields } from "@/lib/scan-apply";
 /** What is being typed. A barcode number is a way to look a product up, so it has a place of its own. */
 export type Typing = EntryMode | "number";
 
+/** The screen's heading. Looking up a barcode number starts over, so it corrects nothing even when the screen was opened to fix an answer. */
+export const typingTitle = (t: { number: boolean; fix: boolean }) => (t.fix && !t.number ? "Fix what's here" : "Type it in");
+
 const CHOICES: { id: Typing; label: string }[] = [
   { id: "product", label: "Food label" },
   { id: "menu", label: "Menu or dish" },

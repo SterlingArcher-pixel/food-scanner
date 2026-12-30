@@ -2,13 +2,17 @@
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, test } from "vitest";
+import { CameraFrame } from "@/components/BarcodeCamera";
 import FlagCard from "@/components/FlagCard";
 import OutbreakStrip from "@/components/OutbreakStrip";
+import RulesTable from "@/components/RulesTable";
+import { typingTitle } from "@/components/ScanPanel";
+import Setup from "@/components/Setup";
 import { normalizeScan, scanPrompt } from "@/lib/claude";
 import { mealItem, mealReduce, plateEntries, scanToMeal, type MealState } from "@/lib/meal";
 import { matchNotices, type Notice } from "@/lib/outbreaks";
 import { matchFda, type FdaRecord } from "@/lib/recalls/fda";
-import { activeRules, builtInConcepts, checkItem } from "@/lib/rules/engine";
+import { activeRules, builtInConcepts, checkItem, parseMenu } from "@/lib/rules/engine";
 import type { Profile } from "@/lib/rules/types";
 
 const ids = builtInConcepts().map((c) => c.id);
@@ -143,4 +147,63 @@ describe("a recall that shares a word with a product typed without its brand", (
   test("with a brand, one word of the product's own is still enough", () => {
     expect(near("Whole Milk Ricotta Cheese", rec("Frigo brand Ricotta, 15 oz"), "Frigo")).toEqual([true]);
   });
+});
+
+/* ---- the smaller ones from the same report ---- */
+
+describe("a camera that can't be used", () => {
+  const frame = (o: { problem?: "refused" | "unavailable" | "reader"; waited?: boolean; photo?: boolean }) =>
+    renderToStaticMarkup(createElement(CameraFrame, { waited: false, photo: true, onType: () => {}, ...o }));
+  test("offers the place to type the number that its message speaks of, and so does a long wait", () => {
+    for (const problem of ["refused", "unavailable", "reader"] as const)
+      for (const photo of [true, false]) expect(frame({ problem, photo }), problem).toMatch(/<button[^>]*class="row"[^>]*><span class="row__name">Type the barcode number<\/span>/);
+    expect(frame({ waited: true })).toContain("Type the barcode number");
+  });
+  test("stays out of the way while the camera is still looking", () => expect(frame({})).not.toContain("Type the barcode number"));
+});
+
+test("the typing screen's heading follows the choice under it", () => {
+  expect(typingTitle({ number: false, fix: false })).toBe("Type it in");
+  expect(typingTitle({ number: false, fix: true })).toBe("Fix what's here");
+  expect(typingTitle({ number: true, fix: true })).toBe("Type it in");
+  expect(typingTitle({ number: true, fix: false })).toBe("Type it in");
+});
+
+test("the last medication choice makes sense beside a listed one, and ticking it is never told as none", () => {
+  const html = renderToStaticMarkup(createElement(Setup, { profile: { meds: ["tac", "oth"], team: "" }, firstTime: false, initialStep: "meds", onSave: () => {}, onSkip: () => {}, onClose: () => {} }));
+  expect(html).toContain("Something not on this list");
+  expect(html).toContain("Steroids, methotrexate, biologics, chemo, or no medicine at all.");
+  expect(html).not.toContain("none of these");
+  // Tacrolimus with a steroid is an ordinary pair. Both stay ticked.
+  for (const id of ["tac", "oth"]) expect(html).toMatch(new RegExp(`<input type="checkbox" id="setup-${id}"[^>]*checked=""`));
+});
+
+test("the rules page counts the built-in rules one way, and a care team's own foods apart", () => {
+  const table = (team: string) => renderToStaticMarkup(createElement(RulesTable, { profile: { meds: ["tac", "myc"], team } }));
+  expect(table("")).toMatch(/\d+ of the 39 rules are on for you\./);
+  expect(table("")).not.toContain("care team");
+  expect(table("kale\nblack licorice")).toMatch(/\d+ of the 39 rules are on for you\. The 2 foods on your care team&#x27;s list are on too\./);
+  expect(table("kale")).toContain("The 1 food on your care team&#x27;s list is on too.");
+  expect(table("kale\nblack licorice").match(/(\d+) of the 39/)![1]).toBe(table("").match(/(\d+) of the 39/)![1]);
+});
+
+describe("a ready-made sandwich with turkey or ham", () => {
+  const pack = (name: string, text = "") => checkItem({ name, text }, activeRules(none), none, "product").flags.map((f) => `${f.rule.id} ${f.level} ${f.evidence}`);
+  const menu = (line: string) => parseMenu(line).flatMap((d) => checkItem(d, activeRules(none), none, "menu").flags.map((f) => `${f.rule.id} ${f.level} ${f.evidence}`));
+  test("asks about deli meat from its name, with or without an ingredient list", () => {
+    for (const name of ["Turkey Gouda On Ciabatta", "Granato Gourmet market Turkey Gouda On Ciabatta", "Ham & Swiss on Rye", "Smoked Turkey Wrap", "Ciabatta with turkey and pesto", "Black Forest Ham Baguette"]) expect(pack(name), name).toEqual(["deli_meat ask typical"]);
+    expect(pack("Turkey Gouda On Ciabatta", "ciabatta bread (wheat flour, water, yeast), turkey breast, gouda cheese")).toEqual(["deli_meat ask typical"]);
+    const f = checkItem({ name: "Turkey Gouda On Ciabatta", text: "" }, activeRules(none), none, "product").flags[0];
+    expect(f.inferWhy).toMatch(/cold, sliced deli meat/);
+  });
+  test("on a menu too, where the bread is often in the description", () => {
+    expect(menu("Turkey Gouda - on toasted ciabatta, pesto mayo")).toContain("deli_meat ask typical");
+    expect(menu("Ham and brie baguette")).toContain("deli_meat ask typical");
+  });
+  test("other turkey and ham, and bread with none, are left alone", () => {
+    for (const name of ["Turkey Burger on Brioche Bun", "Ground Turkey", "Turkey Meatball Sub", "Turkey Bacon Croissant", "Ham Steak", "Hamburger on a bun", "Whole Wheat Sandwich Bread", "Vegan Turkey Wrap", "Ciabatta Rolls", "Turkey Gravy"]) expect(pack(name), name).not.toContain("deli_meat ask typical");
+    expect(menu("Roast Turkey - mashed potatoes, gravy, dinner roll")).not.toContain("deli_meat ask typical");
+    expect(menu("Ham and eggs - choice of croissant or fruit")).not.toContain("deli_meat ask typical");
+  });
+  test("a name that already says deli meat keeps its firmer flag", () => expect(pack("Deli Turkey Sandwich")).toEqual(["deli_meat check name"]));
 });

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type Ref } from "react";
+import Row from "@/components/Row";
 import { normalizeCode } from "@/lib/product";
 import { cameraLine, createFailureCounter, NO_BARCODE_HINT_MS, type CameraProblem } from "@/lib/scan-watch";
 
@@ -48,7 +49,13 @@ export interface CameraState {
  * What shows while the camera looks. It reads barcodes and nothing else, so it says that from the start, and says
  * when no barcode has turned up. Kept apart from the camera itself so each state can be tested.
  */
-export function CameraFrame({ video, problem, waited, photo }: CameraState & { video?: Ref<HTMLVideoElement>; /** Whether a photo can be taken instead. */ photo: boolean }) {
+export function CameraFrame({
+  video,
+  problem,
+  waited,
+  photo,
+  onType,
+}: CameraState & { video?: Ref<HTMLVideoElement>; /** Whether a photo can be taken instead. */ photo: boolean; /** Opens the box for a barcode number. */ onType: () => void }) {
   return (
     <section className="scan" aria-label="Scan a barcode">
       {/* One region, on the page from the start, so a screen reader announces each change. */}
@@ -63,12 +70,17 @@ export function CameraFrame({ video, problem, waited, photo }: CameraState & { v
           <span className="frame__corners" aria-hidden="true" />
         </div>
       )}
+      {(problem || waited) && (
+        <nav className="rows" aria-label="More">
+          <Row label="Type the barcode number" onClick={onType} />
+        </nav>
+      )}
     </section>
   );
 }
 
 /** The camera. Calls onCode once with the first valid barcode it sees. */
-export default function BarcodeCamera({ photo, onCode, onState }: { photo: boolean; onCode: (code: string) => void; onState: (s: CameraState) => void }) {
+export default function BarcodeCamera({ photo, onCode, onState, onType }: { photo: boolean; onCode: (code: string) => void; onState: (s: CameraState) => void; onType: () => void }) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const onCodeRef = useRef(onCode);
   const [problem, setProblem] = useState<CameraProblem>();
@@ -146,5 +158,5 @@ export default function BarcodeCamera({ photo, onCode, onState }: { photo: boole
     };
   }, []);
 
-  return <CameraFrame video={videoRef} problem={problem} waited={waited} photo={photo} />;
+  return <CameraFrame video={videoRef} problem={problem} waited={waited} photo={photo} onType={onType} />;
 }

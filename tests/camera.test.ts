@@ -23,7 +23,7 @@ test("the barcode reader's program is served from this site, and matches the ins
 });
 
 const frame = (props: { waited?: boolean; problem?: "refused" | "unavailable" | "reader"; photo?: boolean } = {}) =>
-  renderToStaticMarkup(createElement(CameraFrame, { waited: false, photo: true, ...props }));
+  renderToStaticMarkup(createElement(CameraFrame, { onType: () => {}, waited: false, photo: true, ...props }));
 
 test("the camera view starts by saying what to do, and offers a photo for anything without a barcode", () => {
   expect(cameraLine({ waited: false, photo: true })).toBe("Hold it steady in the box. No barcode? Take a photo instead.");

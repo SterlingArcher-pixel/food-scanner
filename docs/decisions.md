@@ -895,3 +895,11 @@ Ten photos show that it works on photos like these, not how often it is right. T
 The saved answers for 361 real plates were run through the old and the new code: none changed. Only six of those plates held a drink, so that says there are no new false alarms on food, and little about drinks.
 
 Not covered: "Sunrise juice", two words and no brand, would still be called close to that bar, because every word it has is in the record.
+
+### Five smaller fixes from the same report (30 December 2026)
+
+- **A camera that was refused** said "or type the number" and gave nowhere to do it. The screen now has "Type the barcode number", which opens that box. It also shows once the camera has looked for a while and found nothing.
+- **"Something else, or none of these"** could stay ticked beside a medicine, which read as a contradiction. The report suggested that it should clear the others. It doesn't: tacrolimus with a steroid is an ordinary pair, the steroid belongs under that choice, and clearing would have switched off the grapefruit rules without a word. The choice is now called "Something not on this list", which is true either way.
+- **A turkey and gouda ciabatta** with no ingredient list raised nothing. A ready-made sandwich with turkey or ham now asks about deli meat, from a package's name and on a menu. It is a question, because the name doesn't say the meat is a cold cut. Turkey burgers, meatballs, bacon and sausage, and meatless kinds, are left out. None of the 1,043 saved labels and menu lines and none of the 361 saved plates changed, but only two of those items came close to the rule, so that is thin evidence about false alarms.
+- **The heading** stayed on "Fix what's here" after a switch to the barcode number. It now follows the choice.
+- **The rules page** counted the care team's own foods as rules in one place and not in another. It counts the 39 built-in rules in both, and mentions the team's foods apart.

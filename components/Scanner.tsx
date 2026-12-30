@@ -17,7 +17,7 @@ import Results from "@/components/Results";
 import Row from "@/components/Row";
 import SafetyNotice from "@/components/SafetyNotice";
 import SaveToKitchen from "@/components/SaveToKitchen";
-import ScanPanel from "@/components/ScanPanel";
+import ScanPanel, { typingTitle } from "@/components/ScanPanel";
 import Screen from "@/components/Screen";
 import Setup from "@/components/Setup";
 import SoundButton from "@/components/SoundButton";
@@ -666,7 +666,7 @@ export default function Scanner({ start }: { /** Which screen to begin on. Only 
         : `${verdictWords(meal ? "meal" : mode, results[0], ingredientsRead, recalled).join(". ")}: ${results[0].name}. `;
 
   /** A clean form. "Fix" on an answer goes to the same form with what was read still in it. */
-  const typeFresh = () => {
+  const typeFresh = (number = false) => {
     setProduct(EMPTY_PRODUCT);
     setUnread(null);
     setOffUrl("");
@@ -680,7 +680,7 @@ export default function Scanner({ start }: { /** Which screen to begin on. Only 
     setPicture(null);
     setPick({ product: null, menu: null });
     setMode(here === "problem" && tried === "photo" ? "menu" : "product");
-    setTyping({ number: false, fix: false });
+    setTyping({ number, fix: false });
     setStatus("");
     show("type");
   };
@@ -836,7 +836,7 @@ export default function Scanner({ start }: { /** Which screen to begin on. Only 
   const onPhoto = (file: File) => withPasscode({ kind: "photo", file });
   const takePhoto = (label: string, quiet = false) => <PhotoButton id="photo-key" label={label} className={"btn btn--big" + (quiet ? " btn--ghost" : "")} disabled={busy} onFile={onPhoto} />;
   const typeIt = (
-    <button type="button" className="btn btn--big" onClick={typeFresh}>
+    <button type="button" className="btn btn--big" onClick={() => typeFresh()}>
       Type it in
     </button>
   );
@@ -876,7 +876,7 @@ export default function Scanner({ start }: { /** Which screen to begin on. Only 
               {hasPhoto ? (
                 <PhotoButton id="photo-way" className="way" disabled={busy} onFile={onPhoto} label={<WayFace icon={<CameraIcon />} label="Take photo" sub="Plate, menu or label" />} />
               ) : (
-                <button type="button" className="way" disabled={busy} onClick={typeFresh}>
+                <button type="button" className="way" disabled={busy} onClick={() => typeFresh()}>
                   <WayFace icon={<KeyboardIcon />} label="Type it in" sub="Menu, dish or label" />
                 </button>
               )}
@@ -895,7 +895,7 @@ export default function Scanner({ start }: { /** Which screen to begin on. Only 
               : undefined
           }
           last={answered ? (meal ? mealDishName(meal) || "Your plate" : results.length > 1 ? `${results.length} dishes` : results[0].name) : undefined}
-          onType={typeFresh}
+          onType={() => typeFresh()}
           onLast={() => {
             setStatus("");
             show("answer");
@@ -908,7 +908,7 @@ export default function Scanner({ start }: { /** Which screen to begin on. Only 
     scan: {
       top: <SoundButton />,
       head: <h1>Scan the barcode</h1>,
-      body: <BarcodeCamera photo={hasPhoto} onCode={scanned} onState={setCam} />,
+      body: <BarcodeCamera photo={hasPhoto} onCode={scanned} onState={setCam} onType={() => typeFresh(true)} />,
       keys: (
         <>
           <button type="button" className="btn btn--big btn--ghost" onClick={closeAnswer}>
@@ -949,7 +949,7 @@ export default function Scanner({ start }: { /** Which screen to begin on. Only 
     },
     type: {
       back: true,
-      head: <h1>{typing.fix ? "Fix what's here" : "Type it in"}</h1>,
+      head: <h1>{typingTitle(typing)}</h1>,
       body: typeForm,
       keys: typing.number ? (
         <button type="submit" form={BARCODE_FORM} className="btn btn--big" disabled={!code.trim() || busy}>
@@ -971,7 +971,7 @@ export default function Scanner({ start }: { /** Which screen to begin on. Only 
           {tried === "photo" && picture && <PhotoPicture photo={picture} />}
           {hasPhoto && (
             <nav className="rows" aria-label="More">
-              <Row label="Type it in" onClick={typeFresh} />
+              <Row label="Type it in" onClick={() => typeFresh()} />
             </nav>
           )}
         </>

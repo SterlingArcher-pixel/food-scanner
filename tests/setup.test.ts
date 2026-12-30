@@ -24,7 +24,7 @@ test("the medications step offers the six transplant medications by drug and bra
   expect(html).toContain("Step 1 of 2");
   expect(html).toMatch(/<h1[^>]*>Which of these do you take\?<\/h1>/);
   expect(count(html, /<input type="checkbox"/g)).toBe(7);
-  for (const word of ["Tacrolimus", "Prograf", "Envarsus XR", "Neoral", "Rapamune", "Zortress", "CellCept", "Myfortic", "Something else, or none of these", "Steroids, methotrexate, biologics, chemo. You still get every food-safety check."]) {
+  for (const word of ["Tacrolimus", "Prograf", "Envarsus XR", "Neoral", "Rapamune", "Zortress", "CellCept", "Myfortic", "Something not on this list", "Steroids, methotrexate, biologics, chemo, or no medicine at all. You still get every food-safety check."]) {
     expect(html, word).toContain(word);
   }
   for (const gone of ["Methotrexate", "Rinvoq", "Humira", "Mine isn", "Other immunosuppressant"]) expect(html, gone).not.toContain(gone);
@@ -78,14 +78,14 @@ test("the last screen is plain about it when no medication was chosen, and leave
   expect(html).toContain("Medication rules are off");
   expect(html).not.toContain("Your care team&#x27;s list");
   const other = render("done", { meds: ["oth"], team: "" });
-  expect(other).toContain("Something else, or none of these");
+  expect(other).toContain("Something not on this list");
   expect(other).toContain("Medication rules are off");
   expect(other).not.toContain("No medication chosen");
   // Ticked next to a listed medication, it adds nothing to the summary: the listed one is named with its rules.
   const both = render("done", { meds: ["tac", "oth"], team: "" });
   expect(both).toMatch(/<b>Tacrolimus<\/b>/);
   expect(both).toContain("food, drink and supplement names");
-  expect(both).not.toContain("Something else");
+  expect(both).not.toContain("Something not on this list");
 });
 
 test("opened later from the main screen, setup starts at the questions and has no skip", () => {

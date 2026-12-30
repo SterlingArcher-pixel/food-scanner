@@ -1,7 +1,7 @@
 import { MEDS } from "@/lib/rules/data";
 import type { Profile } from "@/lib/rules/types";
 
-/** The medications on the list that this profile names. "Something else, or none of these" is an answer, not a medication. */
+/** The medications on the list that this profile names. "Something not on this list" is an answer, not a medication. */
 function listed(profile: Profile) {
   return MEDS.filter((m) => m.id !== "oth" && profile.meds.includes(m.id));
 }

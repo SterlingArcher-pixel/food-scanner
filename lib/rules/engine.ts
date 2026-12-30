@@ -477,6 +477,15 @@ export function checkItem(item: Item, rules: Rule[], prof: Profile, mode: Mode):
         matched = tag.name;
       }
     }
+    if (!ev && mode === "product") {
+      // A sandwich from a shop's fridge often has no ingredient list on file, and one that has says only "turkey breast".
+      const made = INFER.find((x) => x.package && x.id === concept(r) && x.re.test(nName) && !(x.not && x.not.test(nName)));
+      if (made) {
+        ev = "typical";
+        inferWhy = made.why;
+        level = "ask";
+      }
+    }
     if (mode !== "product" && (!ev || ev === "seen" || ev === "unsure")) {
       const inf = INFER.find((x) => x.id === concept(r) && x.re.test(all) && !(x.not && x.not.test(all)));
       const hint = inferOnly ? undefined : (item.hints || []).find((h) => h && tied(r, h.concept, h.why));

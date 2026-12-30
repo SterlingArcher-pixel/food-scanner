@@ -1,4 +1,4 @@
-import { MEDS, SRC } from "@/lib/rules/data";
+import { MEDS, RULES, SRC } from "@/lib/rules/data";
 import { allRules, applies } from "@/lib/rules/engine";
 import type { Profile } from "@/lib/rules/types";
 
@@ -24,13 +24,16 @@ function SourceLinks({ ids }: { ids: string[] }) {
 /** Every rule, with whether it is on for the current profile. */
 export default function RulesTable({ profile }: { profile: Profile }) {
   const rules = allRules(profile);
-  const on = rules.filter((r) => applies(r, profile.meds)).length;
+  // The care team's own foods are rows here too, but they aren't among the built-in rules the page counts above.
+  const on = RULES.filter((r) => applies(r, profile.meds)).length;
+  const team = rules.length - RULES.length;
   return (
     <div>
       <h2>Rules in this app</h2>
       <p className="hint" style={{ marginTop: 4 }}>
-        {on} of {rules.length} rules are on for the current profile. A likely ingredient that isn&apos;t printed always
-        shows as Ask, whatever the rule says.
+        {`${on} of the ${RULES.length} rules are on for you. `}
+        {team > 0 && `The ${team} ${team === 1 ? "food" : "foods"} on your care team's list ${team === 1 ? "is" : "are"} on too. `}A likely ingredient that isn&apos;t
+        printed always shows as Ask, whatever the rule says.
       </p>
       <div className="rules">
         <table>

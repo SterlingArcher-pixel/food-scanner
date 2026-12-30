@@ -45,7 +45,7 @@ export const MEDS: { id: MedId; name: string; alias: string[] }[] = [
   {id:"sir", name:"Sirolimus",    alias:["sirolimus","rapamune","rapamycin"]},
   {id:"evr", name:"Everolimus",   alias:["everolimus","zortress"]},
   {id:"myc", name:"Mycophenolate", alias:["mycophenolate","mycophenolic acid","cellcept","myfortic"]},
-  {id:"oth", name:"Something else, or none of these", alias:[]}
+  {id:"oth", name:"Something not on this list", alias:[]}
 ];
 const CNI: MedId[] = ["tac","cyc","sir"];
 /* The hospital sheets name no fruit that is OK in place of these, and one lists more citrus than this page flags.
@@ -228,7 +228,14 @@ export const RULES: Rule[] = [
 ];
 
 /* Dish names that usually imply an ingredient the menu doesn't print. Menu mode only. */
-export const INFER: { re: RegExp; not?: RegExp; /** Stops the line being read from a menu heading that fits this. */ notHeading?: RegExp; id: string; why: string }[] = [
+/** Sliced turkey or ham with the bread it comes on. The bread can be in a dish's description, but only where it says "on ciabatta": a ham plate with a choice of croissant isn't a sandwich. */
+const SANDWICH_BREAD = "(?:ciabatta|focaccia|baguette|croissant|panini|hoagie|wrap|sub|rye|sourdough|pumpernickel|brioche|bagel|pretzel roll|kaiser roll)";
+const READY_SANDWICH = new RegExp(
+  `(?<![a-z])(?:turkey|ham)(?![a-z])[^|]*(?<![a-z])${SANDWICH_BREAD}(?![a-z])|(?<![a-z])${SANDWICH_BREAD}(?![a-z])[^|]*(?<![a-z])(?:turkey|ham)(?![a-z])|(?<![a-z])(?:turkey|ham)(?![a-z]).{0,80}(?<![a-z])on (?:(?:a|an|our|house|toasted|grilled|fresh|warm|whole|grain) )*(?:${SANDWICH_BREAD}|wheat|white|multigrain|roll|bun)(?![a-z])`,
+);
+const NOT_SLICED = /burger|meatball|patt(?:y|ies)|ground turkey|turkey (?:bacon|sausage|pepperoni|chili|jerky|leg|gravy)|vegan|vegetarian|veggie|plant[- ]based|meatless|tofu|imitation|(?<![a-z])ham (?:and|&|n) eggs?(?![a-z])/;
+
+export const INFER: { /** Also read from a package's own name, where there is no recipe to go by. */ package?: true; re: RegExp; not?: RegExp; /** Stops the line being read from a menu heading that fits this. */ notHeading?: RegExp; id: string; why: string }[] = [
   {re:/caesar/, id:"raw_egg", why:"Caesar dressing is traditionally made with raw egg yolk."},
   {re:/hollandaise|benedict|bearnaise|eggs? florentine|eggs? royale|eggs? sardou/, id:"raw_egg", why:"Hollandaise-style sauces are made with lightly cooked egg yolk."},
   {re:/aioli|house[- ]?made mayo|homemade mayo/, id:"raw_egg", why:"House-made aioli and mayonnaise often start with raw egg yolk."},
@@ -264,6 +271,7 @@ export const INFER: { re: RegExp; not?: RegExp; /** Stops the line being read fr
   // In a heading, "Kids Club" and "Supper Club" are not sandwiches. "Clubs" and "Club Sandwiches" are.
   {re:/(?<!clover )club(?! soda)|italian sub|hoagie|charcuterie|antipasto|muffuletta|turkey sandwich|ham sandwich|ham and cheese|cubano|cuban sandwich|reuben|chef salad|ploughman|banh mi/, notHeading:/(?<![a-z])club(?![a-z])(?! (?:sandwich|sub|wrap))/, id:"deli_meat", why:"Usually built with cold deli meat."},
   // A deli-counter brand named in the line itself. "Boar's Head dill pickle" names no meat, so it isn't matched.
+  {package:true, re:READY_SANDWICH, not:NOT_SLICED, id:"deli_meat", why:"A ready-made sandwich with turkey or ham is usually built with cold, sliced deli meat."},
   {re:/(?:boar'?s head|dietz (?:&|and) watson)(?: [a-z'-]+){0,3} (?:turkey|ham|chicken|beef|pastrami|salami|bologna|london broil)(?![a-z])/, id:"deli_meat", why:"The brand named here sells sliced deli meat, so this is most likely a cold cut."},
   {re:/banh mi/, id:"pate", why:"Traditionally spread with pâté."},
   {re:/(?<![a-z])(?<!(?:passion|dragon|star|bread|kiwi) )fruit (salad|cup|plate|bowl)|seasonal fruit|fruit platter|fruit tray|fruit skewer|fruit kabob/, not:/ \| .*(?:apple|banana|berr|grape|kiwi|mango|orange|peach|pear|papaya|cherr|citrus|plum|fig|pomegranate|guava|lychee|clementine|tangerine)/, id:"melon", why:"Fruit cups usually include cut melon."},

@@ -18,7 +18,7 @@ const BRANDS: Record<MedId, string> = {
   sir: "Rapamune",
   evr: "Zortress",
   myc: "CellCept, Myfortic",
-  oth: "Steroids, methotrexate, biologics, chemo. You still get every food-safety check.",
+  oth: "Steroids, methotrexate, biologics, chemo, or no medicine at all. You still get every food-safety check.",
 };
 
 /** "A", "A and B", "A, B and C". */
@@ -225,7 +225,7 @@ export default function Setup({
       <>
         <div className="summary">
           <div className="summary__row">
-            <b>{chosen.length ? listNames(chosen) : meds.includes("oth") ? "Something else, or none of these" : "No medication chosen"}</b>
+            <b>{chosen.length ? listNames(chosen) : meds.includes("oth") ? MEDS.find((m) => m.id === "oth")!.name : "No medication chosen"}</b>
             <span className="hint">
               {chosen.length ? `Looks for ${drug.names} food, drink and supplement names, and ${drug.dishes} dishes and drinks` : "Medication rules are off"}
             </span>
