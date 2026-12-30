@@ -875,13 +875,23 @@ The owner asked for every mention of the AI's brand name to come off the site. I
 
 ### Four fixes from a stranger's test of the live site (30 December 2026)
 
-A tester's written report covered two risky meals and several products. Each claim was run through the app's own code first. Four were real and are fixed on the `plate-fixes` branch. The rules, their levels and their sources did not change.
+A tester's written report covered two risky meals and several products. Each claim was run through the app's own code first. Four were real and are fixed and live. The rules, their levels and their sources did not change.
 
 - **A pink burger.** The reader called a cut burger a "dark purple patty", which no rule read as meat that isn't cooked. Red or purple inside now counts as pink does. A patty that is itself red or purple is a question and never more, because raw beef can be purple and so can beets. A burger named for a plant is left out; a pink beet burger used to say Avoid.
 - **A grapefruit drink.** A cocktail with a grapefruit wedge was read as a "drink with orange slice". A pink drink, or an unnamed drink with a slice of orange or citrus on it, now asks whether there is grapefruit in it, for a medicine with a grapefruit rule. Flagging every citrus was suggested and turned down: too many false alarms, and people stop reading them. A drink that says what it is, lemon and lime, mandarins, and an orange slice somebody has settled are all left alone.
 - **CDC's notices.** Only the dish's name was held against them, never the foods seen on the plate. Now every food seen or added is. "Sprouts" alone can match a notice about one kind. On a package it can't, because the word can be a store's name. A notice is listed once, with everything on the plate that it names.
 - **A recall banner over one shared word.** An FDA record holds the whole ingredient list, so the app's own example, "Sunrise Citrus Blend juice", met a Sunrise energy bar made with orange juice. A name with no brand now needs two words of its own, or all of its words, to be called close. The record is still listed as related, so nothing is hidden.
 
-The reader is also told to look at the inside of cut meat and to list drinks by how they look. **That part has not been tried on a photo.** Test links can't read photos. The saved answers for 361 real plates were run through the old and the new code: none changed. Only six of those plates held a drink, so that says there are no new false alarms on food, and little about drinks.
+The reader is also told to look at the inside of cut meat and to list drinks by how they look.
+
+**Tried on ten photos after publishing (30 December 2026).** Ten openly licensed photos from Wikimedia Commons, none of them kept here, went through the live site. What each held was written down and fingerprinted before any was read, going by the photographer's own description and a look at the photo.
+
+- Four burgers with pink inside, three of them ordered medium-rare: all four read as "pink inside", and all four raised the meat card. Two said Avoid and two asked.
+- Four grapefruit cocktails: all four raised grapefruit. Two said Avoid, because the reader named grapefruit itself, and two asked. One of the four, a spicy paloma, raised nothing under the old rules.
+- Two drinks with no grapefruit: an iced tea was left alone, and an old fashioned with an orange slice got a grapefruit question it didn't need. Taking the slice off the list removes it. Left as it is, because the slice on one of the real palomas looked just as orange.
+
+Ten photos show that it works on photos like these, not how often it is right. The same photos were not read with the old instructions, so nothing here says how much the new ones helped.
+
+The saved answers for 361 real plates were run through the old and the new code: none changed. Only six of those plates held a drink, so that says there are no new false alarms on food, and little about drinks.
 
 Not covered: "Sunrise juice", two words and no brand, would still be called close to that bar, because every word it has is in the record.
