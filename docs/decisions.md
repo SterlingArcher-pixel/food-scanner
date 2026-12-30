@@ -813,6 +813,11 @@ colorway, simple and professional, and enjoyable to use. He picked "Clear Sky" f
   now checks that nothing sits on top of a heading. "Avoid" was cut off with the page at twice its size. Both fixed.
 - **Not tested:** a real phone, Safari, the beep and the buzz themselves, and a photo read by Claude on the test link, where the key isn't set.
 
+**Published on 29 December 2026.** `main` went from `390be51` to `abcb0db` by fast-forward, after a fresh run of the 753 tests, the build, the type check
+and the linter on that commit. Checked on the live address in a cloud browser at 500 px wide: the first screen with an earlier visit's medicines still
+chosen, a real barcode looked up and answered, the saved foods and the rules page. USDA's recall list couldn't be read from that browser, and the answer
+said so. Not checked there: a photo read in the new look, and a phone. To go back, redeploy the production deployment of `390be51`.
+
 ## Deferred items
 
 Small things found in review or live testing and left for later.
