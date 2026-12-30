@@ -6,12 +6,12 @@ function listed(profile: Profile) {
   return MEDS.filter((m) => m.id !== "oth" && profile.meds.includes(m.id));
 }
 
-/** The words on the header button that reopens the profile questions. */
+/** What the "Your medicines" line on the first receipt says. A tap on it reopens the questions. */
 export function profileChip(profile: Profile): string {
   const chosen = listed(profile);
-  if (chosen.length === 0) return profile.meds.includes("oth") ? "Food safety only" : "Add medications";
+  if (chosen.length === 0) return profile.meds.includes("oth") ? "Food safety only" : "Add yours";
   if (chosen.length === 1) return chosen[0].name;
-  return `${chosen.length} medications`;
+  return `${chosen.length} chosen`;
 }
 
 /** The line above the results: what this result was checked against. */

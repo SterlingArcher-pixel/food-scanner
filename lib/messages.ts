@@ -54,15 +54,6 @@ export const NOT_FOOD_PHOTO = "That photo didn't look like a food label, a menu 
 /** For a photo of a plate, bowl or glass with nothing left on it. Nothing is guessed from crumbs. */
 export const EMPTY_PLATE = "That looks like an empty plate, bowl or glass. Take the photo before the food is eaten, or type it in.";
 
-/** For a photo taken on one tab that turned out to be the other tab's kind of food. The tab changes, and this says why. */
-export function movedLine(kind: "product" | "menu" | "meal"): string {
-  if (kind === "product") return "That was a food label, so it's here under Barcode.";
-  return `That was a ${kind === "menu" ? "menu" : "plate of food"}, so it's here under Photo.`;
-}
-
-/** For an answer that arrives once the person has gone to the other tab. They aren't pulled back, so this says where it is. */
-export const readyLine = (tab: "product" | "menu"): string => `Your answer is ready under ${tab === "product" ? "Barcode" : "Photo"}.`;
-
 /** What a request was for: a photo to read, a second photo of the same plate, or a typed menu Claude was asked about. */
 export type AskKind = "photo" | "second" | "menu";
 

@@ -30,15 +30,15 @@ const PROBLEM: Record<CameraProblem, string> = {
 };
 
 /**
- * The one line above the camera picture. The barcode camera reads barcodes and nothing else, so the line says so,
- * and names the way forward for a plate, a menu or a label. `photo` is whether a photo can be taken instead.
+ * The one line above the camera picture. The barcode camera reads barcodes and nothing else, so the line names the way
+ * forward for food without one. `photo` is whether a photo can be taken instead.
  */
 export function cameraLine(state: { problem?: CameraProblem; waited: boolean; photo: boolean }): string {
   if (state.problem) return PROBLEM[state.problem] + (state.photo ? " Take a photo instead, or type the number." : " Type the number instead.");
   if (state.waited) {
     return state.photo
-      ? "No barcode found yet. If this is a plate of food, a menu or a label, take a photo instead."
-      : "No barcode found yet. If there isn't one, close the camera and type it in.";
+      ? "No barcode found yet. Take a photo of the food, the menu or the label instead."
+      : "No barcode found yet. If there isn't one, go back and type it in.";
   }
-  return state.photo ? "Hold a barcode inside the frame. For a plate of food, a menu or a label, take a photo instead." : "Hold the barcode inside the frame.";
+  return state.photo ? "Hold it steady in the box. No barcode? Take a photo instead." : "Hold it steady in the box.";
 }

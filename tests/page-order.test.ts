@@ -1,64 +1,106 @@
+import { readdirSync, readFileSync } from "node:fs";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { expect, test } from "vitest";
+import { describe, expect, test } from "vitest";
 import Scanner from "@/components/Scanner";
+import { BRAND } from "@/lib/brand";
 
-/* What the server sends before the phone has said whether this is a first visit: the welcome screen and the fridge, one of them hidden by CSS. */
+/* What the server sends before the phone has said whether this is a first visit: the welcome and the first receipt, one of them hidden by CSS. */
 const html = renderToStaticMarkup(createElement(Scanner));
-/* The screen an answer opens on. */
-const check = renderToStaticMarkup(createElement(Scanner, { start: "check" }));
-const at = (needle: string) => {
-  const i = check.indexOf(needle);
-  expect(i, needle).toBeGreaterThan(-1);
-  return i;
+const home = html.slice(html.indexOf('class="app'));
+const page = (start: "answer" | "type" | "scan" | "problem") => {
+  const all = renderToStaticMarkup(createElement(Scanner, { start }));
+  return all.slice(all.indexOf('class="app'));
+};
+const inOrder = (text: string, parts: string[]) => {
+  const at = parts.map((x) => text.indexOf(x));
+  expect(at.every((i) => i > -1), JSON.stringify(at)).toBe(true);
+  expect(at).toEqual([...at].sort((a, b) => a - b));
 };
 
-test("the answer screen runs name, tabs, a way to start, typed entry, safety notice, links, then the way back", () => {
-  // Typing sits above the results, so a result that appears while someone types never pushes the box they are typing in.
-  const order = [at('class="band '), at('class="tabs"'), at("Scan barcode"), at('id="entry"'), at("Not medical advice."), at('href="/rules"'), at("Back to the fridge")];
-  expect(order).toEqual([...order].sort((a, b) => a - b));
+describe("the first receipt", () => {
+  test("asks one question, then the quiet lines, then the machine with both ways to check a food", () => {
+    inOrder(home, [BRAND.name, "What are you about to eat?", "Type it in", "Saved foods", "Your medicines", "How it decides", '<footer class="machine', "Scan barcode", "Take photo"]);
+    expect(home.match(/class="key /g)).toHaveLength(2);
+  });
+  test("says on both buttons what each is for", () => {
+    expect(home).toMatch(/<button[^>]*class="key key--one"[^>]*>.*Scan barcode.*Packaged food.*?<\/button>/);
+    expect(home).toMatch(/<label[^>]*class="key key--two"[^>]*>.*Take photo.*Plate, menu or label.*?<\/label>/);
+  });
+  test("both buttons are there before the phone knows whether photo reading is on, so nothing moves when it finds out", () => {
+    expect(home).toContain("Take photo");
+  });
+  test("says where a photo goes and that this isn't medical advice", () => {
+    expect(home).toContain("Photos go to Claude to be read and aren&#x27;t stored. Your medicines stay on this phone. Not medical advice.");
+  });
+  test("offers an example, and nothing about a last answer that isn't there", () => {
+    expect(home).toContain("See an example");
+    expect(home).not.toContain("Last answer");
+  });
+  test("the profile card, the rules table and the source list are somewhere else", () => {
+    for (const gone of ['id="profile"', ">Your profile<", "Rules in this app", "<table"]) expect(home, gone).not.toContain(gone);
+  });
+  test("the welcome is sent along, marked so CSS can show it alone on a first visit", () => {
+    expect(html).toMatch(/class="setup setup--boot"/);
+    expect(html).toContain("Let&#x27;s set up what to check for you");
+  });
 });
-test("the app opens on the fridge, with its name, both ways to check a food, and nothing to scroll past", () => {
-  expect(html).toMatch(/<h1[^>]*>Second Beet<\/h1>/);
-  expect(html).toContain("What are you about to eat?");
-  expect(html).not.toContain('class="tabs"');
-  expect(html).not.toContain('id="entry"');
+
+describe("every screen", () => {
+  const screens = { home, type: page("type"), scan: page("scan"), problem: page("problem") };
+  test("is one piece of paper and one machine, with one main area and one top heading", () => {
+    for (const [name, text] of Object.entries(screens)) {
+      expect(text.match(/<main/g), name).toHaveLength(1);
+      expect(text.match(/<h1/g), name).toHaveLength(1);
+      expect(text.match(/<footer class="machine/g), name).toHaveLength(1);
+    }
+  });
+  test("has one announced line outside the paper, there before it has anything to say", () => {
+    for (const [name, text] of Object.entries(screens)) expect(text.match(/<p class="sr" role="status"><\/p><input/g), name).toHaveLength(1);
+  });
+  test("has the sound button and says it isn't medical advice", () => {
+    for (const [name, text] of Object.entries(screens)) {
+      expect(text, name).toContain('class="machine__sound"');
+      expect(text, name).toContain("Not medical advice.");
+    }
+  });
+  test("but the first has a way back", () => {
+    expect(screens.type).toMatch(/<button type="button">Back<\/button>/);
+    expect(screens.problem).toMatch(/<button type="button">Back<\/button>/);
+    expect(screens.scan).toMatch(/<button[^>]*>Cancel<\/button>/);
+  });
 });
-test("the safety notice keeps its full wording", () => {
-  expect(check).toContain("A result of No flags found never means safe");
-  expect(check).toContain("care team&#x27;s instructions come first");
+
+describe("the typing screen", () => {
+  const text = page("type");
+  test("has one main button, off until there is something to check", () => {
+    expect(text).toMatch(/<button[^>]*class="key key--wide"[^>]*disabled=""[^>]*>Check it<\/button>/);
+    expect(text.match(/class="key /g)).toHaveLength(1);
+  });
+  test("is named in the words a failed read uses", () => {
+    expect(text).toMatch(/<h1[^>]*id="h-scan"><span>Type it in<\/span><\/h1>/);
+  });
 });
-test("the typed entry panel is named in the words a failed read uses", () => {
-  expect(check).toMatch(/<h2 id="h-scan">Type it in<\/h2>/);
+
+describe("a read that didn't work", () => {
+  const text = page("problem");
+  test("gets its own paper, with no answer on it, and the ways on", () => {
+    expect(text).not.toContain('class="verdict');
+    inOrder(text, ["No answer yet", "Type it in", "Scan barcode", "Take photo"]);
+  });
+  test("an address that asks for an answer when there is none gets the same paper, not an empty one", () => {
+    expect(page("answer")).toContain("No answer yet");
+  });
 });
-test("the profile card, the rules table and the source list are off the main screen", () => {
-  // ">Your profile<" is the old card's heading. The privacy line under the choices says "Your profile is never sent", and stays.
-  for (const gone of ['id="profile"', ">Your profile<", "Rules in this app", "<table"]) for (const page of [html, check]) expect(page, gone).not.toContain(gone);
-});
-test("the welcome screen is sent along, marked so CSS can show it alone on a first visit", () => {
-  expect(html).toMatch(/class="setup setup--boot"/);
-  expect(html).toContain("Let&#x27;s set up what to check for you");
-});
-test("both ways to check a food are on the page before the phone knows whether photo reading is on, so nothing moves when it finds out", () => {
-  expect(html).toMatch(/<button[^>]*class="key"[^>]*>.*Barcode.*Packaged food.*<\/button>/);
-  expect(html).toMatch(/<label[^>]*class="key"[^>]*>.*Photo.*Plate, menu or label.*<\/label>/);
-  expect(check).toMatch(/<button[^>]*class="key"[^>]*>.*Scan barcode.*<\/button>/);
-  expect(check).toMatch(/<label[^>]*class="key"[^>]*>.*Photograph the label.*<\/label>/);
-  expect(check).toMatch(/<nav[^>]*class="tabs".*Barcode<\/button>.*Photo<\/button>/);
-});
-test("both screens say where a photo goes", () => {
-  expect(html).toContain("Photos go to Claude to be read and aren&#x27;t stored. Your profile is never sent.");
-  expect(check).toContain("Keep other people out of a photo. Photos go to Claude to be read and aren&#x27;t stored. Your profile is never sent.");
-});
-test("each screen has one main area and one top heading", () => {
-  for (const page of [html.slice(html.indexOf('class="app')), check.slice(check.indexOf('class="app'))]) {
-    expect(page.match(/<main/g)).toHaveLength(1);
-    expect(page.match(/<h1/g)).toHaveLength(1);
-  }
-});
-test("one line on each screen is announced, and it is there before it has anything to say", () => {
-  for (const page of [html, check]) expect(page.match(/<p class="sr" role="status"><\/p>/g)).toHaveLength(1);
-});
-test("the app is called Second Beet everywhere a person can see its name", () => {
-  for (const page of [html, check]) expect(page).not.toMatch(/Food scanner/i);
+
+describe("the name", () => {
+  test("is written in one file, so changing it is one line", () => {
+    const files = ["app", "app/kitchen", "app/rules", "components", "lib"].flatMap((dir) =>
+      readdirSync(dir)
+        .filter((f) => /\.tsx?$/.test(f))
+        .map((f) => dir + "/" + f),
+    );
+    expect(files.filter((f) => readFileSync(f, "utf8").includes(BRAND.name))).toEqual(["lib/brand.ts"]);
+    for (const old of ["Second Beet", "fridge"]) expect(files.filter((f) => new RegExp("\\b" + old + "\\b").test(readFileSync(f, "utf8"))), old).toEqual([]);
+  });
 });

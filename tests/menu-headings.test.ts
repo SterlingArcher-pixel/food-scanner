@@ -569,12 +569,12 @@ describe("showing the heading in the results", () => {
 
   test("each heading shows once, above the dishes that sit under it", () => {
     const html = render("Cold Subs:\nTurkey\nHam\nHot Dogs:\nConey");
-    expect(html.match(/<h3 class="menu-section">/g)).toHaveLength(2);
+    expect(html.match(/<h2 class="menu-section">/g)).toHaveLength(2);
     const at = (s: string) => html.indexOf(s);
-    expect(at(">Cold Subs</h3>")).toBeGreaterThan(-1);
-    expect(at(">Cold Subs</h3>")).toBeLessThan(at(">Turkey<"));
-    expect(at(">Ham<")).toBeLessThan(at(">Hot Dogs</h3>"));
-    expect(at(">Hot Dogs</h3>")).toBeLessThan(at(">Coney<"));
+    expect(at(">Cold Subs</h2>")).toBeGreaterThan(-1);
+    expect(at(">Cold Subs</h2>")).toBeLessThan(at(">Turkey<"));
+    expect(at(">Ham<")).toBeLessThan(at(">Hot Dogs</h2>"));
+    expect(at(">Hot Dogs</h2>")).toBeLessThan(at(">Coney<"));
   });
 
   test("a dish with no heading after a headed group is set apart, so it doesn't read as part of the group", () => {

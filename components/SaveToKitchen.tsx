@@ -1,7 +1,7 @@
 import Link from "next/link";
 
 /**
- * Under a product's result: keep it in My kitchen. The list stays on this phone, and each saved item is checked
+ * Under a product's result: keep it in saved foods. The list stays on this phone, and each saved item is checked
  * against the recall lists whenever the app is opened.
  */
 export default function SaveToKitchen({
@@ -19,17 +19,17 @@ export default function SaveToKitchen({
     <div className="savek">
       {state === "same" ? (
         <p>
-          <b>In my kitchen.</b> <Link href="/kitchen">Open my kitchen</Link>
+          <b>Saved.</b> <Link href="/kitchen">Open saved foods</Link>
         </p>
       ) : (
         <>
           <div>
             <button type="button" className="btn btn--ghost" onClick={onSave}>
-              {state === "differs" ? "Update the saved copy" : "Save to my kitchen"}
+              {state === "differs" ? "Update the saved copy" : "Save this food"}
             </button>
           </div>
           <p className="hint">
-            {state === "differs" ? "This product is in my kitchen with different label text." : "Stays on this phone. Checked for recalls each time you open the app."}
+            {state === "differs" ? "This food is saved with different label text." : "Stays on this phone. Checked for recalls each time you open the app."}
           </p>
         </>
       )}

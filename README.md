@@ -1,4 +1,4 @@
-# Second Beet
+# Bitemized
 
 A phone web app for people taking immunosuppressant medications. Scan a
 barcode on packaged food, take a photo of a plate, a menu or a label, or type
@@ -17,7 +17,7 @@ it. "No flags found" never means safe.
 | Flags from typed or pasted text | Nothing |
 | Barcode lookup (Open Food Facts, then USDA, then NIH supplement labels) | Nothing. `FDC_API_KEY` is optional and lets the server ask USDA |
 | Recall check (FDA and USDA) | Nothing. `OPENFDA_API_KEY` is optional and raises FDA's limit |
-| My kitchen: saved products, rechecked for recalls on every open | Nothing. The list is kept in the browser |
+| Saved foods, rechecked for recalls on every open | Nothing. The list is kept in the browser |
 | CDC outbreak notices | Nothing |
 | What's usually in a dish, from USDA's survey recipes | Nothing. The recipes are a file in `public/` |
 | Reading a label, menu or meal photo, and likely-ingredient guesses | `ANTHROPIC_API_KEY`. With `PASSCODE_ON` set to true, a `SCAN_PASSCODE` of 12 characters or more as well |
@@ -84,7 +84,7 @@ Node.js 22 or newer.
   phone asks that source itself and matches the list on the phone. That request
   goes straight from the phone to USDA, FDA or CDC and carries no product. If
   the phone can't reach the source either, the app says it couldn't check.
-- My kitchen keeps its list in the browser's own storage, and no server holds
+- Saved foods keeps its list in the browser's own storage, and no server holds
   it. Clearing the site's data erases it, and Safari on an iPhone can erase it
   by itself after a week without a visit. For the recall check, each saved
   item's brand and name go to this app's server in the request body and are

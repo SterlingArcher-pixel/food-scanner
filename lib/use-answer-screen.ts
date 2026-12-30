@@ -1,10 +1,10 @@
 import { useSyncExternalStore } from "react";
 
 /**
- * Whether the screen that holds an answer is open, kept in the page's address so the phone's Back goes to the fridge and
- * not out of the app. An answer lives in this page's memory, so an address left over from an earlier visit opens the fridge.
+ * Whether something other than the first screen is open: an answer, the camera, or typing. It is, kept in the page's address so the phone's Back goes to the first screen and
+ * not out of the app. An answer lives in this page's memory, so an address left over from an earlier visit opens the first screen.
  */
-const HASH = "#answer";
+const HASH = "#receipt";
 let ours = false;
 const listeners = new Set<() => void>();
 
@@ -27,7 +27,7 @@ export function openAnswer(): void {
   listeners.forEach((fn) => fn());
 }
 
-/** Goes back to the fridge, the same way the phone's own Back does. */
+/** Goes back to the first screen, the same way the phone's own Back does. */
 export function closeAnswer(): void {
   if (isOpen()) window.history.back();
 }

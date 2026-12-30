@@ -47,7 +47,7 @@ export default function DishFoods({
   const claude = guesses.some((f) => f.by === "claude");
   return (
     <section className="made">
-      <H className="meal__h">What&apos;s probably in it</H>
+      <H className="part__h">What&apos;s probably in it</H>
       <dl>
         {onPlate.length > 0 && (
           <div>

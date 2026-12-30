@@ -1,5 +1,5 @@
 /*
- * My kitchen: products saved on this phone, so they can be checked again without scanning them again.
+ * Saved foods: products saved on this phone, so they can be checked again without scanning them again.
  * The list lives in the browser. The only thing that ever leaves is each item's brand and name, sent to this site
  * to be matched against the recall lists, and never kept there.
  */
@@ -312,9 +312,9 @@ export function kitchenStripKind(kind: KitchenHeadline["kind"]): "match" | "part
 
 /** What the scanner says after Save is tapped. "failed": the phone didn't keep the list. */
 export function kitchenSaveMessage(outcome: "added" | "updated" | "unnamed" | "full" | "failed"): string {
-  if (outcome === "added") return "Saved to my kitchen. It is checked for recalls each time you open the app.";
-  if (outcome === "updated") return "Updated the copy in my kitchen.";
-  if (outcome === "full") return `My kitchen is full at ${KITCHEN_MAX} items. Remove one to save this.`;
+  if (outcome === "added") return "Saved. It is checked for recalls each time you open the app.";
+  if (outcome === "updated") return "Updated the saved copy.";
+  if (outcome === "full") return `Saved foods is full at ${KITCHEN_MAX} items. Remove one to save this.`;
   if (outcome === "failed") return "Couldn't save on this phone. Its storage is full or switched off.";
   return "Add a brand or a name first, so the item can be told apart.";
 }

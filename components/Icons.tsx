@@ -89,3 +89,12 @@ export function NoneIcon() {
     </svg>
   );
 }
+
+export function SoundIcon({ on }: { on: boolean }) {
+  return (
+    <svg {...line} width="20" height="20" strokeWidth="2.4">
+      <path d="M4 9.5v5h3.5L12 18.500V5.500L7.500 9.500z" fill="currentColor" />
+      {on ? <path d="M15.500 9a4.200 4.200 0 0 1 0 6M18.300 6.500a8 8 0 0 1 0 11" /> : <path d="M16 9.500l5 5M21 9.500l-5 5" />}
+    </svg>
+  );
+}

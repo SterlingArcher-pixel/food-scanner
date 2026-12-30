@@ -69,7 +69,7 @@ describe("the kitchen list on screen", () => {
     const html = list(done);
     const card = (name: string, from: string) => from.slice(from.indexOf(`>${name}<`), from.indexOf("Remove " + name));
     expect(card("Oatfield Honey Granola Bars", html)).not.toContain("pill");
-    expect(card("Greenway Rolled Oats", html)).toContain("No flags found");
+    expect(card("Greenway Rolled Oats", html)).toMatch(/class="pill pill--none">No flags</);
     const salmonHit: RecallHit = { ...hit, title: "Harbor Nova-Style Smoked Salmon 4 oz", number: "F-0600" };
     const both = list({ status: "done", checkedAt: T, byId: { ...clear(items), [items[0].id]: { status: "ok", results: [ok("FDA", [salmonHit]), ok("USDA")] } } });
     expect(card("Harbor Nova-Style Smoked Salmon", both)).toMatch(/class="pill pill--avoid">Avoid</);
@@ -77,11 +77,12 @@ describe("the kitchen list on screen", () => {
 
   test("each item names its flags, opens to the reasons, says when it was saved, and can be removed by name", () => {
     const html = list(done);
-    expect(html).toContain("Avoid: Refrigerated smoked fish");
-    expect(html).toContain("Avoid: Grapefruit");
-    expect(html).toMatch(/<summary[^>]*>See why<\/summary>/);
+    // The closed line says what was found and the answer. Opening it shows each reason.
+    const line = (name: string) => html.slice(html.indexOf(name)).match(/^[^]*?<\/summary>/)![0].replace(/<[^>]*>/g, "|");
+    expect(line("Harbor Nova-Style Smoked Salmon")).toMatch(/Refrigerated smoked fish\|+Avoid\|/);
+    expect(html.slice(html.indexOf("Harbor Nova-Style Smoked Salmon"))).toMatch(/<\/summary>[^]*?class="flag flag--avoid"[^]*?<\/details>/);
     expect(html).toMatch(/Saved (Dec 25|25 Dec)/);
-    expect(html).toContain('aria-label="Remove Harbor Nova-Style Smoked Salmon from my kitchen"');
+    expect(html).toContain('aria-label="Remove Harbor Nova-Style Smoked Salmon from saved foods"');
   });
 
   test("the line about recalls is there and announced, with no button when both lists were read", () => {
@@ -130,7 +131,7 @@ describe("the kitchen list on screen", () => {
     const related: RecallHit = { ...hit, title: "Harbor Smoked Trout 8 oz", number: "F-0501", near: false };
     const html = list({ status: "done", checkedAt: T, byId: { ...clear(items), [items[0].id]: { status: "ok", results: [ok("FDA", [related]), ok("USDA")] } } });
     const card = html.slice(html.indexOf(">Harbor Nova-Style Smoked Salmon<"));
-    const order = [card.indexOf("Avoid: Refrigerated smoked fish"), card.indexOf("See why"), card.indexOf("See related recalls"), card.indexOf("Remove Harbor Nova-Style Smoked Salmon")];
+    const order = [card.indexOf('class="flag '), card.indexOf("See related recalls"), card.indexOf("Remove Harbor Nova-Style Smoked Salmon")];
     expect(order.every((i) => i > -1)).toBe(true);
     expect(order).toEqual([...order].sort((a, b) => a - b));
   });
@@ -152,10 +153,10 @@ describe("the kitchen list on screen", () => {
     expect(html).toContain("No ingredients on file. Scan it again and photograph the ingredient list to check it.");
   });
 
-  test("an empty kitchen says how to fill it", () => {
+  test("an empty list says how to fill it", () => {
     const html = list({ status: "idle" }, []);
     expect(html).toContain("Nothing saved yet.");
-    expect(html).toContain("Save to my kitchen");
+    expect(html).toContain("Save this food");
     expect(html).not.toContain("Try again");
   });
 
@@ -179,8 +180,8 @@ describe("the kitchen page before the phone's list is read", () => {
   const html = renderToStaticMarkup(createElement(KitchenPage));
 
   test("it has its name, a way back and the safety notice", () => {
-    expect(html).toMatch(/<h1[^>]*>My kitchen<\/h1>/);
-    expect(html).toMatch(/<a[^>]*href="\/"[^>]*>Close the fridge<\/a>/);
+    expect(html).toMatch(/<h1[^>]*>.*Saved foods.*<\/h1>/);
+    expect(html).toMatch(/<a[^>]*class="key key--wide"[^>]*href="\/"[^>]*>Check a food<\/a>/);
     expect(html).toContain("Not medical advice.");
   });
 
@@ -196,19 +197,19 @@ describe("the kitchen page before the phone's list is read", () => {
     expect(html).toContain("No match found only means these two lists had nothing under that brand and name.");
   });
 
-  test("it doesn't claim the kitchen is empty before it has looked", () => {
+  test("it doesn't claim the list is empty before it has looked", () => {
     expect(html).not.toContain("Nothing saved yet.");
     expect(html).toContain("Reading the list saved on this phone.");
   });
 });
 
-describe("the kitchen line on the fridge door", () => {
+describe("the saved foods notice on the first receipt", () => {
   const strip = (recalls: KitchenRecalls) => renderToStaticMarkup(createElement(KitchenStrip, { count: items.length, headline: kitchenHeadline(items, recalls, "2:14 PM") }));
 
   test("it links to the list, says how many are saved, and carries the recall line", () => {
     const html = strip(done);
-    expect(html).toMatch(/<a class="kstrip__open" href="\/kitchen">Open my kitchen<\/a>/);
-    expect(html).toContain("5 saved");
+    expect(html).toMatch(/<a class="kstrip__open" href="\/kitchen">Open saved foods<\/a>/);
+    expect(html).toContain("Saved foods: 5");
     expect(html).toMatch(/role="status"[^>]*>Possible recall match on 1 of your 5 saved items as of 2:14 PM\./);
     expect(html).toContain("strip--match");
   });
@@ -225,34 +226,34 @@ describe("saving from a product result", () => {
 
   test("a product that isn't saved offers to save it and says where it is kept", () => {
     const html = save("absent");
-    expect(html).toMatch(/<button type="button" class="btn btn--ghost">Save to my kitchen<\/button>/);
+    expect(html).toMatch(/<button type="button" class="btn btn--ghost">Save this food<\/button>/);
     expect(html).toContain("Stays on this phone. Checked for recalls each time you open the app.");
   });
 
   test("one saved with other label text offers to update the saved copy", () => {
     const html = save("differs");
     expect(html).toMatch(/<button type="button" class="btn btn--ghost">Update the saved copy<\/button>/);
-    expect(html).toContain("This product is in my kitchen with different label text.");
+    expect(html).toContain("This food is saved with different label text.");
   });
 
   test("one already saved as it is shows that, with the way to the list and no button", () => {
     const html = save("same");
-    expect(html).toContain("In my kitchen.");
-    expect(html).toMatch(/<a href="\/kitchen">Open my kitchen<\/a>/);
+    expect(html).toContain("Saved.");
+    expect(html).toMatch(/<a href="\/kitchen">Open saved foods<\/a>/);
     expect(html).not.toContain("<button");
   });
 
   test("what the last tap did is announced", () => {
-    expect(save("same", kitchenSaveMessage("added"))).toMatch(/role="status"[^>]*>Saved to my kitchen\./);
+    expect(save("same", kitchenSaveMessage("added"))).toMatch(/role="status"[^>]*>Saved\. It is checked/);
     expect(save("absent", "")).toMatch(/<p class="status" role="status"><\/p>/);
   });
 });
 
 describe("what saving says", () => {
   test("each outcome has its own plain sentence", () => {
-    expect(kitchenSaveMessage("added")).toBe("Saved to my kitchen. It is checked for recalls each time you open the app.");
-    expect(kitchenSaveMessage("updated")).toBe("Updated the copy in my kitchen.");
-    expect(kitchenSaveMessage("full")).toBe(`My kitchen is full at ${KITCHEN_MAX} items. Remove one to save this.`);
+    expect(kitchenSaveMessage("added")).toBe("Saved. It is checked for recalls each time you open the app.");
+    expect(kitchenSaveMessage("updated")).toBe("Updated the saved copy.");
+    expect(kitchenSaveMessage("full")).toBe(`Saved foods is full at ${KITCHEN_MAX} items. Remove one to save this.`);
     expect(kitchenSaveMessage("unnamed")).toBe("Add a brand or a name first, so the item can be told apart.");
     expect(kitchenSaveMessage("failed")).toBe("Couldn't save on this phone. Its storage is full or switched off.");
   });
@@ -280,11 +281,9 @@ describe("where saving sits on the scanner", () => {
     expect(html).not.toContain("save-probe");
   });
 
-  test("the scanner always has a way into the kitchen, below the typed entry, and no kitchen line until something is saved", () => {
-    const html = renderToStaticMarkup(createElement(Scanner, { start: "check" }));
-    expect(html).toMatch(/<a href="\/kitchen">My kitchen<\/a>/);
-    expect(html.indexOf('id="entry"')).toBeLessThan(html.indexOf('href="/kitchen"'));
+  test("the first receipt always has a way to the saved foods, and no notice about them until something is saved", () => {
+    const html = renderToStaticMarkup(createElement(Scanner));
+    expect(html).toMatch(/<a class="line line--tap" href="\/kitchen">.*?Saved foods.*?None yet/);
     expect(html).not.toContain("kstrip");
-    expect(renderToStaticMarkup(createElement(Scanner))).not.toContain("kstrip");
   });
 });

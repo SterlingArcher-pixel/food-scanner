@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import Band from "@/components/Band";
 import RulesTable, { SourceList } from "@/components/RulesTable";
+import Till from "@/components/Till";
 import { MEDS, RULES } from "@/lib/rules/data";
 import { coverage } from "@/lib/rules/engine";
 import { useSavedProfile } from "@/lib/use-saved-profile";
@@ -18,13 +18,21 @@ export default function RulesPage() {
   // The profile is read from this phone only to mark which rules are on for it.
   const profile = useSavedProfile();
   return (
-    <>
-      <header>
-        <Band />
-      </header>
-      <main className="about sheet">
+    <Till
+      paper="rules"
+      screen="rules"
+      say="Every rule, itemized"
+      keys={
+        <Link className="key key--wide" href="/">
+          Check a food
+        </Link>
+      }
+    >
+      <div className="about">
         <div>
-          <h1>How it decides</h1>
+          <h1 className="tall tall--big">
+            <span>How it decides</span>
+          </h1>
           <p className="lede">
             Scan a barcode, a label, a menu or a plate of food. It flags foods that interact with your medication or carry a higher
             infection risk, and it shows the source of every rule.
@@ -83,12 +91,7 @@ export default function RulesPage() {
           whether food is cooked through, so a meal photo asks for the dish&apos;s name and never ends as No flags found.
           Drug-to-drug interactions are out of scope on purpose.
         </p>
-      </main>
-      <footer className="foot">
-        <Link className="key key--wide" href="/">
-          Back to the fridge
-        </Link>
-      </footer>
-    </>
+      </div>
+    </Till>
   );
 }

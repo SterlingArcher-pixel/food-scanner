@@ -5,83 +5,73 @@ import FlagCard from "@/components/FlagCard";
 import { RecallDetails } from "@/components/RecallStrip";
 import { KITCHEN_GROUPS, kitchenStripKind, nearHits, type KitchenHeadline, type KitchenRow } from "@/lib/kitchen";
 import { savedNoListNote } from "@/lib/result-state";
-import { cardId } from "@/lib/shelf";
 import { fmtDay } from "@/lib/when";
 
 const PILL = {
   avoid: ["pill--avoid", "Avoid"],
-  check: ["pill--check", "Ask or check first"],
-  none: ["pill--none", "No flags found"],
+  check: ["pill--check", "Ask or check"],
+  none: ["pill--none", "No flags"],
 } as const;
-const LEVEL = { avoid: "Avoid", check: "Check", ask: "Ask" } as const;
 
-function KitchenCard({ row, id, onRemove }: { row: KitchenRow; /** Where a tag on the fridge shelf leads. */ id: string; onRemove: (id: string) => void }) {
+function KitchenCard({ row, onRemove }: { row: KitchenRow; onRemove: (id: string) => void }) {
   const { item, result, recall } = row;
   const results = recall?.status === "ok" ? recall.results : null;
   const near = nearHits(recall).length > 0;
   const anyHit = !!results && results.some((r) => r.status === "ok" && r.hits.length > 0);
   const kept = recall?.status === "ok" ? recall.kept || [] : [];
   // Beside a possible recall, "No flags found" would read as the answer for the whole product. The recall is the answer there.
-  const pill = row.group === "unchecked" ? (["pill--none", "No ingredients"] as const) : near && result.verdict === "none" ? null : PILL[result.verdict];
+  const pill = row.group === "unchecked" ? (["pill--none", "Not checked"] as const) : near && result.verdict === "none" ? null : PILL[result.verdict];
   const saved = fmtDay(item.savedAt);
   return (
-    <article className="item" id={id} tabIndex={-1}>
-      <div className="item__head">
-        <div>
-          <div className="item__name">{result.name}</div>
-          {saved && <div className="item__text">Saved {saved}</div>}
-        </div>
-        {pill && <span className={"pill " + pill[0]}>{pill[1]}</span>}
-      </div>
-      {results && near && (
-        <div className="strip strip--match">
-          <div className="strip__head">
-            <span className="strip__title">Possible recall match</span>
-          </div>
-          <RecallDetails results={results} />
-          {kept.length > 0 && <p className="hint">Couldn&apos;t recheck {kept.join(" or ")} just now. This match is from an earlier check.</p>}
-        </div>
-      )}
-      {recall?.status === "vague" && <p className="item__note">Recalls weren&apos;t checked for this one: its name is too short to match a recall.</p>}
-      {result.flags.length > 0 && (
-        <>
-          <p className="item__label">
-            {result.flags.map((f) => (
-              <span className="stmt" key={f.rule.id}>
-                {(f.level === "check" && f.rule.handout ? "Ask your team" : LEVEL[f.level]) + ": " + f.rule.label}
-              </span>
-            ))}
-          </p>
-          {!row.listed && <p className="item__note">{savedNoListNote(result.flags.map((f) => f.evidence))}</p>}
-          <details className="related">
-            <summary>See why</summary>
-            <div className="kwhy">
-              {result.flags.map((f) => (
-                <FlagCard flag={f} key={f.rule.id} />
-              ))}
+    <details className="fold" open={near}>
+      <summary>
+        <span className="fold__name">
+          {result.name}
+          {result.flags.length > 0 && <small>{result.flags.map((f) => f.rule.label).join(", ")}</small>}
+        </span>
+        {pill ? <span className={"pill " + pill[0]}>{pill[1]}</span> : <span className="fold__recall">Recall?</span>}
+      </summary>
+      <div className="fold__in">
+        {saved && <p className="item__text">Saved {saved}</p>}
+        {results && near && (
+          <div className="strip strip--match">
+            <div className="strip__head">
+              <span className="strip__title">Possible recall match</span>
             </div>
-          </details>
-        </>
-      )}
-      {!row.listed && result.flags.length === 0 && <p className="item__note">No ingredients on file. Scan it again and photograph the ingredient list to check it.</p>}
-      {result.notes.map((n) => (
-        <p className="item__note" key={n}>
-          {n}
-        </p>
-      ))}
-      {/* Recalls that only share a brand or a food word. They sit last: they are the least likely to be about this product. */}
-      {results && !near && anyHit && <RecallDetails results={results} />}
-      <div>
-        <button type="button" className="linkbtn krem" aria-label={`Remove ${result.name} from my kitchen`} onClick={() => onRemove(item.id)}>
-          Remove
-        </button>
+            <RecallDetails results={results} />
+            {kept.length > 0 && <p className="hint">Couldn&apos;t recheck {kept.join(" or ")} just now. This match is from an earlier check.</p>}
+          </div>
+        )}
+        {recall?.status === "vague" && <p className="item__note">Recalls weren&apos;t checked for this one: its name is too short to match a recall.</p>}
+        {result.flags.length > 0 && (
+          <>
+            {!row.listed && <p className="item__note">{savedNoListNote(result.flags.map((f) => f.evidence))}</p>}
+            {result.flags.map((f) => (
+              <FlagCard flag={f} key={f.rule.id} />
+            ))}
+          </>
+        )}
+        {!row.listed && result.flags.length === 0 && <p className="item__note">No ingredients on file. Scan it again and photograph the ingredient list to check it.</p>}
+        {result.notes.map((n) => (
+          <p className="item__note" key={n}>
+            {n}
+          </p>
+        ))}
+        {/* Recalls that only share a brand or a food word. They sit last: they are the least likely to be about this product. */}
+        {results && !near && anyHit && <RecallDetails results={results} />}
+        <div>
+          <button type="button" className="linkbtn krem" aria-label={`Remove ${result.name} from saved foods`} onClick={() => onRemove(item.id)}>
+            Remove
+          </button>
+        </div>
       </div>
-    </article>
+    </details>
   );
 }
 
 /**
- * The saved list: one line about recalls, then the items in groups, a possible recall match first.
+ * The saved list: one line about recalls, then the items in groups, a possible recall match first and already open. Each is a
+ * printed line with its answer where a price would be, and a tap opens the reasons.
  * Never says safe or not recalled.
  */
 export default function KitchenList({
@@ -113,7 +103,7 @@ export default function KitchenList({
   return (
     <div className="kitchen" id="kitchen-list" tabIndex={-1}>
       {rows.length === 0 ? (
-        <p className="empty">Nothing saved yet. Check a packaged food, then tap Save to my kitchen.</p>
+        <p className="empty">Nothing saved yet. Check a packaged food, then tap Save this food.</p>
       ) : (
         <>
           <div className={"strip strip--" + kitchenStripKind(headline.kind)}>
@@ -139,7 +129,7 @@ export default function KitchenList({
               <section className="kgroup" key={g.id} aria-labelledby={"kg-" + g.id}>
                 <h2 id={"kg-" + g.id}>{g.title}</h2>
                 {mine.map((row) => (
-                  <KitchenCard row={row} id={cardId(rows.indexOf(row))} onRemove={onRemove} key={row.item.id} />
+                  <KitchenCard row={row} onRemove={onRemove} key={row.item.id} />
                 ))}
               </section>
             );

@@ -41,10 +41,10 @@ export default function PhotoButton({
       <label className={className ?? "btn" + (ghost ? " btn--ghost" : "")} htmlFor={id} aria-disabled={disabled || undefined}>
         {icon}
         {sub ? (
-          <span>
+          <>
             <b>{label}</b>
             <small>{sub}</small>
-          </span>
+          </>
         ) : (
           label
         )}

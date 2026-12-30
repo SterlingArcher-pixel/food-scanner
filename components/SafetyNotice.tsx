@@ -1,4 +1,4 @@
-/** The standing notice. It sits above every list of flags, so "No flags found" is never read alone. */
+/** The standing notice, at the foot of every answer. "No flags found" has its own line right under it as well, so it is never read alone. */
 export default function SafetyNotice() {
   return (
     <p className="notice">

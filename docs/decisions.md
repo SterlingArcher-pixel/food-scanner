@@ -7,7 +7,7 @@ Written for the owner. The design is in `docs/superpowers/specs/`, the plan in `
 
 - **Pre-flight.** The final whole-branch review runs after Task 9 and before Task 10 — Task 10 is a publish that needs the owner's OK, so the preview should carry reviewed code; Tasks 10-11 follow his answer — costs nothing if wrong beyond a second look after live fixes.
 - **Task 1.** @types/node raised from 20 to 22 — Vitest 5.1.2 requires it and the runtime is Node 22+ — nothing lost if wrong.
-- **Task 1.** Fonts load through a stylesheet link in app/layout.tsx, not next/font — next/font downloads at build time and this build machine can't reach Google Fonts — costs a slightly slower first paint; switchable to next/font once builds run on Vercel. *Still true. Listed under deferred items.*
+- **Task 1.** Fonts load through a stylesheet link in app/layout.tsx, not next/font — next/font downloads at build time and this build machine can't reach Google Fonts — costs a slightly slower first paint; switchable to next/font once builds run on Vercel. *Superseded: the fonts are served from this site since the receipt.*
 - **Task 1.** Scaffold enables Cache Components, so Tasks 3-5 cache with a "use cache: remote" helper plus cacheLife and call connection() in the handler, instead of fetch-level revalidate — bundled docs say fetch revalidate/dynamic exports are the pre-Cache-Components path; failures throw inside the helper so an outage is never cached — if runtime caching doesn't persist on Vercel, lookups just hit the source more often.
 - **Task 2.** Test file annotates `tnf` as Profile and vitest config is .mts — Next's build type-checks tests and Vite warned on the .ts config — assertions unchanged, nothing lost.
 - **Task 3.** Added fetchProduct(code, fetchImpl) to lib/product.ts with three tests, and lib/http.ts json() — the plan put the fetch loop in the route, where the outage-versus-missing behavior (Review Focus 1) would be untested — small extra surface, nothing lost.
@@ -716,6 +716,8 @@ Scored again on the same saved answers, 191 of the 192 have a card or a line tha
 
 ## Second Beet: the app opens on a kitchen fridge (29 December 2026)
 
+*Superseded by the next section. Never published.*
+
 The app has a name, Second Beet, and a look nearly everyone knows. It opens on a closed fridge with the name in magnets. The
 design note is in `docs/superpowers/specs/2026-12-29-second-beet-fridge-design.md`. No rule, message about risk, route or
 saved format changed. What was decided while building it:
@@ -745,6 +747,28 @@ nothing found. Not yet tried on a real phone, and not in Safari.
 
 The dressing card from the section above was read five times on the live site after it was published. It came up five times.
 
+## Bitemized: every screen is a receipt (29 December 2026)
+
+Replaces the fridge in the section above, which was built on a branch and never published. Asked for by the owner after
+trying it: Barcode and Photo left the kitchen, and the food in the picture could never be the person's own. The design is
+in `docs/superpowers/specs/2026-12-29-receipt-design.md`.
+
+- **One machine at the foot of the screen, and every screen is paper from it.** Home, the camera, a photo being read, the answer, typing, saved foods, the first questions and the rules all use `components/Till.tsx`. Cost if wrong: the machine takes 30 to 40 percent of a small phone, so less paper is in view at once.
+- **The person's own photo prints as dots while it is read, and sits beside the food's name on the answer.** It is made on the phone from the photo already there, and is gone when the page is. A looked-up barcode prints as its real bars. Cost if wrong: on a phone that can't open the picture, the read goes on without it.
+- **The answer's word is on the paper from the first moment.** The top of the paper comes out first, and it is the answer. The stamp lands beside a word that is already printed. Cost if wrong: a stamp that covers a word would hide an answer, so the word keeps a clear space.
+- **Only a flag is stamped. "No flags found" is gray and printed plainly,** with "No flags never means safe" right under it. The sound is the same for every flag. Cost if wrong: anything that felt like a pass would be the worst mistake this app could make.
+- **A read that fails gets its own paper, "No answer yet".** The last answer is never left on screen for the new food. It is one tap away under "Last answer". Replaces the fridge's "This is your last answer." line.
+- **The tabs are gone.** The app works out what was photographed, so nobody has to choose. Typing is one screen with three choices, and a barcode number has a place of its own, so each screen has one main button.
+- **Cancel goes to the first screen, and an answer that comes after it is ignored.** The phone's Back does the same. Cost if wrong: someone who cancels by mistake takes the photo again.
+- **Flagged ingredients are marked on the printed list, with their word. Long lists fold, and a flagged line never folds away.**
+- **Lavender and violet, with red and amber only for flags.** A recall list that couldn't be read used to have an amber edge. It is a dashed black one now, because it isn't a warning about the food.
+- **Sound is made by the page, starts only after a tap, and one button turns it off for good.** No sound files. Vibration works on Android. Safari on an iPhone doesn't offer it to web pages, and the known workaround stopped working, so nothing was built on it.
+- **The two typefaces are served from this site** (Atkinson Hyperlegible Next and Mono, open license, 50 KB together). Every visit used to ask Google for them. Settles the font item from Task 1.
+- **The name is written in one file, `lib/brand.ts`,** with a test that finds it anywhere else. Web searches and a domain lookup on 29 December found no app or trademark called Bitemized. That isn't a legal search. Cost if wrong: one edit and a new icon.
+- **A page that breaks says so.** `app/error.tsx` prints "Something broke. There is no answer for that food." instead of the browser's blank page. It sends and logs nothing, because an error can hold the name of a food.
+- **Found while testing:** the plate question crashed the page, because the answer asked for a menu's first dish when there was none (now a test), and a food's name collapsed to nothing on one screen (the walk-through now measures headings).
+- **Not tested:** a real phone, Safari, and a photo read by Claude on the test link, where the key isn't set.
+
 ## Deferred items
 
 Small things found in review or live testing and left for later.
@@ -753,7 +777,6 @@ Small things found in review or live testing and left for later.
 - Barcodes get no check-digit test, and a short UPC-E code from the camera is looked up unexpanded; both end in an honest "not in Open Food Facts".
 - A passcode with a non-Latin-1 character makes the request throw and the prompt doesn't come back.
 - The anthropic-version header value is pinned by its own test; confirm on the first live photo read.
-- Fonts load from Google with a stylesheet link, the one request the page makes to an outside host.
 - FDA links go to the general recalls page; the hit shows the recall number and lot codes instead of a per-record link.
 - A hit whose FDA record says "None" for lot codes shows "Lot codes: None".
 - The GitHub repo's default branch is the dated working branch because it was pushed first.

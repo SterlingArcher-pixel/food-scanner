@@ -2,7 +2,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { expect, test } from "vitest";
 import FlagCard from "@/components/FlagCard";
-import MealCard from "@/components/MealCard";
+import MealCard, { MEAL_FORM } from "@/components/MealCard";
 import { mealBlindSpots, mealItem, mealReduce, scanToMeal, type MealState } from "@/lib/meal";
 import { activeRules, checkItem } from "@/lib/rules/engine";
 import type { Profile } from "@/lib/rules/types";
@@ -30,23 +30,20 @@ const benedict = scanToMeal({
 
 test("a confident read asks yes or no before anything is checked", () => {
   const html = render(benedict);
-  expect(html).toContain("This looks like: Eggs Benedict");
-  expect(html).toContain("Yes, check it");
-  expect(html).toContain("No, type the name");
+  expect(html).toMatch(/<h1[^>]*><small>This looks like<\/small><span[^>]*>Eggs Benedict<\/span><\/h1>/);
+  // Yes and No are on the machine. Yes sends this form.
+  expect(html).toContain(`<form id="${MEAL_FORM}"`);
   expect(html).not.toContain("flag__level");
   expect(html).not.toContain("A photo can&#x27;t show");
 });
 
-test("an unsure read opens the name box with the guess in it, and no name leaves the button off", () => {
+test("an unsure read opens the name box with the guess in it", () => {
   const unsure = render(scanToMeal({ kind: "meal", name: "Stew", sure: false, seen: [], likely: [] }).meal);
   expect(unsure).toContain("What is this dish?");
   expect(unsure).toContain('value="Stew"');
   expect(unsure).toContain("best guess");
-  expect(unsure).toMatch(/<button[^>]*type="submit"[^>]*>Check this dish<\/button>/);
-  expect(unsure).not.toMatch(/<button[^>]*disabled[^>]*>Check this dish/);
   const none = render(scanToMeal({ kind: "meal", name: "", sure: false, seen: [], likely: [] }).meal);
   expect(none).toContain("couldn&#x27;t tell what this is");
-  expect(none).toMatch(/<button[^>]*disabled[^>]*>Check this dish/);
 });
 
 test("a confirmed meal shows what was seen, what the name adds, and what a photo can't show", () => {

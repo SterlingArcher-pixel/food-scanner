@@ -116,9 +116,9 @@ test("the waiting line names what is running, and changes once it has run a whil
 });
 
 test("the time shown counts whole seconds", () => {
-  expect(elapsedLabel(0)).toBe("0 seconds");
-  expect(elapsedLabel(1400)).toBe("1 second");
-  expect(elapsedLabel(12_900)).toBe("12 seconds");
+  expect(elapsedLabel(0)).toBe("0 sec");
+  expect(elapsedLabel(1400)).toBe("1 sec");
+  expect(elapsedLabel(12_900)).toBe("12 sec");
 });
 
 test("the request carries the passcode in a header and the body as JSON, and passes the stop signal on", async () => {

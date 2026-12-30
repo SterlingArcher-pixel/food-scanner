@@ -38,7 +38,7 @@ export default function PlateFoods({
     <section className="plate" ref={box} tabIndex={-1} aria-label="Foods on the plate">
       {rows && (
         <>
-          <h4 className="meal__h">{meal.photos === 2 ? "What the photos show" : "What the photo shows"}</h4>
+          <h2 className="part__h">{meal.photos === 2 ? "What the photos show" : "What the photo shows"}</h2>
           <ul className="plate__list">
             {meal.foods.map((f) =>
               f.sure ? (
@@ -75,7 +75,7 @@ export default function PlateFoods({
           </ul>
         </>
       )}
-      <h4 className="meal__h">Did it miss anything?</h4>
+      <h2 className="part__h">Did it miss anything?</h2>
       {second && (
         <div className="plate__second">
           {second}

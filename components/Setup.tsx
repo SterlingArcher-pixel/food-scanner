@@ -1,8 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
-import Band from "@/components/Band";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import Till from "@/components/Till";
+import { BRAND } from "@/lib/brand";
 import { MEDS } from "@/lib/rules/data";
 import { activeRules, coverage } from "@/lib/rules/engine";
 import type { MedId, Profile } from "@/lib/rules/types";
@@ -37,6 +38,9 @@ function Steps({ n }: { n: 1 | 2 }) {
     </div>
   );
 }
+
+/** What the machine's little screen says at each step. */
+const SAY: Record<SetupStep, string> = { welcome: "Hello", meds: "Step 1 of 2", team: "Step 2 of 2", done: "All set" };
 
 /**
  * The questions a person answers once, on their first visit: which medications, and whether their care team gave them
@@ -82,12 +86,18 @@ export default function Setup({
   const answers: Profile = { meds, team: hasList ? team : "" };
   const toggle = (id: MedId, on: boolean) => setMeds(MEDS.map((m) => m.id).filter((m) => (m === id ? on : meds.includes(m))));
 
-  let body;
+  let body: ReactNode;
+  let keys: ReactNode;
+  let links: ReactNode;
   if (step === "welcome") {
     body = (
       <>
-        <h1 ref={heading} tabIndex={-1}>
-          Let&apos;s set up what to check for you
+        <p className="shop">
+          <b>{BRAND.name}</b>
+          <span>{BRAND.line}</span>
+        </p>
+        <h1 className="tall" ref={heading} tabIndex={-1}>
+          <span>Let&apos;s set up what to check for you</span>
         </h1>
         <p className="setup__lead">Two quick questions. It takes about a minute.</p>
         <ol className="setup__plan">
@@ -97,7 +107,7 @@ export default function Setup({
             </span>
             <span>
               <b>Your medications</b>
-              <span className="hint">So the app knows which foods matter for you</span>
+              <span className="hint">So it knows which foods matter for you</span>
             </span>
           </li>
           <li>
@@ -110,30 +120,25 @@ export default function Setup({
             </span>
           </li>
         </ol>
-        <p className="notice">
-          <strong>Private.</strong> Your answers stay on this phone. They are never sent anywhere.
-        </p>
-        <div className="setup__foot setup__foot--stack">
-          <button type="button" className="btn btn--big" onClick={() => setStep("meds")}>
-            Get started
-          </button>
-          {firstTime && (
-            <>
-              <button type="button" className="linkbtn" onClick={onSkip}>
-                Skip for now
-              </button>
-              <p className="hint">If you skip, the app checks food-safety rules only.</p>
-            </>
-          )}
-        </div>
+        {firstTime && <p className="hint">If you skip, the app checks food-safety rules only.</p>}
       </>
+    );
+    keys = (
+      <button type="button" className="key key--wide" onClick={() => setStep("meds")}>
+        Get started
+      </button>
+    );
+    links = firstTime && (
+      <button type="button" onClick={onSkip}>
+        Skip for now
+      </button>
     );
   } else if (step === "meds") {
     body = (
       <>
         <Steps n={1} />
-        <h1 ref={heading} tabIndex={-1} id="setup-q">
-          Which of these do you take?
+        <h1 className="tall" ref={heading} tabIndex={-1} id="setup-q">
+          <span>Which of these do you take?</span>
         </h1>
         <p className="setup__lead">Tick every one you take. The name is on your pill bottle or box.</p>
         <p className="hint setup__why">Only these have medication rules in the app. Everyone gets the food-safety checks.</p>
@@ -148,22 +153,24 @@ export default function Setup({
             </label>
           ))}
         </div>
-        <div className="setup__foot">
-          <button type="button" className="btn btn--ghost btn--big" onClick={() => (firstTime ? setStep("welcome") : onClose())}>
-            Back
-          </button>
-          <button type="button" className="btn btn--big grow" onClick={() => setStep("team")}>
-            Next
-          </button>
-        </div>
+      </>
+    );
+    keys = (
+      <>
+        <button type="button" className="key key--wide key--side" onClick={() => (firstTime ? setStep("welcome") : onClose())}>
+          Back
+        </button>
+        <button type="button" className="key key--wide" onClick={() => setStep("team")}>
+          Next
+        </button>
       </>
     );
   } else if (step === "team") {
     body = (
       <>
         <Steps n={2} />
-        <h1 ref={heading} tabIndex={-1} id="setup-q">
-          Did your care team give you a list of foods to avoid?
+        <h1 className="tall" ref={heading} tabIndex={-1} id="setup-q">
+          <span>Did your care team give you a list of foods to avoid?</span>
         </h1>
         <p className="setup__lead">Some teams hand out a sheet. If yours did, add those foods and the app will flag them too.</p>
         <div className="opts" role="radiogroup" aria-labelledby="setup-q">
@@ -185,21 +192,23 @@ export default function Setup({
           </div>
         )}
         <p className="hint">You can add to this or change it later.</p>
-        <div className="setup__foot">
-          <button type="button" className="btn btn--ghost btn--big" onClick={() => setStep("meds")}>
-            Back
-          </button>
-          <button
-            type="button"
-            className="btn btn--big grow"
-            onClick={() => {
-              onSave(answers);
-              setStep("done");
-            }}
-          >
-            Finish
-          </button>
-        </div>
+      </>
+    );
+    keys = (
+      <>
+        <button type="button" className="key key--wide key--side" onClick={() => setStep("meds")}>
+          Back
+        </button>
+        <button
+          type="button"
+          className="key key--wide"
+          onClick={() => {
+            onSave(answers);
+            setStep("done");
+          }}
+        >
+          Finish
+        </button>
       </>
     );
   } else {
@@ -213,8 +222,8 @@ export default function Setup({
     const foods = n("team");
     body = (
       <>
-        <h1 ref={heading} tabIndex={-1}>
-          You&apos;re set up
+        <h1 className="tall" ref={heading} tabIndex={-1}>
+          <span>You&apos;re set up</span>
         </h1>
         <div className="summary">
           <div className="summary__row">
@@ -240,23 +249,22 @@ export default function Setup({
         <p className="notice">
           <strong>Not medical advice.</strong> A result of No flags found never means safe. Your care team&apos;s instructions come first.
         </p>
-        {/* One way on, to the main screen. That is where the two ways to check a food are, each with what it is for. */}
-        <div className="setup__foot setup__foot--stack">
-          <button type="button" className="btn btn--big" onClick={onClose}>
-            {firstTime ? "Check your first food" : "Go to the main screen"}
-          </button>
-          <p className="hint">To change your answers later, tap the button at the top right of the main screen.</p>
-        </div>
+        <p className="hint">To change your answers later, tap Your medicines on the first screen.</p>
       </>
+    );
+      // One way on, to the first screen. That is where the two ways to check a food are.
+    keys = (
+      <button type="button" className="key key--wide" onClick={onClose}>
+        {firstTime ? "Check your first food" : "Done"}
+      </button>
     );
   }
 
   return (
     <div className={"setup" + (boot ? " setup--boot" : "")}>
-      <header>
-        <Band />
-      </header>
-      <main className="setup__body wrap">{body}</main>
+      <Till paper={"setup-" + step} screen="setup" feed={boot ? "none" : "quick"} say={SAY[step]} keys={keys} links={links} fine="Your answers stay on this phone. They are never sent anywhere. Not medical advice.">
+        {body}
+      </Till>
     </div>
   );
 }

@@ -37,59 +37,40 @@ async function pickDetector(): Promise<Detector> {
   return new (mod.BarcodeDetector as unknown as DetectorClass)({ formats: FORMATS });
 }
 
-/**
- * What the camera view shows. It reads barcodes and nothing else, so it says that from the start, says when no
- * barcode has turned up, and always has a way out. Kept apart from the camera itself so each state can be tested.
- */
-export function CameraFrame({
-  video,
-  problem,
-  waited,
-  onPhoto,
-  onClose,
-}: {
-  video?: Ref<HTMLVideoElement>;
+/** Where the camera stands. The machine's buttons depend on it. */
+export interface CameraState {
   problem?: CameraProblem;
   /** True once the camera has looked for a while without finding a barcode. */
   waited: boolean;
-  /** Opens the phone's own camera for a photo. Left out when photo reading is off. */
-  onPhoto?: () => void;
-  onClose: () => void;
-}) {
-  // Closing is the main button until there is a reason to leave. After the wait, or a camera problem, the photo is.
-  const nudge = Boolean(onPhoto) && (waited || Boolean(problem));
+}
+
+/**
+ * What the paper shows while the camera looks. It reads barcodes and nothing else, so it says that from the start, and says
+ * when no barcode has turned up. Kept apart from the camera itself so each state can be tested.
+ */
+export function CameraFrame({ video, problem, waited, photo }: CameraState & { video?: Ref<HTMLVideoElement>; /** Whether a photo can be taken instead. */ photo: boolean }) {
   return (
-    <div className="camera" role="dialog" aria-label="Scan a barcode">
-      <div className="camera__box">
-        {/* One region, on the page from the start, so a screen reader announces each change. */}
-        <p className={problem || waited ? "status" : undefined} role="status">
-          {cameraLine({ problem, waited, photo: Boolean(onPhoto) })}
-        </p>
-        {/* A camera that was refused or isn't there has nothing to show, and a black box would push the buttons away from the message. */}
-        {!problem && <video ref={video} playsInline muted />}
-        {onPhoto && (
-          <button type="button" className={nudge ? "btn" : "btn btn--ghost"} onClick={onPhoto}>
-            Take a photo instead
-          </button>
-        )}
-        <button type="button" className={nudge ? "btn btn--ghost" : "btn"} onClick={onClose}>
-          Close camera
-        </button>
-      </div>
-    </div>
+    <section className="scan" aria-label="Scan a barcode">
+      <h1 className="tall">
+        <span>Scan the barcode</span>
+      </h1>
+      {/* One region, on the page from the start, so a screen reader announces each change. */}
+      <p className={problem || waited ? "status" : undefined} role="status">
+        {cameraLine({ problem, waited, photo })}
+      </p>
+      {/* A camera that was refused or isn't there has nothing to show, and a black box would push the message away from the buttons. */}
+      {!problem && (
+        <div className="scan__view">
+          <video ref={video} playsInline muted />
+          <span className="scan__sweep" aria-hidden="true" />
+        </div>
+      )}
+    </section>
   );
 }
 
-/** Full-screen camera view. Calls onCode once with the first valid barcode it sees. */
-export default function BarcodeCamera({
-  onCode,
-  onPhoto,
-  onClose,
-}: {
-  onCode: (code: string) => void;
-  onPhoto?: () => void;
-  onClose: () => void;
-}) {
+/** The camera, on the paper. Calls onCode once with the first valid barcode it sees. */
+export default function BarcodeCamera({ photo, onCode, onState }: { photo: boolean; onCode: (code: string) => void; onState: (s: CameraState) => void }) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const onCodeRef = useRef(onCode);
   const [problem, setProblem] = useState<CameraProblem>();
@@ -98,6 +79,9 @@ export default function BarcodeCamera({
   useEffect(() => {
     onCodeRef.current = onCode;
   }, [onCode]);
+  useEffect(() => {
+    onState({ problem, waited });
+  }, [onState, problem, waited]);
 
   useEffect(() => {
     let stopped = false;
@@ -164,5 +148,5 @@ export default function BarcodeCamera({
     };
   }, []);
 
-  return <CameraFrame video={videoRef} problem={problem} waited={waited} onPhoto={onPhoto} onClose={onClose} />;
+  return <CameraFrame video={videoRef} problem={problem} waited={waited} photo={photo} />;
 }

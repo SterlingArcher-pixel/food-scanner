@@ -22,10 +22,9 @@ export function waitLine(kind: AskKind, elapsedMs: number): string {
   return long ? "Still reading your photo. This can take up to a minute." : "Reading your photo.";
 }
 
-/** The running time next to the Cancel button. */
+/** The running time on the machine's little screen, which has room for a few letters. */
 export function elapsedLabel(elapsedMs: number): string {
-  const s = Math.max(0, Math.floor(elapsedMs / 1000));
-  return s === 1 ? "1 second" : `${s} seconds`;
+  return `${Math.max(0, Math.floor(elapsedMs / 1000))} sec`;
 }
 
 export type StopReason = "cancelled" | "timeout";

@@ -1,395 +1,347 @@
-/* The fridge look: a teal kitchen fridge with the name in magnets, white paper for anything to read, big white keys to press.
-   Tokens first, then one block per screen section. Red and amber belong to the flags. Everything else on the paper is
-   black, white or gray, so no green or teal beside an answer can read as an all-clear. */
+/* The receipt look. A lavender counter, a violet machine that holds the buttons, and white paper for everything there is to read.
+   Tokens first, then one block per part. Red and amber belong to the flags. Everything else on the paper is black, white or
+   gray, so nothing beside an answer can read as an all-clear. */
+@font-face{font-family:"Hyper";src:url("/fonts/next.woff2") format("woff2");font-weight:200 800;font-display:swap}
+@font-face{font-family:"Hyper Mono";src:url("/fonts/mono.woff2") format("woff2");font-weight:200 800;font-display:swap}
 :root{
-  --page:#E4E7E6;--surface:#FFFFFF;--ink:#101817;--muted:#4A5250;--line:#D3D8D7;--tint:#EEF0F0;
-  --accent:#101817;--accent-solid:#101817;--accent-ink:#FFFFFF;--accent-soft:#EEF0F0;
-  --door:#42665D;--night:#0B1614;--key:#FFFFFF;--key-ink:#101817;--key-sub:#4A5250;--key-side:#A9B0AE;
-  --avoid:#9B1223;--avoid-solid:#C4161C;
-  --check:#7A4F00;--check-solid:#F2B400;--check-glyph:#101817;
-  --avoid-bg:#FCE8EA;--check-bg:#FFF3CC;--none:#3F4644;--none-bg:#DDE0DF;
-  --display:"Atkinson Hyperlegible",Verdana,system-ui,sans-serif;--body:"Atkinson Hyperlegible",Verdana,system-ui,sans-serif;color-scheme:light}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--page:#0C0E0E;--surface:#1A1D1D;--ink:#EEF1F0;--muted:#B0B7B5;--line:#3A3F3F;--tint:#272B2B;--accent:#EEF1F0;--accent-solid:#EEF1F0;--accent-ink:#101817;--accent-soft:#272B2B;--key-side:#6E7573;--avoid:#FF9AA5;--avoid-solid:#D7262D;--avoid-bg:#3A1620;--check:#F5CC5C;--check-bg:#3A2E0C;--none:#C3C9C7;--none-bg:#343939;color-scheme:dark}}
-:root[data-theme="dark"]{--page:#0C0E0E;--surface:#1A1D1D;--ink:#EEF1F0;--muted:#B0B7B5;--line:#3A3F3F;--tint:#272B2B;--accent:#EEF1F0;--accent-solid:#EEF1F0;--accent-ink:#101817;--accent-soft:#272B2B;--key-side:#6E7573;--avoid:#FF9AA5;--avoid-solid:#D7262D;--avoid-bg:#3A1620;--check:#F5CC5C;--check-bg:#3A2E0C;--none:#C3C9C7;--none-bg:#343939;color-scheme:dark}
+  --wall:#C9B6FF;--wall-2:#A98BF5;--body:#46207A;--body-2:#2B1052;--edge:#6B3FAE;--on-body:#F4EEFF;
+  --key:#FFFFFF;--key-side:#9B86C9;--key-2:#FFC9EC;--key-2-side:#B987C4;--key-ink:#24103F;
+  --lcd:#D9CDF7;--lcd-ink:#24103F;
+  --surface:#FDFCFF;--ink:#17101F;--muted:#564D61;--line:#D6D1DC;--box:#857B92;--tint:#F0EEF3;
+  --avoid:#A80F1B;--avoid-solid:#C4161C;--check:#7A4F00;--check-solid:#F2B400;--none-bg:#E2DFE6;
+  --mono:"Hyper Mono",ui-monospace,Menlo,Consolas,monospace;--sans:"Hyper",Verdana,system-ui,sans-serif;
+  --feed:.9s;color-scheme:light}
+/* At night the counter goes dark and the paper dims. It stays paper: the flags keep the same colors on it. */
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--wall:#1E1033;--wall-2:#12081F;--body:#3B1B68;--body-2:#230D43;--surface:#E6E2EC;--line:#BDB6C7;--box:#6F667D;--tint:#D8D3E0;--none-bg:#CBC5D4;--muted:#483F54}}
+:root[data-theme="dark"]{--wall:#1E1033;--wall-2:#12081F;--body:#3B1B68;--body-2:#230D43;--surface:#E6E2EC;--line:#BDB6C7;--box:#6F667D;--tint:#D8D3E0;--none-bg:#CBC5D4;--muted:#483F54}
 *{box-sizing:border-box}[hidden]{display:none!important}
-html{scroll-behavior:smooth;background:var(--page)}
-body{margin:0;color:var(--ink);font:400 17px/1.45 var(--body);-webkit-text-size-adjust:100%}
-h1,h2,h3{font-family:var(--display);font-weight:700;text-wrap:balance;margin:0;line-height:1.15}
-h2{font-size:22px}
+html{background:var(--wall-2);scroll-padding-bottom:200px}
+body{margin:0;color:var(--ink);font:400 17px/1.45 var(--sans);-webkit-text-size-adjust:100%}
+h1,h2,h3{font-weight:700;text-wrap:balance;margin:0;line-height:1.15}
 p{margin:0}
-a{color:var(--accent);text-underline-offset:3px}
+a{color:inherit;text-underline-offset:3px}
 button,input,textarea{font:inherit;color:inherit}
 button,label,summary,a{-webkit-tap-highlight-color:transparent}
-:focus-visible{outline:3px solid var(--accent-solid);outline-offset:2px}
-.wrap{max-width:760px;margin:0 auto;padding-left:18px;padding-right:18px}
-.card{background:var(--surface);border:2px solid var(--line);border-radius:14px;padding:18px}
-.hint{color:var(--muted);font-size:15px;font-weight:400}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.hint{color:var(--muted);font-size:15.5px;font-weight:400}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-.app{position:relative}
-.app:has(>.stage){min-height:100vh;background:var(--night)}
-@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
 
-/* ---------- Keys: the big white buttons, pressed down by a tap ---------- */
-.key{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:84px;padding:8px 10px;border:0;border-radius:20px;background:var(--key);color:var(--key-ink);box-shadow:0 9px 0 var(--key-side),0 16px 20px rgba(0,0,0,.32);font-family:inherit;text-align:left;text-decoration:none;cursor:pointer;user-select:none;-webkit-user-select:none;transition:transform .07s ease-out,box-shadow .07s ease-out}
-.key:active{transform:translateY(7px);box-shadow:0 2px 0 var(--key-side)}
-.key svg{flex:none;width:36px;height:30px}
-.key b{display:block;font-size:23px;line-height:1.1;font-weight:700}
-.key small{display:block;margin-top:2px;font-size:14px;line-height:1.2;font-weight:700;color:var(--key-sub)}
-.key[aria-disabled="true"],.key[disabled]{opacity:.55;pointer-events:none}
-.key--wide{min-height:58px;border-radius:16px;box-shadow:0 7px 0 var(--key-side);font-size:21px;font-weight:700;text-align:center}
+/* ---------- The machine and its paper ---------- */
+.till{position:relative;display:flex;flex-direction:column;min-height:100vh;overflow:clip;background:radial-gradient(120% 60% at 50% 0,var(--wall),var(--wall-2))}
+@supports (height:100svh){.till{min-height:100svh}}
+/* The paper runs down behind the machine, so scrolling pulls it in and out of the slot. */
+.paper{position:relative;flex:1 0 auto;display:flex;width:min(100% - 24px,440px);margin:14px auto -14px;color:var(--ink);filter:drop-shadow(0 3px 7px rgba(36,16,63,.28))}
+.paper__in{flex:1;display:flex;flex-direction:column;gap:16px;padding:30px 20px 44px;background:
+    linear-gradient(90deg,rgba(36,16,63,.07),transparent 5%,transparent 95%,rgba(36,16,63,.07)),var(--surface)}
+/* The top edge is where the last receipt was torn off. */
+.paper__in{--z:9px;
+  -webkit-mask:conic-gradient(from 135deg at top,#0000,#000 1deg 89deg,#0000 90deg) 50% 0/calc(var(--z)*2) var(--z) repeat-x,linear-gradient(#000 0 0) 0 100%/100% calc(100% - var(--z) + .5px) no-repeat;
+  mask:conic-gradient(from 135deg at top,#0000,#000 1deg 89deg,#0000 90deg) 50% 0/calc(var(--z)*2) var(--z) repeat-x,linear-gradient(#000 0 0) 0 100%/100% calc(100% - var(--z) + .5px) no-repeat}
+/* Someone has had a bite out of the corner of the first one. It is the mark on the app's icon too. */
+.till[data-screen="home"] .paper__in,.till[data-screen="saved"] .paper__in{
+  mask:radial-gradient(circle 21px at calc(100% - 7px) 5px,#0000 97%,#000),radial-gradient(circle 13px at calc(100% - 34px) 7px,#0000 96%,#000),radial-gradient(circle 13px at calc(100% - 5px) 33px,#0000 96%,#000),conic-gradient(from 135deg at top,#0000,#000 1deg 89deg,#0000 90deg) 50% 0/calc(var(--z)*2) var(--z) repeat-x,linear-gradient(#000 0 0) 0 100%/100% calc(100% - var(--z) + .5px) no-repeat;
+  mask-composite:intersect,intersect,intersect,add}
+.paper__in>*{min-width:0}
+.machine{position:sticky;bottom:0;z-index:5;padding:0 16px calc(8px + env(safe-area-inset-bottom));background:linear-gradient(180deg,var(--body),var(--body-2));color:var(--on-body);box-shadow:0 -10px 18px -6px rgba(36,16,63,.45)}
+.machine :focus-visible{outline-color:#FFFFFF}
+/* The slot the paper comes out of, with the metal edge it is torn on. */
+.machine__edge{position:absolute;left:0;right:0;top:-11px;height:22px;background:
+    linear-gradient(180deg,#0000 11px,#14062B 11px 14px,var(--edge) 14px 16px,#0000 16px),
+    conic-gradient(from 135deg at top,#0000,#B9AECB 1deg 89deg,#0000 90deg) 50% 3px/12px 8px repeat-x}
+.machine>:not(.machine__edge){position:relative;max-width:440px;margin-left:auto;margin-right:auto}
+.machine__top{display:flex;align-items:center;gap:10px;padding:14px 0 10px}
+.lcd{flex:1;min-width:0;display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:5px 11px 6px;border-radius:7px;background:var(--lcd);color:var(--lcd-ink);box-shadow:inset 0 2px 4px rgba(36,16,63,.45);font:600 15.5px/1.3 var(--mono)}
+.lcd__say{min-width:0}
+.machine--busy .lcd__say::after{content:"";display:inline-block;width:.6em;height:1em;margin-left:.35em;vertical-align:-.12em;background:currentColor;animation:blink .9s steps(2) infinite}
+@keyframes blink{50%{opacity:0}}
+.working__time{flex:none;font-variant-numeric:tabular-nums}
+.machine__sound{flex:none;display:flex;align-items:center;gap:6px;min-height:44px;margin:-6px -4px -6px 0;padding:0 4px;border:0;background:none;color:inherit;font:600 14.5px/1 var(--sans);cursor:pointer}
+.machine__keys{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:12px}
+.machine__keys:has(.key--side){grid-template-columns:.62fr 1fr}
+.machine__links{display:flex;justify-content:center;gap:28px;margin-top:8px}
+.machine__links button,.machine__links a{display:inline-flex;align-items:center;min-height:44px;padding:0 8px;border:0;background:none;color:inherit;font:700 17px/1.2 var(--sans);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.machine__fine{margin-top:12px;font-size:14.5px;line-height:1.3;text-align:center;text-wrap:balance}
+
+/* Keys: pressed down by a tap. */
+.key{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:82px;padding:8px 10px;border:0;border-radius:18px;background:var(--key);color:var(--key-ink);box-shadow:0 8px 0 var(--key-side),0 14px 16px rgba(8,2,20,.45);font-family:inherit;text-align:left;text-decoration:none;cursor:pointer;user-select:none;-webkit-user-select:none;transition:transform .07s ease-out,box-shadow .07s ease-out}
+.key:active{transform:translateY(6px);box-shadow:0 2px 0 var(--key-side)}
+.key svg{flex:none;width:27px;height:25px}
+.key b{font-size:clamp(17px,4.9vw,20px);line-height:1.1;font-weight:700}
+.key small{font-size:14.5px;line-height:1.2;font-weight:600}
+/* A drawing beside the name, and what it is for under both. */
+.key:has(small){display:grid;grid-template-columns:auto auto;gap:4px 8px;padding:8px;align-content:center;justify-content:center}
+.key small{grid-column:1/-1;text-align:center}
+.key--two,.pick .key--wide{--key:var(--key-2);--key-side:var(--key-2-side)}
+.key[aria-disabled="true"],.key[disabled]{opacity:.5;pointer-events:none}
+.key--wide{min-height:56px;border-radius:15px;box-shadow:0 7px 0 var(--key-side);font-size:20px;font-weight:700;text-align:center}
+.key--wide b{font-size:20px}
 .key--wide:active{transform:translateY(5px)}
+/* A key that waits its turn. */
+.key--quiet{background:transparent;color:var(--on-body);box-shadow:inset 0 0 0 2px var(--key-side)}
+.key--quiet:active{transform:none;box-shadow:inset 0 0 0 2px #FFFFFF}
+/* The quieter of two keys. */
+.key--side{background:transparent;color:var(--on-body);box-shadow:inset 0 0 0 2px var(--key-side)}
+.key--side:active{transform:none;box-shadow:inset 0 0 0 2px var(--on-body)}
 .pick{display:block;position:relative;min-width:0}
+.machine .pick .key{height:100%}
 .pick>.btn{display:inline-flex}
-.sr:focus-visible+.key,.key:focus-visible{outline:4px solid var(--key-ink);outline-offset:-7px}
+.machine .sr:focus-visible+.key,.key:focus-visible{outline:4px solid var(--key-ink);outline-offset:-7px}
+.key--side:focus-visible{outline-color:#FFFFFF}
 
-/* ---------- The fridge ---------- */
-/* The picture is 390 by 844, like a phone. --u is one of its units on this screen, --t is how much of its top is cut off on a short
-   screen, and --x how much of its side on a tall one. Whatever sits on the picture is placed in the same units. */
-.stage{--w:min(100vw,430px);--h:clamp(540px,100vh,940px);--crop:30;
-  --pw:max(var(--w),calc(var(--h)*390/844));--u:calc(var(--pw)/390);--t:clamp(0px,calc(var(--u)*844 - var(--h)),calc(var(--u)*var(--crop)));--x:calc((var(--w) - var(--pw))/2);
-  position:relative;width:var(--w);height:var(--h);margin:0 auto;overflow:hidden;background:var(--night);color:#FFFFFF}
-.stagewrap{background:var(--night)}
-@supports (height:100svh){.stage{--h:clamp(540px,100svh,940px)}}
-.stage[data-doors="open"]{--crop:120}
-@supports (height:100svh){.stage[data-doors="open"]{--h:clamp(670px,100svh,940px)}}
-.stage__pic{position:absolute;left:var(--x);top:calc(var(--t)*-1);width:var(--pw);height:calc(var(--u)*844);transform-origin:0 0;transition:transform .5s cubic-bezier(.3,.7,.2,1)}
-.stage__pic img,.stage__pic canvas{position:absolute;inset:0;width:100%;height:100%;user-select:none;-webkit-user-select:none;pointer-events:none}
-/* In on the right-hand door. The cut-off top is given back, so the door lands in the same place on every screen. */
-.stage--push .stage__pic{transform:translate(calc(var(--u)*-368 - var(--x)),calc(var(--u)*-196 + var(--t))) scale(2.12)}
-.stage :focus-visible{outline-color:#FFFFFF}
-.stage__foot{position:absolute;left:0;right:0;bottom:0;z-index:2;display:grid;gap:12px;padding:44px 18px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(180deg,rgba(6,24,20,0),rgba(6,24,20,.62) 44px,rgba(6,24,20,.88) 70%)}
-/* While the doors move, the words get out of the way. */
-.stage[data-to]>:not(.stage__pic){opacity:0;pointer-events:none;transition:opacity .15s}
-.home__top{position:absolute;left:0;right:0;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:14px;padding:max(12px,env(safe-area-inset-top)) 16px 0;color:#101817}
-.home__top p{font-size:15.5px;line-height:1.18;max-width:12.5em;font-weight:700;text-wrap:balance}
-.hero__chip{flex:none;max-width:52%;min-height:44px;border:0;cursor:pointer;font-family:inherit;padding:0 16px;border-radius:999px;background:#101817;color:#FFFFFF;font-weight:700;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.home__top :focus-visible{outline-color:#101817}
-.home__doors{position:absolute;z-index:1;left:calc(var(--x) + var(--u)*60);top:calc(var(--u)*108 - var(--t));width:calc(var(--u)*270);height:calc(var(--u)*322);border-radius:4px}
-.home__pull{position:absolute;left:calc(var(--u)*204);top:calc(var(--u)*150);translate:-50% 0;padding:8px 14px 9px;border-radius:18px;text-align:center;white-space:nowrap;background:#FFFFFF;color:#101817;font-size:16px;line-height:1.1;font-weight:700;box-shadow:0 3px 8px rgba(0,0,0,.4)}
-.home__pull small{display:block;margin-top:2px;font-size:14px;color:#4A5250}
-.home__foot{padding-top:0;background:linear-gradient(180deg,rgba(6,24,20,0),rgba(6,24,20,.20) 30%,rgba(6,24,20,.86) 78%)}
-.home__ask{margin:0 auto clamp(0px,calc(var(--h) - 770px),66px);max-width:12em;font-size:clamp(25px,calc(var(--h)*.0405),34px);line-height:1.1;font-weight:700;text-align:center;text-wrap:balance;text-shadow:0 2px 6px rgba(0,25,20,.75)}
-.home__foot .strip{color:var(--ink);background:var(--surface);box-shadow:0 8px 20px rgba(0,0,0,.4);margin-bottom:6px}
-.keys{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-bottom:8px}
-.keys .pick,.keys .key{height:100%}
-.home__links{display:flex;justify-content:space-between;gap:4px 14px;padding:0 4px}
-.home__links a,.home__links button{display:inline-flex;align-items:center;min-height:44px;padding:0;border:0;background:none;color:#FFFFFF;font-family:inherit;font-size:17px;font-weight:700;text-decoration:underline;text-underline-offset:3px;white-space:nowrap;cursor:pointer}
-.home__fine{font-size:14.5px;line-height:1.3;text-align:center;text-wrap:balance}
-/* On a short screen a recall line needs the room that the "Tap to open" label has. The doors still open. */
-@media (max-height:640px){.stage:has(.kstrip) .home__pull{display:none}.stage__foot{gap:8px}.home__ask{max-width:none;font-size:25px}.key{min-height:74px}.key--wide{min-height:52px}}
-@media (max-width:359px){.stage[data-doors="open"]{--h:max(748px,100vh)}.home__top{gap:8px;padding-left:12px;padding-right:12px}.home__top p{font-size:14px;max-width:none}.hero__chip{padding:0 12px;font-size:14px}.key{gap:7px;padding:8px 6px}.key svg{width:28px;height:24px}.key b{font-size:19px}.home__links{gap:4px 8px}.home__links a,.home__links button{font-size:14.5px}}
+/* The paper comes up in small steps, one line at a time, the top of it first. So the answer, which is printed at the top, is
+   out of the machine before anything else. */
+.paper--quick{animation:feed var(--feed) steps(22,end) backwards}
+.paper--slow{animation:feed 7s steps(84,end) backwards;--from:calc(100svh - 330px)}
+@keyframes feed{from{transform:translateY(var(--from,58vh))}}
+.paper[data-tear]{animation:tear .34s cubic-bezier(.5,0,.9,.5) forwards;transform-origin:0 100%}
+@keyframes tear{30%{transform:rotate(-2.5deg)}100%{transform:translate(14vw,-120vh) rotate(9deg)}}
 
-/* While something is read: a note on the door, what is happening on it, and Cancel under the thumb. */
-.wait{position:absolute;z-index:1;left:26px;right:26px;top:calc(var(--u)*250);display:grid;gap:12px;padding:20px 20px 18px;border-radius:5px;background:#FFFFFF;color:#101817;box-shadow:0 12px 26px rgba(0,0,0,.45);rotate:-1.2deg;animation:stick .3s ease-out backwards}
-.wait__line{font-size:23px;line-height:1.2;font-weight:700;text-wrap:balance}
-.wait .working__time{color:#4A5250}
-.wait .working__bar{background:#D3D8D7}
-.wait .working__bar::after{background:#101817}
-@keyframes stick{0%{scale:1.2;opacity:0;rotate:-5deg}60%{scale:.98;opacity:1}100%{scale:1;rotate:-1.2deg}}
-.working{width:100%;display:grid;gap:10px}
-.working__bar{position:relative;height:8px;border-radius:999px;background:var(--line);overflow:hidden}
-.working__bar::after{content:"";position:absolute;top:0;bottom:0;left:0;width:40%;border-radius:999px;background:var(--accent-solid);animation:working 1.1s ease-in-out infinite alternate}
-@keyframes working{to{left:60%}}
-.working__row{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.working__time{font-size:17px;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums}
-/* With motion turned off the bar would sit still and read as stuck, so the seconds carry it alone. */
-@media (prefers-reduced-motion:reduce){.working__bar{display:none}}
+/* ---------- What is printed ---------- */
+/* A receipt printer has one letter width and prints big words by stretching them tall. This does the same. */
+.tall{font:700 38px/1.04 var(--mono);letter-spacing:-.03em;text-wrap:initial;overflow:hidden}
+.tall>span{display:block;width:calc(100%/.74);transform:scaleX(.74);transform-origin:0 0;overflow-wrap:break-word;text-wrap:balance}
+.tall>small{display:block;margin-bottom:4px;font:600 17px/1.2 var(--mono);letter-spacing:0}
+.tall--big{font-size:50px;line-height:.98}
+h1:focus{outline:none}
+.shop{display:grid;gap:2px;padding-bottom:14px;border-bottom:2px dashed var(--line);font:600 15px/1.3 var(--mono);text-align:center;text-wrap:balance}
+.shop b{font-size:24px;font-weight:800;letter-spacing:.02em}
+.lead{font-size:18px;line-height:1.4}
+.said{padding:10px 12px;border-radius:8px;background:var(--tint);font-weight:600;font-size:16px}
+.part{display:grid;gap:4px}
+.part__h{font:700 18px/1.2 var(--mono)}
 
-/* The open fridge. Three tags to a shelf edge, each hanging from it. */
-.shelf__title{position:absolute;z-index:1;left:14px;top:max(12px,env(safe-area-inset-top));padding:7px 14px 8px;border-radius:5px;background:#FFFFFF;color:#101817;font-size:23px;line-height:1.1;box-shadow:0 2px 6px rgba(0,0,0,.4)}
-.shelf{list-style:none;margin:0;padding:0}
-.shelf li{position:absolute;z-index:3;left:calc(var(--x) + var(--u)*(14 + 122*var(--col,0)));top:calc(var(--u)*var(--row,277) - var(--t));width:calc(var(--u)*116);transform-origin:50% 0;animation:hang .42s ease-out backwards}
-.shelf li[data-row="1"]{--row:394}.shelf li[data-row="2"]{--row:506}
-.shelf li[data-col="1"]{--col:1}.shelf li[data-col="2"]{--col:2}
-@keyframes hang{0%{transform:rotateX(-85deg);opacity:0}55%{transform:rotateX(16deg);opacity:1}80%{transform:rotateX(-7deg)}100%{transform:none}}
-.tag{display:block;width:100%;min-height:46px;padding:5px 5px 4px;border:0;border-radius:5px;background:#FFFFFF;color:#101817;box-shadow:0 2px 5px rgba(0,0,0,.42);font-family:inherit;text-align:center;cursor:pointer}
-.tag[aria-pressed="true"]{box-shadow:0 0 0 3px #101817,0 0 0 6px #FFFFFF}
-.tag:focus-visible{outline:4px solid #101817;outline-offset:-5px}
-.tag__name{display:block;font-size:14.5px;line-height:1.25;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tag__word{display:flex;align-items:center;justify-content:center;gap:4px;font-size:13px;line-height:1.35;font-weight:700;white-space:nowrap}
-.tag__word svg{flex:none;width:17px;height:17px;padding:2.5px;border-radius:4px}
-.tag--recall,.tag--avoid{color:#101817}
-.tag--recall .tag__word,.tag--avoid .tag__word{color:#A80F1B}
-.tag--recall svg,.tag--avoid svg{background:#C4161C;color:#FFFFFF}
-.tag--check svg{background:#F2B400;color:#101817}
-.tag--none .tag__word,.tag--unchecked .tag__word{color:#4A5250}
-.shelf__panel{align-content:end}
-.shelf__say:empty{display:none}
-.shelf__say{display:grid;gap:3px;font-size:16.5px;line-height:1.32}
-.shelf__say b{font-size:19px;line-height:1.2}
-.shelf__say a{color:#FFFFFF;font-weight:700;padding:6px 0}
+/* A line: the name, dots across, and its value on the right. */
+.lines{list-style:none;margin:0;padding:0;display:grid}
+.lines--nav{margin-top:auto;padding-top:6px;border-top:2px dashed var(--line)}
+.line{display:flex;align-items:baseline;gap:8px;width:100%;min-height:32px;padding:5px 0;border:0;background:none;color:inherit;font:500 16.5px/1.3 var(--mono);text-align:left;text-decoration:none}
+.line__name{min-width:0;overflow-wrap:anywhere}
+.lines li .line__name::first-letter{text-transform:uppercase}
+.line__dots{flex:1 1 14px;min-width:14px;height:0;border-bottom:3px dotted var(--line);transform:translateY(-3px)}
+.line__value{max-width:60%;font-weight:700;text-align:right;overflow-wrap:anywhere}
+.line--tap{align-items:center;min-height:46px;cursor:pointer;font-weight:600}
+.line--tap .line__dots{transform:translateY(5px)}
+.line--tap .line__value{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lines--nav .line__name{flex:none}
+.lines--nav .line__value{flex:0 1 auto;min-width:0;max-width:none}
+.line__go{flex:none;width:9px;height:9px;margin-right:2px;border-right:3px solid;border-top:3px solid;transform:rotate(45deg)}
+/* A line a flag came from is marked with a highlighter bar and carries its word. */
+.line--avoid,.line--check{margin:2px -8px;width:calc(100% + 16px);padding:6px 8px;border-radius:5px;font-weight:700}
+.line--avoid .line__value,.line--check .line__value{flex:none;white-space:nowrap}
+.line--avoid{background:var(--avoid-solid);color:#FFFFFF}.line--check{background:var(--check-solid);color:#17101F}
+.line--avoid .line__dots,.line--check .line__dots{border-color:currentColor;opacity:.45}
 
-/* ---------- Every other screen: the fridge door across the top, paper under it, a key at the foot ---------- */
-.band{position:relative;height:clamp(84px,calc(100vw*92/390),100px);background:var(--door) url("/fridge/v1/band.webp") 50% 0/max(100vw,360px) auto no-repeat}
-.band--tabs{height:clamp(134px,calc(100vw*150/390),152px)}
-/* On a wide screen the picture keeps its size in the middle and fades into the door's color. */
-@media (min-width:480px){.band{background:var(--door)}.band::before{content:"";position:absolute;inset:0;background:url("/fridge/v1/band.webp") 50% 0/430px auto no-repeat;-webkit-mask-image:linear-gradient(90deg,transparent calc(50% - 212px),#000 calc(50% - 150px),#000 calc(50% + 150px),transparent calc(50% + 212px));mask-image:linear-gradient(90deg,transparent calc(50% - 212px),#000 calc(50% - 150px),#000 calc(50% + 150px),transparent calc(50% + 212px))}}
-.check{display:flex;flex-direction:column;min-height:100vh}
-@supports (height:100svh){.check{min-height:100svh}}
-.sheet{width:100%;max-width:760px;margin:0 auto;padding:18px 18px 28px;background:var(--surface)}
-.check .sheet{flex:1;display:flex;flex-direction:column;gap:18px}
-.top__actions{background:var(--surface);padding-top:18px;display:grid;gap:14px}
-.top__actions:not(:has(>:not(:empty))){padding-top:0}
-.top__actions .key{border:2px solid var(--line);border-bottom:0;box-shadow:0 8px 0 var(--key-side);margin-bottom:8px}
-.choice{display:grid;gap:14px}
-.hero__status{padding:12px 14px;border-radius:12px;background:var(--tint);font-size:17px;font-weight:700}
-.hero__status:empty{display:none}
-.foot{position:sticky;bottom:0;z-index:5;width:100%;max-width:760px;margin:0 auto;padding:10px 18px calc(8px + env(safe-area-inset-bottom));display:grid;gap:12px;background:var(--night);color:#FFFFFF}
-.foot .key--wide{min-height:52px}
-.foot p{font-size:14.5px;line-height:1.2;text-align:center}
-.foot :focus-visible{outline-color:#101817}
-html:has(.foot){scroll-padding-bottom:110px}
-#entry,#kitchen-list,.item[id]{scroll-margin-top:14px}
-/* Room for the tabs above an answer, and for the name too where the screen is tall enough. */
-#results{scroll-margin-top:62px}
-@media (min-height:760px){#results{scroll-margin-top:170px}}
-.notice{padding:12px 14px;border-radius:12px;background:var(--tint);font-size:15.5px}
-.work{display:grid;gap:22px;min-width:0}
-.rules-link{display:flex;flex-wrap:wrap;gap:0 28px}
-.rules-link a,.setup__link{display:inline-flex;align-items:center;min-height:44px;font-weight:700}
-.setup__link{align-self:flex-start}
+/* The answer. */
+.results{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+.verdict{position:relative;display:flex;align-items:center;gap:12px;min-height:104px;margin:-30px -20px 0;padding:24px 118px 14px 20px;font:800 40px/1 var(--mono);letter-spacing:-.04em;text-wrap:initial}
+.verdict__word{display:block;width:calc(100%/.78);flex:none;transform:scaleX(.78);transform-origin:0 50%}
+.verdict--avoid,.verdict--recall{background:var(--avoid-solid);color:#FFFFFF}
+.verdict--check{background:var(--check-solid);color:#17101F}
+.verdict--none{min-height:88px;padding-right:78px;background:var(--none-bg);color:var(--ink)}
+.verdict+.verdict{margin-top:-16px;min-height:72px;padding-top:12px;border-top:2px dashed rgba(23,16,31,.4)}
+.verdict__mark{position:absolute;right:20px;top:50%;translate:0 -42%;display:flex}
+.verdict__mark svg{width:42px;height:42px}
+.verdict__never{font-weight:700}
+/* The stamp lands after the word is printed. It never covers a word. */
+.stamp{position:absolute;right:16px;top:50%;width:92px;height:92px;margin-top:-40px;display:flex;align-items:center;justify-content:center;border:5px double currentColor;border-radius:50%;transform:rotate(-14deg);animation:stamp .26s .84s cubic-bezier(.3,.1,.6,1.4) backwards}
+.stamp svg{width:54px;height:54px}
+@keyframes stamp{0%{transform:rotate(-34deg) scale(2.6);opacity:0}70%{transform:rotate(-12deg) scale(.92);opacity:1}100%{transform:rotate(-14deg) scale(1)}}
+.item__text{color:var(--muted);font-size:16.5px;overflow-wrap:anywhere}
+.item__note{font-size:16.5px}
+.item__label{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center}
+.stmt{padding:2px 9px;border:2px solid var(--line);border-radius:5px;font:600 14.5px/1.3 var(--mono)}
+.results__tools{display:grid;gap:10px;justify-items:start}
+.tally{display:grid;gap:2px}
 
-/* ---------- The two tabs: folder tabs, the open one joined to the paper ---------- */
-.tabs{position:absolute;left:0;right:0;bottom:0;display:flex;gap:8px;max-width:760px;margin:0 auto;padding:0 12px}
-.tab{flex:1 1 0;min-height:50px;display:flex;align-items:center;justify-content:center;gap:9px;border:0;border-radius:14px 14px 0 0;background:#16302A;color:#FFFFFF;font:700 18px/1.2 var(--display);cursor:pointer}
-.tab svg{width:26px;height:22px}
-.tab[aria-current]{min-height:54px;margin-top:-4px;background:var(--surface);color:var(--ink)}
-.tab:focus-visible{outline-color:currentColor;outline-offset:-6px}
+/* One flag. A black rule above it, like a new section of a receipt. */
+.flag{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;padding-top:14px;border-top:3px solid var(--ink);overflow-wrap:anywhere}
+.flag__head{display:flex;align-items:center;gap:12px}
+.flag__tab{flex:none;width:46px;height:46px;border-radius:9px;display:flex;align-items:center;justify-content:center}
+.flag__tab svg{width:28px;height:28px}
+.flag--avoid .flag__tab{background:var(--avoid-solid);color:#FFFFFF}
+.flag--check .flag__tab{background:var(--check-solid);color:#17101F}
+.flag__level{font:700 16px/1.2 var(--mono)}
+.flag--avoid .flag__level{color:var(--avoid)}.flag--check .flag__level{color:var(--check)}
+.flag__title{font-size:22px;line-height:1.15;font-weight:700}
+.flag__found{font-family:var(--mono);font-size:16px}
+.flag mark,.made mark{background:transparent;color:inherit;font-weight:700;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
+.flag__ask{font-size:19px;line-height:1.35}
+.flag__ask b{display:block;font-size:16px}
+.flag__src{font-size:15.5px;color:var(--muted)}
+.flag__src a{font-weight:700}
+.conf{display:inline-block;padding:2px 9px;border-radius:5px;background:var(--tint);font:600 14.5px/1.35 var(--mono)}
+.more summary{display:flex;align-items:center;gap:9px;min-height:44px;font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer;list-style:none}
+.more summary::-webkit-details-marker,.fold>summary::-webkit-details-marker{display:none}
+.more summary::before{content:"+";flex:none;width:24px;height:24px;border-radius:5px;background:var(--ink);color:var(--surface);font:700 20px/23px var(--mono);text-align:center}
+.more[open]>summary::before{content:"\2212"}
+.more__in{display:grid;gap:9px;padding:4px 0 6px}
+
+/* A food in a list of several, its answer where a price would be. */
+.folds{display:grid}
+.fold{border-bottom:2px dashed var(--line)}
+.fold>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:58px;padding:9px 0;cursor:pointer;list-style:none}
+.fold>summary::after{content:"";flex:none;width:9px;height:9px;margin:-5px 3px 0 0;border:solid;border-width:0 3px 3px 0;transform:rotate(45deg)}
+.fold[open]>summary::after{transform:rotate(-135deg);margin-top:5px}
+.fold__name{flex:1;min-width:0;font:700 17.5px/1.25 var(--mono);overflow-wrap:anywhere}
+.fold__name small{display:block;margin-top:2px;font:400 15.5px/1.3 var(--sans);color:var(--muted)}
+.fold__in{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;padding:2px 0 18px}
+.fold[open]>summary{border-bottom:0}
+.pill,.fold__recall{flex:none;max-width:44%;padding:5px 9px;border-radius:5px;font:700 15px/1.15 var(--mono);text-align:center}
+.pill--avoid,.fold__recall{background:var(--avoid-solid);color:#FFFFFF}
+.pill--check{background:var(--check-solid);color:#17101F}
+.pill--none{background:var(--none-bg);color:var(--ink)}
+.menu-section{margin-top:14px;padding:8px 0;border-bottom:3px solid var(--ink);font:700 18px/1.2 var(--mono);overflow-wrap:anywhere}
+.menu-break{width:100%;margin:14px 0 0;border:0;border-top:3px solid var(--ink)}
+
+/* A photo in black dots, and a barcode in its own bars. */
+/* 100cqi is the width the name has. A letter is about .43 of its own size wide. */
+.item__name{flex:1;min-width:0;container-type:inline-size}
+.item__name>span{font-size:clamp(19px,calc(100cqi/(var(--w)*.45)),var(--cap,38px))}
+.item__name--long{--cap:27px}
+.named{display:flex;align-items:flex-start;justify-content:space-between;gap:14px}
+.dots{margin:0}
+.dots--small{flex:none;width:92px}
+.dots img{display:block;width:100%;height:auto;image-rendering:pixelated}
+.dots--small img{image-rendering:auto}
+.barcode{margin:0;display:grid;gap:5px;justify-items:center}
+.barcode svg{width:min(100%,300px);height:84px;fill:var(--ink)}
+.barcode figcaption{font:600 18px/1 var(--mono);letter-spacing:.16em}
+.reading{display:grid;gap:14px;padding-top:6px}
+.reading__line{font:600 18px/1.3 var(--mono);text-align:center}
+.reading__line::after{content:"...";display:inline-block;width:3ch;overflow:hidden;text-align:left;vertical-align:bottom;animation:wait 1.2s steps(4) infinite}
+@keyframes wait{from{width:0}}
+.scan{display:grid;gap:12px}
+.scan__view{position:relative;overflow:hidden;border-radius:10px;background:#0B0414;aspect-ratio:1;max-height:max(200px,calc(100svh - 400px));width:100%}
+.scan__view video{width:100%;height:100%;object-fit:cover;display:block}
+.scan__view::after{content:"";position:absolute;inset:22% 9%;border-radius:12px;box-shadow:0 0 0 999px rgba(11,4,20,.42);outline:3px solid #FFFFFF}
+.scan__sweep{position:absolute;z-index:1;left:12%;right:12%;top:24%;height:3px;border-radius:3px;background:#FF9BE0;box-shadow:0 0 14px 3px #FF9BE0;animation:sweep 1.7s ease-in-out infinite alternate}
+@keyframes sweep{to{top:75%}}
+.problem{display:grid;gap:16px}
+.typein{display:grid;gap:16px}
+.choose{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.choose .chip{min-height:54px;padding:4px 8px;line-height:1.15}
+.notice{padding:12px 14px;border-radius:8px;background:var(--tint);font-size:16px}
+.source-line{font-size:15.5px;color:var(--muted)}
 
 /* ---------- Form controls ---------- */
-.field{display:block;font-weight:700;font-size:16px;margin:0 0 6px;padding:0}
+.field{display:block;font-weight:700;font-size:17px;margin:0 0 6px}
 .field .hint{display:block}
-textarea,input[type=text],input[type=password],input[inputmode=numeric]{display:block;width:100%;min-height:48px;padding:11px 13px;border:2px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink)}
+textarea,input[type=text],input[type=password],input[inputmode=numeric]{display:block;width:100%;min-height:50px;padding:11px 13px;border:2px solid var(--ink);border-radius:8px;background:#FFFFFF;color:#17101F}
 textarea{resize:vertical;line-height:1.45}
-.btn{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:0 20px;border-radius:14px;border:2px solid var(--accent-solid);background:var(--accent-solid);color:var(--accent-ink);font-family:inherit;font-weight:700;font-size:17px;text-align:center;cursor:pointer}
-.btn--ghost{background:var(--surface);color:var(--accent)}
-a.btn{text-decoration:none}
-.sr:focus-visible+.btn{outline:3px solid var(--accent-solid);outline-offset:2px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:0 18px;border-radius:10px;border:2px solid var(--ink);background:var(--ink);color:var(--surface);font-weight:700;font-size:17px;text-align:center;cursor:pointer}
+.btn--ghost{background:transparent;color:var(--ink)}
+.sr:focus-visible+.btn{outline:3px solid var(--ink);outline-offset:2px}
 button[disabled]{opacity:.5;pointer-events:none}
-.status{margin-top:8px;padding:10px 14px;border-radius:12px;background:var(--tint);font-size:16px;font-weight:700}
+.status{padding:10px 14px;border-radius:8px;background:var(--tint);font-size:16.5px;font-weight:700}
 .status:empty{display:none}
-
-/* ---------- Type it in ---------- */
-.scan{padding:0 16px}
-.scan>summary{display:flex;flex-wrap:wrap;align-items:center;gap:0 10px;min-height:60px;padding:10px 0;list-style:none;cursor:pointer}
-.scan>summary::-webkit-details-marker{display:none}
-.scan>summary h2{font-size:19px}
-.scan>summary .hint{flex:1 1 200px}
-.scan>summary::after{content:"";flex:none;order:1;margin-left:auto;width:10px;height:10px;border-right:3px solid var(--accent);border-bottom:3px solid var(--accent);transform:rotate(45deg) translate(-2px,-2px)}
-.scan[open]>summary::after{transform:rotate(-135deg) translate(-2px,-2px)}
-.scan[open]{padding-bottom:18px}
-.samples{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
-.chip{min-height:44px;padding:0 14px;border-radius:999px;border:2px solid var(--line);background:var(--surface);font-size:15.5px;font-weight:700;cursor:pointer}
-.chip[aria-pressed="true"]{border-color:var(--accent-solid);background:var(--accent-soft);color:var(--accent)}
-.pane{display:grid;gap:6px}
-.pane .field{margin:6px 0 0}
-.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}
-.actions:empty{display:none}
-.scan .hint.foot{margin-top:10px}
+.samples{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.samples .hint{flex:1 1 100%}
+.chip{min-height:44px;padding:0 14px;border-radius:8px;border:2px solid var(--box);background:transparent;font-size:16px;font-weight:600;cursor:pointer}
+.chip[aria-pressed="true"]{border-color:var(--ink);background:var(--ink);color:var(--surface)}
+.pane{display:grid;gap:14px}
 .row{display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap}
-.row>.grow{flex:1 1 180px;min-width:0}
-.field2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:8px}
-@media (max-width:520px){.field2{grid-template-columns:minmax(0,1fr)}}
-.source-line{margin-top:8px;font-size:15px;color:var(--muted)}
-
-/* ---------- Results ---------- */
-/* The answer runs the full width of the paper: a shape in a box, then the words, in red, amber or gray. */
-.results{display:grid;gap:14px;min-width:0}
-.results .status{margin-top:0}
-.verdict{display:flex;align-items:center;gap:13px;margin:0 -18px;padding:13px 18px;font:700 32px/1.05 var(--display);text-wrap:balance}
-.check--answer .results>.verdict:first-child{margin-top:-18px}
-.verdict__mark{flex:none;width:46px;height:46px;border-radius:12px;display:flex;align-items:center;justify-content:center}
-.verdict__mark svg{width:32px;height:32px}
-.verdict--avoid,.verdict--recall{background:var(--avoid-solid);color:#FFFFFF}
-.verdict--avoid .verdict__mark,.verdict--recall .verdict__mark{background:#FFFFFF;color:#C4161C}
-.verdict--check{background:var(--check-solid);color:var(--check-glyph)}
-.verdict--check .verdict__mark{background:var(--check-glyph);color:var(--check-solid)}
-.verdict--none{background:var(--none-bg);color:var(--ink)}
-.verdict--none .verdict__mark{background:var(--none);color:var(--none-bg)}
-.verdict+.verdict{margin-top:-12px}
-.results__old{margin-bottom:4px;font-size:19px;font-weight:700}
-.verdict__never{font-size:17px;font-weight:700}
-.tally{display:flex;gap:6px;flex-wrap:wrap}
-.pill{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;font:700 14.5px/1.2 var(--body);white-space:nowrap}
-.pill::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
-.pill--avoid{background:var(--avoid-bg);color:var(--avoid)}
-.pill--check{background:var(--check-bg);color:var(--check)}
-.pill--check::before{border-radius:1px;transform:rotate(45deg)}
-.pill--none{background:var(--none-bg);color:var(--none)}
-.pill--none::before{background:transparent;border:2px solid currentColor}
-.items{display:grid;gap:18px}
-.item{display:grid;gap:10px;min-width:0}
-.item+.item{padding-top:18px;border-top:2px solid var(--line)}
-/* A menu heading, as written on the menu. A tinted band, so it reads as a divider between groups and not as a dish. */
-.menu-section{padding:9px 14px;border-radius:14px;background:var(--tint);color:var(--muted);font-size:15px;overflow-wrap:anywhere}
-.menu-break{width:100%;margin:0;border:0;border-top:2px dashed var(--line)}
-.item__head{display:flex;gap:6px 12px;align-items:baseline;justify-content:space-between;flex-wrap:wrap}
-.item__head>div{flex:1 1 220px;min-width:0}
-.item__name{font:700 25px/1.15 var(--display);overflow-wrap:anywhere}
-.item__text{color:var(--muted);font-size:15.5px;overflow-wrap:anywhere;margin-top:3px}
-/* A flag is a white card with a round marker. The marker and the word carry the level, so red and amber stay small. */
-.flag{display:grid;grid-template-columns:48px minmax(0,1fr);column-gap:12px;row-gap:6px;align-items:center;padding:14px;border-radius:14px;background:var(--surface);border:2px solid var(--line);font-size:16.5px;overflow-wrap:anywhere}
-.flag__tab{grid-row:1 / span 2;align-self:start;width:48px;height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center}
-.flag--avoid .flag__tab{background:var(--avoid-solid);color:#FFFFFF}
-.flag--check .flag__tab{background:var(--check-solid);color:var(--check-glyph)}
-/* The marker sits beside the level and the name. The explanation runs the full width underneath, so it wraps less on a phone. */
-.flag__body{display:contents}
-.flag__body>p{grid-column:1 / -1}
-.flag__head{grid-column:2;align-self:end;display:flex;gap:4px 10px;align-items:center;flex-wrap:wrap}
-.flag__level{font-weight:700;font-size:16px}
-.flag--avoid .flag__level{color:var(--avoid)}
-.flag--check .flag__level{color:var(--check)}
-.flag__title{grid-column:2;align-self:start;font:700 21px/1.15 var(--display)}
-.conf{padding:2px 9px;border-radius:999px;background:var(--tint);color:var(--muted);font-size:14px;font-weight:700}
-.flag mark{background:transparent;color:inherit;font-weight:700;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:2px}
-.flag__src{font-size:15px;color:var(--muted)}
-.flag__src a{font-weight:700}
-.flag__body b{font-weight:700}
-.item__label{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
-.stmt{padding:3px 10px;border-radius:999px;background:var(--tint);font-size:14.5px;font-weight:700}
-.item__note{font-size:16px;color:var(--muted)}
-.results__tools{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center;margin:-6px 0}
-.results__tools .status{flex:1 1 100%;margin-top:0}
-.empty{padding:18px;border:2px dashed var(--line);border-radius:14px;color:var(--muted)}
+.row>.grow{flex:1 1 170px;min-width:0}
+.linkbtn{min-height:44px;padding:0;border:0;background:none;font-weight:700;font-size:16.5px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 
 /* ---------- A photo of a meal ---------- */
-.meal>p{font-size:17px}
-.meal__actions{display:flex;flex-wrap:wrap;gap:10px}
-.meal__actions .btn{flex:1 1 170px}
-.meal__form{display:grid;gap:10px}
-.meal__form .btn{justify-self:start}
-.meal__change{display:inline-flex;align-items:center;min-height:44px;padding:0;border:0;background:none;color:var(--accent);font-weight:700;font-size:16.5px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
-.meal__part{display:grid;gap:10px}
-.meal__h{margin:0;font:700 19px/1.2 var(--display)}
+.meal{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+.meal__form,.meal__part{display:grid;gap:14px}
 .plate,.made{display:grid;gap:10px;min-width:0}
 .plate:focus{outline:none}
-.plate__list{list-style:none;margin:0;padding:0;border-top:2px solid var(--line)}
-.plate__list li{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;padding:5px 0;border-bottom:2px solid var(--line);font-weight:700;font-size:18px}
+.plate__list{list-style:none;margin:0;padding:0}
+.plate__list li{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;padding:5px 0;border-bottom:2px dashed var(--line);font:600 17.5px/1.25 var(--mono)}
 .plate__list li>span:first-child{min-width:0;overflow-wrap:anywhere}
 .plate__list li>span:first-child::first-letter{text-transform:uppercase}
-.plate__list .hint{font-weight:400}
+.plate__list .hint{font-family:var(--sans)}
 .plate__pair,.plate__quick{display:flex;flex-wrap:wrap;gap:8px}
 .plate__pair{flex:none}
 .plate__second{display:grid;gap:6px;justify-items:start}
-.made{padding:16px;border-radius:14px;border:2px solid var(--line);font-size:16.5px}
+.made{padding-top:14px;border-top:2px dashed var(--line);font-size:16.5px}
 .made dl{display:grid;gap:10px;margin:0}
 .made dt{font-weight:700}
 .made dd{margin:0;overflow-wrap:anywhere}
 .made dd .hint{display:block}
-.made mark{background:transparent;color:inherit;font-weight:700;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:2px}
-.blind{padding:16px;border-radius:14px;background:var(--tint)}
+.blind{padding:14px;border-radius:8px;background:var(--tint)}
 .blind ul{margin:0;padding-left:20px;display:grid;gap:6px;font-size:16.5px}
-.blind p{font-size:16px;color:var(--muted)}
-.item__name:focus{outline:none}
 
 /* ---------- Recalls and outbreak notices ---------- */
-.strips{display:grid;gap:10px}
-.strip{display:grid;gap:8px;min-width:0;padding:12px 14px;border-radius:14px;border:2px solid transparent;background:var(--tint);font-size:16px}
-.strip--match{background:var(--surface);border-color:var(--avoid-solid)}
-.strip--partial,.strip--error{background:var(--surface);border-color:var(--check-solid)}
-.strip__head{display:flex;justify-content:space-between;gap:8px 12px;align-items:baseline;flex-wrap:wrap}
-.strip__title{font:700 16px var(--display)}
+.strips{display:grid;gap:12px}
+.strip{display:grid;gap:8px;min-width:0;padding:12px 14px;border-radius:8px;border:3px solid transparent;background:var(--tint);font-size:16.5px}
+.strip--match{background:transparent;border-color:var(--avoid-solid)}
+/* A list that couldn't be read isn't a warning about the food, so it doesn't get a warning's color. */
+.strip--partial,.strip--error{background:transparent;border:2px dashed var(--ink)}
+.strip__head{display:flex;justify-content:space-between;gap:4px 12px;align-items:center;flex-wrap:wrap}
+.strip__title{font:700 16.5px/1.25 var(--mono)}
 .strip--match .strip__title{color:var(--avoid)}
 .strip__headline{font-weight:700}
-.strip--none .btn--ghost{background:var(--surface)}
-.hit{border-top:2px solid var(--line);padding-top:8px;display:grid;gap:3px;overflow-wrap:anywhere}
-.hit__meta{font-size:14.5px;color:var(--muted)}
+.kstrip{gap:2px;padding-bottom:2px}
+.kstrip__open{display:inline-flex;align-items:center;min-height:44px;font-weight:700}
+.hit{border-top:2px dashed var(--line);padding-top:8px;display:grid;gap:3px;overflow-wrap:anywhere}
+.hit__meta{font-size:15px;color:var(--muted)}
 .related{display:grid;gap:8px}
-.related summary{display:list-item;min-height:44px;padding:11px 0;font-weight:700;color:var(--accent);cursor:pointer}
+.related summary{display:list-item;min-height:44px;padding:9px 0;font-weight:700;cursor:pointer}
 
-/* ---------- My kitchen: saving a product, the line on the scanner, and the list ---------- */
-.savek{display:grid;gap:8px;min-width:0}
-.savek .status{margin-top:0}
+/* ---------- Saved foods ---------- */
+.savek{display:grid;gap:8px;justify-items:start}
 .savek a{display:inline-flex;align-items:center;min-height:44px;font-weight:700}
-.kstrip{gap:2px}
-.kstrip .strip__head{align-items:center}
-.kstrip__open{display:inline-flex;align-items:center;min-height:44px;font-weight:700;font-size:16px}
-.kpage{padding-top:22px;padding-bottom:40px;display:grid;grid-template-columns:minmax(0,1fr);gap:20px}
-.kpage>*{min-width:0}
-.kitchen:focus,.item:focus{outline:none}
-.kitchen{display:grid;gap:24px;min-width:0}
-.kitchen>.status{margin-top:0}
-/* The offer to undo floats at the foot of the screen, so it is in view wherever the removed item was. */
-.kundo{position:sticky;bottom:12px;z-index:5;background:var(--surface);border:2px solid var(--line);box-shadow:0 6px 20px rgba(0,0,0,.2)}
-.kundo .linkbtn{min-height:44px;padding:0 6px;font-size:inherit;vertical-align:baseline}
-/* A group's name sits on a rule, so five groups read as five lists and not as one long one. */
-.kgroup{display:grid;gap:16px;min-width:0}
-.kgroup .item{gap:8px}
-.kgroup .related summary{padding:8px 0}
-.kgroup .krem{justify-self:start;align-self:auto;padding:0;font-size:16px}
-.kgroup h2{font-size:20px;padding-bottom:8px;border-bottom:2px solid var(--line)}
-.kwhy{display:grid;gap:10px;padding-bottom:4px}
+.kitchen{display:grid;grid-template-columns:minmax(0,1fr);gap:20px}
+.kitchen:focus{outline:none}
+/* The offer to undo floats above the machine, so it is in view wherever the removed item was. */
+.kundo{position:sticky;bottom:170px;z-index:4;background:var(--ink);color:var(--surface);box-shadow:0 6px 20px rgba(36,16,63,.4)}
+.kundo .linkbtn{padding:0 6px;font-size:inherit}
+.kgroup{display:grid;grid-template-columns:minmax(0,1fr)}
+.kgroup h2{padding-bottom:7px;border-bottom:3px solid var(--ink);font:700 19px/1.2 var(--mono)}
+.empty{padding:16px;border:2px dashed var(--line);border-radius:8px;color:var(--muted)}
 
-/* ---------- First-time setup: one question per screen ---------- */
-/* The server sends the welcome screen and the fridge together. A script in the page head marks a first visit, and these two lines show the right one before anything is painted. */
+/* ---------- First-time setup: one question per receipt ---------- */
+/* The server sends the welcome and the first screen together. A script in the page head marks a first visit, and these two lines show the right one before anything is painted. */
 html:not([data-setup]) .setup--boot{display:none}
 html[data-setup] .mainview{display:none}
-.setup{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;background:var(--surface)}
-.setup__body{flex:1;width:100%;max-width:560px;display:flex;flex-direction:column;gap:14px;padding-top:22px;padding-bottom:24px}
-.setup__body h1{font-size:28px}
-.setup__body h1:focus{outline:none}
 .setup__lead{font-size:18px}
-.setup__why{margin-top:-6px}
-.setup textarea{font-size:17px}
 .setup__steps{display:grid;gap:8px}
-.setup__stepno{font-weight:700;font-size:15.5px;color:var(--muted)}
+.setup__stepno{font:700 16px/1.2 var(--mono)}
 .setup__bar{display:flex;gap:8px}
-.setup__bar span{flex:1;height:8px;border-radius:999px;background:var(--tint)}
-.setup__bar .on{background:var(--accent-solid)}
-.setup__plan{list-style:none;margin:0;padding:0;display:grid;gap:10px}
-.setup__plan li{display:flex;gap:12px;align-items:center;padding:14px;border-radius:14px;background:var(--surface);border:2px solid var(--line)}
+.setup__bar span{flex:1;height:8px;background:var(--line)}
+.setup__bar .on{background:var(--ink)}
+.setup__plan{list-style:none;margin:0;padding:0;display:grid}
+.setup__plan li{display:flex;gap:14px;align-items:center;padding:13px 0;border-bottom:2px dashed var(--line)}
 .setup__plan b{display:block;font-size:19px;font-weight:700}
 .setup__plan .hint{display:block}
-.setup__num{flex:none;width:36px;height:36px;border-radius:50%;background:var(--accent-soft);color:var(--accent);font-weight:700;display:flex;align-items:center;justify-content:center}
-.opts{display:grid;gap:8px}
-.opt{display:flex;gap:14px;align-items:center;min-height:62px;padding:8px 14px;border-radius:14px;background:var(--surface);border:2px solid var(--line);cursor:pointer}
-.opt input{flex:none;width:26px;height:26px;margin:0;accent-color:var(--accent-solid)}
-.opt:has(input:checked){border-color:var(--accent-solid);background:var(--accent-soft)}
-.opt:has(input:focus-visible){outline:3px solid var(--accent-solid);outline-offset:2px}
+.setup__num{flex:none;font:800 40px/1 var(--mono);transform:scaleX(.8)}
+.opts{display:grid}
+.opt{display:flex;gap:14px;align-items:center;min-height:64px;padding:9px 0;border-bottom:2px dashed var(--line);cursor:pointer}
+.opt input{flex:none;width:28px;height:28px;margin:0;accent-color:var(--ink)}
+.opt:has(input:checked) .opt__name{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:4px}
+.opt:has(input:focus-visible){outline:3px solid var(--ink);outline-offset:2px}
 .opt__text{display:flex;flex-direction:column;min-width:0}
 .opt__name{font-weight:700;font-size:19px;line-height:1.25}
-.opt__sub{font-size:15px;color:var(--muted);line-height:1.3}
-.setup__foot{margin-top:auto;padding-top:10px;display:flex;gap:10px}
-.setup__foot .grow{flex:1}
-.setup__foot--stack{flex-direction:column;align-items:stretch;gap:12px;text-align:center}
-.btn--big{min-height:58px;padding:0 24px;font-size:19px}
-.linkbtn{align-self:center;min-height:44px;padding:0 12px;border:0;background:none;color:var(--accent);font-family:inherit;font-weight:700;font-size:16px;text-decoration:underline;text-underline-offset:2px;cursor:pointer}
-.summary{padding:4px 16px;border-radius:14px;background:var(--surface);border:2px solid var(--line)}
-.summary__row{display:flex;flex-direction:column;padding:12px 0}
-.summary__row+.summary__row{border-top:2px solid var(--line)}
-.summary__row b{font-size:19px;font-weight:700}
+.opt__sub{font-size:15.5px;color:var(--muted);line-height:1.3}
+.setup__link{display:inline-flex;align-items:center;min-height:44px;font-weight:700}
+.summary{border-top:3px solid var(--ink)}
+.summary__row{display:grid;gap:2px;padding:12px 0;border-bottom:2px dashed var(--line)}
+.summary__row b{font-size:19px}
 
 /* ---------- Rules and sources page ---------- */
-main.about{padding-top:24px;padding-bottom:40px;display:grid;grid-template-columns:minmax(0,1fr);gap:24px}
-.about>*,.work>*{min-width:0}
-.about h1{font-size:28px}
-.lede{max-width:65ch;margin-top:8px;font-size:18px}
-.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:14px}
-@media (max-width:760px){.steps{grid-template-columns:minmax(0,1fr)}}
-.step{padding:14px 16px;border-radius:14px;background:var(--surface);border:2px solid var(--line);font-size:16px}
-.step b{display:block;font:700 18px var(--display);margin-bottom:2px}
-.step .n{display:inline-block;margin-bottom:8px;padding:3px 10px;border-radius:999px;background:var(--accent-soft);color:var(--accent);font:700 14px var(--display)}
-.rules{overflow-x:auto;margin-top:10px;border:2px solid var(--line);border-radius:14px;background:var(--surface)}
+.about{display:grid;grid-template-columns:minmax(0,1fr);gap:24px}
+.lede{margin-top:10px;font-size:18px}
+.about h2{font:700 20px/1.2 var(--mono)}
+.steps{display:grid;gap:0;margin-top:14px}
+.step{padding:14px 0;border-top:2px dashed var(--line);font-size:16.5px}
+.step b{display:block;font-size:18px;margin-bottom:2px}
+.step .n{display:block;margin-bottom:4px;font:700 15px/1.2 var(--mono);color:var(--muted)}
+.rules{overflow-x:auto;margin-top:10px;border:2px solid var(--ink);border-radius:8px}
 table{border-collapse:collapse;width:100%;min-width:680px;font-size:15.5px}
-th,td{text-align:left;padding:9px 14px;border-bottom:2px solid var(--line);vertical-align:top}
+th,td{text-align:left;padding:9px 12px;border-bottom:2px dashed var(--line);vertical-align:top}
 tr:last-child td{border-bottom:0}
-th{font:700 14.5px var(--display);color:var(--muted)}
+th{font-weight:700;color:var(--muted)}
 tr.off td{color:var(--muted)}
-.on,.offm{font-weight:700;font-size:14.5px;white-space:nowrap}
-.on{color:var(--accent)}
-.srcs{margin:8px 0 0;padding-left:18px;font-size:16px;display:grid;gap:5px}
-.limits{font-size:16px;max-width:80ch}
+.on,.offm{font-weight:700;white-space:nowrap}
+.srcs{margin:8px 0 0;padding-left:18px;font-size:16.5px;display:grid;gap:7px}
+.limits{font-size:16.5px}
 
-/* ---------- Camera and passcode ---------- */
-/* The camera is its own screen, so the page behind it doesn't show through its words. The box is centred with auto
-   margins, so on a short screen it scrolls from its top and Close camera can always be reached. */
-.camera{position:fixed;inset:0;z-index:20;background:var(--night);display:flex;overflow-y:auto;padding:16px}
-.camera__box{margin:auto;width:min(100%,520px);display:grid;gap:14px;color:#FFFFFF;font-size:18px}
-.camera__box .status{margin-top:0;background:rgba(255,255,255,.12)}
-/* The picture gives up height before the line above it or the buttons below it do. */
-.camera video{width:100%;border-radius:14px;background:#000;aspect-ratio:3/4;object-fit:cover;max-height:calc(100vh - 300px);max-height:calc(100dvh - 300px);min-height:160px}
-.dialog{position:fixed;inset:0;z-index:30;background:rgba(4,14,12,.7);display:grid;place-items:center;padding:16px}
-.dialog__box{width:min(100%,400px);display:grid;gap:10px}
-.camera .btn{background:#FFFFFF;color:#101817;border-color:#FFFFFF}
-.camera .btn--ghost{background:transparent;color:#FFFFFF}
-.camera :focus-visible{outline-color:#FFFFFF}
+/* ---------- Passcode ---------- */
+.dialog{position:fixed;inset:0;z-index:30;background:rgba(18,8,31,.75);display:grid;place-items:center;padding:16px}
+.dialog__box{width:min(100%,400px);display:grid;gap:12px;padding:20px;border-radius:12px;background:var(--surface)}
+
+@media (max-width:350px){.key--wide,.key--wide b{font-size:17.5px}.tall--big{font-size:43px}.verdict{font-size:33px}.machine__sound span{display:none}}
+@media (max-height:640px){.paper{margin-top:8px}.paper__in{gap:12px;padding-top:24px}.verdict{margin-top:-24px;min-height:90px}.stamp{width:78px;height:78px;margin-top:-33px}.stamp svg{width:46px;height:46px}.tall--big{font-size:42px}.key{min-height:70px}.key--wide{min-height:52px}.machine__top{padding:11px 0 8px}.shop{padding-bottom:10px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}

@@ -7,7 +7,7 @@ const html = renderToStaticMarkup(createElement(RulesPage));
 
 test("the rules page holds what left the main screen: how it decides, every rule, the sources and the limits", () => {
   for (const part of ["How it decides", "Rules in this app", "Sources", "Limits:"]) expect(html, part).toContain(part);
-  expect(html).toMatch(/<a[^>]*href="\/"[^>]*>Back to the fridge<\/a>/);
+  expect(html).toMatch(/<a[^>]*class="key key--wide"[^>]*href="\/"[^>]*>Check a food<\/a>/);
 });
 test("the page names all three places a barcode is looked up, and what each one is", () => {
   for (const part of ["Open Food Facts", "USDA FoodData Central", "NIH&#x27;s Dietary Supplement Label Database"]) expect(html, part).toContain(part);
