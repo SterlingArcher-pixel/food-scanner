@@ -179,17 +179,28 @@ const wordSet = (s: string) => {
   return have;
 };
 
+/** Kinds of sprout. A plate or a menu that names one means that one. */
+const SPROUT_KINDS = new Set(["alfalfa", "clover", "radish", "broccoli", "mung", "bean", "brussel", "brussels", "lentil", "pea", "onion", "wheat", "sunflower"]);
+/** True when it holds sprouts and doesn't say which: "raw sprouts", not "Brussels sprouts". */
+function sproutsUnnamed(s: string): boolean {
+  const words = foldWords(s);
+  return words.some((w, i) => /^sprouts?$/.test(w) && !SPROUT_KINDS.has(words[i - 1] ?? ""));
+}
+
 /**
  * Notices naming a food that this item is, or lists. Whole words, plural-tolerant.
  * The name is compared on the food alone: an egg carton matches "Shell Eggs".
  * The ingredient or description text must name the food as the notice does, state included, so the milk and
  * cheese in a bag of chips don't match "Raw Milk Cheese". Every recent notice is listed on screen either way.
+ * `served`: a plate or a menu, where "sprouts" alone could be the kind a notice is about. A package can carry that word as a store's name.
  */
-export function matchNotices(notices: Notice[], name: string, text: string): Notice[] {
+export function matchNotices(notices: Notice[], name: string, text: string, served = false): Notice[] {
   const inName = wordSet(name);
   const inAll = wordSet(name + " " + text);
+  const anySprouts = served && (sproutsUnnamed(name) || sproutsUnnamed(text));
   return notices.filter((n) =>
     noticeTerms(n.food).some((words) => {
+      if (anySprouts && words.includes("sprout")) return true;
       const rawMatters = words.some((w) => RAW_IS_THE_POINT.has(w));
       const food = words.filter((w) => !STATE.has(w) || (w === "raw" && rawMatters));
       return food.every((w) => inName.has(w)) || words.every((w) => inAll.has(w));

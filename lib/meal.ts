@@ -203,6 +203,15 @@ export function mealItem(meal: MealState, /** What was looked up for this dish s
   };
 }
 
+/** What is held against CDC's outbreak notices: the dish by name, then every food seen on the plate or added to it. */
+export function plateEntries(meal: MealState): { label: string; name: string; text: string; served: true }[] {
+  if (meal.step !== "done") return [];
+  const dish = parseMenu(meal.line)[0];
+  if (!dish || !dish.name.trim()) return [];
+  const food = (name: string, sure = true) => ({ label: sure ? name : `${name} (not sure)`, name, text: "", served: true as const });
+  return [{ label: dish.name, name: dish.name, text: dish.text, served: true }, ...meal.foods.map((f) => food(f.name, f.sure)), ...meal.added.map((f) => food(f))];
+}
+
 /**
  * What no photo of a plate can show, as short lines. Each names the rules it stands for and is left out when
  * none of them is on for this person, or when every one of them already raised a flag on this meal.

@@ -23,7 +23,7 @@ export default function OutbreakStrip({
 }: {
   state: OutbreakState;
   time: string;
-  entries: { label: string; name: string; text: string }[];
+  entries: { label: string; name: string; text: string; served?: boolean }[];
   nameOnly: boolean;
   onCheck: () => void;
 }) {
@@ -42,31 +42,38 @@ export default function OutbreakStrip({
       </div>
     );
   }
-  const matches = entries.flatMap((e) => matchNotices(state.notices, e.name, e.text).map((n) => ({ label: e.label, notice: n })));
-  const matched = new Set(matches.map((m) => m.notice.url + m.notice.food));
-  const kind = !state.ok ? "error" : matched.size ? "match" : "none";
-  const others = state.notices.filter((n) => !matched.has(n.url + n.food));
+  // One line for each notice, however many things here it names.
+  const matches = new Map<string, { notice: Notice; labels: string[] }>();
+  for (const e of entries) {
+    for (const n of matchNotices(state.notices, e.name, e.text, e.served)) {
+      const hit = matches.get(n.url + n.food);
+      if (!hit) matches.set(n.url + n.food, { notice: n, labels: [e.label] });
+      else if (!hit.labels.includes(e.label)) hit.labels.push(e.label);
+    }
+  }
+  const kind = !state.ok ? "error" : matches.size ? "match" : "none";
+  const others = state.notices.filter((n) => !matches.has(n.url + n.food));
   return (
     <div className={"strip strip--" + kind}>
       {title}
       <p className="strip__headline" role="status">
-        {outbreakHeadline(state.ok ? "ok" : "error", state.notices.length, matched.size, time, nameOnly)}
+        {outbreakHeadline(state.ok ? "ok" : "error", state.notices.length, matches.size, time, nameOnly)}
       </p>
-      {matches.map((m) => (
-        <div className="hit" key={m.label + m.notice.url + m.notice.food}>
+      {[...matches].map(([key, m]) => (
+        <div className="hit" key={key}>
           <div>
             <a href={m.notice.url} target="_blank" rel="noreferrer">
               {m.notice.food}
             </a>
             {describe(m.notice) && " (" + describe(m.notice) + ")"}
           </div>
-          {entries.length > 1 && <div className="hit__meta">Matched {m.label}</div>}
+          {entries.length > 1 && <div className="hit__meta">Matched {m.labels.join(", ")}</div>}
         </div>
       ))}
       <More label={state.ok && others.length > 0 ? "Recent notices, and what this covers" : "What this covers"}>
         {state.ok && others.length > 0 && (
           <p>
-            {matched.size ? "Other notices" : "Notices"} from the last {RECENT_MONTHS} months:{" "}
+            {matches.size ? "Other notices" : "Notices"} from the last {RECENT_MONTHS} months:{" "}
             {others.map((n, i) => (
               <span key={n.url + n.food}>
                 {i > 0 && "; "}

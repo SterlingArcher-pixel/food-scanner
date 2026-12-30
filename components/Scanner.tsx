@@ -28,7 +28,7 @@ import { addToKitchen, kitchenHeadline, kitchenSaveMessage, kitchenState } from 
 import { MENU_MAX_LINES, PASSCODE_ON } from "@/lib/limits";
 import { resizeToJpeg } from "@/lib/image";
 import { lookupProduct } from "@/lib/lookup";
-import { mealAsRead, mealBlindSpots, mealDishName, mealFoodNames, mealItem, mealReduce, mealSecond, scanToMeal, secondLine, type MealAction, type MealState } from "@/lib/meal";
+import { mealAsRead, mealBlindSpots, mealDishName, mealFoodNames, mealItem, mealReduce, mealSecond, plateEntries, scanToMeal, secondLine, type MealAction, type MealState } from "@/lib/meal";
 import { EMPTY_PLATE, lookupMessage, noPasscodeMessage, NOT_FOOD_PHOTO, photoErrorMessage, SECOND_NOT_SAME, sourceNote, waitStopMessage, type AskKind } from "@/lib/messages";
 import { CDC_PAGE, cdcNotices } from "@/lib/outbreaks";
 import { elapsedLabel, postJson, runBounded, STILL_WAITING_MS, waitLine } from "@/lib/photo-read";
@@ -618,12 +618,10 @@ export default function Scanner({ start }: { /** Which screen to begin on. Only 
   const save = !meal && mode === "product" && savedState !== "unnamed" ? <SaveToKitchen state={savedState} message={savedNote} onSave={saveToKitchen} /> : undefined;
   // The brand is left out here too: a brand name is not a food.
   const outbreakEntries = meal
-    ? mealDish
-      ? [{ label: mealDish.name, name: mealDish.name, text: mealDish.text }]
-      : []
+    ? plateEntries(meal)
     : mode === "product"
       ? [{ label: displayName || "This product", name: product.name, text: product.text }]
-      : dishes.map((d) => ({ label: d.name, name: d.name, text: d.text }));
+      : dishes.map((d) => ({ label: d.name, name: d.name, text: d.text, served: true }));
 
   const strips =
     results.length > 0 ? (

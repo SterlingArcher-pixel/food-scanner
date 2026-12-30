@@ -1,5 +1,5 @@
 /* Rule engine. Ported from the Claude demo page; behavior must stay identical. No DOM, no network. */
-import { DRESSING_WHY, saladDressing, undercooked } from "../food-words";
+import { couldBeGrapefruit, DRESSING_WHY, GRAPEFRUIT_WHY, saladDressing, undercooked } from "../food-words";
 import { MENU_MAX_LINES } from "../limits";
 import { EXTRAS_HEADING, HEADING_DROPS, HEADING_NOT, HEADING_WORDS, HEADINGS, INFER, MEDS, RULES, SRC } from "./data";
 import type { Evidence, Flag, Item, ItemResult, Level, MedId, Mode, PlateFood, Profile, Rule, Source, UsualFood } from "./types";
@@ -505,6 +505,16 @@ export function checkItem(item: Item, rules: Rule[], prof: Profile, mode: Mode):
         ev = seen ? "unsure" : "ai";
         matched = seen ? (item.foods || []).find((f) => norm(f.name) === seen)!.name : "";
         inferWhy = seen ? DRESSING_WHY : `This kind of salad usually has a ${usual}. ${DRESSING_WHY}`;
+        level = "ask";
+      }
+    }
+    if (!ev && mode === "meal" && concept(r) === "grapefruit") {
+      // Nobody named grapefruit, but there is a pink drink or an open slice of citrus. That is a question and never more.
+      const maybe = couldBeGrapefruit(nName, item.foods || [], norm);
+      if (maybe) {
+        ev = "unsure";
+        matched = maybe.name;
+        inferWhy = GRAPEFRUIT_WHY;
         level = "ask";
       }
     }

@@ -28,13 +28,24 @@ const curedNotRaw = (food: string) => PINK_BY_NATURE.test(food) && !/(?<![a-z])(
 const SAYS_RAW = /(?<![a-z])(?:raw|rare|bloody|undercooked|tartare?|carpaccio)(?![a-z])/;
 /** Meat that has to be cooked past pink. A steak or a roast can be pink at 145°F, which is where CDC sets whole cuts. */
 const NEVER_PINK = /(?<![a-z])(?:ground|patt(?:y|ies)|(?:cheese|ham)?burgers?|meatballs?|chicken|turkey)(?![a-z])/;
+/** Red or purple counts only where the words say it is the inside. Tandoori chicken and meatballs in sauce are red outside. */
+const DEEP = "(?:red|reddish|purple|purplish|maroon)";
+const DEEP_INSIDE = new RegExp(`(?<![a-z])(?:${DEEP}[- ](?:inside|interior|middle|cent(?:er|re)(?:e?d)?)|(?:inside|interior|middle|cent(?:er|re)) (?:is |looks )?${DEEP})(?![a-z])`);
+/** A patty that is itself red or purple. Raw beef can be purple, and so can beets, so it is never more than a question. */
+const DEEP_PATTY = new RegExp(`(?<![a-z])${DEEP} (?:(?:burger|hamburger|beef|meat) )?(?:patt(?:y|ies)|ground (?:meat|beef|pork|turkey|chicken|lamb))(?![a-z])`);
+/** A burger or patty built on a plant. One that names an animal too is meat. */
+const PLANT_PATTY = /(?<![a-z])(?:beets?|beetroot|beans?|lentils?|chickpeas?|mushrooms?|portobello|quinoa|vegetables?)(?![a-z])/;
+const NAMES_ANIMAL = /(?<![a-z])(?:meat|beef|steaks?|pork|chicken|turkey|lamb|veal|duck|venison|bison)(?![a-z])/;
 /**
  * What the reader's own words for a fresh meat say about how far it was cooked. "plain": raw, rare, or ground meat or
- * poultry that is pink. "maybe": a whole cut that is pink inside, which a photo can't settle.
+ * poultry that is pink or red inside. "maybe": a whole cut that is, or a patty of a color a photo can't settle.
+ * The same burger was read as a "dark purple patty" and raised nothing (29 December 2026).
  */
 export function undercooked(food: string): "plain" | "maybe" | null {
-  if (!LOOKS_RAW.test(food) || !FRESH_MEAT.test(withoutNamesakes(food)) || curedNotRaw(food) || NOT_ANIMAL.test(food)) return null;
-  return SAYS_RAW.test(food) || NEVER_PINK.test(food) ? "plain" : "maybe";
+  const inside = LOOKS_RAW.test(food) || DEEP_INSIDE.test(food);
+  if ((!inside && !DEEP_PATTY.test(food)) || !FRESH_MEAT.test(withoutNamesakes(food)) || curedNotRaw(food) || NOT_ANIMAL.test(food)) return null;
+  if (PLANT_PATTY.test(food) && !NAMES_ANIMAL.test(food)) return null;
+  return inside && (SAYS_RAW.test(food) || NEVER_PINK.test(food)) ? "plain" : "maybe";
 }
 
 /* ---------- Cheese ---------- */
@@ -123,6 +134,36 @@ export const DRESSING_WHY = "Caesar dressing and homemade mayonnaise are often m
 export function saladDressing(dish: string, onPlate: string[], candidates: string[]): string | undefined {
   if (!/(?<![a-z])salad(?![a-z])/.test(dish) || BOUND_SALAD.test(dish) || ![dish, ...onPlate].some((f) => LEAVES.test(f))) return undefined;
   return candidates.find((f) => CREAMY_DRESSING.test(f) && !CREAMY_WITHOUT_EGG.test(f));
+}
+
+/* ---------- A drink or a slice that could be grapefruit ---------- */
+
+const ANY_DRINK = /(?<![a-z])(?:drinks?|cocktails?|mocktails?|beverages?|liquid|juices?|sodas?|spritz(?:er)?|punch)(?![a-z])/;
+/** A drink that says what it is. A color or a slice on the glass adds nothing to that. */
+const NAMED_DRINK =
+  /(?<![a-z])(?:orange juice|apple juice|tomato juice|cranberry|lemonades?|limeade|colas?|cokes?|root beer|beer|ale|lager|cider|wine|champagne|prosecco|sangria|mimosa|margarita|old fashioned|negroni|aperol|campari|bloody mary|tea|coffee|latte|milk|milkshakes?|shakes?|smoothies?|kombucha|water|strawberry|raspberry|cherry|watermelon|hibiscus|guava|pomegranate|beet|fruit punch)(?![a-z])/;
+const PINKISH = /(?<![a-z])(?:pink|pinkish|coral|ruby|rosy|reddish|(?:peach|salmon)[- ]colou?red)(?![a-z])/;
+const SLICE = "(?:slices?|wedges?|wheels?|rounds?|half|halves|segments?)";
+const CITRUS_SLICE = new RegExp(`(?<![a-z])(?:citrus(?: fruit)? ${SLICE}|${SLICE} of citrus)(?![a-z])`);
+const ORANGE_SLICE = new RegExp(`(?<![a-z])(?:orange ${SLICE}|${SLICE} of (?:blood )?orange)(?![a-z])`);
+/** Lemon and lime don't look like it, and a mandarin has a rule of its own. */
+const OTHER_CITRUS = /(?<![a-z])(?:lemons?|limes?|green|yellow|mandarins?|tangerines?|clementines?|satsumas?)(?![a-z])/;
+export const GRAPEFRUIT_WHY = "A pink drink, or a slice of citrus on a glass, could be grapefruit. A photo can't tell them apart.";
+
+/**
+ * The thing on the table that could be grapefruit though nobody said so, or undefined. A salt-rimmed grapefruit cocktail
+ * was read as a "drink with orange slice" and raised nothing (29 December 2026). Not every citrus counts: an orange slice
+ * on a plate is one only until somebody settles it, and lemon and lime never are.
+ */
+export function couldBeGrapefruit<F extends { name: string; sure: boolean }>(dish: string, foods: F[], norm: (s: string) => string): F | undefined {
+  const drinks = foods.filter((f) => ANY_DRINK.test(norm(f.name)));
+  const dishSaysWhich = drinks.length === 1 && NAMED_DRINK.test(dish);
+  return foods.find((f) => {
+    const t = norm(f.name);
+    if (ANY_DRINK.test(t)) return !dishSaysWhich && !NAMED_DRINK.test(t) && (PINKISH.test(t) || (!OTHER_CITRUS.test(t) && (CITRUS_SLICE.test(t) || ORANGE_SLICE.test(t))));
+    if (NAMED_DRINK.test(t) || OTHER_CITRUS.test(t)) return false;
+    return CITRUS_SLICE.test(t) || (!f.sure && ORANGE_SLICE.test(t));
+  });
 }
 
 /* ---------- A dish made with another meat ---------- */

@@ -121,15 +121,17 @@ export function matchScore(product: ProductRef, recallText: RecallText): number 
 
 /**
  * True when a record that matched looks like this product and not just this brand: it names a word that is the product's
- * own, or every word the product has. A record more than five years old is never close. One with no readable date can be.
+ * own, or every word the product has. Without a brand to go by it takes two words of its own: an FDA record holds the
+ * whole ingredient list, so "Sunrise ... juice" met a Sunrise energy bar made with orange juice (29 December 2026).
+ * A record more than five years old is never close. One with no readable date can be.
  */
 export function isNear(product: ProductRef, recallText: RecallText, date: string, now: number): boolean {
   const started = Date.parse(date);
   if (Number.isFinite(started) && now - started > STILL_AROUND_MS) return false;
   const have = wordsOf(recallText);
-  const { name } = productWords(product);
+  const { brand, name } = productWords(product);
   if (!name.length) return false;
-  return name.every((w) => have.has(w)) || name.some((w) => have.has(w) && !EVERYDAY.has(w));
+  return name.every((w) => have.has(w)) || name.filter((w) => have.has(w) && !EVERYDAY.has(w)).length >= (brand.length ? 1 : 2);
 }
 
 /** True when every brand word appears in this text. False when the product has no usable brand. */
