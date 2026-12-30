@@ -48,7 +48,7 @@ export default function DishFoods({
     return rule?.ask ? [{ name: f.name, ask: rule.ask }] : [];
   });
   const usda = recipe?.status === "found" ? recipe.recipe : null;
-  const claude = guesses.some((f) => f.by === "claude");
+  const ai = guesses.some((f) => f.by === "ai");
   return (
     <section className="made">
       <More as={H} label="What's probably in it" open={open}>
@@ -92,13 +92,13 @@ export default function DishFoods({
               <a href={usda.url} target="_blank" rel="noreferrer">
                 {usda.dish}
               </a>
-              {claude ? ", with Claude's guess for the rest. " : ". "}
+              {ai ? ", with an AI guess for the rest. " : ". "}
               {usda.leftOut && `It doesn't cover "${usda.leftOut}". `}
             </>
           )}
           {recipe?.status === "none" && "USDA has no recipe under this name. "}
           {recipe?.status === "down" && "Couldn't load USDA's recipes right now. "}
-          {!usda && claude && "This is Claude's guess. "}
+          {!usda && ai && "This is an AI guess. "}
           {guesses.length > 0 && "It shows what's common in this dish, not what is in yours."}
         </p>
       </More>

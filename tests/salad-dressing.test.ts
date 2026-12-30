@@ -14,7 +14,7 @@ import type { Profile, UsualFood } from "@/lib/rules/types";
 const nobody: Profile = { meds: [], team: "" };
 const rules = activeRules(nobody);
 type Food = [name: string, sure: boolean];
-const guess = (name: string, often: UsualFood["often"]): UsualFood => ({ name, often, late: false, by: "claude" });
+const guess = (name: string, often: UsualFood["often"]): UsualFood => ({ name, often, late: false, by: "ai" });
 
 function plate(name: string, foods: Food[], usual: UsualFood[] = [], sure = true) {
   const scan = { kind: "meal", name, sure, seen: [], likely: [], usual, foods: foods.map(([n, s]) => ({ name: n, sure: s })) } as unknown as Extract<ScanResult, { kind: "meal" }>;

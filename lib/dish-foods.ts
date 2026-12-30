@@ -39,10 +39,10 @@ const colorPepper = (name: string) => /^(?:green|red|yellow) (?:bell )?peppers?$
 export function groupFoods(usual: UsualFood[], onPlate: string[], rules: Rule[] = []): FoodGroups {
   const kept: UsualFood[] = [];
   const about = (f: { name: string; concept?: string }) => ruleForFood(f, rules)?.id;
-  for (const f of [...usual.filter((u) => u.by === "usda"), ...usual.filter((u) => u.by === "claude")]) {
+  for (const f of [...usual.filter((u) => u.by === "usda"), ...usual.filter((u) => u.by === "ai")]) {
     const rule = about(f);
     if (onPlate.some((name) => within(f.name, name) && (!rule || about({ name }) === rule))) continue;
-    const at = kept.findIndex((k) => about(k) === rule && (within(f.name, k.name) || (f.by === "claude" && plainPepper(f.name) && colorPepper(k.name))));
+    const at = kept.findIndex((k) => about(k) === rule && (within(f.name, k.name) || (f.by === "ai" && plainPepper(f.name) && colorPepper(k.name))));
     if (at >= 0) {
       // Something to ask about that goes on after the heat is listed there, where the heat didn't reach it.
       if (rule && f.late && !kept[at].late) kept[at] = f;

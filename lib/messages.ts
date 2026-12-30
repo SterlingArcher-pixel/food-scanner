@@ -74,7 +74,7 @@ export function photoErrorMessage(code: string, kind: AskKind = "photo"): string
 
 /** `orType` ends a line where trying again can help, and `instead` one where it can't. */
 function failed(code: string, photo: boolean, orType: string, instead: string): string {
-  const who = photo ? "The photo reader" : "Claude";
+  const who = photo ? "The photo reader" : "The AI";
   switch (code) {
     case "passcode":
       return "That passcode didn't match. Enter it again.";
@@ -83,19 +83,19 @@ function failed(code: string, photo: boolean, orType: string, instead: string): 
     case "too_many":
       return "Too many wrong passcodes. Wait 10 minutes, then try again.";
     case "too_many_reads":
-      return photo ? `That's the limit on photos for now. Try again later${orType}` : "That's the limit on questions to Claude for now. Try again later.";
+      return photo ? `That's the limit on photos for now. Try again later${orType}` : "That's the limit on AI questions for now. Try again later.";
     case "weak_passcode":
     case "not_configured":
       return "Photo reading isn't set up on this site yet.";
-    case "claude_timeout":
+    case "reader_timeout":
       return `${who} took too long. Try again${orType}`;
-    case "claude_busy":
+    case "reader_busy":
       return `${who} is busy right now. Try again in a minute${orType}`;
-    case "claude_setup":
+    case "reader_setup":
       // The key, billing or the model name. Trying again won't help, so it isn't suggested.
-      return photo ? "Photo reading isn't working on this site right now." + instead : "Asking Claude isn't working on this site right now.";
-    case "claude_reply":
-    case "claude":
+      return photo ? "Photo reading isn't working on this site right now." + instead : "Asking AI isn't working on this site right now.";
+    case "reader_reply":
+    case "reader":
       return `${who}'s answer couldn't be used. Try again${orType}`;
     default:
       return `Something went wrong sending that. Try again${orType}`;
@@ -131,5 +131,5 @@ export function noPasscodeMessage(kind: AskKind): string {
   if (kind === "second") return "The second photo wasn't sent, because photo reading needs this site's passcode." + STILL_THERE;
   return kind === "photo"
     ? "No photo was sent, because photo reading needs this site's passcode. You can type it in instead."
-    : "Claude wasn't asked, because that needs this site's passcode.";
+    : "The AI wasn't asked, because that needs this site's passcode.";
 }

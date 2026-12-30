@@ -44,7 +44,7 @@ test("a meal keeps every food that was seen, on the rule list or not", () => {
     { name: "onion", sure: true },
     { name: "ground meat", sure: false },
   ]);
-  expect(s.usual).toEqual([{ name: "black pepper", often: "usually", late: false, by: "claude" }]);
+  expect(s.usual).toEqual([{ name: "black pepper", often: "usually", late: false, by: "ai" }]);
 });
 
 test("a food seen that is on the rule list is still a sighting", () => {
@@ -71,8 +71,8 @@ test("a usual ingredient on the rule list becomes a guess only when the dish usu
   });
   expect(s.likely).toEqual([{ concept: "queso_fresco", why: "It's a common topping." }]);
   expect(s.usual).toEqual([
-    { name: "crumbled queso fresco", often: "usually", late: true, by: "claude", concept: "queso_fresco" },
-    { name: "blue cheese", often: "sometimes", late: true, by: "claude", concept: "soft_cheese" },
+    { name: "crumbled queso fresco", often: "usually", late: true, by: "ai", concept: "queso_fresco" },
+    { name: "blue cheese", often: "sometimes", late: true, by: "ai", concept: "soft_cheese" },
   ]);
 });
 
@@ -113,13 +113,13 @@ test("a food on the care team's list is caught in what was seen, without the rea
   expect(f.level).toBe("avoid");
   const maybe = check({ name: "Salad", text: "", foods: [{ name: "kale", sure: false }] }, team).flags[0];
   expect([maybe.evidence, maybe.level]).toEqual(["unsure", "ask"]);
-  const usual = check({ name: "Salad", text: "", usual: [{ name: "kale", often: "usually", late: false, by: "claude" }] }, team).flags[0];
+  const usual = check({ name: "Salad", text: "", usual: [{ name: "kale", often: "usually", late: false, by: "ai" }] }, team).flags[0];
   expect([usual.evidence, usual.level]).toEqual(["ai", "ask"]);
 });
 
 test("a rule about amount isn't set off by a seasoning or by wine cooked into a dish", () => {
   const p: Profile = { meds: ["tac", "tacxr"], team: "" };
-  const usual = ["turmeric", "ginger", "white wine"].map((name) => ({ name, often: "usually" as const, late: false, by: "claude" as const }));
+  const usual = ["turmeric", "ginger", "white wine"].map((name) => ({ name, often: "usually" as const, late: false, by: "ai" as const }));
   expect(check({ name: "Stew", text: "", usual, foods: [{ name: "ginger", sure: true }] }, p).flags).toEqual([]);
 });
 
@@ -136,7 +136,7 @@ test("when meat or egg is on the plate, the list of what a photo can't show name
 });
 
 test("a usual ingredient Claude tied to a rule is asked about even when its words aren't the rule's own", () => {
-  const usual = [{ name: "fresh white cheese", often: "usually" as const, late: true, by: "claude" as const, concept: "queso_fresco" }];
+  const usual = [{ name: "fresh white cheese", often: "usually" as const, late: true, by: "ai" as const, concept: "queso_fresco" }];
   const f = check({ name: "Tortilla soup", text: "", usual }).flags[0];
   expect([f?.rule.id, f?.level, f?.evidence]).toEqual(["queso_fresco", "ask", "ai"]);
   expect(f?.inferWhy).toBe("This dish is usually made with fresh white cheese. It's often added after cooking.");

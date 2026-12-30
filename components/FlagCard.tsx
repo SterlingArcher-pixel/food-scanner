@@ -62,7 +62,7 @@ export default function FlagCard({
           <span className="conf">{EVIDENCE[f.evidence]}</span>
         </p>
         {f.evidence === "category" && <p>Volunteers file products there, so check the package itself.</p>}
-        {f.evidence === "seen" && <p>Claude read this from the photo. Check it against your plate.</p>}
+        {f.evidence === "seen" && <p>AI read this from the photo. Check it against your plate.</p>}
         {f.evidence === "unsure" && !unseenMakings(f) && (
           <p>{f.rule.id === "raw_meat" ? "Color can't show whether it got hot enough inside. A food thermometer can." : "The photo isn't clear enough to tell which."}</p>
         )}

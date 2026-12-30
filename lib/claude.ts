@@ -285,7 +285,7 @@ export function normalizeUsual(v: unknown, conceptIds: string[]): { usual: Usual
     if (!name || usual.some((x) => norm(x.name) === norm(name))) continue;
     const often = u.often === "usually" ? "usually" : "sometimes";
     const known = typeof u.concept === "string" && conceptIds.includes(u.concept) && guessFits(u.concept, norm(name), norm(line(u.why, 200))) ? u.concept : "";
-    usual.push({ name, often, late: u.when === "after", by: "claude", ...(known ? { concept: known } : {}) });
+    usual.push({ name, often, late: u.when === "after", by: "ai", ...(known ? { concept: known } : {}) });
     if (known && often === "usually" && !likely.some((h) => h.concept === known)) {
       likely.push({ concept: known, why: line(u.why, 200) || `This dish is usually made with ${name}.` });
     }
@@ -444,20 +444,20 @@ export async function askClaude(opts: {
   return value;
 }
 
-export type ClaudeFailure = "claude_timeout" | "claude_busy" | "claude_setup" | "claude_reply";
+export type ClaudeFailure = "reader_timeout" | "reader_busy" | "reader_setup" | "reader_reply";
 
 /** Sort a failed call by what the person can do about it. The phone turns the result into a sentence. */
 export function claudeFailure(detail: string): ClaudeFailure {
-  if (detail === "timeout") return "claude_timeout";
-  if (detail === "network") return "claude_busy";
+  if (detail === "timeout") return "reader_timeout";
+  if (detail === "network") return "reader_busy";
   const status = detail.match(/^status (\d{3})$/);
   if (status) {
     const n = Number(status[1]);
     // The statuses Anthropic's own client retries: a rate limit, a conflict, or trouble on their side. The rest
     // (the key, billing, permissions, the model name, the request itself) won't get better by trying again.
-    return n === 408 || n === 409 || n === 429 || n >= 500 ? "claude_busy" : "claude_setup";
+    return n === 408 || n === 409 || n === 429 || n >= 500 ? "reader_busy" : "reader_setup";
   }
-  return "claude_reply";
+  return "reader_reply";
 }
 
 const LOG_KINDS = new Set(["product", "menu", "meal", "different", "empty", "none", "infer"]);

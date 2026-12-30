@@ -3,6 +3,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, test } from "vitest";
 import KitchenPage from "@/components/KitchenPage";
+import RulesPage from "@/components/RulesPage";
 import Scanner from "@/components/Scanner";
 import { BRAND } from "@/lib/brand";
 
@@ -32,7 +33,7 @@ describe("the first screen", () => {
     expect(home).toContain("Take photo");
   });
   test("says where a photo goes and that this isn't medical advice", () => {
-    expect(home).toContain("Photos go to Claude to be read and aren&#x27;t stored. Your medicines stay on this phone. Not medical advice.");
+    expect(home).toContain("An outside AI service reads your photos. This app doesn&#x27;t keep them. Your medicines stay on this phone. Not medical advice.");
   });
   test("offers an example, and nothing about a last answer that isn't there", () => {
     expect(home).toContain("See an example");
@@ -102,6 +103,25 @@ describe("a read that didn't work", () => {
   });
   test("an address that asks for an answer when there is none gets the same screen, not an empty one", () => {
     expect(page("answer")).toContain("No answer yet");
+  });
+});
+
+describe("the AI service", () => {
+  test("is called AI on the site, and never by a brand's name, in its words or in what a phone downloads", () => {
+    const files = ["app", "app/kitchen", "app/rules", "components", "lib", "lib/rules", "lib/recalls"].flatMap((dir) =>
+      readdirSync(dir)
+        .filter((f) => /\.tsx?$/.test(f))
+        .map((f) => dir + "/" + f),
+    );
+    // These run on the server and never reach a phone.
+    const server = ["lib/claude.ts", "lib/claude-guard.ts", "lib/attempts.ts"];
+    const words = (f: string) => readFileSync(f, "utf8").replace(/\/\*[^]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "").replace(/from "@\/lib\/claude[^"]*"/g, "");
+    expect(files.filter((f) => !server.includes(f) && /claude|anthropic/i.test(words(f)))).toEqual([]);
+  });
+  test("is said plainly: photos go outside the app, and how long they are kept is on the rules page", () => {
+    const rules = renderToStaticMarkup(createElement(RulesPage));
+    expect(rules.replace(/\s+/g, " ")).toContain("A photo is read by an outside AI service, which normally deletes it within 30 days.");
+    for (const text of [html, rules]) expect(text).not.toContain("aren&#x27;t stored");
   });
 });
 

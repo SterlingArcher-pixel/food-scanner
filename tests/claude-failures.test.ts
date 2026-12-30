@@ -65,12 +65,12 @@ test("the report is made even when the answer can't be used, and missing fields 
 });
 
 test("a failure is sorted by what the person can do about it", () => {
-  expect(claudeFailure("timeout")).toBe("claude_timeout");
+  expect(claudeFailure("timeout")).toBe("reader_timeout");
   // Worth trying again shortly: the connection, a rate limit, or Anthropic's own trouble.
-  for (const d of ["network", "status 408", "status 409", "status 429", "status 500", "status 504", "status 529"]) expect(claudeFailure(d), d).toBe("claude_busy");
+  for (const d of ["network", "status 408", "status 409", "status 429", "status 500", "status 504", "status 529"]) expect(claudeFailure(d), d).toBe("reader_busy");
   // Trying again won't help: the key, billing, permissions, the model name or the request itself.
-  for (const d of ["status 400", "status 401", "status 402", "status 403", "status 404", "status 413"]) expect(claudeFailure(d), d).toBe("claude_setup");
-  for (const d of ["unreadable", "no json", "cut off", "anything else"]) expect(claudeFailure(d), d).toBe("claude_reply");
+  for (const d of ["status 400", "status 401", "status 402", "status 403", "status 404", "status 413"]) expect(claudeFailure(d), d).toBe("reader_setup");
+  for (const d of ["unreadable", "no json", "cut off", "anything else"]) expect(claudeFailure(d), d).toBe("reader_reply");
 });
 
 test("the server's log line for a read says how it went and how long it took", () => {
@@ -78,13 +78,13 @@ test("the server's log line for a read says how it went and how long it took", (
     claudeLogLine("read", { ok: true, kind: "meal", ms: 8423.6, chars: 412345, report: { stop: "end_turn", inputTokens: 3912, outputTokens: 215, thought: true } }),
   ).toBe("[read] ok kind=meal ms=8424 chars=412345 stop=end_turn in=3912 out=215 thought=yes");
   expect(claudeLogLine("read", { ok: false, detail: "status 401", ms: 312, chars: 412345 })).toBe(
-    "[read] failed reason=claude_setup detail=status_401 ms=312 chars=412345",
+    "[read] failed reason=reader_setup detail=status_401 ms=312 chars=412345",
   );
   // An answer that ran out of room is the case where the model's own numbers matter most.
   expect(
     claudeLogLine("read", { ok: false, detail: "cut off", ms: 41000, chars: 500000, report: { stop: "max_tokens", inputTokens: 3900, outputTokens: 4000, thought: true } }),
-  ).toBe("[read] failed reason=claude_reply detail=cut_off ms=41000 chars=500000 stop=max_tokens in=3900 out=4000 thought=yes");
-  expect(claudeLogLine("infer", { ok: false, detail: "timeout", ms: 60003 })).toBe("[infer] failed reason=claude_timeout detail=timeout ms=60003");
+  ).toBe("[read] failed reason=reader_reply detail=cut_off ms=41000 chars=500000 stop=max_tokens in=3900 out=4000 thought=yes");
+  expect(claudeLogLine("infer", { ok: false, detail: "timeout", ms: 60003 })).toBe("[infer] failed reason=reader_timeout detail=timeout ms=60003");
   expect(claudeLogLine("infer", { ok: true, kind: "infer", ms: 5200, report: { stop: "end_turn", inputTokens: 900, outputTokens: 310, thought: false } })).toBe(
     "[infer] ok kind=infer ms=5200 stop=end_turn in=900 out=310 thought=no",
   );
@@ -102,10 +102,10 @@ test("the log line can't carry anything a person typed or photographed", () => {
   expect(line).toBe("[read] ok kind=other ms=10 chars=5 stop=end_turn_Brand_Acme_ in=1 out=2 thought=no");
   expect(line).not.toMatch(/sashimi|Granola|\n/);
   expect(claudeLogLine("read", { ok: false, detail: "status 500 <secret body>", ms: 1, chars: 1 })).toBe(
-    "[read] failed reason=claude_reply detail=status_500_secret_bo ms=1 chars=1",
+    "[read] failed reason=reader_reply detail=status_500_secret_bo ms=1 chars=1",
   );
   // Counts that aren't whole numbers can't smuggle text in either.
-  expect(claudeLogLine("read", { ok: false, detail: "network", ms: Number.NaN, chars: -4.2 })).toBe("[read] failed reason=claude_busy detail=network ms=0 chars=0");
+  expect(claudeLogLine("read", { ok: false, detail: "network", ms: Number.NaN, chars: -4.2 })).toBe("[read] failed reason=reader_busy detail=network ms=0 chars=0");
 });
 
 const said = (type: string, message: string) => ({ type: "error", error: { type, message } });
@@ -134,8 +134,8 @@ test("a refused call carries the reason and Anthropic's request number into the 
   const e = await ask(refused).catch((x: unknown) => x as ClaudeError);
   expect(e).toMatchObject({ detail: "status 400", why: "no_credit", requestId: "req_011CSHoEeqs5C35K2UUqR7Fy" });
   expect(claudeLogLine("read", { ok: false, detail: "status 400", why: "no_credit", requestId: "req_011CSHoEeqs5C35K2UUqR7Fy", ms: 277, chars: 639560 })).toBe(
-    "[read] failed reason=claude_setup detail=status_400 why=no_credit ms=277 chars=639560 req=req_011CSHoEeqs5C35K2UUqR7Fy",
+    "[read] failed reason=reader_setup detail=status_400 why=no_credit ms=277 chars=639560 req=req_011CSHoEeqs5C35K2UUqR7Fy",
   );
   // A header that isn't a request number is left out rather than trusted.
-  expect(claudeLogLine("read", { ok: false, detail: "status 400", why: "other", requestId: "x Acme Granola", ms: 1 })).toBe("[read] failed reason=claude_setup detail=status_400 why=other ms=1");
+  expect(claudeLogLine("read", { ok: false, detail: "status 400", why: "other", requestId: "x Acme Granola", ms: 1 })).toBe("[read] failed reason=reader_setup detail=status_400 why=other ms=1");
 });

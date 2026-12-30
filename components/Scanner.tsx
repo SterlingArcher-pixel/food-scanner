@@ -57,9 +57,9 @@ import { fmtTime } from "@/lib/when";
 /** What one dish is commonly made with, once someone has asked: USDA's answer, and Claude's list when Claude was asked. */
 interface Made {
   recipe: RecipeAnswer | null;
-  claude: UsualFood[];
+  ai: UsualFood[];
 }
-const usualOf = (m: Made | undefined): UsualFood[] => (m ? [...(m.recipe?.status === "found" ? m.recipe.recipe.foods : []), ...m.claude] : []);
+const usualOf = (m: Made | undefined): UsualFood[] => (m ? [...(m.recipe?.status === "found" ? m.recipe.recipe.foods : []), ...m.ai] : []);
 
 /** "dish" is one dish asked about by itself. `among` is the menu it is on; a plate's dish is on none. */
 type Pending = { kind: "photo"; file: File } | { kind: "second"; file: File } | { kind: "infer" } | { kind: "dish"; dish: Item; among: Item[] };
@@ -471,8 +471,8 @@ export default function Scanner({ start }: { /** Which screen to begin on. Only 
     const partial = looked < dishes.length ? ` Only the first ${looked} of ${dishes.length} dishes fit in one request, so the rest weren't looked at.` : "";
     setStatus(
       (n
-        ? `Claude named likely ingredients for ${n} ${n === 1 ? "dish" : "dishes"}. Where a built-in recipe rule already covers a dish, that rule is shown instead.`
-        : "Claude found no likely ingredients to add.") + partial,
+        ? `AI named likely ingredients for ${n} ${n === 1 ? "dish" : "dishes"}. Where a built-in recipe rule already covers a dish, that rule is shown instead.`
+        : "AI found no likely ingredients to add.") + partial,
     );
   };
 
@@ -481,7 +481,7 @@ export default function Scanner({ start }: { /** Which screen to begin on. Only 
     const key = norm(name).trim();
     if (!key || plateMade[key]?.recipe) return;
     const recipe = await lookupRecipe(name);
-    setPlateMade((prev) => ({ ...prev, [key]: { recipe, claude: prev[key]?.claude ?? [] } }));
+    setPlateMade((prev) => ({ ...prev, [key]: { recipe, ai: prev[key]?.ai ?? [] } }));
   };
 
   /** What one dish is commonly made with. USDA's recipe is found on the phone; Claude, when it's on, is asked about its whole line. */
@@ -489,7 +489,7 @@ export default function Scanner({ start }: { /** Which screen to begin on. Only 
     const onPlate = among.length === 0;
     const key = norm(dish.name).trim();
     const looking = lookupRecipe(dish.name);
-    let claude: UsualFood[] = [];
+    let ai: UsualFood[] = [];
     let likely: Hint[] = [];
     if (photo) {
       const body = { dishes: [{ name: dish.name, text: dish.text, section: dish.section || "" }], detail: true };
@@ -498,7 +498,7 @@ export default function Scanner({ start }: { /** Which screen to begin on. Only 
       } | null;
       if (!j) return;
       const it = Array.isArray(j.items) ? j.items[0] : undefined;
-      claude = Array.isArray(it?.usual) ? it.usual : [];
+      ai = Array.isArray(it?.usual) ? it.usual : [];
       likely = Array.isArray(it?.likely) ? it.likely : [];
     } else {
       setBusy(true);
@@ -506,14 +506,14 @@ export default function Scanner({ start }: { /** Which screen to begin on. Only 
     }
     const recipe = await looking;
     if (!photo) setBusy(false);
-    const next: Made = { recipe, claude };
+    const next: Made = { recipe, ai };
     if (onPlate) {
       setPlateMade((prev) => ({ ...prev, [key]: next }));
     } else {
       setMade((prev) => ({ ...prev, ...perDish(among, among.map((d) => (d === dish ? next : undefined))) }));
       if (likely.length) setHints((prev) => mergeHints(prev, perDish(among, among.map((d) => (d === dish ? likely : undefined)))));
     }
-    const any = claude.length > 0 || recipe.status === "found";
+    const any = ai.length > 0 || recipe.status === "found";
     setStatus(
       any
         ? `${dish.name}: here's what's usually in it. It's a guess about the dish, so ask to be sure.`
@@ -778,7 +778,7 @@ export default function Scanner({ start }: { /** Which screen to begin on. Only 
       tools={
         photo && mode === "menu" && !meal ? (
           <button type="button" className="btn btn--ghost" disabled={busy} onClick={() => withPasscode({ kind: "infer" })}>
-            Ask Claude what&apos;s likely in each dish
+            Ask AI what&apos;s likely in each dish
           </button>
         ) : undefined
       }
@@ -818,7 +818,7 @@ export default function Scanner({ start }: { /** Which screen to begin on. Only 
             recipe={plateFound?.recipe ?? null}
             more={
               // The reader's list came with the dish it named. A dish typed in its place has none until someone asks.
-              mealDish && photo && !mealAsRead(meal) && !plateFound?.claude.length ? (
+              mealDish && photo && !mealAsRead(meal) && !plateFound?.ai.length ? (
                 <div>
                   <button type="button" className="btn btn--ghost" disabled={busy} onClick={() => withPasscode({ kind: "dish", dish: { name: mealDish.name, text: "" }, among: [] })}>
                     What&apos;s usually in it?
@@ -833,7 +833,7 @@ export default function Scanner({ start }: { /** Which screen to begin on. Only 
     />
   );
 
-  const PRIVATE = "Photos go to Claude to be read and aren't stored. Your medicines stay on this phone. Not medical advice.";
+  const PRIVATE = "An outside AI service reads your photos. This app doesn't keep them. Your medicines stay on this phone. Not medical advice.";
   const hasPhoto = photo !== false;
   const onPhoto = (file: File) => withPasscode({ kind: "photo", file });
   const takePhoto = (label: string, quiet = false) => <PhotoButton id="photo-key" label={label} className={"btn btn--big" + (quiet ? " btn--ghost" : "")} disabled={busy} onFile={onPhoto} />;

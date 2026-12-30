@@ -15,7 +15,7 @@ export default function PasscodePrompt({ message, onSubmit, onCancel }: { messag
         }}
       >
         <h2 id="h-passcode">Passcode</h2>
-        <p className="hint">Photo reading uses the site owner&apos;s Claude account, so it asks for a passcode once. It stays on this phone.</p>
+        <p className="hint">Photo reading uses the site owner&apos;s AI account, so it asks for a passcode once. It stays on this phone.</p>
         {message && (
           <p className="status" role="status">
             {message}

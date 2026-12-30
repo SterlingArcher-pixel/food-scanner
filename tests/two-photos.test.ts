@@ -122,7 +122,7 @@ test("a meal confirmed while the second photo was being read keeps its name and 
 });
 
 test("guesses about the dish follow its name: the same dish keeps both lists, a new one starts over", () => {
-  const u = (name: string) => ({ name, often: "usually" as const, late: false, by: "claude" as const });
+  const u = (name: string) => ({ name, often: "usually" as const, late: false, by: "ai" as const });
   const a = first({ likely: [{ concept: "raw_egg", why: "a" }], usual: [u("butter")] });
   const same = mealSecond(a, scan({ likely: [{ concept: "raw_egg", why: "b" }, { concept: "soft_cheese", why: "c" }], usual: [u("butter"), u("milk")] }));
   expect(same.hints).toEqual([{ concept: "raw_egg", why: "a" }, { concept: "soft_cheese", why: "c" }]);
@@ -234,7 +234,7 @@ test("while a second photo is read, and when it fails, the words say the first l
   expect(waitLine("second", STILL_WAITING_MS)).toBe("Still reading both photos. This can take up to a minute.");
   for (const line of [
     ...(["cancelled", "timeout", "unopened", "network"] as const).map((w) => waitStopMessage(w, "second")),
-    ...["claude_timeout", "claude_busy", "claude_setup", "claude_reply", "too_large", "too_many_reads", ""].map((c) => photoErrorMessage(c, "second")),
+    ...["reader_timeout", "reader_busy", "reader_setup", "reader_reply", "too_large", "too_many_reads", ""].map((c) => photoErrorMessage(c, "second")),
     SECOND_NOT_SAME,
   ]) {
     expect(line).toMatch(/The list from your first photo is still below\.$/);

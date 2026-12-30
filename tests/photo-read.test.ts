@@ -111,8 +111,8 @@ test("the waiting line names what is running, and changes once it has run a whil
   expect(waitLine("photo", 0)).toBe("Reading your photo.");
   expect(waitLine("photo", STILL_WAITING_MS - 1)).toBe("Reading your photo.");
   expect(waitLine("photo", STILL_WAITING_MS)).toBe("Still reading your photo. This can take up to a minute.");
-  expect(waitLine("menu", 0)).toBe("Asking Claude about each dish.");
-  expect(waitLine("menu", STILL_WAITING_MS)).toBe("Still asking Claude. This can take up to a minute.");
+  expect(waitLine("menu", 0)).toBe("Asking AI about each dish.");
+  expect(waitLine("menu", STILL_WAITING_MS)).toBe("Still asking AI. This can take up to a minute.");
 });
 
 test("the time shown counts whole seconds", () => {
@@ -139,8 +139,8 @@ test("the request carries the passcode in a header and the body as JSON, and pas
 });
 
 test("a refused request hands back the status and the server's reason, and a reply that isn't JSON counts as a failure", async () => {
-  const refused = (async () => new Response(JSON.stringify({ error: "claude_timeout" }), { status: 502 })) as unknown as typeof fetch;
-  expect(await postJson("/api/read", {}, "code", noCancel(), refused)).toEqual({ ok: false, status: 502, error: "claude_timeout" });
+  const refused = (async () => new Response(JSON.stringify({ error: "reader_timeout" }), { status: 502 })) as unknown as typeof fetch;
+  expect(await postJson("/api/read", {}, "code", noCancel(), refused)).toEqual({ ok: false, status: 502, error: "reader_timeout" });
   const html = (async () => new Response("<html>Gateway timeout</html>", { status: 504 })) as unknown as typeof fetch;
   expect(await postJson("/api/read", {}, "code", noCancel(), html)).toEqual({ ok: false, status: 504, error: "" });
   const empty = (async () => new Response("not json", { status: 200 })) as unknown as typeof fetch;

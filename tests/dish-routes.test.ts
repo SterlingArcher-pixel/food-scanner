@@ -30,7 +30,7 @@ test("one dish asked about on its own comes back with what it's made with, and o
   const { POST } = await import("@/app/api/infer/route");
   const res = await POST(from("infer", { dishes: [{ name: "Avgolemono", text: "chicken" }], detail: true }));
   expect(await res.json()).toEqual({
-    items: [{ line: 1, likely: [{ concept: "raw_egg", why: "Egg is stirred in off the heat." }], usual: [{ name: "egg", often: "usually", late: true, by: "claude", concept: "raw_egg" }, { name: "rice", often: "usually", late: false, by: "claude" }] }],
+    items: [{ line: 1, likely: [{ concept: "raw_egg", why: "Egg is stirred in off the heat." }], usual: [{ name: "egg", often: "usually", late: true, by: "ai", concept: "raw_egg" }, { name: "rice", often: "usually", late: false, by: "ai" }] }],
     checked: 1,
   });
   const sent = String(fake.mock.calls[0][1]?.body);

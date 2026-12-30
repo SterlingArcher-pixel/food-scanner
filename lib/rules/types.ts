@@ -106,7 +106,7 @@ export interface UsualFood {
   often: "usually" | "sometimes";
   /** Normally added once the cooking is done, so heat never reaches it. It never takes a flag away. */
   late: boolean;
-  by: "usda" | "claude";
+  by: "usda" | "ai";
   /** USDA's name for the dish this came from. */
   dish?: string;
   /** The rule Claude said this food belongs to. */

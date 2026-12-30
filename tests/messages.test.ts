@@ -50,25 +50,25 @@ test("photo errors map to plain copy, and unknown codes get the generic line", (
 });
 
 test("a photo read that failed says why, and what to do that works for a plate as well as a label", () => {
-  expect(photoErrorMessage("claude_timeout")).toBe("The photo reader took too long. Try again, or type it in.");
-  expect(photoErrorMessage("claude_busy")).toBe("The photo reader is busy right now. Try again in a minute, or type it in.");
+  expect(photoErrorMessage("reader_timeout")).toBe("The photo reader took too long. Try again, or type it in.");
+  expect(photoErrorMessage("reader_busy")).toBe("The photo reader is busy right now. Try again in a minute, or type it in.");
   // Trying again won't fix a bad key or a billing problem, so this one doesn't suggest it.
-  expect(photoErrorMessage("claude_setup")).toBe("Photo reading isn't working on this site right now. Type it in instead.");
-  expect(photoErrorMessage("claude_reply")).toBe("The photo reader's answer couldn't be used. Try again, or type it in.");
+  expect(photoErrorMessage("reader_setup")).toBe("Photo reading isn't working on this site right now. Type it in instead.");
+  expect(photoErrorMessage("reader_reply")).toBe("The photo reader's answer couldn't be used. Try again, or type it in.");
   // The code older servers send.
-  expect(photoErrorMessage("claude")).toBe(photoErrorMessage("claude_reply"));
+  expect(photoErrorMessage("reader")).toBe(photoErrorMessage("reader_reply"));
   // A plate has no text to type. The way forward is named the same as the button on the main screen.
-  for (const code of ["claude_timeout", "claude_busy", "claude_setup", "claude_reply", "claude", ""]) {
+  for (const code of ["reader_timeout", "reader_busy", "reader_setup", "reader_reply", "reader", ""]) {
     expect(photoErrorMessage(code), code).not.toContain("type the text");
     expect(photoErrorMessage(code), code).toMatch(/[Tt]ype it in/);
   }
 });
 
 test("the same failures on a menu question don't tell the person to type what they already typed", () => {
-  expect(photoErrorMessage("claude_timeout", "menu")).toBe("Claude took too long. Try again.");
-  expect(photoErrorMessage("claude_busy", "menu")).toBe("Claude is busy right now. Try again in a minute.");
-  expect(photoErrorMessage("claude_setup", "menu")).toBe("Asking Claude isn't working on this site right now.");
-  expect(photoErrorMessage("claude_reply", "menu")).toBe("Claude's answer couldn't be used. Try again.");
+  expect(photoErrorMessage("reader_timeout", "menu")).toBe("The AI took too long. Try again.");
+  expect(photoErrorMessage("reader_busy", "menu")).toBe("The AI is busy right now. Try again in a minute.");
+  expect(photoErrorMessage("reader_setup", "menu")).toBe("Asking AI isn't working on this site right now.");
+  expect(photoErrorMessage("reader_reply", "menu")).toBe("The AI's answer couldn't be used. Try again.");
   expect(photoErrorMessage("", "menu")).toBe("Something went wrong sending that. Try again.");
   expect(photoErrorMessage("passcode", "menu")).toBe("That passcode didn't match. Enter it again.");
 });
@@ -85,7 +85,7 @@ test("a read the phone stopped says so, and each cause has its own line", () => 
 
 test("closing the passcode box without one says the photo wasn't sent and what still works", () => {
   expect(noPasscodeMessage("photo")).toBe("No photo was sent, because photo reading needs this site's passcode. You can type it in instead.");
-  expect(noPasscodeMessage("menu")).toBe("Claude wasn't asked, because that needs this site's passcode.");
+  expect(noPasscodeMessage("menu")).toBe("The AI wasn't asked, because that needs this site's passcode.");
 });
 
 test("a photo that was read and isn't food points to the same way forward", () => {
@@ -94,5 +94,5 @@ test("a photo that was read and isn't food points to the same way forward", () =
 
 test("someone who reaches the photo limit is told to come back later, and that typing still works", () => {
   expect(photoErrorMessage("too_many_reads")).toBe("That's the limit on photos for now. Try again later, or type it in.");
-  expect(photoErrorMessage("too_many_reads", "menu")).toBe("That's the limit on questions to Claude for now. Try again later.");
+  expect(photoErrorMessage("too_many_reads", "menu")).toBe("That's the limit on AI questions for now. Try again later.");
 });

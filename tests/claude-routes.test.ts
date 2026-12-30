@@ -67,22 +67,22 @@ test("a key Claude refuses is reported as the site's photo reading not working, 
   claudeSays({ type: "error", error: { type: "authentication_error", message: "invalid x-api-key" } }, 401);
   const res = await read(photo());
   expect(res.status).toBe(502);
-  expect(await res.json()).toEqual({ error: "claude_setup" });
-  expect(lines(warn)[0]).toMatch(/^\[read\] failed reason=claude_setup detail=status_401 why=bad_key ms=\d+ chars=4$/);
+  expect(await res.json()).toEqual({ error: "reader_setup" });
+  expect(lines(warn)[0]).toMatch(/^\[read\] failed reason=reader_setup detail=status_401 why=bad_key ms=\d+ chars=4$/);
 });
 
 test("an overloaded Claude is reported as busy, and a reply with no answer in it as unusable", async () => {
   claudeSays({ type: "error", error: { type: "overloaded_error", message: "Overloaded" } }, 529);
   const busy = await read(photo());
   expect(busy.status).toBe(502);
-  expect(await busy.json()).toEqual({ error: "claude_busy" });
+  expect(await busy.json()).toEqual({ error: "reader_busy" });
 
   // Plain words where the JSON should be.
   claudeSays({ content: [{ type: "text", text: "I can't make out this photo." }], stop_reason: "end_turn" });
   const unusable = await read(photo());
   expect(unusable.status).toBe(502);
-  expect(await unusable.json()).toEqual({ error: "claude_reply" });
-  expect(lines(warn)[1]).toMatch(/^\[read\] failed reason=claude_reply detail=no_json ms=\d+ chars=4 stop=end_turn in=0 out=0 thought=no$/);
+  expect(await unusable.json()).toEqual({ error: "reader_reply" });
+  expect(lines(warn)[1]).toMatch(/^\[read\] failed reason=reader_reply detail=no_json ms=\d+ chars=4 stop=end_turn in=0 out=0 thought=no$/);
 });
 
 test("an answer that ran out of room is logged with the model's own counts", async () => {
@@ -92,8 +92,8 @@ test("an answer that ran out of room is logged with the model's own counts", asy
     usage: { input_tokens: 3900, output_tokens: 4000 },
   });
   const res = await read(photo());
-  expect(await res.json()).toEqual({ error: "claude_reply" });
-  expect(lines(warn)[0]).toMatch(/^\[read\] failed reason=claude_reply detail=cut_off ms=\d+ chars=4 stop=max_tokens in=3900 out=4000 thought=yes$/);
+  expect(await res.json()).toEqual({ error: "reader_reply" });
+  expect(lines(warn)[0]).toMatch(/^\[read\] failed reason=reader_reply detail=cut_off ms=\d+ chars=4 stop=max_tokens in=3900 out=4000 thought=yes$/);
 });
 
 test("a wrong passcode is refused before Claude is asked, and nothing is logged", async () => {
@@ -114,7 +114,7 @@ test("the menu question reports its failures the same way, and logs one line wit
   claudeSays({ type: "error" }, 429);
   const busy = await infer(menu());
   expect(busy.status).toBe(502);
-  expect(await busy.json()).toEqual({ error: "claude_busy" });
-  expect(lines(warn)[0]).toMatch(/^\[infer\] failed reason=claude_busy detail=status_429 why=other ms=\d+$/);
+  expect(await busy.json()).toEqual({ error: "reader_busy" });
+  expect(lines(warn)[0]).toMatch(/^\[infer\] failed reason=reader_busy detail=status_429 why=other ms=\d+$/);
   expect([...lines(log), ...lines(warn)].join("\n")).not.toMatch(/Caesar|romaine|Salads/);
 });

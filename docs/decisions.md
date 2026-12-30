@@ -865,3 +865,10 @@ Small things found in review or live testing and left for later.
 - The app icon is a fork whose tines are the bars of a barcode. It is a stand-in until there is a logo.
 - Try the fridge in Safari on an iPhone: the swing, the height with the browser's bars out, and the Back swipe.
 - A food's place on the shelves is only an order. Letting someone move a tag would make the fridge more theirs.
+
+### The site says "AI", not a brand (30 December 2026)
+
+The owner asked for every mention of the AI's brand name to come off the site. It is gone from the words on every screen, the error messages, the short codes an answer carries, and every file a phone downloads. A test in `tests/page-order.test.ts` keeps it that way. The server files that make the call, and these notes, still use the real name.
+
+- The site still says that an outside AI service reads a photo. People should know that before they take one, and the provider's usage policy asks for it where AI is used for health-type advice.
+- The privacy line used to say photos "aren't stored". The app doesn't keep them, but the AI service can hold what it is sent for up to 30 days, or longer when its safety rules or the law need it. The line now says "This app doesn't keep them", and "How it decides" gives the 30 days.
