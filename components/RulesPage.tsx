@@ -81,8 +81,8 @@ export default function RulesPage() {
         <RulesTable profile={profile} />
         <SourceList />
         <p className="limits">
-          <strong>Limits:</strong> recall lists aren&apos;t keyed by barcode, so a recall result is a possible match and
-          you compare the lot code yourself. CDC&apos;s list of notices doesn&apos;t say which outbreaks have ended, so
+          <strong>Limits:</strong> many recalls don&apos;t print a barcode, and one that does may cover only some lots, so a recall
+          result is a possible match and you compare the lot code yourself. CDC&apos;s list of notices doesn&apos;t say which outbreaks have ended, so
           notices from the last six months are shown. Open Food Facts is volunteer-maintained and has gaps. NIH records
           what a supplement label says and doesn&apos;t check it, and a label there can be years old. A photo of a meal
           shows only what is on top. It can&apos;t show what is mixed in, whether cheese or juice is pasteurized, or

@@ -1,7 +1,8 @@
 /* USDA recalls and public health alerts through the FSIS recall API (meat, poultry and egg products). */
 import { cleanText } from "@/lib/text";
 import { foldWords, stemWord } from "@/lib/words";
-import { isNear, matchScore, namesBrand, rankHits, recallWords, type ProductRef, type RecallHit } from "./match";
+import { codeKey, printedCodes } from "./codes";
+import { isNear, matchScore, namesBrand, rankHits, recallWords, stillAround, type ProductRef, type RecallHit } from "./match";
 
 /** Every recall and alert that isn't archived. Matching happens here, not in the query. */
 export const FSIS_URL = "https://www.fsis.usda.gov/fsis/api/recall/v/1?field_archive_recall=0";
@@ -67,13 +68,14 @@ const MEAT = new Set(
 const isMeat = (product: ProductRef) => foldWords(product.name).some((w) => MEAT.has(stemWord(w))) || /hot dog/i.test(product.name);
 
 /** A record's words, worked out the first time it is matched: all of its text, and its title and firm alone for the brand check. */
-const WORDS = new WeakMap<FsisRecord, { all: Set<string>; firm: Set<string> }>();
-function wordsOf(r: FsisRecord): { all: Set<string>; firm: Set<string> } {
+const WORDS = new WeakMap<FsisRecord, { all: Set<string>; firm: Set<string>; barcodes: string[] }>();
+function wordsOf(r: FsisRecord): { all: Set<string>; firm: Set<string>; barcodes: string[] } {
   let have = WORDS.get(r);
   if (!have) {
     have = {
       all: recallWords([r.field_title, r.field_product_items, r.field_summary, r.field_establishment].join(" ")),
       firm: recallWords((r.field_title || "") + " " + (r.field_establishment || "")),
+      barcodes: printedCodes((r.field_product_items || "") + " | " + (r.field_summary || "")),
     };
     WORDS.set(r, have);
   }
@@ -83,14 +85,16 @@ function wordsOf(r: FsisRecord): { all: Set<string>; firm: Set<string> } {
 /** Takes the trimmed list from trimFsis. */
 export function parseFsis(list: FsisRecord[], product: ProductRef, now: number = Date.now()): { hits: RecallHit[]; total: number } {
   const scored: { hit: RecallHit; score: number }[] = [];
+  const code = codeKey(product.code);
   for (const r of list) {
-    const { all: text, firm } = wordsOf(r);
+    const { all: text, firm, barcodes } = wordsOf(r);
+    const printed = code !== "" && barcodes.includes(code);
     const items = r.field_product_items || "";
     const unlisted = !items || ONLY_IN_PDF.test(items);
     // With no product list to read, "no match" would be a guess. The firm's own brand is treated as a match, and any
     // other meat or poultry product is pointed to the notice.
     const ownBrand = unlisted && namesBrand(product, firm);
-    const score = matchScore(product, text) || (ownBrand ? 1 : unlisted && isMeat(product) ? 0.5 : 0);
+    const score = matchScore(product, text) || (ownBrand || printed ? 1 : unlisted && isMeat(product) ? 0.5 : 0);
     if (!score) continue;
     scored.push({
       score,
@@ -103,7 +107,8 @@ export function parseFsis(list: FsisRecord[], product: ProductRef, now: number =
         number: r.field_recall_number || "",
         url: fsisLink(r.field_recall_url || ""),
         codes: items.length > 400 ? items.slice(0, 397).trimEnd() + "..." : items,
-        near: ownBrand || isNear(product, text, r.field_recall_date || "", now),
+        near: ownBrand || (printed && stillAround(r.field_recall_date || "", now)) || isNear(product, text, r.field_recall_date || "", now),
+        ...(printed ? { barcode: true as const } : {}),
         ...(unlisted ? { unlisted: true as const } : {}),
       },
     });

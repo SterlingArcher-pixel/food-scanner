@@ -63,6 +63,7 @@ test("FDA: a page is trimmed to what matching and display need, and an unexpecte
     date: "2026-11-05",
     classification: "Class I",
     number: "F-0123-2027",
+    barcodes: ["00012345678905"],
   });
   expect(trimFda({ error: { code: "NOT_FOUND" } })).toEqual({ total: 0, records: [] });
   expect(() => trimFda({ results: [] })).toThrow();            // no total: can't tell whether the list is whole

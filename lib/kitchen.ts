@@ -1,9 +1,10 @@
 /*
  * Saved foods: products saved on this phone, so they can be checked again without scanning them again.
- * The list lives in the browser. The only thing that ever leaves is each item's brand and name, sent to this site
+ * The list lives in the browser. The only things that ever leave are each item's brand, name and barcode, sent to this site
  * to be matched against the recall lists, and never kept there.
  */
 import { KITCHEN_MAX } from "@/lib/limits";
+import { normalizeCode } from "@/lib/product";
 import { ingredientsChecked, resultState } from "@/lib/result-state";
 import type { RecallHit, SourceName, SourceResult } from "@/lib/recalls/match";
 import { norm } from "@/lib/rules/engine";
@@ -29,6 +30,8 @@ export interface KitchenItem {
   tagged?: { concept: string; name: string }[];
   /** The text is label wording from a photo that showed no ingredient list. Such an item is never "No flags found". */
   noList?: true;
+  /** The barcode, when it was saved from one. A recall that prints it is matched on it. */
+  code?: string;
 }
 
 export interface KitchenProduct {
@@ -38,6 +41,7 @@ export interface KitchenProduct {
   tagged?: { concept: string; name: string }[];
   /** True when a photo read came back without an ingredient list, so the text isn't one. */
   noList?: boolean;
+  code?: string;
 }
 
 const tidy = (v: unknown, max: number) => (typeof v === "string" ? v.replace(/\s+/g, " ").trim().slice(0, max) : "");
@@ -80,6 +84,7 @@ export function parseKitchen(raw: string): KitchenItem[] {
     const id = kitchenId(brand, name);
     if (seen.has(id)) continue;
     seen.add(id);
+    const code = typeof o.code === "string" ? normalizeCode(o.code) : null;
     const tagged = Array.isArray(o.tagged)
       ? o.tagged
           .filter((t): t is { concept: string; name: string } => !!t && typeof t === "object" && typeof (t as { concept?: unknown }).concept === "string" && typeof (t as { name?: unknown }).name === "string")
@@ -94,6 +99,7 @@ export function parseKitchen(raw: string): KitchenItem[] {
       savedAt: typeof o.savedAt === "string" ? o.savedAt.slice(0, 40) : "",
       ...(tagged.length ? { tagged } : {}),
       ...(o.noList === true ? { noList: true as const } : {}),
+      ...(code ? { code } : {}),
     });
     if (out.length >= KITCHEN_MAX) break;
   }
@@ -123,7 +129,9 @@ export function saveKitchen(items: KitchenItem[]): boolean {
 export function addToKitchen(items: KitchenItem[], product: KitchenProduct, now: string): { items: KitchenItem[]; outcome: "added" | "updated" | "unnamed" | "full" } {
   const made = makeItem(product, now);
   if (!made) return { items, outcome: "unnamed" };
-  const had = items.some((i) => i.id === made.id);
+  const had = items.find((i) => i.id === made.id);
+  // The same food typed in, or read from a photo, brings no barcode. The one it was saved with still stands.
+  if (had?.code && !made.code) made.code = had.code;
   if (!had && items.length >= KITCHEN_MAX) return { items, outcome: "full" };
   return { items: [made, ...items.filter((i) => i.id !== made.id)], outcome: had ? "updated" : "added" };
 }
@@ -153,7 +161,7 @@ export function kitchenState(items: KitchenItem[], product: KitchenProduct): "ab
   if (!made) return "unnamed";
   const saved = items.find((i) => i.id === made.id);
   if (!saved) return "absent";
-  const same = saved.text === made.text && !!saved.noList === !!made.noList && JSON.stringify(saved.tagged || []) === JSON.stringify(made.tagged || []);
+  const same = saved.text === made.text && (!made.code || saved.code === made.code) && !!saved.noList === !!made.noList && JSON.stringify(saved.tagged || []) === JSON.stringify(made.tagged || []);
   return same ? "same" : "differs";
 }
 

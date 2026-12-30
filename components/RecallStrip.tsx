@@ -62,7 +62,11 @@ export function RecallDetails({ results }: { results: SourceResult[] }) {
       {near.some((h) => !h.unlisted) && (
         <>
           <p>Compare the lot codes and dates above with your package.</p>
-          <p className="hint">A possible match means the brand and product words appear in an open recall. It may be a different size, flavor or lot.</p>
+          {near.some((h) => h.barcode) ? (
+            <p className="hint">The barcode is the same as yours. A recall often covers only some lots.</p>
+          ) : (
+            <p className="hint">A possible match means the brand and product words appear in an open recall. It may be a different size, flavor or lot.</p>
+          )}
         </>
       )}
       {related.length > 0 && (
@@ -105,7 +109,7 @@ export default function RecallStrip({
         <p className="strip__headline" role="status">
           Add the brand or a fuller product name to check recalls.
         </p>
-        <p className="hint">Recall lists aren&apos;t keyed by barcode. One common word isn&apos;t enough to match a recall, so nothing was checked.</p>
+        <p className="hint">One common word isn&apos;t enough to match a recall, and many recalls print no barcode, so this food hasn&apos;t been checked in full.</p>
       </div>
     );
   }
@@ -144,7 +148,7 @@ export default function RecallStrip({
       <RecallDetails results={results} />
       {line.kind !== "match" && (
         <More label="What this covers">
-          <p>Recall lists aren&apos;t keyed by barcode, so this is a text match on the brand and product name.</p>
+          <p>This compares the brand and product name with each open recall, and the barcode if you scanned one. Many recalls don&apos;t print a barcode.</p>
         </More>
       )}
       {anyDown && (

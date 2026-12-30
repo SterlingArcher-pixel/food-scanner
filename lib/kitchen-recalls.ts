@@ -2,7 +2,7 @@
 import type { KitchenCheck, KitchenItem, KitchenRecall } from "@/lib/kitchen";
 import type { BatchAnswer } from "@/lib/recalls/batch";
 import { dataTimes, fillFromBrowser, type BrowserReaders } from "@/lib/recalls/browser-fallback";
-import { canMatch, type ProductRef, type SourceResult } from "@/lib/recalls/match";
+import { canCheck, canMatch, type ProductRef, type SourceResult } from "@/lib/recalls/match";
 
 const BOTH_DOWN: SourceResult[] = [
   { source: "FDA", status: "error" },
@@ -31,7 +31,7 @@ function readAnswer(answer: unknown): SourceResult[] {
 }
 
 export interface RecheckDeps {
-  /** Sends the brands and names to this site and returns its answer, one per product in the same order. */
+  /** Sends the brands, names and barcodes to this site and returns its answer, one per product in the same order. */
   post: (products: ProductRef[]) => Promise<{ checkedAt: string; items: (BatchAnswer | undefined)[] }>;
   /** The phone's own readers. They keep a list for an hour, so the whole kitchen costs one read of each. */
   readers: BrowserReaders;
@@ -39,14 +39,14 @@ export interface RecheckDeps {
 }
 
 /**
- * Every item's recall answer, by id. Only a brand and a name leave the phone, and only for items that can be matched.
+ * Every item's recall answer, by id. Only a brand, a name and a barcode leave the phone, and only for items that can be checked.
  * An item whose lists couldn't be read is "error", never an empty answer.
  */
 export async function recheckKitchen(items: KitchenItem[], deps: RecheckDeps): Promise<KitchenCheck> {
   const byId: Record<string, KitchenRecall> = {};
-  const matchable = items.filter((i) => canMatch(i));
+  const matchable = items.filter((i) => canCheck(i));
   for (const i of items) if (!matchable.includes(i)) byId[i.id] = { status: "vague" };
-  const refs = matchable.map((i) => ({ brand: i.brand, name: i.name }));
+  const refs = matchable.map((i): ProductRef => ({ brand: i.brand, name: i.name, ...(i.code ? { code: i.code } : {}) }));
 
   let server: { checkedAt: string; items: (BatchAnswer | undefined)[] } | null = null;
   if (refs.length) {
@@ -62,7 +62,10 @@ export async function recheckKitchen(items: KitchenItem[], deps: RecheckDeps): P
     matchable.map(async (item, n) => {
       const fromServer = readAnswer(server?.items[n]);
       const results = await fillFromBrowser(fromServer, refs[n], deps.readers).catch(() => fromServer);
-      byId[item.id] = results.some((r) => r.status === "ok") ? { status: "ok", results } : { status: "error" };
+      const found = results.some((r) => r.status === "ok" && r.total > 0);
+      // A barcode with too little of a name: a recall that prints it is an answer, and none that does is not.
+      if (!found && !canMatch(item)) byId[item.id] = { status: "vague" };
+      else byId[item.id] = results.some((r) => r.status === "ok") ? { status: "ok", results } : { status: "error" };
       times.push(...dataTimes(serverAt, fromServer, results, deps.readers));
     }),
   );

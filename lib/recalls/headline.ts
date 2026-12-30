@@ -13,7 +13,9 @@ export function recallHeadline(results: SourceResult[], time: string): RecallHea
   const couldnt = failed.length ? `Couldn't check ${failed.join(" or ")} right now.` : "";
   const ok = results.flatMap((r) => (r.status === "ok" ? [r] : []));
   if (ok.some((r) => r.hits.some((h) => h.near))) {
-    const found = `Possible recall match as of ${time}`;
+    // Even the same barcode is only a possible match: a recall often covers some lots and not others.
+    const same = ok.some((r) => r.hits.some((h) => h.near && h.barcode));
+    const found = same ? `This barcode is printed in an open recall, as of ${time}` : `Possible recall match as of ${time}`;
     return { kind: "match", text: couldnt ? `${found}. ${couldnt}` : found };
   }
   const related = ok.reduce((n, r) => n + r.total, 0);

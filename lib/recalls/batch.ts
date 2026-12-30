@@ -3,7 +3,8 @@ import { KITCHEN_MAX } from "@/lib/limits";
 import { checkRecalls } from "./check";
 import type { FdaRecord } from "./fda";
 import type { FsisRecord } from "./fsis";
-import { canMatch, type ProductRef, type SourceResult } from "./match";
+import { normalizeCode } from "@/lib/product";
+import { canCheck, type ProductRef, type SourceResult } from "./match";
 
 export type BatchAnswer = { results: SourceResult[] } | { error: "too_vague" };
 
@@ -32,7 +33,7 @@ export async function recallBatch(
   };
   const out: BatchAnswer[] = [];
   for (const product of products) {
-    out.push(canMatch(product) ? { results: await checkRecalls(product, shared, tell) } : { error: "too_vague" });
+    out.push(canCheck(product) ? { results: await checkRecalls(product, shared, tell) } : { error: "too_vague" });
   }
   return out;
 }
@@ -43,7 +44,7 @@ export const BATCH_BODY_MAX = 32_000;
 const field = (v: unknown, max: number) => (typeof v === "string" ? v.replace(/\s+/g, " ").trim().slice(0, max) : "");
 
 /**
- * The products in a batch request. Only a brand and a name are read from each entry; anything else sent is dropped here.
+ * The products in a batch request. Only a brand, a name and a barcode are read from each entry; anything else sent is dropped here.
  * A junk entry stays in its place as an empty product, so each answer still lines up with the entry it is for.
  */
 export function readBatchBody(body: unknown): { items: ProductRef[] } | { error: "bad_request" | "missing_product" | "too_many" } {
@@ -53,8 +54,9 @@ export function readBatchBody(body: unknown): { items: ProductRef[] } | { error:
   if (list.length > KITCHEN_MAX) return { error: "too_many" };
   return {
     items: list.map((v) => {
-      const o = v && typeof v === "object" ? (v as { brand?: unknown; name?: unknown }) : {};
-      return { brand: field(o.brand, 120), name: field(o.name, 160) };
+      const o = v && typeof v === "object" ? (v as { brand?: unknown; name?: unknown; code?: unknown }) : {};
+      const code = typeof o.code === "string" ? normalizeCode(o.code) : null;
+      return { brand: field(o.brand, 120), name: field(o.name, 160), ...(code ? { code } : {}) };
     }),
   };
 }

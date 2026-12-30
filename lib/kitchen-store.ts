@@ -32,7 +32,7 @@ export function covers(check: KitchenCheck | null, items: KitchenItem[]): boolea
 /** Both lists were read for this item this time, or it has too little of a name to be checked at all. */
 const settled = (r: KitchenRecall | undefined) => !!r && (r.status === "vague" || (r.status === "ok" && !r.kept?.length && r.results.every((s) => s.status === "ok")));
 
-const listKey = (items: KitchenItem[]) => items.map((i) => i.id).join("\n");
+const listKey = (items: KitchenItem[]) => items.map((i) => i.id + "|" + (i.code ?? "")).join("\n");
 
 export function createRecallStore(recheck: (items: KitchenItem[]) => Promise<KitchenCheck>, now: () => number = Date.now): RecallStore {
   let state: RecallState = { check: null, at: 0, busy: false };
@@ -43,6 +43,8 @@ export function createRecallStore(recheck: (items: KitchenItem[]) => Promise<Kit
   };
   // The list the running check was asked for, and a count that tells the newest request from an older one.
   let runningFor: string | null = null;
+  // The barcode each answered item was asked with. A food scanned after it was saved by name is asked about again.
+  let codes = new Map<string, string | undefined>();
   let asked = 0;
 
   async function run(items: KitchenItem[]): Promise<void> {
@@ -58,6 +60,7 @@ export function createRecallStore(recheck: (items: KitchenItem[]) => Promise<Kit
     }
     if (mine !== asked) return;
     runningFor = null;
+    codes = new Map(items.map((i) => [i.id, i.code]));
     set({ check: mergeRecalls(state.check, next), at: now(), busy: false });
   }
 
@@ -74,7 +77,7 @@ export function createRecallStore(recheck: (items: KitchenItem[]) => Promise<Kit
         return;
       }
       // An answer with a list missing isn't fresh, however new it is: the next screen to open tries again.
-      const complete = covers(state.check, items) && items.every((i) => settled(state.check?.byId[i.id]));
+      const complete = covers(state.check, items) && items.every((i) => settled(state.check?.byId[i.id]) && codes.get(i.id) === i.code);
       if (complete && now() - state.at < FRESH_MS) return;
       void run(items);
     },

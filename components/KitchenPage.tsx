@@ -72,13 +72,13 @@ export default function KitchenPage() {
             without a visit.
           </li>
           <li>
-            Each item&apos;s brand and name are sent to this site to be matched against the FDA and USDA recall lists. They aren&apos;t stored or logged there.
+            Each item&apos;s brand and name, and its barcode if you scanned one, are sent to this site to be matched against the FDA and USDA recall lists. They aren&apos;t stored or logged there.
             Your medications and the ingredient lists never leave this phone.
           </li>
           <li>
-            A recall match is on the brand and product name, not on a lot code or a barcode. Compare the lot codes on a match with your package.
+            A recall match is on the brand and product name, or on the barcode when you scanned one and the recall prints it. It is never on the lot. Compare the lot codes on a match with your package.
           </li>
-          <li>No match found only means these two lists had nothing under that brand and name. It says nothing about how the food was stored or handled.</li>
+          <li>No match found only means these two lists had nothing under that brand, name or barcode. It says nothing about how the food was stored or handled.</li>
           <li>Flags come from each label as it was on the day you saved it, checked against your answers today. If a recipe changes, scan the product again.</li>
         </ul>
       </More>

@@ -188,13 +188,13 @@ describe("the kitchen page before the phone's list is read", () => {
   test("it says what is kept on the phone and what is sent", () => {
     expect(html).toContain("The list is saved on this phone only.");
     expect(html).toContain("Clearing this site&#x27;s data erases it, and Safari on an iPhone can erase it by itself after a week without a visit.");
-    expect(html).toContain("Each item&#x27;s brand and name are sent to this site to be matched against the FDA and USDA recall lists. They aren&#x27;t stored or logged there.");
+    expect(html).toContain("Each item&#x27;s brand and name, and its barcode if you scanned one, are sent to this site to be matched against the FDA and USDA recall lists. They aren&#x27;t stored or logged there.");
     expect(html).toContain("Your medications and the ingredient lists never leave this phone.");
   });
 
   test("it says what a recall answer does and doesn't cover", () => {
-    expect(html).toContain("A recall match is on the brand and product name, not on a lot code or a barcode.");
-    expect(html).toContain("No match found only means these two lists had nothing under that brand and name.");
+    expect(html).toContain("A recall match is on the brand and product name, or on the barcode when you scanned one and the recall prints it. It is never on the lot.");
+    expect(html).toContain("No match found only means these two lists had nothing under that brand, name or barcode.");
   });
 
   test("it doesn't claim the list is empty before it has looked", () => {

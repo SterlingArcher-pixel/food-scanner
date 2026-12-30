@@ -36,7 +36,7 @@ export function useSavedKitchen(): KitchenItem[] {
 
 /* ---------- The recall answer for the list ---------- */
 
-/** The brands and names go in the request body, so they are in no address and no access log. */
+/** The brands, names and barcodes go in the request body, so they are in no address and no access log. */
 async function post(products: ProductRef[]): Promise<{ checkedAt: string; items: (BatchAnswer | undefined)[] }> {
   const r = await fetch("/api/recalls", {
     method: "POST",

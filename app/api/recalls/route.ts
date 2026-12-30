@@ -5,7 +5,8 @@ import { BATCH_BODY_MAX, readBatchBody, recallBatch } from "@/lib/recalls/batch"
 import { checkRecalls, fdaOngoing, fdaPage, fsisActive, type FdaPage } from "@/lib/recalls/check";
 import type { FdaRecord } from "@/lib/recalls/fda";
 import type { FsisRecord } from "@/lib/recalls/fsis";
-import { canMatch } from "@/lib/recalls/match";
+import { normalizeCode } from "@/lib/product";
+import { canCheck } from "@/lib/recalls/match";
 
 /*
  * Both lists are read whole and kept for an hour, whatever product is asked about, so a lookup never sends
@@ -52,17 +53,18 @@ export async function GET(request: NextRequest) {
   const params = request.nextUrl.searchParams;
   const brand = (params.get("brand") || "").trim().slice(0, 120);
   const name = (params.get("name") || "").trim().slice(0, 160);
+  const code = normalizeCode(params.get("code") || "") ?? undefined;
   if (!brand && !name) return json({ error: "missing_product" }, 400);
   // Too little to match on. Answering "no match" would claim a check that can't happen.
-  if (!canMatch({ brand, name })) return json({ error: "too_vague" }, 400);
+  if (!canCheck({ brand, name, code })) return json({ error: "too_vague" }, 400);
 
   const fetched: string[] = [];
-  const results = await checkRecalls({ brand, name }, loaders(fetched), logFailure);
+  const results = await checkRecalls({ brand, name, code }, loaders(fetched), logFailure);
   return json({ checkedAt: oldest(fetched), results });
 }
 
 /*
- * A whole saved list at once, for My kitchen. The brands and names come in the body, so they are in no address
+ * A whole saved list at once, for My kitchen. The brands, names and barcodes come in the body, so they are in no address
  * and no access log, and nothing about them is stored or logged here. Both lists are read once for the whole batch.
  * The answers come back in the order sent.
  */

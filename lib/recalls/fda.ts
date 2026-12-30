@@ -4,7 +4,8 @@
  * A narrower query could miss a record the matcher would accept, and that miss would read as "no match".
  */
 import { cleanText } from "@/lib/text";
-import { isNear, matchScore, rankHits, recallWords, type ProductRef, type RecallHit } from "./match";
+import { codeKey, printedCodes } from "./codes";
+import { isNear, matchScore, rankHits, recallWords, stillAround, type ProductRef, type RecallHit } from "./match";
 
 const FDA_API = "https://api.fda.gov/food/enforcement.json";
 export const FDA_RECALLS_PAGE = "https://www.fda.gov/safety/recalls-market-withdrawals-safety-alerts";
@@ -28,6 +29,8 @@ export interface FdaRecord {
   date: string;
   classification: string;
   number: string;
+  /** The barcodes the whole record prints, taken before its text is cut. */
+  barcodes?: string[];
 }
 
 function isoDate(v: unknown): string {
@@ -48,32 +51,59 @@ export function trimFda(json: unknown): { total: number; records: FdaRecord[] } 
   if (!body || !Array.isArray(body.results) || typeof total !== "number") throw new Error("unexpected FDA response");
   const records = (body.results as Record<string, unknown>[])
     .filter((r) => r && typeof r === "object")
-    .map((r) => ({
-      description: cleanText(r.product_description).slice(0, 2000),
-      firm: cleanText(r.recalling_firm),
-      reason: cut(cleanText(r.reason_for_recall), 300),
-      codes: cut(cleanText(r.code_info), 400),
-      date: isoDate(r.recall_initiation_date) || isoDate(r.report_date),
-      classification: cleanText(r.classification),
-      number: cleanText(r.recall_number),
-    }));
+    .map((r) => {
+      const barcodes = printedCodes(cleanText(r.product_description) + " | " + cleanText(r.code_info));
+      return {
+        description: cleanText(r.product_description).slice(0, 2000),
+        firm: cleanText(r.recalling_firm),
+        reason: cut(cleanText(r.reason_for_recall), 300),
+        codes: cut(cleanText(r.code_info), 400),
+        date: isoDate(r.recall_initiation_date) || isoDate(r.report_date),
+        classification: cleanText(r.classification),
+        number: cleanText(r.recall_number),
+        ...(barcodes.length ? { barcodes } : {}),
+      };
+    });
   return { total, records };
 }
 
-/** A record's words, worked out the first time it is matched. A saved list of sixty products reads each record once, not sixty times. */
-const WORDS = new WeakMap<FdaRecord, Set<string>>();
-function wordsOf(r: FdaRecord): Set<string> {
+/** Where an ingredient list or an "in a kraft paper bag" ends and the notice goes back to naming products. */
+const NEXT = String.raw`\b(?:net\s*w|nt\.?\s*wt|upc|gtin|sku|item\s*(?:no|num|#|\d)|distributed|manufactured|packed (?:by|for)|keep (?:refrig|frozen)|product of|serving)`;
+const NOT_THE_PRODUCT = [
+  new RegExp(String.raw`\bingredients?\b[\s\S]*?(?=${NEXT}|$)`, "gi"),
+  new RegExp(String.raw`\b(?:contains?|made with|consisting of|topped with|smothered in|allergens?|may contain)\b[\s\S]*?(?=[.;|]|${NEXT}|$)`, "gi"),
+  /\b(?:packaged|packed|sold|shipped|labell?ed) (?:in|into)\b[^.;|]*/gi,
+  /\b(?:distributed|manufactured|produced|crafted|packed|made|sold)(?: (?:and|&) (?:distributed|manufactured|produced|sold))?(?: exclusively)? (?:by|for)\b[^.;|]*/gi,
+];
+
+/**
+ * The part of a record that names what was recalled. The rest is ingredients, packaging and who sold it, and a word there
+ * says nothing about the product: "Fresh Apple Juice" met a cider that "Contains 100% Juice", and a snack made with apples
+ * and lemon juice (30 December 2026).
+ */
+export function productPart(description: string): string {
+  return NOT_THE_PRODUCT.reduce((s, re) => s.replace(re, " | "), description);
+}
+
+/**
+ * A record's words, worked out the first time it is matched: all of them, and those that name the product.
+ * A saved list of sixty products reads each record once, not sixty times.
+ */
+const WORDS = new WeakMap<FdaRecord, { all: Set<string>; product: Set<string> }>();
+function wordsOf(r: FdaRecord): { all: Set<string>; product: Set<string> } {
   let have = WORDS.get(r);
-  if (!have) WORDS.set(r, (have = recallWords(r.description + " " + r.firm)));
+  if (!have) WORDS.set(r, (have = { all: recallWords(r.description + " " + r.firm), product: recallWords(productPart(r.description) + " " + r.firm) }));
   return have;
 }
 
-/** Records that could be about this product. The brand may appear in the product text or in the firm's name. */
+/** Records that could be about this product: the ones that print its barcode, and the ones that share its words. The brand may appear in the product text or in the firm's name. */
 export function matchFda(records: FdaRecord[], product: ProductRef, now: number = Date.now()): { hits: RecallHit[]; total: number } {
   const scored: { hit: RecallHit; score: number }[] = [];
+  const code = codeKey(product.code);
   for (const r of records) {
     const text = wordsOf(r);
-    const score = matchScore(product, text);
+    const printed = code !== "" && !!r.barcodes?.includes(code);
+    const score = matchScore(product, text.all) || (printed ? 1 : 0);
     if (!score) continue;
     scored.push({
       score,
@@ -86,7 +116,8 @@ export function matchFda(records: FdaRecord[], product: ProductRef, now: number 
         number: r.number,
         url: FDA_RECALLS_PAGE,
         codes: r.codes,
-        near: isNear(product, text, r.date, now),
+        near: printed ? stillAround(r.date, now) : isNear(product, text.product, r.date, now),
+        ...(printed ? { barcode: true as const } : {}),
       },
     });
   }

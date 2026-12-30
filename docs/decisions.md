@@ -920,3 +920,21 @@ Research on what a pharmacist, cardiologist, dietitian, transplant surgeon, RN, 
 - Not covered: about 1 in 14 cold cuts still raises nothing, mostly names that give no hint. Canned chicken breast that doesn't say it is canned is asked about, because its label reads the same as sliced chicken.
 - 361 saved plates and the saved menus were run through the old and the new code. No plate changed. On the menus, five oysters listed only by name are now caught and nothing else moved. Among USDA's dish names, only "chicken deli sandwich" and its close relatives changed; they now ask.
 - No photo was read for this, so the salt fix is tested on the app's side only.
+
+### Recalls are matched on the barcode, and not on ingredient lists (30 December 2026)
+
+Checking the live site after publishing, a made-up "Fresh Apple Juice" raised a Possible recall banner for another firm's apple cider. Looking into that turned up something worse in the other direction.
+
+**A scanned product could be in an open recall and read "No match found".** The recall check only ever used the brand and name. FDA's list that day held 1,055 open food recalls, and 512 of them print a valid barcode. 177 products with a barcode printed in a recall started in the last five years were also in Open Food Facts. Under the names the app would show for them, 138 raised the banner, 34 said nothing matched and 5 were listed as related. One of the 34 was a Whole Foods pico de gallo in a Class I Salmonella recall from August: Open Food Facts calls it "Pico", and FDA's record names only the maker.
+
+- **The barcode now counts.** When the scanned code is printed in a recall started in the last five years, that is a match whatever the product is called. It is listed first, and the line says "This barcode is printed in an open recall". The band still says Possible recall, because a recall often covers only some lots, and the card says to compare them. All 177 now raise the banner. They had to: they were picked by their barcodes, so that is not a measured rate for all recalls.
+- **It travels with the product.** It is dropped when a photo shows another product. A saved food keeps it, so the check on opening the app uses it too. It goes to this app's server with the brand and name, in the request body, and is not stored or logged there. FDA and USDA are still never sent a product. A food saved before this has no barcode until it is scanned and saved again.
+- **Words count only where the record names the product.** FDA's text also holds ingredients, packaging and who sold it. Those parts no longer raise a banner. With no brand to go by, 60 or so common words (apple, tomato, garlic, sandwich) also stop counting as the product's own. Records that share only those are still listed under related recalls, never dropped.
+
+**Counted on FDA's real list.** The word lists were chosen on one set and checked on another.
+
+- 1,437 dish names typed with no brand, not used for choosing: 238 raised a banner before, 126 now.
+- 1,064 ordinary products with a brand, all used for choosing: 33 before, 23 now. Several of the 23 are other products from the same store brand.
+- 84 recalled products typed with no brand, not used for choosing: 69 before, 67 now. The two that moved, a mint chocolate chip ice cream and an apricot shortbread, are still listed as related.
+
+**What is left.** A product read from a photo, or typed, has no barcode, so it is still matched on words, and about 1 in 5 of the recalled products above would still say nothing matched that way. Half of FDA's records print no barcode at all. USDA's list turns away this app's test machine, so its matching was tested on made-up records only, and its word matching keeps its old reading of the whole record.

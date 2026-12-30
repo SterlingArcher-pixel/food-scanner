@@ -9,6 +9,8 @@ export interface ProductFields {
   brand: string;
   name: string;
   text: string;
+  /** The barcode it was looked up by. A recall that prints the same one is about this product. */
+  code?: string;
 }
 
 /**
@@ -30,7 +32,10 @@ export function scanToProduct(
     ? "Read the label. Check the name and ingredients below against the package."
     : "No ingredient list was readable in that photo. Photograph the ingredient panel, or type it.";
   const keep = !scan.name && !scan.brand;
-  return { fields: { brand: keep ? current.brand : scan.brand, name: keep ? current.name : scan.name, text }, ingredientsRead, status };
+  const fields: ProductFields = { brand: keep ? current.brand : scan.brand, name: keep ? current.name : scan.name, text };
+  // The barcode stays only while the product does.
+  if (current.code && fields.brand === current.brand && fields.name === current.name) fields.code = current.code;
+  return { fields, ingredientsRead, status };
 }
 
 /**

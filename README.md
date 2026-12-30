@@ -75,8 +75,9 @@ Node.js 22 or newer.
 
 ## Honest limits
 
-- Recall feeds aren't keyed by barcode, so a hit is a possible match. Compare
-  the lot codes shown with the package. The app reads FDA's whole list of
+- About half of FDA's open recalls print a barcode. A scanned barcode is matched
+  against those, and everything else is matched on its words, so a hit is a
+  possible match. Compare the lot codes shown with the package. The app reads FDA's whole list of
   ongoing food recalls and USDA's current recalls and alerts, then matches the
   brand and product words itself.
 - USDA's service turns away this app's server (it refuses cloud hosts) but
@@ -87,8 +88,8 @@ Node.js 22 or newer.
 - Saved foods keeps its list in the browser's own storage, and no server holds
   it. Clearing the site's data erases it, and Safari on an iPhone can erase it
   by itself after a week without a visit. For the recall check, each saved
-  item's brand and name go to this app's server in the request body and are
-  not stored or logged there. The medication profile and the ingredient lists
+  item's brand, name and barcode go to this app's server in the request body and
+  are not stored or logged there. The medication profile and the ingredient lists
   stay on the phone. See "My kitchen" in `docs/decisions.md`.
 - CDC's notices come from the list behind its Current Outbreaks page. The list
   doesn't say which outbreaks have ended, so the app shows notices from the

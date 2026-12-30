@@ -1,5 +1,6 @@
-/* Deciding whether a recall record could be about the product in hand. Text matching only: recall feeds aren't keyed by barcode. */
+/* Deciding whether a recall record could be about the product in hand: by the barcode when the record prints it, otherwise by its words. */
 import { foldWords, stemWord } from "@/lib/words";
+import { codeKey } from "./codes";
 
 export type SourceName = "FDA" | "USDA";
 
@@ -15,6 +16,8 @@ export interface RecallHit {
   codes: string;
   /** False when the record only shares the brand or an everyday food word, or is more than five years old. Shown, but not as a warning. */
   near: boolean;
+  /** The barcode that was scanned is printed in this record. The lot still decides. */
+  barcode?: true;
   /** USDA gave the product list only as a PDF, so the products it covers can't be read here. */
   unlisted?: true;
 }
@@ -27,6 +30,8 @@ export type SourceResult =
 export interface ProductRef {
   brand: string;
   name: string;
+  /** The barcode, when the product came from one. */
+  code?: string;
 }
 
 /** Words that say nothing about which product this is: marketing, sizes, colors and how the food was prepared. */
@@ -51,7 +56,20 @@ const EVERYDAY = new Set([
   "juice", "water", "soda", "tea", "coffee", "fruit", "vegetable", "bean", "nut", "potato", "corn", "wheat", "oil", "sugar",
   "salt", "spice", "seasoning", "mix", "dinner", "meal", "bowl", "food", "product", "supplement", "vitamin", "capsule", "tablet",
   "powder", "vanilla", "topping", "dip", "dressing", "meat", "breast", "piece", "bite",
+  "blend", "wild", "caught", "pure", "market",
 ]);
+
+/**
+ * More words that half the foods in a kitchen share. They count for less only when there is no brand to go by:
+ * "Roasted tomato pasta" isn't a roasted tomato hummus. With a brand, "Acme strawberry pouch" is worth a warning.
+ */
+const COMMON = new Set(
+  ["ice", "plain", "regular", "type", "made", "added", "not", "without", "mixed", "assorted", "cut", "chunk", "slice", "stick",
+   "cup", "kit", "tray", "platter", "sandwich", "wrap", "roll", "bun", "croissant", "crust", "dough", "flour", "grain", "gluten", "protein", "vegetarian", "vegan",
+   "tomato", "onion", "garlic", "pepper", "lettuce", "carrot", "olive", "honey", "peanut", "caramel", "cinnamon", "coconut", "lemon", "lime", "apple", "banana",
+   "berry", "strawberry", "cheddar", "mozzarella", "parmesan", "ham", "bacon", "sausage", "mexican", "italian", "greek", "american", "chinese", "japanese", "french",
+  ].map(stemWord),
+);
 
 /** How long a recall can still concern a package in someone's kitchen. Cans and dried goods are kept for years. */
 const STILL_AROUND_MS = 5 * 365.25 * 24 * 60 * 60 * 1000;
@@ -102,6 +120,11 @@ export function canMatch(product: ProductRef): boolean {
   return brand.length > 0 || name.length >= 2;
 }
 
+/** True when there is anything to look for: enough of a name, or a barcode. With a barcode alone, finding nothing settles nothing. */
+export function canCheck(product: ProductRef): boolean {
+  return canMatch(product) || codeKey(product.code) !== "";
+}
+
 /**
  * 0 when the record can't be about this product. Otherwise 1 plus the number of product words it names,
  * so the record that names the flavor ranks above its siblings.
@@ -119,19 +142,24 @@ export function matchScore(product: ProductRef, recallText: RecallText): number 
   return named >= 2 ? 1 + named : 0;
 }
 
+/** False for a record more than five years old. One with no readable date still counts. */
+export function stillAround(date: string, now: number): boolean {
+  const started = Date.parse(date);
+  return !(Number.isFinite(started) && now - started > STILL_AROUND_MS);
+}
+
 /**
  * True when a record that matched looks like this product and not just this brand: it names a word that is the product's
- * own, or every word the product has. Without a brand to go by it takes two words of its own: an FDA record holds the
- * whole ingredient list, so "Sunrise ... juice" met a Sunrise energy bar made with orange juice (29 December 2026).
- * A record more than five years old is never close. One with no readable date can be.
+ * own, or every word the product has. Without a brand to go by it takes two words of its own (29 December 2026).
+ * A record more than five years old is never close.
  */
 export function isNear(product: ProductRef, recallText: RecallText, date: string, now: number): boolean {
-  const started = Date.parse(date);
-  if (Number.isFinite(started) && now - started > STILL_AROUND_MS) return false;
+  if (!stillAround(date, now)) return false;
   const have = wordsOf(recallText);
   const { brand, name } = productWords(product);
   if (!name.length) return false;
-  return name.every((w) => have.has(w)) || name.filter((w) => have.has(w) && !EVERYDAY.has(w)).length >= (brand.length ? 1 : 2);
+  const own = name.filter((w) => have.has(w) && !EVERYDAY.has(w) && (brand.length > 0 || !COMMON.has(w)));
+  return name.every((w) => have.has(w)) || own.length >= (brand.length ? 1 : 2);
 }
 
 /** True when every brand word appears in this text. False when the product has no usable brand. */
@@ -145,10 +173,10 @@ export function isPossibleMatch(product: ProductRef, recallText: RecallText): bo
   return matchScore(product, recallText) > 0;
 }
 
-/** Close matches first, then by how many words they share, then the newest. `total` counts every match, shown or not. */
+/** Close matches first, the scanned barcode ahead of the rest, then by how many words they share, then the newest. `total` counts every match, shown or not. */
 export function rankHits(scored: { hit: RecallHit; score: number }[], limit = 3): { hits: RecallHit[]; total: number } {
   const hits = [...scored]
-    .sort((a, b) => Number(b.hit.near) - Number(a.hit.near) || b.score - a.score || b.hit.date.localeCompare(a.hit.date))
+    .sort((a, b) => Number(b.hit.near) - Number(a.hit.near) || Number(!!b.hit.barcode) - Number(!!a.hit.barcode) || b.score - a.score || b.hit.date.localeCompare(a.hit.date))
     .slice(0, limit)
     .map((s) => s.hit);
   return { hits, total: scored.length };

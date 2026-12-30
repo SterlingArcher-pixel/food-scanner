@@ -36,8 +36,7 @@ import { elapsedLabel, postJson, runBounded, STILL_WAITING_MS, waitLine } from "
 import { photoThumb, type PhotoThumb } from "@/lib/photo-thumb";
 import { profileChip } from "@/lib/profile-label";
 import { asOf, fillFromBrowser } from "@/lib/recalls/browser-fallback";
-import type { SourceResult } from "@/lib/recalls/match";
-import { canMatch } from "@/lib/recalls/match";
+import { canCheck, canMatch, type ProductRef, type SourceResult } from "@/lib/recalls/match";
 import { phoneReaders } from "@/lib/recalls/phone-readers";
 import { lookupRecipe, type RecipeAnswer } from "@/lib/recipe-lookup";
 import { normalizeCode } from "@/lib/product";
@@ -112,7 +111,7 @@ async function fetchOutbreaks(): Promise<OutbreakState> {
   }
 }
 
-const recallKey = (brand: string, name: string) => norm(brand).trim() + "|" + norm(name).trim();
+const recallKey = (p: ProductRef) => norm(p.brand).trim() + "|" + norm(p.name).trim() + "|" + (p.code ?? "");
 
 export default function Scanner({ start }: { /** Which screen to begin on. Only a test asks for one. */ start?: Page }) {
   // The saved profile and passcode live in the browser. Until the person changes one, the saved value is used.
@@ -269,14 +268,14 @@ export default function Scanner({ start }: { /** Which screen to begin on. Only 
   };
 
   const checkRecallsFor = useCallback(
-    async (brand: string, name: string) => {
-      if (!canMatch({ brand, name })) return;
-      const key = recallKey(brand, name);
+    async ({ brand, name, code }: ProductRef) => {
+      if (!canCheck({ brand, name, code })) return;
+      const key = recallKey({ brand, name, code });
       setRecalls({ key, state: { status: "loading" } });
       let fromServer: SourceResult[] = BOTH_DOWN;
       let serverAt = "";
       try {
-        const r = await fetch(`/api/recalls?brand=${encodeURIComponent(brand.trim())}&name=${encodeURIComponent(name.trim())}`);
+        const r = await fetch(`/api/recalls?brand=${encodeURIComponent(brand.trim())}&name=${encodeURIComponent(name.trim())}${code ? "&code=" + encodeURIComponent(code) : ""}`);
         const j = await r.json();
         if (r.ok && Array.isArray(j.results)) {
           fromServer = j.results;
@@ -285,7 +284,7 @@ export default function Scanner({ start }: { /** Which screen to begin on. Only 
       } catch {
         // the server couldn't be reached; the phone tries both sources itself
       }
-      const results = await fillFromBrowser(fromServer, { brand, name }, phoneReaders).catch(() => fromServer);
+      const results = await fillFromBrowser(fromServer, { brand, name, code }, phoneReaders).catch(() => fromServer);
       // The oldest data used, whether the server read it or the phone had been holding it.
       const checkedAt = asOf(serverAt, fromServer, results, phoneReaders, new Date().toISOString());
       setRecalls({
@@ -318,11 +317,12 @@ export default function Scanner({ start }: { /** Which screen to begin on. Only 
       const found = await lookupProduct(code);
       if (lookingNow.current !== mine) return;
       if (found.product) {
-        setProduct({ brand: found.product.brand, name: found.product.name, text: found.product.ingredients });
+        const held = { brand: found.product.brand, name: found.product.name, text: found.product.ingredients, code };
+        setProduct(held);
         setOffUrl(found.product.url);
         setSource(found.product.source);
         setTagged(found.product.tagged ? { name: found.product.name, hits: found.product.tagged } : null);
-        void checkRecallsFor(found.product.brand, found.product.name);
+        void checkRecallsFor(held);
       }
       const line = lookupMessage(found.outcome, found.product?.listed, found.product?.offMarket);
       if (found.product) arrive("product", line, "barcode");
@@ -348,7 +348,7 @@ export default function Scanner({ start }: { /** Which screen to begin on. Only 
       setUnread(read.ingredientsRead ? null : read.fields.text);
       setOffUrl("");
       setPick((k) => ({ ...k, product: null }));
-      void checkRecallsFor(read.fields.brand, read.fields.name);
+      void checkRecallsFor(read.fields);
       if (read.fields.brand !== product.brand || read.fields.name !== product.name) setCode("");
       arrive("product", read.status, "photo");
     } else if (scan.kind === "menu") {
@@ -564,7 +564,7 @@ export default function Scanner({ start }: { /** Which screen to begin on. Only 
   };
   /** The button on the typing screen. The recall lists are asked at the same time. */
   const checkTyped = () => {
-    if (mode === "product") void checkRecallsFor(product.brand, product.name);
+    if (mode === "product") void checkRecallsFor(product);
     setOrigin((o) => (typing.fix && o.from !== "example" ? { ...o, edited: true } : { from: "typed" }));
     arrive(mode, "");
   };
@@ -605,17 +605,18 @@ export default function Scanner({ start }: { /** Which screen to begin on. Only 
   const ingredientsRead = unread === null || product.text !== unread;
   const productChecked = ingredientsChecked(product.text, ingredientsRead);
 
-  const recallState: RecallState = recalls.key === recallKey(product.brand, product.name) ? recalls.state : { status: "idle" };
+  const recallState: RecallState = recalls.key === recallKey(product) ? recalls.state : { status: "idle" };
+  const recalled = !meal && mode === "product" && recallState.status === "done" && recalledFirst(recallState.results);
 
   // What would be saved: the product as it is on screen. `noList` keeps wording from a photo without an ingredient list from ever counting as one.
-  const toSave = { brand: product.brand, name: product.name, text: product.text, tagged: tagsFor(tagged, product.name), noList: !ingredientsRead };
+  const toSave = { brand: product.brand, name: product.name, text: product.text, tagged: tagsFor(tagged, product.name), noList: !ingredientsRead, code: product.code };
   const savedState = kitchenState(kitchen, toSave);
   const saveToKitchen = () => {
     const made = addToKitchen(kitchen, toSave, new Date().toISOString());
     const kept = made.outcome === "added" || made.outcome === "updated" ? writeKitchen(made.items) : true;
-    setSaved({ key: recallKey(product.brand, product.name), text: product.text, message: kitchenSaveMessage(kept ? made.outcome : "failed") });
+    setSaved({ key: recallKey(product), text: product.text, message: kitchenSaveMessage(kept ? made.outcome : "failed") });
   };
-  const savedNote = saved && saved.key === recallKey(product.brand, product.name) && saved.text === product.text ? saved.message : "";
+  const savedNote = saved && saved.key === recallKey(product) && saved.text === product.text ? saved.message : "";
   const save = !meal && mode === "product" && savedState !== "unnamed" ? <SaveToKitchen state={savedState} message={savedNote} onSave={saveToKitchen} /> : undefined;
   // The brand is left out here too: a brand name is not a food.
   const outbreakEntries = meal
@@ -637,8 +638,8 @@ export default function Scanner({ start }: { /** Which screen to begin on. Only 
           <RecallStrip
             state={recallState}
             time={recallState.status === "done" ? fmtTime(recallState.checkedAt) : ""}
-            checkable={canMatch(product)}
-            onCheck={() => void checkRecallsFor(product.brand, product.name)}
+            checkable={canMatch(product) || recalled}
+            onCheck={() => void checkRecallsFor(product)}
           />
         )}
         <OutbreakStrip
@@ -655,7 +656,6 @@ export default function Scanner({ start }: { /** Which screen to begin on. Only 
   // A photo or a barcode being read has the screen to itself. A question about what is already on it doesn't.
   const reading = looking || asking?.kind === "photo";
   const here: Page | "home" | "reading" = reading ? "reading" : !away ? "home" : page === "answer" && !answered ? "problem" : page;
-  const recalled = !meal && mode === "product" && recallState.status === "done" && recalledFirst(recallState.results);
   const example = !meal && pick[mode] !== null;
 
   /** The answer in words, for someone who can't see it. It is said before how the read went. */
