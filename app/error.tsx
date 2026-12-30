@@ -11,6 +11,7 @@ export default function ErrorPage() {
     <Screen
       name="broken"
       screen="broken"
+      tone="plain"
       head={<h1>Something broke</h1>}
       keys={
         // A full reload, because whatever broke may still be held by the page.

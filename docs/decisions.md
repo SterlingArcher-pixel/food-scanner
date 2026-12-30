@@ -779,6 +779,12 @@ colorway, simple and professional, and enjoyable to use. He picked "Clear Sky" f
   or gray. The answer used to be a small tag beside the food's name. A review of the live app found it was the last thing people saw.
 - **Red and yellow are used for flags and nothing else, and there is no green.** Light blue and navy carry everything the app says about
   itself. Four colorways were compared, and the green one was turned down because green beside a food reads as "fine to eat".
+- **Peach and blush pink were added the same day, and the dark version was taken out.** The owner opened the test link on a phone set to
+  dark, saw mostly dark blue and called it a little sad. Everyone now gets the bright look he had picked. Cost if wrong: it is brighter at
+  night, and a night version is one block of colors to put back. He asked for happy colors such as coral, peach, blush pink or lavender,
+  and saw six versions of the first screen. Peach is the header's slant. Blush is the photo button, the scan line and the setup numbers.
+  Neither is ever on an answer, on the question before one, on "No answer yet" or on the saved foods, so a warm color near a food is always
+  a warning. An all-coral header was tried and turned down because it looked like Avoid. A test holds this.
 - **"No flags found" is gray with a plain bar, and "No flags never means safe" sits in the band with it.** It gets no movement and no buzz.
   A flag's shape settles into place with one short buzz, the same for every flag.
 - **A menu's answer is the worst thing on it:** "2 dishes to avoid", then "3 dishes to ask about". With no flags it says so only when every

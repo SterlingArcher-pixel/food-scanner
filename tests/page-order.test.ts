@@ -2,6 +2,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, test } from "vitest";
+import KitchenPage from "@/components/KitchenPage";
 import Scanner from "@/components/Scanner";
 import { BRAND } from "@/lib/brand";
 
@@ -64,8 +65,20 @@ describe("every screen", () => {
       expect(text.includes("Beep on. Turn it off"), name).toBe(name === "scan");
     }
   });
-  test("starts in the app's own color, never in a warning's", () => {
-    for (const [name, text] of Object.entries(screens)) expect(text, name).toMatch(/<div class="band" data-tone="brand">/);
+  test("has peach and blush only before there is a food to answer about, so a warm color near a food is always a warning", () => {
+    const tone = (text: string) => text.match(/<div class="band" data-tone="(\w+)">/)?.[1];
+    expect([screens.home, screens.type, screens.scan].map(tone)).toEqual(["brand", "brand", "brand"]);
+    expect(tone(screens.problem)).toBe("plain");
+    expect(tone(renderToStaticMarkup(createElement(KitchenPage)))).toBe("plain");
+    // The only places the stylesheet may use either. None of them is part of an answer.
+    const css = readFileSync("app/globals.css", "utf8");
+    const uses = css.split("\n").filter((l) => /var\(--(peach|blush)\)/.test(l));
+    expect(uses.length).toBeGreaterThan(0);
+    for (const l of uses) expect(l, l).toMatch(/^(\[data-tone="brand"\]|\.way|\.frame__line|\.setup__num)/);
+  });
+  test("looks the same on a phone set to dark, so everyone gets the bright version", () => {
+    expect(readFileSync("app/globals.css", "utf8")).not.toMatch(/prefers-color-scheme|data-theme/);
+    expect(readFileSync("app/layout.tsx", "utf8")).not.toContain("prefers-color-scheme");
   });
   test("but the first has a way back", () => {
     expect(screens.type).toMatch(/<button type="button" class="back"><svg.*?<\/svg>Back<\/button>/);

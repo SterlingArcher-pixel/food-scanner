@@ -1,29 +1,18 @@
-/* Clear Sky. A band of light blue and navy at the top, white for everything there is to read, and the buttons at the foot.
+/* Clear Sky. A light blue band with a peach slant at the top, white for everything there is to read, and navy buttons at the foot.
    On an answer the band takes the answer's color: red, yellow or gray. Red and yellow belong to flags and are used for nothing
-   else, and there is no green anywhere, so nothing beside an answer can read as an all-clear. Tokens first, then one block per part. */
+   else, and there is no green anywhere, so nothing beside an answer can read as an all-clear. Peach and blush are only on
+   screens where no food is being answered about, so a warm color near a food is always a warning. A phone set to dark gets the same bright look. Tokens first, then one block per part. */
 @font-face{font-family:"Hyper";src:url("/fonts/next.woff2") format("woff2");font-weight:200 800;font-display:swap}
 :root{
-  --sky:#74CCFF;--sky-2:#C4EAFF;--sky-ink:#08205F;
-  --go:#0A2A80;--go-ink:#FFFFFF;--way:#FFFFFF;--way-ink:#0A2A80;
+  --sky:#74CCFF;--sky-2:#C4EAFF;--sky-ink:#08205F;--peach:#FFC39B;--blush:#FFBCD0;
+  --go:#0A2A80;--go-ink:#FFFFFF;--way-ink:#08205F;
   --paper:#F3F9FE;--surface:#FFFFFF;--ink:#08184A;--muted:#45557A;--line:#CADFEF;--box:#667BA5;--tint:#E3F1FB;
   --act:#0A2A80;--act-ink:#FFFFFF;--link:#0A2A80;
   --avoid:#A80F16;--avoid-solid:#C4161C;--avoid-2:#A80F16;
   --check:#7A4F00;--check-solid:#F6B80C;--check-2:#E5A500;--check-ink:#17130A;
   --none-solid:#D5DAE3;--none-2:#C6CCD8;--none-ink:#1B2233;
   --shadow:0 8px 24px rgba(8,24,74,.14);
-  --round:min(164px,42vw,25svh);--spring:cubic-bezier(.3,1.7,.4,1);color-scheme:light}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
-  --sky:#0F3C9C;--sky-2:#1D66AD;--sky-ink:#FFFFFF;
-  --go:#8AD5FF;--go-ink:#07183F;--way:#E6F1FF;--way-ink:#0A2A80;
-  --paper:#07112B;--surface:#132147;--ink:#E6F1FF;--muted:#A3B6D6;--line:#2A3B69;--box:#7F93BD;--tint:#132147;
-  --act:#8AD5FF;--act-ink:#07183F;--link:#8AD5FF;--avoid:#FF9D9D;--check:#FFC94D;
-  --none-solid:#3D465B;--none-2:#30384B;--none-ink:#FFFFFF;--shadow:0 8px 24px rgba(0,0,0,.35);color-scheme:dark}}
-:root[data-theme="dark"]{
-  --sky:#0F3C9C;--sky-2:#1D66AD;--sky-ink:#FFFFFF;
-  --go:#8AD5FF;--go-ink:#07183F;--way:#E6F1FF;--way-ink:#0A2A80;
-  --paper:#07112B;--surface:#132147;--ink:#E6F1FF;--muted:#A3B6D6;--line:#2A3B69;--box:#7F93BD;--tint:#132147;
-  --act:#8AD5FF;--act-ink:#07183F;--link:#8AD5FF;--avoid:#FF9D9D;--check:#FFC94D;
-  --none-solid:#3D465B;--none-2:#30384B;--none-ink:#FFFFFF;--shadow:0 8px 24px rgba(0,0,0,.35);color-scheme:dark}
+  --round:min(164px,42vw,25svh);--spring:cubic-bezier(.3,1.7,.4,1);color-scheme:only light}
 *{box-sizing:border-box}[hidden]{display:none!important}
 html{background:var(--paper);scroll-padding-bottom:150px}
 body{margin:0;color:var(--ink);font:400 17px/1.45 "Hyper",Verdana,system-ui,sans-serif;-webkit-text-size-adjust:100%}
@@ -45,7 +34,8 @@ h1:focus{outline:none}
 .screen{display:flex;flex-direction:column;min-height:100vh;overflow:clip}
 @supports (height:100svh){.screen{min-height:100svh}}
 .screen__main{flex:1 0 auto;display:flex;flex-direction:column}
-[data-tone="brand"]{--a:var(--sky);--b:var(--sky-2);--on:var(--sky-ink)}
+[data-tone="brand"]{--a:var(--sky);--b:var(--peach);--on:var(--sky-ink)}
+[data-tone="plain"]{--a:var(--sky);--b:var(--sky-2);--on:var(--sky-ink)}
 [data-tone="avoid"]{--a:var(--avoid-solid);--b:var(--avoid-2);--on:#FFFFFF}
 [data-tone="check"]{--a:var(--check-solid);--b:var(--check-2);--on:var(--check-ink)}
 [data-tone="none"]{--a:var(--none-solid);--b:var(--none-2);--on:var(--none-ink)}
@@ -117,8 +107,9 @@ h1:focus{outline:none}
 .screen[data-screen="home"] .body{gap:20px;padding-top:0;animation:none}
 .ways{display:flex;justify-content:center;gap:clamp(8px,4vw,18px);margin-top:calc(var(--round)/-2)}
 .way{display:flex;flex-direction:column;align-items:center;width:var(--round);text-align:center;color:var(--muted);cursor:pointer;user-select:none;-webkit-user-select:none}
-.round{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(5px,1.4svh,11px);width:var(--round);height:var(--round);border-radius:50%;background:var(--way);color:var(--way-ink);box-shadow:0 0 0 9px var(--paper),inset 0 0 0 3px var(--way-ink);transition:transform .42s var(--spring)}
-.way--go .round{background:var(--go);color:var(--go-ink);box-shadow:0 0 0 9px var(--paper)}
+.round{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(5px,1.4svh,11px);width:var(--round);height:var(--round);border-radius:50%;color:var(--way-ink);box-shadow:0 0 0 9px var(--paper);transition:transform .42s var(--spring)}
+.way .round{background:var(--blush)}
+.way--go .round{background:var(--go);color:var(--go-ink)}
 .round b{max-width:5.2em;font-weight:800;font-size:clamp(17px,calc(var(--round)*.123),20px);line-height:1.04;letter-spacing:-.01em}
 .round svg{width:calc(var(--round)*.27);height:calc(var(--round)*.22)}
 .way small{margin-top:14px;font-size:15.5px;line-height:1.25;font-weight:600}
@@ -225,7 +216,8 @@ h2.name:not(:has(span)){font-size:24px}
   mask:linear-gradient(#000 0 0) 0 0/54px 54px no-repeat,linear-gradient(#000 0 0) 100% 0/54px 54px no-repeat,linear-gradient(#000 0 0) 0 100%/54px 54px no-repeat,linear-gradient(#000 0 0) 100% 100%/54px 54px no-repeat}
 .frame--live .frame__corners{inset:14% 7%;border-color:#FFFFFF;border-radius:22px}
 .frame--live::after{content:"";position:absolute;inset:14% 7%;border-radius:22px;box-shadow:0 0 0 999px rgba(7,17,43,.42)}
-.frame__line{position:absolute;z-index:1;left:12%;right:12%;top:22%;height:4px;border-radius:4px;background:#74CCFF;box-shadow:0 0 16px 2px #74CCFF;animation:line 1.5s ease-in-out infinite alternate}
+.frame__line{position:absolute;z-index:1;left:12%;right:12%;top:22%;height:4px;border-radius:4px;animation:line 1.5s ease-in-out infinite alternate}
+.frame__line{background:var(--blush);box-shadow:0 0 16px 2px var(--blush)}
 @keyframes line{to{top:77%}}
 /* A light passes over the photo on the band's slant while it is read. */
 .frame__light{position:absolute;inset:0;background:linear-gradient(106deg,transparent 38%,rgba(255,255,255,.62) 49%,rgba(255,255,255,.62) 51%,transparent 62%);animation:light 1.7s ease-in-out infinite}
@@ -334,7 +326,8 @@ html[data-setup] .mainview{display:none}
 .setup__plan li{display:flex;gap:15px;align-items:center;padding:15px 0;border-bottom:1.5px solid var(--line)}
 .setup__plan b{display:block;font-size:19px}
 .setup__plan .hint{display:block}
-.setup__num{flex:none;display:flex;align-items:center;justify-content:center;width:46px;height:46px;border-radius:50%;background:var(--go);color:var(--go-ink);font-weight:800;font-size:22px}
+.setup__num{flex:none;display:flex;align-items:center;justify-content:center;width:46px;height:46px;border-radius:50%;color:var(--way-ink);font-weight:800;font-size:22px}
+.setup__num{background:var(--blush)}
 .opts{display:grid;gap:10px}
 .opt{display:flex;gap:15px;align-items:center;min-height:66px;padding:11px 16px;border:2px solid var(--box);border-radius:20px;background:var(--surface);cursor:pointer;transition:transform .34s var(--spring)}
 .opt:active{transform:scale(.98);transition-duration:.08s}

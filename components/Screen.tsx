@@ -6,8 +6,11 @@ import { BackIcon } from "@/components/Icons";
 import { BRAND } from "@/lib/brand";
 import { buzz, wantsMotion } from "@/lib/effects";
 
-/** The color of the band at the top. On an answer it is the answer's own color, so it is seen before a word is read. */
-export type Tone = "brand" | "avoid" | "check" | "none";
+/**
+ * The color of the band at the top. On an answer it is the answer's own color, so it is seen before a word is read. "brand" has the
+ * peach slant. "plain" doesn't, for screens about a food in hand: a warm color there should only ever be a warning.
+ */
+export type Tone = "brand" | "plain" | "avoid" | "check" | "none";
 
 /** How the band changes height from one screen to the next. The stylesheet moves its color over about the same time. */
 const GLIDE = { duration: 320, easing: "cubic-bezier(.2,.8,.2,1)" };

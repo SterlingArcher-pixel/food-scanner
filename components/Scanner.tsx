@@ -965,6 +965,7 @@ export default function Scanner({ start }: { /** Which screen to begin on. Only 
       ),
     },
     problem: {
+      tone: "plain",
       back: true,
       head: <h1>{photo === false && !status ? "Photo reading is off" : "No answer yet"}</h1>,
       body: (
@@ -1000,7 +1001,7 @@ export default function Scanner({ start }: { /** Which screen to begin on. Only 
     },
     answer: {
       back: !!asked,
-      tone: asked ? "brand" : answerTone(answerParts),
+      tone: asked ? "plain" : answerTone(answerParts),
       head: asked ? <MealHead meal={asked} /> : <AnswerHead {...answerParts} />,
       body: (
         <>
