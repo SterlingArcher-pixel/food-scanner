@@ -15,7 +15,7 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   // The color of the band at the top, so the phone's browser bar blends into it.
-  themeColor: "#74CCFF",
+  themeColor: "#A9BCFF",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

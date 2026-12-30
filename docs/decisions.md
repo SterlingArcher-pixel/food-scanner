@@ -775,16 +775,18 @@ in `docs/superpowers/specs/2026-12-29-receipt-design.md`.
 colorway, simple and professional, and enjoyable to use. He picked "Clear Sky" from four colorways drawn on the same two screens.
 
 - **The name is Transplant Food Scan.** It is in `lib/brand.ts` and nowhere else in the app, and a test checks that. Cost if wrong: one edit.
-- **The band at the top is the one idea.** It is light blue on every screen, and on an answer it takes the answer's color: red, yellow
+- **The band at the top is the one idea.** It is one soft color on every screen, and on an answer it takes the answer's color: red, yellow
   or gray. The answer used to be a small tag beside the food's name. A review of the live app found it was the last thing people saw.
-- **Red and yellow are used for flags and nothing else, and there is no green.** Light blue and navy carry everything the app says about
-  itself. Four colorways were compared, and the green one was turned down because green beside a food reads as "fine to eat".
-- **Peach and blush pink were added the same day, and the dark version was taken out.** The owner opened the test link on a phone set to
-  dark, saw mostly dark blue and called it a little sad. Everyone now gets the bright look he had picked. Cost if wrong: it is brighter at
-  night, and a night version is one block of colors to put back. He asked for happy colors such as coral, peach, blush pink or lavender,
-  and saw six versions of the first screen. Peach is the header's slant. Blush is the photo button, the scan line and the setup numbers.
-  Neither is ever on an answer, on the question before one, on "No answer yet" or on the saved foods, so a warm color near a food is always
-  a warning. An all-coral header was tried and turned down because it looked like Avoid. A test holds this.
+- **Red and yellow are used for flags and nothing else, and there is no green.** Blue carries everything the app says about itself. Four colorways were compared, and the green one was turned down because green beside a food reads as "fine to eat".
+- **The colors became periwinkle and peach the same day, and the dark version was taken out.** The owner opened the test link on a phone
+  set to dark, saw mostly dark blue and called it a little sad. Everyone now gets one bright look. Cost if wrong: it is brighter at night,
+  and a night version is one block of colors to put back. He saw fourteen versions of the first screen and picked periwinkle and peach
+  because it felt more calming. Peach is the header's slant, the photo button, the scan line and the setup numbers. It is never on an
+  answer, on the question before one, on "No answer yet" or on the saved foods, so a warm color near a food is always a warning. An
+  all-coral header was tried and turned down because it looked like Avoid. A test holds this. The gray of "No flags found" has almost no
+  blue in it, so it can't be taken for the app's own color.
+- **No claim is made that the colors make anyone happy.** Studies show which colors people link with joy or rate as pleasant, and they
+  disagree about yellow.
 - **"No flags found" is gray with a plain bar, and "No flags never means safe" sits in the band with it.** It gets no movement and no buzz.
   A flag's shape settles into place with one short buzz, the same for every flag.
 - **A menu's answer is the worst thing on it:** "2 dishes to avoid", then "3 dishes to ask about". With no flags it says so only when every
