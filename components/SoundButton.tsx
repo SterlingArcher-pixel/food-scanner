@@ -1,23 +1,23 @@
 "use client";
 
 import { SoundIcon } from "@/components/Icons";
-import { setSound, sounds, useSoundOn } from "@/lib/sound";
+import { beep, setSound, useSoundOn } from "@/lib/sound";
 
-/** Turns the machine's sounds off and on. What was chosen is kept on this phone. */
+/** Turns the scan beep off and on. What was chosen is kept on this phone. */
 export default function SoundButton() {
   const on = useSoundOn();
   return (
     <button
       type="button"
-      className="machine__sound"
-      aria-label={on ? "Sound on. Turn it off" : "Sound off. Turn it on"}
+      className="tag"
+      aria-label={on ? "Beep on. Turn it off" : "Beep off. Turn it on"}
       onClick={() => {
         setSound(!on);
-        if (!on) sounds.key();
+        if (!on) beep();
       }}
     >
       <SoundIcon on={on} />
-      <span aria-hidden="true">{on ? "Sound on" : "Sound off"}</span>
+      <span aria-hidden="true">{on ? "Beep on" : "Beep off"}</span>
     </button>
   );
 }

@@ -4,7 +4,8 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import KitchenList from "@/components/KitchenList";
 import SafetyNotice from "@/components/SafetyNotice";
-import Till from "@/components/Till";
+import { More } from "@/components/Row";
+import Screen from "@/components/Screen";
 import { kitchenHeadline, kitchenRows, removeFromKitchen, restoreToKitchen, type KitchenItem } from "@/lib/kitchen";
 import { checkedFor } from "@/lib/profile-label";
 import { activeRules, coverage } from "@/lib/rules/engine";
@@ -13,7 +14,7 @@ import { useKitchenRecalls, useSavedKitchen, writeKitchen } from "@/lib/use-kitc
 import { useSavedProfile } from "@/lib/use-saved-profile";
 import { fmtTime } from "@/lib/when";
 
-/** Saved foods: the products saved on this phone, checked again for recalls and against today's answers. One long receipt. */
+/** Saved foods: the products saved on this phone, checked again for recalls and against today's answers. */
 export default function KitchenPage() {
   const inBrowser = useInBrowser();
   const items = useSavedKitchen();
@@ -29,19 +30,17 @@ export default function KitchenPage() {
   const stillGone = removed && !items.some((i) => i.id === removed.item.id) ? removed : null;
 
   return (
-    <Till
-      paper="saved"
+    <Screen
+      name="saved"
       screen="saved"
-      say={!inBrowser ? "Getting your list" : items.length ? `${items.length} saved` : "Nothing saved yet"}
+      backHref="/"
+      head={<h1>Saved foods</h1>}
       keys={
-        <Link className="key key--wide" href="/">
+        <Link className="btn btn--big" href="/">
           Check a food
         </Link>
       }
     >
-      <h1 className="tall tall--big">
-        <span>Saved foods</span>
-      </h1>
       <p className="lead">Tap a food to see why. Each one is checked against the FDA and USDA recall lists every time you open the app.</p>
       {inBrowser ? (
         <KitchenList
@@ -66,8 +65,7 @@ export default function KitchenPage() {
         <p className="hint">Reading the list saved on this phone.</p>
       )}
       {items.length > 0 && <p className="hint">{checkedFor(profile, coverage(rules, profile.meds))}</p>}
-      <details className="more">
-        <summary>What to know about this list</summary>
+      <More label="What to know about this list">
         <ul className="srcs">
           <li>
             The list is saved on this phone only. Clearing this site&apos;s data erases it, and Safari on an iPhone can erase it by itself after a week
@@ -83,8 +81,8 @@ export default function KitchenPage() {
           <li>No match found only means these two lists had nothing under that brand and name. It says nothing about how the food was stored or handled.</li>
           <li>Flags come from each label as it was on the day you saved it, checked against your answers today. If a recipe changes, scan the product again.</li>
         </ul>
-      </details>
+      </More>
       <SafetyNotice />
-    </Till>
+    </Screen>
   );
 }

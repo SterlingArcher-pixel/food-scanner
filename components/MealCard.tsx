@@ -3,14 +3,14 @@
 import { useState, type ReactNode } from "react";
 import DishFoods from "@/components/DishFoods";
 import FlagCard from "@/components/FlagCard";
-import FoodName from "@/components/FoodName";
-import Line from "@/components/Line";
+import FoodName, { FoodCard } from "@/components/FoodName";
 import PlateFoods from "@/components/PlateFoods";
+import Row from "@/components/Row";
 import type { MealAction, MealState } from "@/lib/meal";
 import type { RecipeAnswer } from "@/lib/recipe-lookup";
 import type { Flag, ItemResult, Rule, UsualFood } from "@/lib/rules/types";
 
-/** The form that the machine's main key sends while a plate is being confirmed. */
+/** The form that the main button at the foot of the screen sends while a plate is being confirmed. */
 export const MEAL_FORM = "meal-form";
 
 /** Flags the photo itself raised, and flags the dish's name raised. */
@@ -26,6 +26,11 @@ function Cards({ title, flags }: { title: string; flags: Flag[] }) {
       ))}
     </section>
   );
+}
+
+/** The question in the band while a plate is being confirmed. */
+export function MealHead({ meal }: { meal: MealState }) {
+  return meal.step === "ask" ? <FoodName as="h1" before="This looks like" name={meal.read} /> : <h1>What is this dish?</h1>;
 }
 
 /**
@@ -59,7 +64,7 @@ export default function MealCard({
   more?: ReactNode;
   /** The button that adds a second photo of the same plate. */
   second?: ReactNode;
-  /** The photo, as printed, while the dish is being confirmed. */
+  /** The photo, large, while the dish is being confirmed. */
   picture?: ReactNode;
   /** The same photo, small, beside the name on the answer. */
   thumb?: ReactNode;
@@ -72,10 +77,9 @@ export default function MealCard({
   if (meal.step === "ask") {
     return (
       <article className="item meal">
-        <FoodName as="h1" before="This looks like" name={meal.read} />
-        <p>Is that right? The name matters, because it can bring up things a photo can&apos;t show.</p>
         {picture}
-        {/* The machine holds Yes and No. Yes sends this. Anything still in the "Or name it" box goes with it. */}
+        <p className="lead">Is that right? The name matters, because it can bring up things a photo can&apos;t show.</p>
+        {/* Yes and No are at the foot of the screen. Yes sends this. Anything still in the "Or name it" box goes with it. */}
         <form
           id={MEAL_FORM}
           onSubmit={(e) => {
@@ -92,10 +96,7 @@ export default function MealCard({
   if (meal.step === "type" || !result) {
     return (
       <article className="item meal">
-        <h1 className="tall">
-          <span>What is this dish?</span>
-        </h1>
-        <p>
+        <p className="lead">
           {meal.read
             ? "The photo reader's best guess is in the box. Change it if it's wrong."
             : "The photo reader couldn't tell what this is. Type its name to check it."}
@@ -124,7 +125,7 @@ export default function MealCard({
   const named = result.flags.filter((f) => !fromPhoto(f));
   return (
     <article className="item meal">
-      <FoodName name={result.name} beside={thumb} />
+      <FoodCard name={result.name} from="From your photo" photo={thumb} />
       {result.text && <div className="item__text">{result.text}</div>}
       <Cards title="Seen on the plate" flags={seen} />
       <Cards title={meal.added.length ? "From the dish name and what you added" : "From the dish name"} flags={named} />
@@ -133,9 +134,6 @@ export default function MealCard({
           Nothing on the list was visible in the photo or named in the dish. That is not a clear result, because of what a photo can&apos;t show.
         </p>
       )}
-      <Line label={meal.foods.length || meal.added.length ? "Change the dish or its foods" : "Change the dish name"} onClick={() => onAction({ type: "change" })} />
-      <DishFoods heading="h3" usual={usual} recipe={recipe} rules={rules} plate={meal.foods} added={meal.added} />
-      {more}
       {blind.length > 0 && (
         <section className="meal__part blind">
           <h3 className="part__h">A photo can&apos;t show</h3>
@@ -147,6 +145,11 @@ export default function MealCard({
           <p>Ask about these before you eat.</p>
         </section>
       )}
+      <div className="rows">
+        <DishFoods heading="h3" usual={usual} recipe={recipe} rules={rules} plate={meal.foods} added={meal.added} open={result.flags.length === 0} />
+        <Row label={meal.foods.length || meal.added.length ? "Change the dish or its foods" : "Change the dish name"} onClick={() => onAction({ type: "change" })} />
+      </div>
+      {more}
     </article>
   );
 }

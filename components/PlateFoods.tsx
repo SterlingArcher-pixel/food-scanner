@@ -90,7 +90,7 @@ export default function PlateFoods({
         ))}
       </div>
       <form
-        className="row"
+        className="formrow"
         onSubmit={(e) => {
           e.preventDefault();
           if (!draft.trim()) return;
@@ -98,7 +98,7 @@ export default function PlateFoods({
           onDraft("");
         }}
       >
-        <div className="grow">
+        <div className="formrow__box">
           <label className="field" htmlFor="plate-add">
             Or name it
           </label>

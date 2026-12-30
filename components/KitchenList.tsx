@@ -71,7 +71,7 @@ function KitchenCard({ row, onRemove }: { row: KitchenRow; onRemove: (id: string
 
 /**
  * The saved list: one line about recalls, then the items in groups, a possible recall match first and already open. Each is a
- * printed line with its answer where a price would be, and a tap opens the reasons.
+ * line with its answer at the right, and a tap opens the reasons.
  * Never says safe or not recalled.
  */
 export default function KitchenList({

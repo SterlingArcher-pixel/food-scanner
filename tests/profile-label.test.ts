@@ -1,23 +1,23 @@
 import { expect, test } from "vitest";
 import { checkedFor, profileChip } from "@/lib/profile-label";
 
-test("with no medication chosen, the Your medicines line invites adding one", () => {
-  expect(profileChip({ meds: [], team: "" })).toBe("Add yours");
+test("with no medication chosen, the medicines button invites adding one", () => {
+  expect(profileChip({ meds: [], team: "" })).toBe("Add medicines");
 });
-test("with one medication chosen, the Your medicines line names it", () => {
+test("with one medication chosen, the medicines button names it", () => {
   expect(profileChip({ meds: ["tac"], team: "" })).toBe("Tacrolimus");
 });
-test("with several medications chosen, the Your medicines line gives the count", () => {
-  expect(profileChip({ meds: ["tac", "myc"], team: "" })).toBe("2 chosen");
+test("with several medications chosen, the medicines button gives the count", () => {
+  expect(profileChip({ meds: ["tac", "myc"], team: "" })).toBe("2 medicines");
 });
 test("a care-team list alone doesn't change the chip", () => {
-  expect(profileChip({ meds: [], team: "raw sprouts" })).toBe("Add yours");
+  expect(profileChip({ meds: [], team: "raw sprouts" })).toBe("Add medicines");
 });
 
-test("'something else, or none' is not counted or named as a medication on the Your medicines line", () => {
+test("'something else, or none' is not counted or named as a medication on the medicines button", () => {
   expect(profileChip({ meds: ["oth"], team: "" })).toBe("Food safety only");
   expect(profileChip({ meds: ["tac", "oth"], team: "" })).toBe("Tacrolimus");
-  expect(profileChip({ meds: ["tac", "myc", "oth"], team: "" })).toBe("2 chosen");
+  expect(profileChip({ meds: ["tac", "myc", "oth"], team: "" })).toBe("2 medicines");
 });
 
 test("the line above the results says what was looked for and how many sources stand behind it, not a count of rules", () => {

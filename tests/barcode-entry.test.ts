@@ -5,7 +5,7 @@ import BarcodeEntry, { BARCODE_FORM } from "@/components/BarcodeEntry";
 
 const html = renderToStaticMarkup(createElement(BarcodeEntry, { value: "028400090896", onValue: () => {}, onLookup: () => {} }));
 
-test("the typed number is sent by the machine's key, so the paper has no second button", () => {
+test("the typed number is sent by the button at the foot of the screen, so there is no second one beside the box", () => {
   expect(html).toContain(`<form id="${BARCODE_FORM}"`);
   expect(html).not.toContain("<button");
 });

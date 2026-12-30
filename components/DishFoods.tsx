@@ -1,4 +1,5 @@
 import { Fragment } from "react";
+import { More } from "@/components/Row";
 import { groupFoods } from "@/lib/dish-foods";
 import type { RecipeAnswer } from "@/lib/recipe-lookup";
 import { ruleForFood } from "@/lib/rules/engine";
@@ -25,6 +26,7 @@ export default function DishFoods({
   plate = [],
   added = [],
   heading: H = "h3",
+  open,
 }: {
   usual: UsualFood[];
   /** USDA's answer for this dish. Null when it hasn't been asked. */
@@ -33,6 +35,8 @@ export default function DishFoods({
   plate?: PlateFood[];
   added?: string[];
   heading?: "h3" | "h4";
+  /** Opened from the start, for someone who has just asked for it. */
+  open?: boolean;
 }) {
   const g = groupFoods(usual, [...plate.map((f) => f.name), ...added], rules);
   const guesses = [...g.usually, ...g.sometimes, ...g.late];
@@ -47,61 +51,63 @@ export default function DishFoods({
   const claude = guesses.some((f) => f.by === "claude");
   return (
     <section className="made">
-      <H className="part__h">What&apos;s probably in it</H>
-      <dl>
-        {onPlate.length > 0 && (
-          <div>
-            <dt>On the plate</dt>
-            <dd>{onPlate.join(", ")}</dd>
-          </div>
-        )}
-        {g.usually.length > 0 && (
-          <div>
-            <dt>Usually</dt>
-            <dd>
-              <Foods list={g.usually} rules={rules} />
-            </dd>
-          </div>
-        )}
-        {g.sometimes.length > 0 && (
-          <div>
-            <dt>Sometimes</dt>
-            <dd>
-              <Foods list={g.sometimes} rules={rules} />
-            </dd>
-          </div>
-        )}
-        {g.late.length > 0 && (
-          <div>
-            <dt>Added after cooking</dt>
-            <dd>
-              <Foods list={g.late} rules={rules} />
-              <span className="hint">If it has any of these, the heat didn&apos;t reach them, so ask about them first.</span>
-            </dd>
-          </div>
-        )}
-      </dl>
+      <More as={H} label="What's probably in it" open={open}>
+        <dl>
+          {onPlate.length > 0 && (
+            <div>
+              <dt>On the plate</dt>
+              <dd>{onPlate.join(", ")}</dd>
+            </div>
+          )}
+          {g.usually.length > 0 && (
+            <div>
+              <dt>Usually</dt>
+              <dd>
+                <Foods list={g.usually} rules={rules} />
+              </dd>
+            </div>
+          )}
+          {g.sometimes.length > 0 && (
+            <div>
+              <dt>Sometimes</dt>
+              <dd>
+                <Foods list={g.sometimes} rules={rules} />
+              </dd>
+            </div>
+          )}
+          {g.late.length > 0 && (
+            <div>
+              <dt>Added after cooking</dt>
+              <dd>
+                <Foods list={g.late} rules={rules} />
+                <span className="hint">If it has any of these, the heat didn&apos;t reach them, so ask about them first.</span>
+              </dd>
+            </div>
+          )}
+        </dl>
+        <p className="hint">
+          {usda && (
+            <>
+              From USDA&apos;s {usda.versions ? `${usda.versions} recipes for this dish, such as` : "recipe for"}{" "}
+              <a href={usda.url} target="_blank" rel="noreferrer">
+                {usda.dish}
+              </a>
+              {claude ? ", with Claude's guess for the rest. " : ". "}
+              {usda.leftOut && `It doesn't cover "${usda.leftOut}". `}
+            </>
+          )}
+          {recipe?.status === "none" && "USDA has no recipe under this name. "}
+          {recipe?.status === "down" && "Couldn't load USDA's recipes right now. "}
+          {!usda && claude && "This is Claude's guess. "}
+          {guesses.length > 0 && "It shows what's common in this dish, not what is in yours."}
+        </p>
+      </More>
+      {/* A "sometimes" a rule is about has no card, so its question stays in view. */}
       {asks.map((a) => (
         <p key={a.name}>
           If it has {a.name}, ask: {a.ask}
         </p>
       ))}
-      <p className="hint">
-        {usda && (
-          <>
-            From USDA&apos;s {usda.versions ? `${usda.versions} recipes for this dish, such as` : "recipe for"}{" "}
-            <a href={usda.url} target="_blank" rel="noreferrer">
-              {usda.dish}
-            </a>
-            {claude ? ", with Claude's guess for the rest. " : ". "}
-            {usda.leftOut && `It doesn't cover "${usda.leftOut}". `}
-          </>
-        )}
-        {recipe?.status === "none" && "USDA has no recipe under this name. "}
-        {recipe?.status === "down" && "Couldn't load USDA's recipes right now. "}
-        {!usda && claude && "This is Claude's guess. "}
-        {guesses.length > 0 && "It shows what's common in this dish, not what is in yours."}
-      </p>
     </section>
   );
 }

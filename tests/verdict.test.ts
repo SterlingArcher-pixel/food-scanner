@@ -2,17 +2,21 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, test } from "vitest";
 import Results from "@/components/Results";
-import { verdictWords } from "@/components/Verdict";
+import AnswerHead, { answerTone, verdictWords } from "@/components/Verdict";
 import { activeRules, checkItem } from "@/lib/rules/engine";
 import { productResult } from "@/lib/scan-apply";
 import type { ItemResult, Mode, Profile } from "@/lib/rules/types";
 import { recalledFirst } from "@/lib/result-state";
 
-/* The overall answer on one food is the first thing printed: a shape, a word and a color, never a color alone. */
+/* The overall answer is the first thing on screen, in the band at the top: a shape, words and a color, never a color alone. */
 
 const tac: Profile = { meds: ["tac"], team: "" };
 const rules = activeRules(tac);
-const show = (mode: Mode, results: ItemResult[], over: object = {}) => renderToStaticMarkup(createElement(Results, { mode, results, profile: tac, rules, ...over }));
+/** The band and what is under it, as the screen puts them together. */
+const show = (mode: Mode, results: ItemResult[], over: object = {}) => {
+  const all = { mode, results, profile: tac, rules, ...over };
+  return renderToStaticMarkup(createElement(AnswerHead, all)) + renderToStaticMarkup(createElement(Results, all));
+};
 const product = (name: string, text: string) => productResult({ brand: "", name, text }, rules, tac);
 const banner = (html: string) => html.match(/<h1 class="verdict[^>]*>.*?<\/h1>/)?.[0] ?? "";
 const words = (html: string) => banner(html).replace(/<svg.*?<\/svg>/g, "").replace(/<[^>]*>/g, "");
@@ -24,10 +28,19 @@ describe("the answer banner", () => {
     expect(banner(html)).toContain("<svg");
     expect(words(html)).toBe("Avoid");
   });
-  test("a flag gets the stamp, and No flags found never does, so nothing about it reads as a pass", () => {
-    expect(banner(show("product", [product("Citrus Blend Juice", "Water, grapefruit juice concentrate.")]))).toContain('class="stamp"');
-    expect(banner(show("product", [product("Dry Salami", "Pork, salt, spices.")]))).toContain('class="stamp"');
-    for (const html of [show("product", [product("Plain Crackers", "Wheat flour, canola oil, salt.")]), show("product", [product("Mystery Snack", "")])]) expect(html).not.toContain("stamp");
+  test("the band takes the answer's color, and gray stands for everything that isn't a warning", () => {
+    const tone = (mode: Mode, results: ItemResult[], over: object = {}) => answerTone({ mode, results, ...over });
+    const plain = product("Plain Crackers", "Wheat flour, canola oil, salt.");
+    expect(tone("product", [product("Citrus Blend Juice", "Water, grapefruit juice concentrate.")])).toBe("avoid");
+    expect(tone("product", [product("Dry Salami", "Pork, salt, spices.")])).toBe("check");
+    expect(tone("product", [plain])).toBe("none");
+    expect(tone("product", [product("Mystery Snack", "")])).toBe("none");
+    expect(tone("product", [plain], { recalled: true })).toBe("avoid");
+    expect(tone("meal", [checkItem({ name: "Steamed rice", text: "" }, rules, tac, "meal")])).toBe("none");
+  });
+  test("No flags found has a plain bar, never a tick", () => {
+    const html = banner(show("product", [product("Plain Crackers", "Wheat flour, canola oil, salt.")]));
+    expect(html).toContain('<path d="M5 12h14"></path></svg>');
   });
   test("says Ask or check first", () => {
     const html = show("product", [product("Dry Salami", "Pork, salt, spices.")]);
@@ -53,22 +66,23 @@ describe("the answer banner", () => {
     const html = show("product", [product("Citrus Blend Juice", "Water, grapefruit juice concentrate.")]);
     expect(html).not.toContain('class="pill');
   });
-  test("a menu of several dishes has no one answer: the totals come first, and each keeps its own", () => {
+  test("a menu of several dishes: the worst of it in the band, then the count, and each dish keeps its own", () => {
     const html = show("menu", [
       checkItem({ name: "Baked potato", text: "russet potato, salt" }, rules, tac, "menu"),
       checkItem({ name: "Grapefruit salad", text: "grapefruit, mint" }, rules, tac, "menu"),
     ]);
-    expect(banner(html)).toBe("");
+    expect(words(html)).toBe("1 dish to avoid");
+    expect(banner(html)).toContain("verdict--avoid");
     expect(html).toContain("pill--avoid");
     expect(html).toContain("pill--none");
-    expect(html).toMatch(/<h1[^>]*><span>2 dishes checked<\/span><\/h1>/);
-    expect(html).toMatch(/line--avoid"><span class="line__name">Avoid<\/span>.*?<span class="line__value">1<\/span>/);
+    expect(html).toMatch(/<h2[^>]*>2 dishes checked<\/h2>/);
+    expect(html).toMatch(/<span class="fact__name">Avoid<\/span><span class="fact__value pill pill--avoid">1<\/span>/);
     expect(html).toContain("No flags never means safe. Tap a dish to see why.");
   });
   test("a dish checked by its name only isn't counted as having no flags", () => {
     const html = show("menu", [checkItem({ name: "Baked potato", text: "" }, rules, tac, "menu"), checkItem({ name: "Grapefruit salad", text: "grapefruit, mint" }, rules, tac, "menu")]);
-    expect(html).toMatch(/No flags found<\/span><span[^>]*><\/span><span class="line__value">0<\/span>/);
-    expect(html).toMatch(/Only the name was checked<\/span><span[^>]*><\/span><span class="line__value">1<\/span>/);
+    expect(html).toMatch(/No flags found<\/span><span class="fact__value">0<\/span>/);
+    expect(html).toMatch(/Only the name was checked<\/span><span class="fact__value">1<\/span>/);
     expect(html).toContain("Name only");
   });
 });
@@ -80,19 +94,19 @@ describe("what comes after the answer", () => {
     expect(at).toEqual([...at].sort((a, b) => a - b));
   };
   const over = { said: "Read the label.", onFix: () => {}, strips: createElement("div", { id: "strips-probe" }) };
-  test("one food: its name, the reasons, how the read went, what the label lists, a way to fix it, recalls, what was checked for, then the picture", () => {
-    const html = show("product", [product("Citrus Blend Juice", "Water, grapefruit juice concentrate.")], { ...over, picture: createElement("i", { id: "picture-probe" }) });
-    inOrder(html, ["verdict--avoid", "Citrus Blend Juice", 'class="flag ', "Read the label.", "Fix the name or ingredients", "strips-probe", 'id="basis"', "picture-probe"]);
+  test("one food: its name, the reasons, how the read went, what the label lists, a way to fix it, recalls, then what was checked for", () => {
+    const html = show("product", [product("Citrus Blend Juice", "Water, grapefruit juice concentrate.")], over);
+    inOrder(html, ["verdict--avoid", "Citrus Blend Juice", 'class="flag ', "Read the label.", "What the label lists", "Fix the name or ingredients", "strips-probe", 'id="basis"']);
     expect(html.match(/id="basis"/g)).toHaveLength(1);
     expect(html.match(/Fix the name or ingredients/g)).toHaveLength(1);
   });
-  test("a photo is printed small beside the food's name, where it is seen without scrolling", () => {
+  test("a photo is small beside the food's name, where it is seen without scrolling", () => {
     const html = show("product", [product("Plain Crackers", "Wheat flour.")], { thumb: createElement("i", { id: "thumb-probe" }) });
-    inOrder(html, ["verdict--none", "Plain Crackers", "thumb-probe", "What the label lists"]);
+    inOrder(html, ["verdict--none", "thumb-probe", "Plain Crackers", "What the label lists"]);
   });
-  test("the ingredient a flag came from is marked on the printed list, with its word", () => {
+  test("the ingredient a flag came from is marked on the list, with its word", () => {
     const html = show("product", [product("Citrus Blend Juice", "Water, grapefruit juice concentrate, sugar.")]);
-    expect(html).toMatch(/line--avoid"><span class="line__name">grapefruit juice concentrate<\/span>.*?Avoid</);
+    expect(html).toMatch(/<span class="fact__name">grapefruit juice concentrate<\/span><span class="fact__value pill pill--avoid">Avoid</);
   });
   test("a menu of several dishes: totals, how it went, the dishes, then a way to fix it and what was checked for", () => {
     const html = show("menu", [
@@ -104,9 +118,18 @@ describe("what comes after the answer", () => {
   test("the line about how it went is for the eye here, because the page's announced line has already said it", () => {
     expect(show("product", [product("Plain Crackers", "Wheat flour.")], over)).toMatch(/<p class="said" aria-hidden="true">Read the label\.<\/p>/);
   });
-  test("a made-up food says that it is one", () => {
-    expect(show("product", [product("Plain Crackers", "Wheat flour.")], { example: true })).toContain("This is a made-up food, so you can see how a receipt looks.");
-    expect(show("product", [product("Plain Crackers", "Wheat flour.")])).not.toContain("made-up");
+  test("with no ingredient list, what to do about it is said once", () => {
+    const html = show("product", [product("Mystery Snack", "")], { said: "Open Food Facts has this product but no ingredient list. Photograph the label or type the ingredients." });
+    expect(html.match(/hotograph the label/g)).toHaveLength(1);
+    expect(show("product", [product("Mystery Snack", "")])).toContain("No ingredients on file yet. Add them or photograph the label.");
+  });
+  test("where the food came from is under its name", () => {
+    expect(show("product", [product("Plain Crackers", "Wheat flour.")], { from: "From your photo" })).toMatch(/Plain Crackers<\/span><\/h2><p class="hint">From your photo<\/p>/);
+  });
+  test("the label's list starts open only when there is no flag to read first", () => {
+    const open = (text: string) => /<details class="more" open=""><summary class="row"><span class="row__name">What the label lists/.test(show("product", [product("Snack", text)]));
+    expect(open("Wheat flour, canola oil, salt.")).toBe(true);
+    expect(open("Water, grapefruit juice concentrate.")).toBe(false);
   });
   test("a plate waiting for its dish name starts with the question, not an answer", () => {
     const meal = createElement("article", { className: "item meal" }, "This looks like");
@@ -123,8 +146,8 @@ describe("what comes after the answer", () => {
   });
 });
 
-describe("the answer in words, for someone who can't see it print", () => {
-  test("is the same words as the ones printed", () => {
+describe("the answer in words, for someone who can't see it", () => {
+  test("is the same words as the ones shown", () => {
     expect(verdictWords("product", product("Citrus Blend Juice", "Water, grapefruit juice concentrate."), true, true)).toEqual(["Possible recall", "Avoid"]);
     expect(verdictWords("product", product("Plain Crackers", "Wheat flour."), true, false)).toEqual(["No flags found"]);
     expect(verdictWords("product", product("Mystery Snack", ""), true, false)).toEqual(["Not checked yet"]);
@@ -140,8 +163,13 @@ describe("a possible recall", () => {
   });
   test("comes on top of Avoid, and Avoid stays", () => {
     const html = show("product", [product("Citrus Blend Juice", "Water, grapefruit juice concentrate.")], { recalled: true });
-    expect(html.match(/class="verdict /g)).toHaveLength(2);
+    expect(html.match(/<(?:h1|p) class="verdict /g)).toHaveLength(2);
     expect(html.indexOf("Possible recall")).toBeLessThan(html.indexOf("verdict--avoid"));
+  });
+  test("puts the recall's details before the flags, because the band is about the recall", () => {
+    const html = show("product", [product("Citrus Blend Juice", "Water, grapefruit juice concentrate.")], { recalled: true, strips: createElement("div", { id: "strips-probe" }) });
+    expect(html.indexOf("strips-probe")).toBeLessThan(html.indexOf('class="flag '));
+    expect(html.match(/strips-probe/g)).toHaveLength(1);
   });
   test("is only one that names something like this product, not one that shares its brand", () => {
     const hit = (near: boolean) => ({ source: "FDA" as const, title: "", reason: "", date: "", classification: "", number: "", url: "", codes: "", near });

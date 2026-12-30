@@ -1,18 +1,28 @@
 import type { CSSProperties, ReactNode } from "react";
 
 /**
- * A food's name in the receipt's tall letters. Its longest word sets how big they can be, so a word is never cut in two on a
- * narrow phone, and a very long name is printed smaller so the reasons stay close to the answer.
+ * A food's name. Its longest word sets how big it can be, so a word is never cut in two on a narrow phone, and a very long name
+ * is set smaller so the reasons stay close to the answer.
  */
-export default function FoodName({ name, before, as: Tag = "h2", beside }: { name: string; /** A line above it, such as "This looks like". */ before?: string; as?: "h1" | "h2"; /** What sits at its right: the photo. */ beside?: ReactNode }) {
+export default function FoodName({ name, before, as: Tag = "h2" }: { name: string; /** A line above it, such as "This looks like". */ before?: string; as?: "h1" | "h2" }) {
   const longest = Math.max(...name.split(/[\s-]+/).map((w) => w.length));
   return (
-    <div className="named">
-      <Tag className={"tall item__name" + (name.length > 36 ? " item__name--long" : "")}>
-        {before && <small>{before}</small>}
-        <span style={{ "--w": longest } as CSSProperties}>{name}</span>
-      </Tag>
-      {beside}
+    <Tag className={"name" + (name.length > 36 ? " name--long" : "")}>
+      {before && <small>{before}</small>}
+      <span style={{ "--w": longest } as CSSProperties}>{name}</span>
+    </Tag>
+  );
+}
+
+/** The food an answer is about, lapped over the foot of the answer's band: its photo, its name, and where it came from. */
+export function FoodCard({ name, from, photo }: { name: string; from?: string; photo?: ReactNode }) {
+  return (
+    <div className="food">
+      {photo}
+      <div className="food__text">
+        <FoodName name={name} />
+        {from && <p className="hint">{from}</p>}
+      </div>
     </div>
   );
 }

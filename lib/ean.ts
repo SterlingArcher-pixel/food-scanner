@@ -1,4 +1,4 @@
-/* Draws a retail barcode from its number, so the receipt shows the bars that were scanned. */
+/* Draws a retail barcode from its number, so the screen shows the bars that were scanned. */
 const L = ["0001101", "0011001", "0010011", "0111101", "0100011", "0110001", "0101111", "0111011", "0110111", "0001011"];
 const R = L.map((s) => s.replace(/./g, (b) => (b === "0" ? "1" : "0")));
 const G = R.map((s) => [...s].reverse().join(""));

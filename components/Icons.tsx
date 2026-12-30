@@ -30,6 +30,24 @@ export function CameraIcon() {
   );
 }
 
+/** Back to the last screen. */
+export function BackIcon() {
+  return (
+    <svg {...line} width="12" height="20" viewBox="0 0 12 20" strokeWidth="2.8">
+      <path d="M10 2 2 10l8 8" />
+    </svg>
+  );
+}
+
+/** This line leads somewhere. Turned downward, it opens in place. */
+export function GoIcon() {
+  return (
+    <svg {...line} className="go" width="10" height="16" viewBox="0 0 10 16" strokeWidth="2.6">
+      <path d="M1.5 1.5 8 8l-6.500 6.500" />
+    </svg>
+  );
+}
+
 /** A stop-sign shape with a bar. */
 export function AvoidIcon() {
   return (

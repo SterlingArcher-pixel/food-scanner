@@ -6,22 +6,17 @@ import type { ReactNode } from "react";
 export default function PhotoButton({
   id,
   label,
-  sub,
   disabled,
   ghost,
   className,
-  icon,
   onFile,
 }: {
   id: string;
-  label: string;
-  /** What it is for, in a smaller line under the label. Used on the big keys. */
-  sub?: string;
+  label: ReactNode;
   disabled?: boolean;
   ghost?: boolean;
-  /** Replaces the button look, for the big keys. */
+  /** Replaces the button look, for the round button and the ones at the foot of the screen. */
   className?: string;
-  icon?: ReactNode;
   onFile: (file: File) => void;
 }) {
   return (
@@ -39,15 +34,7 @@ export default function PhotoButton({
         }}
       />
       <label className={className ?? "btn" + (ghost ? " btn--ghost" : "")} htmlFor={id} aria-disabled={disabled || undefined}>
-        {icon}
-        {sub ? (
-          <>
-            <b>{label}</b>
-            <small>{sub}</small>
-          </>
-        ) : (
-          label
-        )}
+        {label}
       </label>
     </span>
   );

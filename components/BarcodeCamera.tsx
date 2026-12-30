@@ -37,7 +37,7 @@ async function pickDetector(): Promise<Detector> {
   return new (mod.BarcodeDetector as unknown as DetectorClass)({ formats: FORMATS });
 }
 
-/** Where the camera stands. The machine's buttons depend on it. */
+/** Where the camera stands. The buttons at the foot of the screen depend on it. */
 export interface CameraState {
   problem?: CameraProblem;
   /** True once the camera has looked for a while without finding a barcode. */
@@ -45,31 +45,29 @@ export interface CameraState {
 }
 
 /**
- * What the paper shows while the camera looks. It reads barcodes and nothing else, so it says that from the start, and says
+ * What shows while the camera looks. It reads barcodes and nothing else, so it says that from the start, and says
  * when no barcode has turned up. Kept apart from the camera itself so each state can be tested.
  */
 export function CameraFrame({ video, problem, waited, photo }: CameraState & { video?: Ref<HTMLVideoElement>; /** Whether a photo can be taken instead. */ photo: boolean }) {
   return (
     <section className="scan" aria-label="Scan a barcode">
-      <h1 className="tall">
-        <span>Scan the barcode</span>
-      </h1>
       {/* One region, on the page from the start, so a screen reader announces each change. */}
       <p className={problem || waited ? "status" : undefined} role="status">
         {cameraLine({ problem, waited, photo })}
       </p>
       {/* A camera that was refused or isn't there has nothing to show, and a black box would push the message away from the buttons. */}
       {!problem && (
-        <div className="scan__view">
+        <div className="frame frame--full frame--live">
           <video ref={video} playsInline muted />
-          <span className="scan__sweep" aria-hidden="true" />
+          <span className="frame__line" aria-hidden="true" />
+          <span className="frame__corners" aria-hidden="true" />
         </div>
       )}
     </section>
   );
 }
 
-/** The camera, on the paper. Calls onCode once with the first valid barcode it sees. */
+/** The camera. Calls onCode once with the first valid barcode it sees. */
 export default function BarcodeCamera({ photo, onCode, onState }: { photo: boolean; onCode: (code: string) => void; onState: (s: CameraState) => void }) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const onCodeRef = useRef(onCode);

@@ -1,4 +1,4 @@
-# Bitemized
+# Transplant Food Scan
 
 A phone web app for people taking immunosuppressant medications. Scan a
 barcode on packaged food, take a photo of a plate, a menu or a label, or type

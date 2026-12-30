@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import Till from "@/components/Till";
+import Screen from "@/components/Screen";
 import { BRAND } from "@/lib/brand";
 import { MEDS } from "@/lib/rules/data";
 import { activeRules, coverage } from "@/lib/rules/engine";
@@ -39,12 +39,9 @@ function Steps({ n }: { n: 1 | 2 }) {
   );
 }
 
-/** What the machine's little screen says at each step. */
-const SAY: Record<SetupStep, string> = { welcome: "Hello", meds: "Step 1 of 2", team: "Step 2 of 2", done: "All set" };
-
 /**
  * The questions a person answers once, on their first visit: which medications, and whether their care team gave them
- * a food list. One question per screen. The header button on the main screen opens the same questions again.
+ * a food list. One question per screen. The medicines button on the first screen opens the same questions again.
  * Answers are handed back on Finish and never leave the phone.
  */
 export default function Setup({
@@ -73,33 +70,30 @@ export default function Setup({
   const [hasList, setHasList] = useState<boolean | null>(profile.team.trim() ? true : null);
   const [team, setTeam] = useState(profile.team);
 
-  // Each step is a new screen. Start it at the top, with its question focused so a screen reader reads it out.
-  const heading = useRef<HTMLHeadingElement>(null);
+  // Each step is a new screen. Start it at the top. The screen moves focus to its question, so a screen reader reads it out.
   const shown = useRef(step);
   useEffect(() => {
     if (shown.current === step) return;
     shown.current = step;
     window.scrollTo(0, 0);
-    heading.current?.focus();
   }, [step]);
 
   const answers: Profile = { meds, team: hasList ? team : "" };
   const toggle = (id: MedId, on: boolean) => setMeds(MEDS.map((m) => m.id).filter((m) => (m === id ? on : meds.includes(m))));
 
+  let head: ReactNode;
   let body: ReactNode;
   let keys: ReactNode;
-  let links: ReactNode;
   if (step === "welcome") {
+    head = (
+      <>
+        <h1>Let&apos;s set up what to check for you</h1>
+        <p>{BRAND.line}.</p>
+      </>
+    );
     body = (
       <>
-        <p className="shop">
-          <b>{BRAND.name}</b>
-          <span>{BRAND.line}</span>
-        </p>
-        <h1 className="tall" ref={heading} tabIndex={-1}>
-          <span>Let&apos;s set up what to check for you</span>
-        </h1>
-        <p className="setup__lead">Two quick questions. It takes about a minute.</p>
+        <p className="lead">Two quick questions. It takes about a minute.</p>
         <ol className="setup__plan">
           <li>
             <span className="setup__num" aria-hidden="true">
@@ -124,23 +118,27 @@ export default function Setup({
       </>
     );
     keys = (
-      <button type="button" className="key key--wide" onClick={() => setStep("meds")}>
-        Get started
-      </button>
-    );
-    links = firstTime && (
-      <button type="button" onClick={onSkip}>
-        Skip for now
-      </button>
+      <>
+        {firstTime && (
+          <button type="button" className="btn btn--big btn--ghost" onClick={onSkip}>
+            Skip for now
+          </button>
+        )}
+        <button type="button" className="btn btn--big" onClick={() => setStep("meds")}>
+          Get started
+        </button>
+      </>
     );
   } else if (step === "meds") {
-    body = (
+    head = (
       <>
         <Steps n={1} />
-        <h1 className="tall" ref={heading} tabIndex={-1} id="setup-q">
-          <span>Which of these do you take?</span>
-        </h1>
-        <p className="setup__lead">Tick every one you take. The name is on your pill bottle or box.</p>
+        <h1 id="setup-q">Which of these do you take?</h1>
+      </>
+    );
+    body = (
+      <>
+        <p className="lead">Tick every one you take. The name is on your pill bottle or box.</p>
         <p className="hint setup__why">Only these have medication rules in the app. Everyone gets the food-safety checks.</p>
         <div className="opts" role="group" aria-labelledby="setup-q">
           {MEDS.map((m) => (
@@ -157,22 +155,24 @@ export default function Setup({
     );
     keys = (
       <>
-        <button type="button" className="key key--wide key--side" onClick={() => (firstTime ? setStep("welcome") : onClose())}>
+        <button type="button" className="btn btn--big btn--ghost" onClick={() => (firstTime ? setStep("welcome") : onClose())}>
           Back
         </button>
-        <button type="button" className="key key--wide" onClick={() => setStep("team")}>
+        <button type="button" className="btn btn--big" onClick={() => setStep("team")}>
           Next
         </button>
       </>
     );
   } else if (step === "team") {
-    body = (
+    head = (
       <>
         <Steps n={2} />
-        <h1 className="tall" ref={heading} tabIndex={-1} id="setup-q">
-          <span>Did your care team give you a list of foods to avoid?</span>
-        </h1>
-        <p className="setup__lead">Some teams hand out a sheet. If yours did, add those foods and the app will flag them too.</p>
+        <h1 id="setup-q">Did your care team give you a list of foods to avoid?</h1>
+      </>
+    );
+    body = (
+      <>
+        <p className="lead">Some teams hand out a sheet. If yours did, add those foods and the app will flag them too.</p>
         <div className="opts" role="radiogroup" aria-labelledby="setup-q">
           <label className="opt" htmlFor="setup-list-yes">
             <input type="radio" name="setup-list" id="setup-list-yes" checked={hasList === true} onChange={() => setHasList(true)} />
@@ -196,12 +196,12 @@ export default function Setup({
     );
     keys = (
       <>
-        <button type="button" className="key key--wide key--side" onClick={() => setStep("meds")}>
+        <button type="button" className="btn btn--big btn--ghost" onClick={() => setStep("meds")}>
           Back
         </button>
         <button
           type="button"
-          className="key key--wide"
+          className="btn btn--big"
           onClick={() => {
             onSave(answers);
             setStep("done");
@@ -220,11 +220,9 @@ export default function Setup({
     const food = looksFor("food");
     const chosen = MEDS.filter((m) => m.id !== "oth" && meds.includes(m.id)).map((m) => m.name);
     const foods = n("team");
+    head = <h1>You&apos;re set up</h1>;
     body = (
       <>
-        <h1 className="tall" ref={heading} tabIndex={-1}>
-          <span>You&apos;re set up</span>
-        </h1>
         <div className="summary">
           <div className="summary__row">
             <b>{chosen.length ? listNames(chosen) : meds.includes("oth") ? "Something else, or none of these" : "No medication chosen"}</b>
@@ -249,12 +247,12 @@ export default function Setup({
         <p className="notice">
           <strong>Not medical advice.</strong> A result of No flags found never means safe. Your care team&apos;s instructions come first.
         </p>
-        <p className="hint">To change your answers later, tap Your medicines on the first screen.</p>
+        <p className="hint">To change your answers later, tap your medicines at the top of the first screen.</p>
       </>
     );
-      // One way on, to the first screen. That is where the two ways to check a food are.
+    // One way on, to the first screen. That is where the two ways to check a food are.
     keys = (
-      <button type="button" className="key key--wide" onClick={onClose}>
+      <button type="button" className="btn btn--big" onClick={onClose}>
         {firstTime ? "Check your first food" : "Done"}
       </button>
     );
@@ -262,9 +260,9 @@ export default function Setup({
 
   return (
     <div className={"setup" + (boot ? " setup--boot" : "")}>
-      <Till paper={"setup-" + step} screen="setup" feed={boot ? "none" : "quick"} say={SAY[step]} keys={keys} links={links} fine="Your answers stay on this phone. They are never sent anywhere. Not medical advice.">
+      <Screen name={"setup-" + step} screen="setup" head={head} keys={keys} fine="Your answers stay on this phone. They are never sent anywhere. Not medical advice.">
         {body}
-      </Till>
+      </Screen>
     </div>
   );
 }

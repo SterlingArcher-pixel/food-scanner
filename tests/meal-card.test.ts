@@ -2,7 +2,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { expect, test } from "vitest";
 import FlagCard from "@/components/FlagCard";
-import MealCard, { MEAL_FORM } from "@/components/MealCard";
+import MealCard, { MEAL_FORM, MealHead } from "@/components/MealCard";
 import { mealBlindSpots, mealItem, mealReduce, scanToMeal, type MealState } from "@/lib/meal";
 import { activeRules, checkItem } from "@/lib/rules/engine";
 import type { Profile } from "@/lib/rules/types";
@@ -10,11 +10,13 @@ import type { Profile } from "@/lib/rules/types";
 const nobody: Profile = { meds: [], team: "" };
 const tac: Profile = { meds: ["tac"], team: "" };
 
+/** The band at the top asks the question while a plate is being confirmed. */
+const head = (meal: MealState) => (meal.step === "done" ? "" : renderToStaticMarkup(createElement(MealHead, { meal })));
 const render = (meal: MealState, p: Profile = nobody) => {
   const rules = activeRules(p);
   const item = mealItem(meal);
   const result = item ? checkItem(item, rules, p, "meal") : null;
-  return renderToStaticMarkup(createElement(MealCard, { meal, result, blind: result ? mealBlindSpots(rules, result.flags) : [], onAction: () => {} }));
+  return head(meal) + renderToStaticMarkup(createElement(MealCard, { meal, result, blind: result ? mealBlindSpots(rules, result.flags) : [], onAction: () => {} }));
 };
 
 const benedict = scanToMeal({
@@ -31,7 +33,7 @@ const benedict = scanToMeal({
 test("a confident read asks yes or no before anything is checked", () => {
   const html = render(benedict);
   expect(html).toMatch(/<h1[^>]*><small>This looks like<\/small><span[^>]*>Eggs Benedict<\/span><\/h1>/);
-  // Yes and No are on the machine. Yes sends this form.
+  // Yes and No are at the foot of the screen. Yes sends this form.
   expect(html).toContain(`<form id="${MEAL_FORM}"`);
   expect(html).not.toContain("flag__level");
   expect(html).not.toContain("A photo can&#x27;t show");

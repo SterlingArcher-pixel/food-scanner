@@ -1,8 +1,8 @@
 import { norm } from "@/lib/rules/engine";
 import type { Flag } from "@/lib/rules/types";
 
-/** One line of an ingredient list, as the receipt prints it. */
-export interface ReceiptLine {
+/** One line of an ingredient list, as it is listed on the answer. */
+export interface IngredientLine {
   text: string;
   /** Set when a flag came from this line. A line without one says nothing about it, not that it is fine. */
   level?: Flag["level"];
@@ -29,7 +29,7 @@ function split(text: string): string[] {
   return [...out, cur];
 }
 
-export function receiptLines(text: string, flags: Flag[]): ReceiptLine[] {
+export function ingredientLines(text: string, flags: Flag[]): IngredientLine[] {
   const words = flags.filter((f) => f.matched).map((f) => ({ level: f.level, m: norm(f.matched).trim() }));
   return split(text)
     .map((s) => s.replace(/^\s*(?:ingredients|contains)\s*:\s*/i, "").replace(/\s+/g, " ").trim())
@@ -41,12 +41,12 @@ export function receiptLines(text: string, flags: Flag[]): ReceiptLine[] {
     });
 }
 
-/** How many lines print before a long list folds. */
+/** How many lines show before a long list folds. */
 const KEEP = 8;
 
 /** A long list folds after its first lines. A line with a flag is never folded away. */
-export function foldLines(lines: ReceiptLine[]): { shown: ReceiptLine[]; hidden: ReceiptLine[] } {
+export function foldLines(lines: IngredientLine[]): { shown: IngredientLine[]; hidden: IngredientLine[] } {
   if (lines.length <= KEEP + 3) return { shown: lines, hidden: [] };
-  const keep = (l: ReceiptLine, i: number) => i < KEEP || !!l.level;
+  const keep = (l: IngredientLine, i: number) => i < KEEP || !!l.level;
   return { shown: lines.filter(keep), hidden: lines.filter((l, i) => !keep(l, i)) };
 }

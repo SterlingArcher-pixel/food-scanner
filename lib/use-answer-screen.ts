@@ -4,7 +4,7 @@ import { useSyncExternalStore } from "react";
  * Whether something other than the first screen is open: an answer, the camera, or typing. It is, kept in the page's address so the phone's Back goes to the first screen and
  * not out of the app. An answer lives in this page's memory, so an address left over from an earlier visit opens the first screen.
  */
-const HASH = "#receipt";
+const HASH = "#check";
 let ours = false;
 const listeners = new Set<() => void>();
 

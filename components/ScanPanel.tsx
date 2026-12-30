@@ -16,7 +16,7 @@ const CHOICES: { id: Typing; label: string }[] = [
 
 /**
  * Typing, for anything a camera can't settle. Its name is the one every failed read ends with, "type it in". Nothing is
- * checked until the machine's key is pressed.
+ * checked until the button at the foot of the screen is pressed.
  */
 export default function ScanPanel({
   kind,
@@ -46,10 +46,7 @@ export default function ScanPanel({
   samples?: boolean;
 }) {
   return (
-    <section className="typein" id="entry" aria-labelledby="h-scan">
-      <h1 className="tall" id="h-scan">
-        <span>Type it in</span>
-      </h1>
+    <section className="typein" id="entry" aria-label="What to check">
       <div className="choose" role="group" aria-label="What are you typing?">
         {CHOICES.map((c) => (
           <button type="button" className="chip" aria-pressed={kind === c.id} onClick={() => onKind(c.id)} key={c.id}>

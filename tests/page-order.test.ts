@@ -5,7 +5,7 @@ import { describe, expect, test } from "vitest";
 import Scanner from "@/components/Scanner";
 import { BRAND } from "@/lib/brand";
 
-/* What the server sends before the phone has said whether this is a first visit: the welcome and the first receipt, one of them hidden by CSS. */
+/* What the server sends before the phone has said whether this is a first visit: the welcome and the first screen, one of them hidden by CSS. */
 const html = renderToStaticMarkup(createElement(Scanner));
 const home = html.slice(html.indexOf('class="app'));
 const page = (start: "answer" | "type" | "scan" | "problem") => {
@@ -18,14 +18,14 @@ const inOrder = (text: string, parts: string[]) => {
   expect(at).toEqual([...at].sort((a, b) => a - b));
 };
 
-describe("the first receipt", () => {
-  test("asks one question, then the quiet lines, then the machine with both ways to check a food", () => {
-    inOrder(home, [BRAND.name, "What are you about to eat?", "Type it in", "Saved foods", "Your medicines", "How it decides", '<footer class="machine', "Scan barcode", "Take photo"]);
-    expect(home.match(/class="key /g)).toHaveLength(2);
+describe("the first screen", () => {
+  test("asks one question, then shows both ways to check a food, then the quiet lines", () => {
+    inOrder(home, [BRAND.name, "Your medicines: ", "What are you about to eat?", "Scan barcode", "Take photo", "Type it in", "Saved foods", "How it decides", '<footer class="dock']);
+    expect(home.match(/class="way[ "]/g)).toHaveLength(2);
   });
   test("says on both buttons what each is for", () => {
-    expect(home).toMatch(/<button[^>]*class="key key--one"[^>]*>.*Scan barcode.*Packaged food.*?<\/button>/);
-    expect(home).toMatch(/<label[^>]*class="key key--two"[^>]*>.*Take photo.*Plate, menu or label.*?<\/label>/);
+    expect(home).toMatch(/<button[^>]*class="way way--go"[^>]*>.*Scan barcode.*Packaged food.*?<\/button>/);
+    expect(home).toMatch(/<label[^>]*class="way"[^>]*>.*Take photo.*Plate, menu or label.*?<\/label>/);
   });
   test("both buttons are there before the phone knows whether photo reading is on, so nothing moves when it finds out", () => {
     expect(home).toContain("Take photo");
@@ -48,25 +48,29 @@ describe("the first receipt", () => {
 
 describe("every screen", () => {
   const screens = { home, type: page("type"), scan: page("scan"), problem: page("problem") };
-  test("is one piece of paper and one machine, with one main area and one top heading", () => {
+  test("has one main area, one top heading and one set of buttons at the foot", () => {
     for (const [name, text] of Object.entries(screens)) {
       expect(text.match(/<main/g), name).toHaveLength(1);
       expect(text.match(/<h1/g), name).toHaveLength(1);
-      expect(text.match(/<footer class="machine/g), name).toHaveLength(1);
+      expect(text.match(/<footer class="dock/g), name).toHaveLength(1);
     }
   });
-  test("has one announced line outside the paper, there before it has anything to say", () => {
+  test("has one announced line that stays from screen to screen, there before it has anything to say", () => {
     for (const [name, text] of Object.entries(screens)) expect(text.match(/<p class="sr" role="status"><\/p><input/g), name).toHaveLength(1);
   });
-  test("has the sound button and says it isn't medical advice", () => {
+  test("says it isn't medical advice, and only the scan screen, which beeps, has the beep button", () => {
     for (const [name, text] of Object.entries(screens)) {
-      expect(text, name).toContain('class="machine__sound"');
       expect(text, name).toContain("Not medical advice.");
+      expect(text.includes("Beep on. Turn it off"), name).toBe(name === "scan");
     }
   });
+  test("starts in the app's own color, never in a warning's", () => {
+    for (const [name, text] of Object.entries(screens)) expect(text, name).toMatch(/<div class="band" data-tone="brand">/);
+  });
   test("but the first has a way back", () => {
-    expect(screens.type).toMatch(/<button type="button">Back<\/button>/);
-    expect(screens.problem).toMatch(/<button type="button">Back<\/button>/);
+    expect(screens.type).toMatch(/<button type="button" class="back"><svg.*?<\/svg>Back<\/button>/);
+    expect(screens.problem).toMatch(/<button type="button" class="back"><svg.*?<\/svg>Back<\/button>/);
+    expect(home).not.toContain('class="back"');
     expect(screens.scan).toMatch(/<button[^>]*>Cancel<\/button>/);
   });
 });
@@ -74,21 +78,21 @@ describe("every screen", () => {
 describe("the typing screen", () => {
   const text = page("type");
   test("has one main button, off until there is something to check", () => {
-    expect(text).toMatch(/<button[^>]*class="key key--wide"[^>]*disabled=""[^>]*>Check it<\/button>/);
-    expect(text.match(/class="key /g)).toHaveLength(1);
+    expect(text).toMatch(/<button[^>]*class="btn btn--big"[^>]*disabled=""[^>]*>Check it<\/button>/);
+    expect(text.match(/class="btn[ "]/g)).toHaveLength(1);
   });
   test("is named in the words a failed read uses", () => {
-    expect(text).toMatch(/<h1[^>]*id="h-scan"><span>Type it in<\/span><\/h1>/);
+    expect(text).toMatch(/<h1>Type it in<\/h1>/);
   });
 });
 
 describe("a read that didn't work", () => {
   const text = page("problem");
-  test("gets its own paper, with no answer on it, and the ways on", () => {
+  test("gets its own screen, with no answer on it, and the ways on", () => {
     expect(text).not.toContain('class="verdict');
     inOrder(text, ["No answer yet", "Type it in", "Scan barcode", "Take photo"]);
   });
-  test("an address that asks for an answer when there is none gets the same paper, not an empty one", () => {
+  test("an address that asks for an answer when there is none gets the same screen, not an empty one", () => {
     expect(page("answer")).toContain("No answer yet");
   });
 });
@@ -101,6 +105,6 @@ describe("the name", () => {
         .map((f) => dir + "/" + f),
     );
     expect(files.filter((f) => readFileSync(f, "utf8").includes(BRAND.name))).toEqual(["lib/brand.ts"]);
-    for (const old of ["Second Beet", "fridge"]) expect(files.filter((f) => new RegExp("\\b" + old + "\\b").test(readFileSync(f, "utf8"))), old).toEqual([]);
+    for (const old of ["Second Beet", "fridge", "Bitemized", "receipt"]) expect(files.filter((f) => new RegExp("\\b" + old + "\\b").test(readFileSync(f, "utf8"))), old).toEqual([]);
   });
 });

@@ -14,10 +14,10 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  // The color of the counter, so the phone's browser bar blends into it.
+  // The color of the band at the top, so the phone's browser bar blends into it.
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#C9B6FF" },
-    { media: "(prefers-color-scheme: dark)", color: "#1E1033" },
+    { media: "(prefers-color-scheme: light)", color: "#74CCFF" },
+    { media: "(prefers-color-scheme: dark)", color: "#0F3C9C" },
   ],
 };
 
@@ -28,8 +28,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       <head>
         {/* Decides before the first paint whether to show the first-time welcome or the first screen. It reads this phone's saved answers and sends nothing. */}
         <script dangerouslySetInnerHTML={{ __html: SETUP_BOOT_SCRIPT }} />
-        {/* Served from this site, so nobody else hears about a visit. The big words use these two, so they are asked for first. */}
-        <link rel="preload" href="/fonts/mono.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
+        {/* Served from this site, so nobody else hears about a visit. Every word uses it, so it is asked for first. */}
         <link rel="preload" href="/fonts/next.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
       </head>
       <body>{children}</body>

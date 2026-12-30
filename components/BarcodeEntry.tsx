@@ -4,7 +4,7 @@ import { useState } from "react";
 import { lookupMessage } from "@/lib/messages";
 import { normalizeCode } from "@/lib/product";
 
-/** The form that the machine's key sends while a barcode number is being typed. */
+/** The form that the button at the foot of the screen sends while a barcode number is being typed. */
 export const BARCODE_FORM = "barcode-form";
 
 /** The typed barcode number, for a barcode the camera can't read. */

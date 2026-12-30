@@ -769,6 +769,39 @@ in `docs/superpowers/specs/2026-12-29-receipt-design.md`.
 - **Found while testing:** the plate question crashed the page, because the answer asked for a menu's first dish when there was none (now a test), and a food's name collapsed to nothing on one screen (the walk-through now measures headings).
 - **Not tested:** a real phone, Safari, and a photo read by Claude on the test link, where the key isn't set.
 
+## Transplant Food Scan: one colored band, no theme
+
+29 December 2026, on the branch `clear-sky`. Asked for by the owner after the fridge and the receipt: no theme, a clean
+colorway, simple and professional, and enjoyable to use. He picked "Clear Sky" from four colorways drawn on the same two screens.
+
+- **The name is Transplant Food Scan.** It is in `lib/brand.ts` and nowhere else in the app, and a test checks that. Cost if wrong: one edit.
+- **The band at the top is the one idea.** It is light blue on every screen, and on an answer it takes the answer's color: red, yellow
+  or gray. The answer used to be a small tag beside the food's name. A review of the live app found it was the last thing people saw.
+- **Red and yellow are used for flags and nothing else, and there is no green.** Light blue and navy carry everything the app says about
+  itself. Four colorways were compared, and the green one was turned down because green beside a food reads as "fine to eat".
+- **"No flags found" is gray with a plain bar, and "No flags never means safe" sits in the band with it.** It gets no movement and no buzz.
+  A flag's shape settles into place with one short buzz, the same for every flag.
+- **A menu's answer is the worst thing on it:** "2 dishes to avoid", then "3 dishes to ask about". With no flags it says so only when every
+  dish was checked past its name. Otherwise it says "No flags found on 1 of 2". Rules are in `lib/menu-answer.ts`.
+- **A possible recall is the band's answer, and its details now come before the flags.** They used to be further down.
+- **Both ways to check a food are round buttons on the first screen,** with what each is for under it. A tap on either gives under the
+  finger and springs back.
+- **One frame for everything the camera sees.** The barcode camera has it, then the bars that were read appear in it, then a photo while it
+  is read. The steps beside a read are real ones: getting the photo ready, reading it, the answer. There is no bar that fills up, because
+  nobody knows how long a read will take. "Most photos take a few seconds" comes from the 150 photo test, where the middle read took 4.
+- **Details are a tap away:** the source, the label's list, what is probably in a dish, what a recall check covers. The label's list starts
+  open when there is no flag to read first. A question about a "sometimes" ingredient stays in view, because it has no card of its own.
+- **The person's own photo is beside the answer, in color.** The copy is made on the phone and is gone when the page is closed.
+- **One sound: a short beep when a barcode is read,** so nobody has to watch the screen while lining up a package. No sound for an answer.
+  The button that turns it off is on the scan screen, and what was chosen is kept.
+- **All movement and vibration stop with reduced motion on.** The words of an answer are on screen from the first moment either way.
+- **On a small page, or one zoomed to twice its size, the foot stops following the scroll,** so it can't cover what is being read.
+- **Gone:** the paper, the tear, the stamp, the print sound, the typewriter face and the black-dot photo. One typeface is left.
+- **Unchanged:** the rules, their sources, what is sent and to whom, and what is kept on the phone.
+- **Found while testing:** the food's name was hidden behind the band on every answer, and the walk through the screens didn't notice. It
+  now checks that nothing sits on top of a heading. "Avoid" was cut off with the page at twice its size. Both fixed.
+- **Not tested:** a real phone, Safari, the beep and the buzz themselves, and a photo read by Claude on the test link, where the key isn't set.
+
 ## Deferred items
 
 Small things found in review or live testing and left for later.
@@ -813,6 +846,6 @@ Small things found in review or live testing and left for later.
 - When USDA couldn't be checked for a dish, offer to try again without asking Claude a second time.
 - Keep a small private set of real meal photos with what was truly in each, and run every change to the reader's instructions against it. They stay out of this repo.
 - Two foods the person confirmed aren't added to the dish's name, so the card's title can still leave out the meat that the list under it shows.
-- The app icon is the beet magnet from the picture, as a stand-in until there is a logo.
+- The app icon is a fork whose tines are the bars of a barcode. It is a stand-in until there is a logo.
 - Try the fridge in Safari on an iPhone: the swing, the height with the browser's bars out, and the Back swipe.
 - A food's place on the shelves is only an order. Letting someone move a tag would make the fridge more theirs.

@@ -52,12 +52,12 @@ test("the camera view's line is announced, from a region that is there from the 
   expect(frame({ problem: "refused", photo: false })).toMatch(/<p[^>]*role="status"[^>]*>Camera access was refused\. Type the number instead\.<\/p>/);
 });
 
-test("the camera is on the paper, and the machine keeps the photo and Cancel buttons", () => {
+test("the camera is above the buttons, which are a photo instead and Cancel", () => {
   const page = renderToStaticMarkup(createElement(Scanner, { start: "scan" }));
-  const machine = page.slice(page.lastIndexOf('<footer class="machine'));
-  expect(page.indexOf("<video")).toBeLessThan(page.lastIndexOf('<footer class="machine'));
-  expect(machine).toMatch(/<button[^>]*>Photo instead<\/button>/);
-  expect(machine).toMatch(/<button[^>]*>Cancel<\/button>/);
+  const foot = page.slice(page.lastIndexOf('<footer class="dock'));
+  expect(page.indexOf("<video")).toBeLessThan(page.lastIndexOf('<footer class="dock'));
+  expect(foot).toMatch(/<button[^>]*>Photo instead<\/button>/);
+  expect(foot).toMatch(/<button[^>]*>Cancel<\/button>/);
 });
 
 test("when the camera can't be used, its empty picture is left out so the message is what shows", () => {

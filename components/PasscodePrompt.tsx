@@ -8,7 +8,7 @@ export default function PasscodePrompt({ message, onSubmit, onCancel }: { messag
   return (
     <div className="dialog" role="dialog" aria-labelledby="h-passcode">
       <form
-        className="card dialog__box"
+        className="dialog__box"
         onSubmit={(e) => {
           e.preventDefault();
           if (value) onSubmit(value);
@@ -25,7 +25,7 @@ export default function PasscodePrompt({ message, onSubmit, onCancel }: { messag
           Passcode
         </label>
         <input id="passcode" type="password" autoComplete="off" autoFocus value={value} onChange={(e) => setValue(e.target.value)} />
-        <div className="row">
+        <div className="formrow">
           <button type="submit" className="btn" disabled={!value}>
             Continue
           </button>

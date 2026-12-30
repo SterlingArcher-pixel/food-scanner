@@ -1,6 +1,5 @@
-/** The app's name and lines. This is the only place they are written, so a new name is one edit here. The icon doesn't show the name. */
+/** The app's name and its line. This is the only place they are written, so a new name is one edit here. The icon doesn't show the name. */
 export const BRAND = {
-  name: "Bitemized",
+  name: "Transplant Food Scan",
   line: "A food checker for people on transplant medicines",
-  slogan: "Every bite, itemized.",
 } as const;

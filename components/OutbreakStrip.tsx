@@ -1,3 +1,4 @@
+import { More } from "@/components/Row";
 import { matchNotices, outbreakHeadline, RECENT_MONTHS, type Notice } from "@/lib/outbreaks";
 
 export type OutbreakState =
@@ -62,27 +63,29 @@ export default function OutbreakStrip({
           {entries.length > 1 && <div className="hit__meta">Matched {m.label}</div>}
         </div>
       ))}
-      {state.ok && others.length > 0 && (
-        <p className="hint">
-          {matched.size ? "Other notices" : "Notices"} from the last {RECENT_MONTHS} months:{" "}
-          {others.map((n, i) => (
-            <span key={n.url + n.food}>
-              {i > 0 && "; "}
-              <a href={n.url} target="_blank" rel="noreferrer">
-                {n.food}
-              </a>
-              {describe(n) && " (" + describe(n) + ")"}
-            </span>
-          ))}
+      <More label={state.ok && others.length > 0 ? "Recent notices, and what this covers" : "What this covers"}>
+        {state.ok && others.length > 0 && (
+          <p>
+            {matched.size ? "Other notices" : "Notices"} from the last {RECENT_MONTHS} months:{" "}
+            {others.map((n, i) => (
+              <span key={n.url + n.food}>
+                {i > 0 && "; "}
+                <a href={n.url} target="_blank" rel="noreferrer">
+                  {n.food}
+                </a>
+                {describe(n) && " (" + describe(n) + ")"}
+              </span>
+            ))}
+          </p>
+        )}
+        <p>
+          A notice covers a whole kind of food, not this exact product, and CDC&apos;s list doesn&apos;t say which outbreaks have ended. Open a notice to
+          see.{" "}
+          <a href={state.pageUrl || CDC_FALLBACK} target="_blank" rel="noreferrer">
+            CDC&apos;s outbreak list
+          </a>
         </p>
-      )}
-      <p className="hint">
-        A notice covers a whole kind of food, not this exact product, and CDC&apos;s list doesn&apos;t say which outbreaks have ended. Open a notice to
-        see.{" "}
-        <a href={state.pageUrl || CDC_FALLBACK} target="_blank" rel="noreferrer">
-          CDC&apos;s outbreak list
-        </a>
-      </p>
+      </More>
       {!state.ok && (
         <div>
           <button type="button" className="btn btn--ghost" onClick={onCheck}>

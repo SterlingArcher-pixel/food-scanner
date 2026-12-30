@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import RulesTable, { SourceList } from "@/components/RulesTable";
-import Till from "@/components/Till";
+import Screen from "@/components/Screen";
 import { MEDS, RULES } from "@/lib/rules/data";
 import { coverage } from "@/lib/rules/engine";
 import { useSavedProfile } from "@/lib/use-saved-profile";
@@ -18,22 +18,20 @@ export default function RulesPage() {
   // The profile is read from this phone only to mark which rules are on for it.
   const profile = useSavedProfile();
   return (
-    <Till
-      paper="rules"
+    <Screen
+      name="rules"
       screen="rules"
-      say="Every rule, itemized"
+      backHref="/"
+      head={<h1>How it decides</h1>}
       keys={
-        <Link className="key key--wide" href="/">
+        <Link className="btn btn--big" href="/">
           Check a food
         </Link>
       }
     >
       <div className="about">
         <div>
-          <h1 className="tall tall--big">
-            <span>How it decides</span>
-          </h1>
-          <p className="lede">
+          <p className="lead">
             Scan a barcode, a label, a menu or a plate of food. It flags foods that interact with your medication or carry a higher
             infection risk, and it shows the source of every rule.
           </p>
@@ -92,6 +90,6 @@ export default function RulesPage() {
           Drug-to-drug interactions are out of scope on purpose.
         </p>
       </div>
-    </Till>
+    </Screen>
   );
 }

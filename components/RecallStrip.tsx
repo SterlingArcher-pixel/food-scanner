@@ -1,3 +1,4 @@
+import { More } from "@/components/Row";
 import { recallHeadline } from "@/lib/recalls/headline";
 import type { RecallHit, SourceResult } from "@/lib/recalls/match";
 
@@ -141,7 +142,11 @@ export default function RecallStrip({
         {line.text}
       </p>
       <RecallDetails results={results} />
-      {line.kind !== "match" && <p className="hint">Recall lists aren&apos;t keyed by barcode, so this is a text match on the brand and product name.</p>}
+      {line.kind !== "match" && (
+        <More label="What this covers">
+          <p>Recall lists aren&apos;t keyed by barcode, so this is a text match on the brand and product name.</p>
+        </More>
+      )}
       {anyDown && (
         <div>
           <button type="button" className="btn btn--ghost" onClick={onCheck}>

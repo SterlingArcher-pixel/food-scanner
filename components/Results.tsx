@@ -1,9 +1,9 @@
 import { Fragment, type ReactNode } from "react";
 import FlagCard from "@/components/FlagCard";
-import FoodName from "@/components/FoodName";
+import { FoodCard } from "@/components/FoodName";
 import IngredientList from "@/components/IngredientList";
-import Line from "@/components/Line";
-import Verdict from "@/components/Verdict";
+import Row, { Fact } from "@/components/Row";
+import { menuCount } from "@/lib/menu-answer";
 import { ingredientsChecked, noListNote, resultState } from "@/lib/result-state";
 import { checkedFor } from "@/lib/profile-label";
 import { coverage } from "@/lib/rules/engine";
@@ -34,7 +34,7 @@ const Says = ({ r }: { r: ItemResult }) =>
     </p>
   );
 
-/** One dish of several: a line with its answer where a price would be. A tap opens the reasons. */
+/** One dish of several: a line with its answer at the right. A tap opens the reasons. */
 function DishLine({ r, made }: { r: ItemResult; made?: ReactNode }) {
   const state = resultState("menu", r.name, r.text, r.flags.length);
   const [cls, word] = state === "name_only" ? ["pill--none", "Name only"] : VERDICT[r.verdict];
@@ -61,8 +61,8 @@ function DishLine({ r, made }: { r: ItemResult; made?: ReactNode }) {
 }
 
 /**
- * The receipt with an answer on it. One food: the answer, its name, the reasons, what the label lists, then recalls and the
- * fine print. Several dishes: the totals first, then a line for each.
+ * What goes under the answer. One food: its name, the reasons, then what the label lists, recalls and the fine print, each a tap
+ * away. Several dishes: the count, then a line for each. The answer itself is in the band above (Verdict.tsx).
  */
 export default function Results({
   mode,
@@ -72,12 +72,11 @@ export default function Results({
   strips,
   save,
   recalled = false,
-  example = false,
+  from,
   said,
   source,
   ingredientsRead = true,
   thumb,
-  picture,
   meal,
   made,
   onFix,
@@ -90,20 +89,18 @@ export default function Results({
   strips?: ReactNode;
   /** The control that keeps the product on screen in saved foods. */
   save?: ReactNode;
-  /** True when a recall names something like the product on screen. */
+  /** True when a recall names something like the product on screen. The recall's details then come before the flags. */
   recalled?: boolean;
-  /** True for a made-up food someone opened to see how a receipt looks. */
-  example?: boolean;
+  /** Where the food came from, in a few words: a photo, a barcode's number, or that it is made up. */
+  from?: string;
   /** How the read or the lookup went, in a line. Hidden from a screen reader, which has heard it from the page's announced line. */
   said?: string;
   /** Where a looked-up ingredient list came from. */
   source?: ReactNode;
   /** Product mode: false when a photo read came back without an ingredient list. */
   ingredientsRead?: boolean;
-  /** The photo the answer is about, printed small beside the food's name. */
+  /** The photo the answer is about, small. */
   thumb?: ReactNode;
-  /** What closes the receipt: the barcode, or the photo of a whole menu. */
-  picture?: ReactNode;
   /** A meal photo's own card. When set, it stands in for the list of items. */
   meal?: ReactNode;
   /** Menu mode: what the i-th dish is commonly made with, or the button that asks. */
@@ -123,12 +120,11 @@ export default function Results({
       {said}
     </p>
   );
-  const fix = onFix && <Line label={mode === "product" ? "Fix the name or ingredients" : "Fix the list"} onClick={onFix} />;
+  const fix = onFix && <Row label={mode === "product" ? "Fix the name or ingredients" : "Fix the list"} onClick={onFix} />;
 
   if (meal) {
     return (
       <section className="results" id="results" aria-label="Answer">
-        {results.length === 1 && <Verdict mode={mode} r={results[0]} ingredientsRead={ingredientsRead} recalled={false} />}
         {meal}
         {strips}
         {basis}
@@ -143,51 +139,50 @@ export default function Results({
     const nameFlagsOnly = mode === "product" && state === "flags" && !ingredientsChecked(r.text, ingredientsRead);
     return (
       <section className="results" id="results" aria-label="Answer">
-        <Verdict mode={mode} r={r} ingredientsRead={ingredientsRead} recalled={recalled} />
-        {example && <p className="said">This is a made-up food, so you can see how a receipt looks.</p>}
-        <FoodName name={r.name || "Unnamed food"} beside={thumb} />
+        <FoodCard name={r.name || "Unnamed food"} from={from} photo={thumb} />
         {mode !== "product" && r.text && <p className="item__text">{r.text}</p>}
-        {state === "needs_ingredients" && <p className="item__note">No ingredients on file yet. Add them or photograph the label.</p>}
+        {state === "needs_ingredients" && <p className="lead">{said || "No ingredients on file yet. Add them or photograph the label."}</p>}
         {nameFlagsOnly && <p className="item__note">{noListNote(r.flags.map((f) => f.evidence))}</p>}
         {state === "name_only" && <p className="item__note">Only the dish name was checked. Ask what&apos;s in it.</p>}
+        {recalled && strips}
         {r.flags.map((f) => (
           <FlagCard flag={f} key={f.rule.id} />
         ))}
         <Notes r={r} />
-        {save}
-        {how}
-        {mode === "product" && <IngredientList text={r.text} flags={r.flags} />}
+        {state !== "needs_ingredients" && how}
+        <div className="rows">
+          {mode === "product" && <IngredientList text={r.text} flags={r.flags} open={r.flags.length === 0} />}
+          {fix}
+        </div>
         <Says r={r} />
         {source}
-        {fix}
+        {save}
         {tools && <div className="results__tools">{tools}</div>}
         {made?.(0)}
-        {strips}
+        {!recalled && strips}
         {basis}
-        {picture}
       </section>
     );
   }
 
-  // "No flags" in the totals is only for dishes that were checked beyond their name.
-  const n = { avoid: 0, check: 0, none: 0, unchecked: 0 };
-  results.forEach((r) => {
-    if (resultState(mode, r.name, r.text, r.flags.length) === "name_only") n.unchecked++;
-    else n[r.verdict]++;
-  });
+  const n = menuCount(results);
   return (
     <section className="results" id="results" aria-label="Answer">
-      <h1 className="tall">
-        <span>{results.length} dishes checked</span>
-      </h1>
-      {example && <p className="said">This is a made-up menu, so you can see how a receipt looks.</p>}
-      <div className="tally">
-        <Line label="Avoid" value={n.avoid} tone={n.avoid ? "avoid" : undefined} />
-        <Line label="Ask or check first" value={n.check} tone={n.check ? "check" : undefined} />
-        <Line label="No flags found" value={n.none} />
-        {n.unchecked > 0 && <Line label="Only the name was checked" value={n.unchecked} />}
+      <div className="food food--count">
+        {thumb}
+        <div className="food__text">
+          <h2 className="name">{results.length} dishes checked</h2>
+          {from && <p className="hint">{from}</p>}
+          <div className="facts">
+            <Fact label="Avoid" value={n.avoid} tone={n.avoid ? "avoid" : undefined} />
+            <Fact label="Ask or check first" value={n.check} tone={n.check ? "check" : undefined} />
+            <Fact label="No flags found" value={n.none} />
+            {n.unchecked > 0 && <Fact label="Only the name was checked" value={n.unchecked} />}
+          </div>
+        </div>
       </div>
-      <p className="verdict__never">No flags never means safe. Tap a dish to see why.</p>
+      {/* Under a gray answer, the band has already said it. */}
+      {(n.avoid > 0 || n.check > 0) && <p className="verdict__never">No flags never means safe. Tap a dish to see why.</p>}
       {how}
       <div className="folds" id="items">
         {results.map((r, i) => {
@@ -208,11 +203,10 @@ export default function Results({
           );
         })}
       </div>
-      {fix}
+      {fix && <div className="rows">{fix}</div>}
       {tools && <div className="results__tools">{tools}</div>}
       {strips}
       {basis}
-      {picture}
     </section>
   );
 }

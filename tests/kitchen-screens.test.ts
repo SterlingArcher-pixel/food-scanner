@@ -181,7 +181,7 @@ describe("the kitchen page before the phone's list is read", () => {
 
   test("it has its name, a way back and the safety notice", () => {
     expect(html).toMatch(/<h1[^>]*>.*Saved foods.*<\/h1>/);
-    expect(html).toMatch(/<a[^>]*class="key key--wide"[^>]*href="\/"[^>]*>Check a food<\/a>/);
+    expect(html).toMatch(/<a[^>]*class="btn btn--big"[^>]*href="\/"[^>]*>Check a food<\/a>/);
     expect(html).toContain("Not medical advice.");
   });
 
@@ -203,7 +203,7 @@ describe("the kitchen page before the phone's list is read", () => {
   });
 });
 
-describe("the saved foods notice on the first receipt", () => {
+describe("the saved foods notice on the first screen", () => {
   const strip = (recalls: KitchenRecalls) => renderToStaticMarkup(createElement(KitchenStrip, { count: items.length, headline: kitchenHeadline(items, recalls, "2:14 PM") }));
 
   test("it links to the list, says how many are saved, and carries the recall line", () => {
@@ -281,9 +281,9 @@ describe("where saving sits on the scanner", () => {
     expect(html).not.toContain("save-probe");
   });
 
-  test("the first receipt always has a way to the saved foods, and no notice about them until something is saved", () => {
+  test("the first screen always has a way to the saved foods, and no notice about them until something is saved", () => {
     const html = renderToStaticMarkup(createElement(Scanner));
-    expect(html).toMatch(/<a class="line line--tap" href="\/kitchen">.*?Saved foods.*?None yet/);
+    expect(html).toMatch(/<a class="row" href="\/kitchen">.*?Saved foods.*?None yet/);
     expect(html).not.toContain("kstrip");
   });
 });

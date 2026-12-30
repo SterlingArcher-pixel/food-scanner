@@ -22,7 +22,7 @@ export function waitLine(kind: AskKind, elapsedMs: number): string {
   return long ? "Still reading your photo. This can take up to a minute." : "Reading your photo.";
 }
 
-/** The running time on the machine's little screen, which has room for a few letters. */
+/** The running time while something is read, in as few letters as it takes. */
 export function elapsedLabel(elapsedMs: number): string {
   return `${Math.max(0, Math.floor(elapsedMs / 1000))} sec`;
 }
